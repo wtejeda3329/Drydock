@@ -1,0 +1,75 @@
+{
+  "name": "Lyfeboat",
+  "colors": {
+    "white": {
+      "value": "#FFFFFF",
+      "primitiveRef": "bw.white"
+    },
+    "black-sea": {
+      "value": "#0B0C0E",
+      "primitiveRef": "bw.black"
+    },
+    "primary": {
+      "value": "#DD5132",
+      "primitiveRef": "orange.4"
+    },
+    "primary-dark": {
+      "value": "#DD5132",
+      "primitiveRef": "orange.4"
+    },
+    "primary-accent": {
+      "value": "#FFAF9E",
+      "primitiveRef": "orange.2"
+    },
+    "primary-contrast": {
+      "value": "#AA3318",
+      "primitiveRef": "orange.5"
+    },
+    "secondary": {
+      "value": "#07203A",
+      "primitiveRef": "navy.6"
+    },
+    "secondary-accent": {
+      "value": "#4170A0",
+      "primitiveRef": "navy.4"
+    },
+    "secondary-contrast": {
+      "value": "#B1D7FF",
+      "primitiveRef": "navy.2"
+    },
+    "secondary-inverted": {
+      "value": "#D4E9FF",
+      "primitiveRef": "navy.1"
+    },
+    "tertiary": {
+      "value": "#409196",
+      "primitiveRef": "aqua.5"
+    },
+    "tertiary-accent": {
+      "value": "#64C3C9",
+      "primitiveRef": "aqua.4"
+    },
+    "tertiary-contrast": {
+      "value": "#235F63",
+      "primitiveRef": "aqua.6"
+    },
+    "accent-1": {
+      "value": "#FCCA46"
+    },
+    "accent-2": {
+      "value": "#904FD2"
+    },
+    "accent-3": {
+      "value": "#F05FD0"
+    },
+    "off-white": {
+      "value": "#FFFAEC",
+      "primitiveRef": "bw.off-white"
+    }
+  },
+  "typography": {
+    "display": "Raleway",
+    "header": "Raleway",
+    "caption": "Open Sans"
+  }
+}

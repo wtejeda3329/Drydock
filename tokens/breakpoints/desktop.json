@@ -1,0 +1,334 @@
+{
+  "name": "Desktop",
+  "corners": {
+    "sharp": {
+      "value": 0,
+      "numberRef": "0"
+    },
+    "3xs": {
+      "value": 2,
+      "numberRef": "50"
+    },
+    "2xs": {
+      "value": 4,
+      "numberRef": "100"
+    },
+    "xs": {
+      "value": 6,
+      "numberRef": "150"
+    },
+    "sm": {
+      "value": 8,
+      "numberRef": "200"
+    },
+    "md": {
+      "value": 12,
+      "numberRef": "300"
+    },
+    "lg": {
+      "value": 16,
+      "numberRef": "400"
+    },
+    "xl": {
+      "value": 20,
+      "numberRef": "500"
+    },
+    "2xl": {
+      "value": 24,
+      "numberRef": "600"
+    },
+    "3xl": {
+      "value": 32,
+      "numberRef": "800"
+    },
+    "4xl": {
+      "value": 40,
+      "numberRef": "1000"
+    },
+    "pill": {
+      "value": 500
+    }
+  },
+  "spacing": {
+    "none": {
+      "value": 0,
+      "numberRef": "0"
+    },
+    "4xs": {
+      "value": 1,
+      "numberRef": "25"
+    },
+    "3xs": {
+      "value": 2,
+      "numberRef": "50"
+    },
+    "2xs": {
+      "value": 4,
+      "numberRef": "100"
+    },
+    "xs": {
+      "value": 8,
+      "numberRef": "200"
+    },
+    "sm": {
+      "value": 12,
+      "numberRef": "300"
+    },
+    "md": {
+      "value": 16,
+      "numberRef": "400"
+    },
+    "lg": {
+      "value": 20,
+      "numberRef": "500"
+    },
+    "xl": {
+      "value": 24,
+      "numberRef": "600"
+    },
+    "2xl": {
+      "value": 28,
+      "numberRef": "700"
+    },
+    "3xl": {
+      "value": 32,
+      "numberRef": "800"
+    },
+    "4xl": {
+      "value": 36,
+      "numberRef": "900"
+    },
+    "5xl": {
+      "value": 40,
+      "numberRef": "1000"
+    },
+    "6xl": {
+      "value": 44,
+      "numberRef": "1100"
+    },
+    "7xl": {
+      "value": 48,
+      "numberRef": "1200"
+    },
+    "8xl": {
+      "value": 52,
+      "numberRef": "1300"
+    },
+    "9xl": {
+      "value": 56,
+      "numberRef": "1400"
+    },
+    "10xl": {
+      "value": 60,
+      "numberRef": "1500"
+    },
+    "11xl": {
+      "value": 64,
+      "numberRef": "1600"
+    },
+    "12xl": {
+      "value": 68,
+      "numberRef": "1700"
+    },
+    "13xl": {
+      "value": 72,
+      "numberRef": "1800"
+    },
+    "14xl": {
+      "value": 76,
+      "numberRef": "1900"
+    },
+    "15xl": {
+      "value": 80,
+      "numberRef": "2000"
+    }
+  },
+  "font-size": {
+    "text-3xs": {
+      "value": 8,
+      "numberRef": "200"
+    },
+    "text-2xs": {
+      "value": 10,
+      "numberRef": "250"
+    },
+    "text-xs": {
+      "value": 12,
+      "numberRef": "300"
+    },
+    "text-sm": {
+      "value": 14,
+      "numberRef": "350"
+    },
+    "text-default": {
+      "value": 16,
+      "numberRef": "400"
+    },
+    "text-lg": {
+      "value": 18,
+      "numberRef": "450"
+    },
+    "text-xl": {
+      "value": 20,
+      "numberRef": "500"
+    },
+    "text-2xl": {
+      "value": 24,
+      "numberRef": "600"
+    },
+    "text-3xl": {
+      "value": 28,
+      "numberRef": "700"
+    },
+    "text-4xl": {
+      "value": 32,
+      "numberRef": "800"
+    },
+    "text-5xl": {
+      "value": 36,
+      "numberRef": "900"
+    },
+    "header-4xs": {
+      "value": 16,
+      "numberRef": "400"
+    },
+    "header-3xs": {
+      "value": 20,
+      "numberRef": "500"
+    },
+    "header-2xs": {
+      "value": 24,
+      "numberRef": "600"
+    },
+    "header-xs": {
+      "value": 28,
+      "numberRef": "700"
+    },
+    "header-sm": {
+      "value": 32,
+      "numberRef": "800"
+    },
+    "header-default": {
+      "value": 36,
+      "numberRef": "900"
+    },
+    "header-lg": {
+      "value": 40,
+      "numberRef": "1000"
+    },
+    "header-xl": {
+      "value": 44,
+      "numberRef": "1100"
+    },
+    "header-2xl": {
+      "value": 48,
+      "numberRef": "1200"
+    },
+    "header-3xl": {
+      "value": 56,
+      "numberRef": "1400"
+    },
+    "header-4xl": {
+      "value": 60,
+      "numberRef": "1500"
+    },
+    "header-5xl": {
+      "value": 72,
+      "numberRef": "1800"
+    },
+    "display-xs": {
+      "value": 48,
+      "numberRef": "1200"
+    },
+    "display-sm": {
+      "value": 60,
+      "numberRef": "1500"
+    },
+    "display-default": {
+      "value": 72,
+      "numberRef": "1800"
+    },
+    "display-lg": {
+      "value": 84,
+      "numberRef": "2100"
+    },
+    "display-xl": {
+      "value": 100,
+      "numberRef": "2500"
+    }
+  },
+  "font-weight": {
+    "light": {
+      "value": 300
+    },
+    "regular": {
+      "value": 400
+    },
+    "medium": {
+      "value": 500
+    },
+    "semibold": {
+      "value": 600
+    },
+    "bold": {
+      "value": 700
+    },
+    "extra-bold": {
+      "value": 800
+    }
+  },
+  "line-height": {
+    "lh300": {
+      "value": 12,
+      "numberRef": "300"
+    },
+    "lh350": {
+      "value": 14,
+      "numberRef": "350"
+    },
+    "lh450": {
+      "value": 18,
+      "numberRef": "450"
+    },
+    "lh500": {
+      "value": 20,
+      "numberRef": "500"
+    },
+    "lh550": {
+      "value": 22,
+      "numberRef": "550"
+    },
+    "lh600": {
+      "value": 24,
+      "numberRef": "600"
+    },
+    "lh800": {
+      "value": 32,
+      "numberRef": "800"
+    },
+    "lh950": {
+      "value": 38,
+      "numberRef": "950"
+    },
+    "lh1100": {
+      "value": 44,
+      "numberRef": "1100"
+    },
+    "lh1500": {
+      "value": 60,
+      "numberRef": "1500"
+    },
+    "lh1800": {
+      "value": 72,
+      "numberRef": "1800"
+    },
+    "lh2300": {
+      "value": 92,
+      "numberRef": "2300"
+    },
+    "lh3000": {
+      "value": 120,
+      "numberRef": "3000"
+    }
+  }
+}

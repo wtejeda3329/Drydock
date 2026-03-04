@@ -1,0 +1,69 @@
+{
+  "name": "CombJelly",
+  "colors": {
+    "white": {
+      "value": "#FFFFFF",
+      "primitiveRef": "bw.white"
+    },
+    "black-sea": {
+      "value": "#0B0C0E",
+      "primitiveRef": "bw.black"
+    },
+    "primary": {
+      "value": "#6CE9A6",
+      "primitiveRef": "green.300"
+    },
+    "primary-dark": {
+      "value": "#12B76A",
+      "primitiveRef": "green.500"
+    },
+    "primary-accent": {
+      "value": "#ECFDF3",
+      "primitiveRef": "green.50"
+    },
+    "primary-contrast": {
+      "value": "#039855",
+      "primitiveRef": "green.600"
+    },
+    "secondary": {
+      "value": "#0D121D",
+      "primitiveRef": "grey.950"
+    },
+    "secondary-accent": {
+      "value": "#1256DD"
+    },
+    "secondary-contrast": {
+      "value": "#61DAFF"
+    },
+    "secondary-inverted": {
+      "value": "#C5F4FF"
+    },
+    "tertiary": {
+      "value": "#FF317B"
+    },
+    "tertiary-accent": {
+      "value": "#FF92B4"
+    },
+    "tertiary-contrast": {
+      "value": "#C1145A"
+    },
+    "accent-1": {
+      "value": "#FA9551"
+    },
+    "accent-2": {
+      "value": "#FFD58B"
+    },
+    "accent-3": {
+      "value": "#F05FD0"
+    },
+    "off-white": {
+      "value": "#FFFAEC",
+      "primitiveRef": "bw.off-white"
+    }
+  },
+  "typography": {
+    "display": "Alice",
+    "header": "Space Grotesk",
+    "caption": "IBM Plex Sans"
+  }
+}

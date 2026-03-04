@@ -1,0 +1,75 @@
+{
+  "name": "Swaytide",
+  "colors": {
+    "white": {
+      "value": "#FFFFFF",
+      "primitiveRef": "bw.white"
+    },
+    "black-sea": {
+      "value": "#0B0C0E",
+      "primitiveRef": "bw.black"
+    },
+    "primary": {
+      "value": "#409196",
+      "primitiveRef": "aqua.5"
+    },
+    "primary-dark": {
+      "value": "#409196",
+      "primitiveRef": "aqua.5"
+    },
+    "primary-accent": {
+      "value": "#64C3C9",
+      "primitiveRef": "aqua.4"
+    },
+    "primary-contrast": {
+      "value": "#235F63",
+      "primitiveRef": "aqua.6"
+    },
+    "secondary": {
+      "value": "#2B1C36",
+      "primitiveRef": "purple.6"
+    },
+    "secondary-accent": {
+      "value": "#6D4789",
+      "primitiveRef": "purple.4"
+    },
+    "secondary-contrast": {
+      "value": "#AB8BC3",
+      "primitiveRef": "purple.2"
+    },
+    "secondary-inverted": {
+      "value": "#C9B4D8",
+      "primitiveRef": "purple.1"
+    },
+    "tertiary": {
+      "value": "#DD5132",
+      "primitiveRef": "orange.4"
+    },
+    "tertiary-accent": {
+      "value": "#FFAF9E",
+      "primitiveRef": "orange.2"
+    },
+    "tertiary-contrast": {
+      "value": "#AA3318",
+      "primitiveRef": "orange.5"
+    },
+    "accent-1": {
+      "value": "#FCCA46"
+    },
+    "accent-2": {
+      "value": "#904FD2"
+    },
+    "accent-3": {
+      "value": "#F05FD0"
+    },
+    "off-white": {
+      "value": "#FFFAEC",
+      "primitiveRef": "bw.off-white"
+    }
+  },
+  "typography": {
+    "display": "Space Grotesk",
+    "header": "Space Grotesk",
+    "caption": "Open Sans"
+  }
+}
