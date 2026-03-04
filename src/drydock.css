@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "../dist/drydock.css";
+
+@import "tailwindcss";
+@import "../dist/drydock.css";
+
+@theme inline {
+    /* Brand Colors */
+    --color-primary-action: var(--dd-primary-action);
+    --color-primary-action-hover: var(--dd-primary-action-hover);
+    --color-primary-inverted: var(--dd-primary-inverted);
+    --color-primary-accent: var(--dd-primary-accent);
+    --color-primary-contrast: var(--dd-primary-contrast);
+    --color-secondary: var(--dd-secondary);
+    --color-secondary-accent: var(--dd-secondary-accent);
+    --color-secondary-contrast: var(--dd-secondary-contrast);
+    --color-tertiary: var(--dd-tertiary);
+    --color-tertiary-accent: var(--dd-tertiary-accent);
+    --color-tertiary-contrast: var(--dd-tertiary-contrast);
+    --color-accent-1: var(--dd-accent-1);
+    --color-accent-2: var(--dd-accent-2);
+    --color-accent-3: var(--dd-accent-3);
+
+    /* Text Colors */
+    --color-text-primary: var(--dd-text-primary);
+    --color-text-secondary: var(--dd-text-secondary);
+    --color-text-tertiary: var(--dd-text-tertiary);
+    --color-text-disabled: var(--dd-text-disabled);
+    --color-text-colored-primary: var(--dd-text-colored-primary);
+    --color-text-primary-inverted: var(--dd-text-primary-inverted);
+    --color-text-secondary-inverted: var(--dd-text-secondary-inverted);
+    --color-text-disabled-inverted: var(--dd-text-disabled-inverted);
+    --color-text-link: var(--dd-text-link);
+    --color-text-link-inverted: var(--dd-text-link-inverted);
+
+    /* Stroke Colors */
+    --color-stroke-primary: var(--dd-stroke-primary);
+    --color-stroke-subtle: var(--dd-stroke-subtle);
+    --color-stroke-neutral: var(--dd-stroke-neutral);
+    --color-stroke-primary-inverted: var(--dd-stroke-primary-inverted);
+    --color-stroke-subtle-inverted: var(--dd-stroke-subtle-inverted);
+
+    /* Surface Colors */
+    --color-surface-elevation-0: var(--dd-surface-elevation-0);
+    --color-surface-elevation-1: var(--dd-surface-elevation-1);
+    --color-surface-elevation-2: var(--dd-surface-elevation-2);
+    --color-surface-elevation-0-inverted: var(--dd-surface-elevation-0-inverted);
+    --color-surface-elevation-1-inverted: var(--dd-surface-elevation-1-inverted);
+    --color-surface-elevation-2-inverted: var(--dd-surface-elevation-2-inverted);
+    --color-surface-success: var(--dd-surface-success);
+    --color-surface-warning: var(--dd-surface-warning);
+    --color-surface-error: var(--dd-surface-error);
+
+    /* Status Colors */
+    --color-status-success: var(--dd-status-success);
+    --color-status-error: var(--dd-status-error);
+    --color-status-warning: var(--dd-status-warning);
+
+    /* Spacing */
+    --spacing-none: var(--dd-space-none);
+    --spacing-4xs: var(--dd-space-4xs);
+    --spacing-3xs: var(--dd-space-3xs);
+    --spacing-2xs: var(--dd-space-2xs);
+    --spacing-xs: var(--dd-space-xs);
+    --spacing-sm: var(--dd-space-sm);
+    --spacing-md: var(--dd-space-md);
+    --spacing-lg: var(--dd-space-lg);
+    --spacing-xl: var(--dd-space-xl);
+    --spacing-2xl: var(--dd-space-2xl);
+    --spacing-3xl: var(--dd-space-3xl);
+    --spacing-4xl: var(--dd-space-4xl);
+
+    /* Border Radius */
+    --radius-sharp: var(--dd-corner-sharp);
+    --radius-3xs: var(--dd-corner-3xs);
+    --radius-2xs: var(--dd-corner-2xs);
+    --radius-xs: var(--dd-corner-xs);
+    --radius-sm: var(--dd-corner-sm);
+    --radius-md: var(--dd-corner-md);
+    --radius-lg: var(--dd-corner-lg);
+    --radius-xl: var(--dd-corner-xl);
+    --radius-2xl: var(--dd-corner-2xl);
+    --radius-3xl: var(--dd-corner-3xl);
+    --radius-pill: var(--dd-corner-pill);
+
+    /* Font Families */
+    --font-display: var(--dd-font-display);
+    --font-header: var(--dd-font-header);
+    --font-caption: var(--dd-font-caption);
+}
