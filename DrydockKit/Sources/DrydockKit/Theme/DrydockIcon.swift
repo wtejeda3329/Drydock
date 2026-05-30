@@ -24,6 +24,10 @@ public enum DrydockIcon: String, CaseIterable, Sendable {
     case queue
     case `import`
     case settings
+    // Settings screen
+    case modeLight
+    case modeDark
+    case delete
 }
 
 /// Where the glyph for a `DrydockIcon` comes from, for a given brand.
@@ -59,10 +63,13 @@ private extension DrydockIcon {
     /// Phosphor mapping — used by every brand that doesn't override.
     var phosphorIcon: Ph {
         switch self {
-        case .library:  return .musicNotes
-        case .queue:    return .notepad
-        case .import:   return .boxArrowDown
-        case .settings: return .slidersHorizontal
+        case .library:   return .musicNotes
+        case .queue:     return .notepad
+        case .import:    return .boxArrowDown
+        case .settings:  return .slidersHorizontal
+        case .modeLight: return .sun
+        case .modeDark:  return .moonStars
+        case .delete:    return .trash
         }
     }
 
@@ -70,10 +77,13 @@ private extension DrydockIcon {
     /// Must exactly match the imageset folder name in DeadByte's `Assets.xcassets`.
     var deadbyte8BitAssetName: String {
         switch self {
-        case .library:  return "Music-Notes-Music-2--Streamline-Pixel"
-        case .queue:    return "Content-Files-Notepad--Streamline-Pixel"
-        case .import:   return "Shopping-Shipping-Loading-Box--Streamline-Pixel"
-        case .settings: return "Interface-Essential-Settings-Toggle-Horizontal--Streamline-Pixel"
+        case .library:   return "Music-Notes-Music-2--Streamline-Pixel"
+        case .queue:     return "Content-Files-Notepad--Streamline-Pixel"
+        case .import:    return "Shopping-Shipping-Loading-Box--Streamline-Pixel"
+        case .settings:  return "Interface-Essential-Settings-Toggle-Horizontal--Streamline-Pixel"
+        case .modeLight: return "Photography-Photo-Image--Streamline-Pixel"
+        case .modeDark:  return "Weather-Cresent-Moon-Stars--Streamline-Pixel"
+        case .delete:    return "Interface-Essential-Bin--Streamline-Pixel"
         }
     }
 }
