@@ -24,11 +24,12 @@ import DrydockKit
 
 @main
 struct MyApp: App {
-    init() { DrydockKit.registerFonts() }   // resolve bundled brand fonts
+    init() { DrydockKit.registerFonts() }   // load 36 bundled brand fonts
     var body: some Scene {
         WindowGroup {
             ContentView()
                 .drydockTheme(.deadbyte, .dark)   // brand + appearance
+                .drydockDensity(.normal)          // tight | normal | loose
         }
     }
 }
@@ -37,23 +38,27 @@ struct ContentView: View {
     @Environment(\.drydockTheme) private var theme
     var body: some View {
         Text("Hello")
-            .font(theme.font(.headerLg))
+            .drydockText(.headerLg)                       // compound text style
             .foregroundStyle(theme.colors.textPrimary)
-            .padding(theme.space(.md))
+            .drydockPaddingY(.md)                         // y → density token
+            .drydockPaddingX(.md)                         // x → spacing token
             .background(theme.colors.surfaceElevation1)
             .clipShape(RoundedRectangle(cornerRadius: theme.corner(.md)))
     }
 }
 ```
 
-- **Colors** — `theme.colors.<token>` (161 semantic tokens, e.g. `textPrimary`,
-  `surfaceElevation0`, `splash1`), resolved per brand × appearance.
-- **Spacing / corners** — `theme.space(.md)`, `theme.corner(.lg)` (brand-scoped `CGFloat`).
-- **Typography** — `theme.font(.bodyLg)` or `theme.font(.headerLg, weight: .headerMedium)`;
-  the family is chosen from the size token's role (display/header/body).
+- **Colors** — `theme.colors.<token>` (161 tokens). Iterate `theme.colors.all` for the full ordered list.
+- **Compound text styles** — `.drydockText(_:)` with one of 98 `DrydockTextStyle` cases (`displayLg`, `headerMd`, `bodyMdSemibold`, `accentLg`, …). Mirrors `@utility` classes in `src/drydock.css` 1:1 and references the underlying tokens, so a token change cascades. **Always prefer this over composing family + size + weight by hand.**
+- **Padding rule (Y = density · X = spacing)** — use `.drydockPaddingY(_:)` (density token) and `.drydockPaddingX(_:)` (spacing token), never raw `.padding(_:)`. `.drydockPadding(x:y:)` is a convenience.
+- **Spacing / corners** — `theme.space(.md)`, `theme.corner(.lg)` (brand-scoped `CGFloat`) when you need the raw value.
+- **Density** — `theme.colors` is brand+appearance-scoped; `.drydockPaddingY` reads density from the environment.
 
-Brands: `combjelly`, `lyfeboat`, `swaytide`, `drydock`, `deadbyte`, `ddMonoSharp`, `roo`.
-Appearances: `light`, `dark`.
+Brands: `combjelly`, `lyfeboat`, `swaytide`, `drydock`, `deadbyte`, `ddMonoSharp`, `roo`. Appearances: `light`, `dark`. Densities: `tight`, `normal`, `loose`.
+
+### Brand fonts
+
+`DrydockKit.registerFonts()` loads all bundled `.ttf` / `.otf` / `.ttc` files under `Resources/Fonts/`. Brand tokens declare families by **display name** (e.g. `"IBM 3270 Semi-Condensed"`), which `DrydockFontAlias` translates to the actual **PostScript name** iOS needs (`3270SemiCondensed`). When adding a new brand font, drop the file into `Resources/Fonts/` and add the mapping in `Theme/FontAlias.swift`.
 
 ## Regenerating from tokens
 

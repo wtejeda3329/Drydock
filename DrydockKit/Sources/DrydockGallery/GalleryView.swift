@@ -37,7 +37,7 @@ struct GalleryView: View {
     private var controls: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("DrydockKit Gallery")
-                .font(theme.font(.displaySm))
+                .font(theme.font(DrydockFontSize.displaySm))
                 .foregroundStyle(theme.colors.textPrimary)
             HStack(spacing: 16) {
                 Picker("Brand", selection: $brand) {
@@ -98,10 +98,10 @@ struct GalleryView: View {
 
     private var typeScale: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sample(".displayLg", theme.font(.displayLg))
-            sample(".headerLg", theme.font(.headerLg))
-            sample(".bodyLg", theme.font(.bodyLg))
-            sample(".bodySm", theme.font(.bodySm))
+            sample(".displayLg", theme.font(DrydockFontSize.displayLg))
+            sample(".headerLg", theme.font(DrydockFontSize.headerLg))
+            sample(".bodyLg", theme.font(DrydockFontSize.bodyLg))
+            sample(".bodySm", theme.font(DrydockFontSize.bodySm))
         }
     }
 
@@ -160,7 +160,7 @@ struct GalleryView: View {
     private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(title)
-                .font(theme.font(.headerSm))
+                .font(theme.font(DrydockFontSize.headerSm))
                 .foregroundStyle(theme.colors.textPrimary)
             content()
         }

@@ -25,17 +25,17 @@ public extension DrydockBrand {
     func font(_ size: DrydockFontSize, weight: DrydockFontWeight) -> Font {
         let family = fontFamily(for: size.role)
         let points = size.points(for: self)
-        return Font.custom(family, size: points).weight(Self.swiftWeight(weight.numeric(for: self)))
+        return Font.drydockCustom(family, size: points).weight(Self.swiftWeight(weight.numeric(for: self)))
     }
 
     /// Build a Font for a size token using the role's regular weight.
     func font(_ size: DrydockFontSize) -> Font {
-        Font.custom(fontFamily(for: size.role), size: size.points(for: self))
+        Font.drydockCustom(fontFamily(for: size.role), size: size.points(for: self))
     }
 
     /// The accent (script) font at a given point size.
     func accentFont(size: CGFloat) -> Font {
-        Font.custom(fontFamilies.accent, size: size)
+        Font.drydockCustom(fontFamilies.accent, size: size)
     }
 
     static func swiftWeight(_ numeric: Int) -> Font.Weight {

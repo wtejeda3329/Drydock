@@ -91,26 +91,31 @@ resolves every color the same way `build.mjs` does and diffs against
 **Never edit `DrydockKit/Sources/DrydockKit/Generated/*.swift` by hand.** The generator
 hard-fails if `tokens/brands/` diverges from the `DrydockBrand` enum.
 
-### Usage (the Swift equivalent of `data-brand` / `data-theme`)
+### Usage (the Swift equivalent of `data-brand` / `data-theme` / `data-density`)
 
 ```swift
 import DrydockKit
 
 ContentView()
-    .drydockTheme(.deadbyte, .dark)        // brand + appearance (== data-brand/data-theme)
+    .drydockTheme(.deadbyte, .dark)   // == data-brand / data-theme
+    .drydockDensity(.normal)          // == data-density
 
 // inside a view:
 @Environment(\.drydockTheme) private var theme
+
 Text("Hi")
-    .font(theme.font(.headerLg))           // typography (family chosen from size role)
+    .drydockText(.headerLg)                      // compound text style (family+size+weight+lh)
     .foregroundStyle(theme.colors.textPrimary)   // 161 semantic color tokens
-    .padding(theme.space(.md))             // brand-scoped spacing (CGFloat)
-    .clipShape(RoundedRectangle(cornerRadius: theme.corner(.md)))   // corners
+    .drydockPaddingY(.md)                        // y-axis → density token (scales w/ density)
+    .drydockPaddingX(.md)                        // x-axis → spacing token (brand-scoped)
+    .clipShape(RoundedRectangle(cornerRadius: theme.corner(.md)))   // corner token
 ```
 
-Call `DrydockKit.registerFonts()` once at app launch so `Font.custom` resolves the
-bundled brand fonts. Brands: `combjelly, lyfeboat, swaytide, drydock, deadbyte,
-ddMonoSharp, roo`. Appearances: `light, dark`.
+**Always** use the compound text styles (`DrydockTextStyle` — `displayLg`, `headerXl`, `bodyMdSemibold`, `accentLg`, etc.) via `.drydockText(_:)`. These mirror the `@utility` classes in `src/drydock.css` 1:1 and reference the underlying tokens, so a token change cascades to every style. Don't compose family + size + weight by hand.
+
+**Padding rule (Y = density · X = spacing):** mirrors the web. Use `.drydockPaddingY(_:)` / `.drydockPaddingX(_:)` / `.drydockPadding(x:y:)`, never raw `.padding(_:)`, so spacing stays token-controlled and density-aware.
+
+Call `DrydockKit.registerFonts()` once at app launch — this loads the 36 bundled brand-font files and routes through the display-name→PostScript-name alias map (`DrydockFontAlias`). Brands: `combjelly, lyfeboat, swaytide, drydock, deadbyte, ddMonoSharp, roo`. Appearances: `light, dark`. Densities: `tight, normal, loose`. Iterate `theme.colors.all` for an ordered list of every color token.
 
 ### Demo, build & test
 
@@ -237,3 +242,6 @@ Current figma-export files:
 | `figma-export/` | Raw Figma exports (reference only) |
 | `generate-drydock-swift.mjs` | Generates DrydockKit Swift from `tokens/` (run with `--verify`) |
 | `DrydockKit/` | SwiftUI port of the tokens (iOS/macOS) — see DrydockKit section + `DrydockKit/README.md` |
+| `DrydockKit/Sources/DrydockKit/Generated/TextStyles.swift` | Compound text styles (`DrydockTextStyle`) — generated from `@utility` blocks in `src/drydock.css`, mirrors web 1:1 |
+| `DrydockKit/Sources/DrydockKit/Generated/Density.swift` | Density scale (tight/normal/loose) — generated from `tokens/density/` |
+| `DrydockKit/Sources/DrydockKit/Theme/FontAlias.swift` | Brand display-name → PostScript-name map for `Font.custom`. Add new brand fonts here. |

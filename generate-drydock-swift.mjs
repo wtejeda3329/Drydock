@@ -69,6 +69,13 @@ const primitiveColors = readJSON(join(TOKENS_DIR, "primitives/colors.json"));
 const brands = loadAllInDir(join(TOKENS_DIR, "brands"));
 const breakpoints = loadAllInDir(join(TOKENS_DIR, "breakpoints"));
 const themes = loadAllInDir(join(TOKENS_DIR, "themes"));
+const densities = loadAllInDir(join(TOKENS_DIR, "density"));
+
+// Composite text styles are authored (not in tokens/) as @utility blocks in
+// src/drydock.css, referencing the --dd-* token vars. We read that file as the
+// source of truth for the style→token mapping and emit Swift that references the
+// same tokens (never baked values), so a token change cascades to every style.
+const DRYDOCK_CSS_PATH = join(TOKENS_DIR, "..", "src", "drydock.css");
 
 // Canonical brand ordering + Swift enum case names.
 // Throws if the token set diverges, so the hand-written DrydockBrand enum
@@ -291,6 +298,14 @@ function emitColors() {
     }
   }
   s += "        }\n    }\n}\n";
+
+  // Comprehensive ordered list — iterate this instead of hard-coding tokens, so
+  // validation/inspection UIs always show every color (new tokens appear on regen).
+  s += "\npublic extension DrydockColors {\n";
+  s += "    /// Every color token as (cssName, color), in declaration order.\n";
+  s += "    var all: [(name: String, color: Color)] {\n        [\n";
+  s += colorVarOrder.map((vn) => `            ("${vn}", ${colorProp[vn]})`).join(",\n");
+  s += "\n        ]\n    }\n}\n";
   return s;
 }
 
@@ -399,6 +414,122 @@ function emitTypography() {
 }
 
 // ---------------------------------------------------------------------------
+// Density (global y-axis spacing scale: tight / normal / loose)
+// ---------------------------------------------------------------------------
+const DENSITY_LEVELS = ["tight", "normal", "loose"];
+function densityValue(level, key) {
+  const v = densities[level]?.[key];
+  return typeof v === "object" ? v.value : v;
+}
+function emitDensity() {
+  for (const lvl of DENSITY_LEVELS) {
+    if (!densities[lvl]) throw new Error(`Missing density file: tokens/density/${lvl}.json`);
+  }
+  // Density token keys (shared across levels); take canonical order from "normal".
+  const keys = Object.keys(densities.normal).filter((k) => k !== "name");
+
+  let s = HEADER("Density.swift") + "import CoreGraphics\n\n";
+  s += "/// Density mode — the y-axis spacing scale (mirrors `data-density` on web).\n";
+  s += "public enum DrydockDensity: String, CaseIterable, Sendable {\n";
+  for (const lvl of DENSITY_LEVELS) s += `    case ${lvl}\n`;
+  s += "\n    public static let `default`: DrydockDensity = .normal\n}\n\n";
+
+  s += "/// A density spacing token (points). Global — not brand-scoped.\n";
+  s += "public enum DrydockDensitySpace: String, CaseIterable, Sendable {\n";
+  for (const k of keys) {
+    const c = caseName(k);
+    s += c === k ? `    case ${c}\n` : `    case ${c} = "${k}"\n`;
+  }
+  s += "}\n\n";
+
+  s += "public extension DrydockDensity {\n";
+  s += "    /// Resolve a density spacing token to points for this density mode.\n";
+  s += "    func value(_ token: DrydockDensitySpace) -> CGFloat {\n        switch (self, token) {\n";
+  for (const lvl of DENSITY_LEVELS) {
+    for (const k of keys) {
+      const v = densityValue(lvl, k);
+      s += `        case (.${lvl}, .${caseName(k)}): return ${v === undefined ? 0 : v}\n`;
+    }
+  }
+  s += "        }\n    }\n}\n";
+  return s;
+}
+
+// ---------------------------------------------------------------------------
+// Composite text styles — parse the authored @utility blocks in src/drydock.css.
+// Each block references --dd-* token vars; we emit cases that reference the same
+// DrydockKit token enums (font-size / line-height / weight / family), so values
+// resolve live per brand and a token change cascades. Never bakes values.
+// ---------------------------------------------------------------------------
+function parseTextStyles() {
+  const css = readFileSync(DRYDOCK_CSS_PATH, "utf-8");
+  const styles = [];
+  const re = /@utility\s+([a-z0-9-]+)\s*\{([\s\S]*?)\}/g;
+  let m;
+  while ((m = re.exec(css))) {
+    const name = m[1];
+    const body = m[2];
+    const fam = body.match(/font-family:\s*var\(--dd-font-([a-z]+)\)/);
+    const size = body.match(/font-size:\s*var\(--dd-text-([a-z0-9-]+)\)/);
+    const lh = body.match(/line-height:\s*var\(--dd-lh-([a-z0-9-]+)\)/);
+    const wt = body.match(/font-weight:\s*var\(--dd-weight-([a-z0-9-]+)\)/);
+    // Only blocks that are full text styles (have all four type properties).
+    if (fam && size && lh && wt) {
+      styles.push({ name, role: fam[1], size: size[1], lh: lh[1], weight: wt[1] });
+    }
+  }
+  return styles;
+}
+function emitTextStyles() {
+  const styles = parseTextStyles();
+  if (!styles.length) throw new Error(`No @utility text styles found in ${DRYDOCK_CSS_PATH}`);
+
+  // Validate every referenced token exists in its enum, so styles can never
+  // silently reference a non-existent token.
+  const sizeKeys = new Set(unionKeys(fontSize));
+  const lhKeys = new Set(unionKeys(lineHeight));
+  const weightKeys = new Set(unionKeys(fontWeight));
+  const ROLES = new Set(["display", "header", "body", "accent"]);
+  const caseSeen = new Map();
+  for (const st of styles) {
+    if (!ROLES.has(st.role)) throw new Error(`text style "${st.name}": unknown family role "${st.role}"`);
+    if (!sizeKeys.has(st.size)) throw new Error(`text style "${st.name}": font-size token "${st.size}" not in DrydockFontSize`);
+    if (!lhKeys.has(st.lh)) throw new Error(`text style "${st.name}": line-height token "${st.lh}" not in DrydockLineHeight`);
+    if (!weightKeys.has(st.weight)) throw new Error(`text style "${st.name}": weight token "${st.weight}" not in DrydockFontWeight`);
+    const c = caseName(st.name);
+    if (caseSeen.has(c) && caseSeen.get(c) !== st.name)
+      throw new Error(`DrydockTextStyle case collision: "${st.name}" and "${caseSeen.get(c)}" both -> ${c}`);
+    caseSeen.set(c, st.name);
+  }
+
+  let s = HEADER("TextStyles.swift") + "import CoreGraphics\n\n";
+  s += "/// A Drydock composite text style (`{role}-{size}[-{weight}]`), mirroring the\n";
+  s += "/// @utility classes in src/drydock.css. Each case references the underlying\n";
+  s += "/// font-size / line-height / weight tokens (resolved live per brand) — values\n";
+  s += "/// are never baked, so a token change cascades to every style that uses it.\n";
+  s += "public enum DrydockTextStyle: String, CaseIterable, Sendable {\n";
+  for (const st of styles) {
+    const c = caseName(st.name);
+    s += c === st.name ? `    case ${c}\n` : `    case ${c} = "${st.name}"\n`;
+  }
+  s += "\n    public enum Family: String, Sendable { case display, header, body, accent }\n\n";
+
+  const block = (doc, type, pick) => {
+    let b = `    ${doc}\n    public var ${type.name}: ${type.swift} {\n        switch self {\n`;
+    for (const st of styles) b += `        case .${caseName(st.name)}: return .${pick(st)}\n`;
+    return b + "        }\n    }\n\n";
+  };
+  s += block("/// The font-family role this style uses.", { name: "family", swift: "Family" }, (st) => st.role);
+  s += block("/// The font-size token this style references.", { name: "size", swift: "DrydockFontSize" }, (st) => caseName(st.size));
+  s += block("/// The line-height token this style references.", { name: "lineHeightToken", swift: "DrydockLineHeight" }, (st) => caseName(st.lh));
+  s += block("/// The font-weight token this style references.", { name: "weight", swift: "DrydockFontWeight" }, (st) => caseName(st.weight));
+  // trim trailing blank line before closing brace
+  s = s.replace(/\n\n$/, "\n");
+  s += "}\n";
+  return s;
+}
+
+// ---------------------------------------------------------------------------
 // Verify parity against generated/drydock.css
 // ---------------------------------------------------------------------------
 function verify() {
@@ -460,6 +591,11 @@ function main() {
   console.log("  ✓ Corners.swift");
   writeFileSync(join(OUT_DIR, "Typography.swift"), emitTypography());
   console.log("  ✓ Typography.swift");
+  writeFileSync(join(OUT_DIR, "Density.swift"), emitDensity());
+  console.log("  ✓ Density.swift");
+  const textStyles = emitTextStyles();
+  writeFileSync(join(OUT_DIR, "TextStyles.swift"), textStyles);
+  console.log(`  ✓ TextStyles.swift (${(textStyles.match(/ = "/g) || []).length} styles)`);
 
   if (VERIFY) {
     console.log("\n  Verifying parity…");

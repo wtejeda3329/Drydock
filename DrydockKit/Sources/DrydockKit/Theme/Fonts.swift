@@ -13,13 +13,15 @@ import Foundation
 
 public enum DrydockKit {
     private static var didRegister = false
+    /// File URLs of the fonts registered by `registerFonts()` — useful for diagnostics.
+    public private(set) static var registeredURLs: [URL] = []
 
     /// Register every font bundled in Resources/Fonts. Idempotent.
     public static func registerFonts() {
         guard !didRegister else { return }
         didRegister = true
 
-        let exts = ["ttf", "otf"]
+        let exts = ["ttf", "otf", "ttc"]
         var urls: [URL] = []
         for ext in exts {
             urls += Bundle.module.urls(forResourcesWithExtension: ext, subdirectory: nil) ?? []
@@ -35,5 +37,9 @@ public enum DrydockKit {
                 #endif
             }
         }
+        registeredURLs = urls
+        #if DEBUG
+        print("DrydockKit: registered \(urls.count) font files from bundle.")
+        #endif
     }
 }
