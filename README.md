@@ -1,4 +1,22 @@
-# React + TypeScript + Vite
+# Drydock Design System
+
+A multi-brand, token-driven design system. Figma tokens are normalized into `tokens/`,
+then `build.mjs` generates the web output and `generate-drydock-swift.mjs` generates the
+native output:
+
+```
+figma-export/ → normalize.mjs → tokens/ ─┬─ build.mjs                 → generated/drydock.css + tailwind.preset.js  (web: React + Tailwind)
+                                          └─ generate-drydock-swift.mjs → DrydockKit/ (Swift)                         (native: SwiftUI)
+```
+
+- **Web:** React 19 + Tailwind v4 + Storybook. See `CLAUDE.md` for the token pipeline and component conventions.
+- **Native:** [`DrydockKit/`](DrydockKit/README.md) — SwiftUI port of the tokens with verified 2254/2254 parity to the CSS. Run `node generate-drydock-swift.mjs --verify` after token changes.
+
+Brands: CombJelly, Lyfeboat, Swaytide, Drydock, DeadByte, DD-Mono-Sharp, Roo. Themes: light, dark.
+
+---
+
+## React + TypeScript + Vite (template notes)
 
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
