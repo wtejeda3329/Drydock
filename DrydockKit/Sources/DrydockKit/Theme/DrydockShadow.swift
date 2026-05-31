@@ -46,15 +46,9 @@ public enum DrydockShadowSize: String, CaseIterable, Sendable, Identifiable {
 
 public extension View {
     /// Apply a Drydock shadow style. Shadow colors are resolved from the
-    /// active `\.drydockTheme` unless `color` is provided — pass an explicit
-    /// color when you need a semantic override (e.g. destructive surfaces
-    /// using `statusError` for the shadow regardless of brand).
-    func drydockShadow(
-        family: DrydockShadowFamily,
-        size: DrydockShadowSize,
-        color: Color? = nil
-    ) -> some View {
-        modifier(DrydockShadowModifier(family: family, size: size, colorOverride: color))
+    /// active `\.drydockTheme`.
+    func drydockShadow(family: DrydockShadowFamily, size: DrydockShadowSize) -> some View {
+        modifier(DrydockShadowModifier(family: family, size: size))
     }
 }
 
@@ -63,7 +57,6 @@ public extension View {
 private struct DrydockShadowModifier: ViewModifier {
     let family: DrydockShadowFamily
     let size: DrydockShadowSize
-    let colorOverride: Color?
     @Environment(\.drydockTheme) private var theme
 
     func body(content: Content) -> some View {
@@ -72,7 +65,7 @@ private struct DrydockShadowModifier: ViewModifier {
         return layers.reduce(AnyView(content)) { acc, layer in
             AnyView(
                 acc.shadow(
-                    color: colorOverride ?? layer.color.resolve(theme: theme),
+                    color: layer.color.resolve(theme: theme),
                     radius: layer.radius,
                     x: layer.x,
                     y: layer.y
