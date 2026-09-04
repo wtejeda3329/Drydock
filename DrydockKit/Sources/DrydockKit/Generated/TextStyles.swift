@@ -97,6 +97,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
     case accentXl = "accent-xl"
     case accent2xl = "accent-2xl"
     case accent3xl = "accent-3xl"
+    case labelLg = "label-lg"
+    case labelMd = "label-md"
+    case labelSm = "label-sm"
+    case labelXs = "label-xs"
     case body2xl = "body-2xl"
     case body2xlMedium = "body-2xl-medium"
     case body2xlSemibold = "body-2xl-semibold"
@@ -208,6 +212,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .accentXl: return .accent
         case .accent2xl: return .accent
         case .accent3xl: return .accent
+        case .labelLg: return .header
+        case .labelMd: return .header
+        case .labelSm: return .header
+        case .labelXs: return .header
         case .body2xl: return .body
         case .body2xlMedium: return .body
         case .body2xlSemibold: return .body
@@ -312,6 +320,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .accentXl: return .displaySm
         case .accent2xl: return .displayDefault
         case .accent3xl: return .displayLg
+        case .labelLg: return .header2xs
+        case .labelMd: return .header3xs
+        case .labelSm: return .header4xs
+        case .labelXs: return .header5xs
         case .body2xl: return .bodyLg
         case .body2xlMedium: return .bodyLg
         case .body2xlSemibold: return .bodyLg
@@ -416,6 +428,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .accentXl: return .density
         case .accent2xl: return .density
         case .accent3xl: return .density
+        case .labelLg: return .density
+        case .labelMd: return .density
+        case .labelSm: return .density
+        case .labelXs: return .density
         case .body2xl: return .density
         case .body2xlMedium: return .density
         case .body2xlSemibold: return .density
@@ -520,6 +536,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .accentXl: return .accent
         case .accent2xl: return .accent
         case .accent3xl: return .accent
+        case .labelLg: return .labelTextWeight
+        case .labelMd: return .labelTextWeight
+        case .labelSm: return .labelTextWeight
+        case .labelXs: return .labelTextWeight
         case .body2xl: return .bodyRegular
         case .body2xlMedium: return .bodyMedium
         case .body2xlSemibold: return .bodySemibold

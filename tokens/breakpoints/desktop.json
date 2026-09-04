@@ -220,6 +220,10 @@
       "value": 36,
       "numberRef": "4-scale.900"
     },
+    "header-5xs": {
+      "value": 12,
+      "numberRef": "4-scale.300"
+    },
     "header-4xs": {
       "value": 16,
       "numberRef": "4-scale.400"

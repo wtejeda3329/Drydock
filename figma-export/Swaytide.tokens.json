@@ -2013,6 +2013,17 @@
               "FONT_STYLE"
             ]
           }
+        },
+        "LabelTextWeight": {
+          "$type": "number",
+          "$value": 500,
+          "$extensions": {
+            "com.figma.variableId": "VariableID:4428:11895",
+            "com.figma.scopes": [
+              "TEXT_CONTENT",
+              "FONT_STYLE"
+            ]
+          }
         }
       },
       "Font Size": {
@@ -2198,6 +2209,23 @@
             "com.figma.aliasData": {
               "targetVariableId": "VariableID:4c49676a5428001ece3e8819c7043c1d909f0ce1/-1:-1",
               "targetVariableName": "Typography/Font Size/Body-5xl",
+              "targetVariableSetId": "VariableCollectionId:d5963458b530d02148039716bac9a045bce485cd/-1:-1",
+              "targetVariableSetName": "Breakpoint"
+            }
+          }
+        },
+        "Header-5xs": {
+          "$type": "number",
+          "$value": 12,
+          "$extensions": {
+            "com.figma.variableId": "VariableID:4428:12013",
+            "com.figma.scopes": [
+              "TEXT_CONTENT",
+              "FONT_SIZE"
+            ],
+            "com.figma.aliasData": {
+              "targetVariableId": "VariableID:bda19a626298d93f8cdb39a4488d3c84307a5564/-1:-1",
+              "targetVariableName": "Typography/Font Size/Header-5xs",
               "targetVariableSetId": "VariableCollectionId:d5963458b530d02148039716bac9a045bce485cd/-1:-1",
               "targetVariableSetName": "Breakpoint"
             }

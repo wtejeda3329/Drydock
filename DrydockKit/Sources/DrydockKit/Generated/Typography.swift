@@ -46,6 +46,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
     case body3xl = "body-3xl"
     case body4xl = "body-4xl"
     case body5xl = "body-5xl"
+    case header5xs = "header-5xs"
     case header4xs = "header-4xs"
     case header3xs = "header-3xs"
     case header2xs = "header-2xs"
@@ -82,6 +83,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case .body3xl: return .body
         case .body4xl: return .body
         case .body5xl: return .body
+        case .header5xs: return .header
         case .header4xs: return .header
         case .header3xs: return .header
         case .header2xs: return .header
@@ -118,6 +120,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.combjelly, .body3xl): return 28
         case (.combjelly, .body4xl): return 32
         case (.combjelly, .body5xl): return 36
+        case (.combjelly, .header5xs): return 12
         case (.combjelly, .header4xs): return 16
         case (.combjelly, .header3xs): return 20
         case (.combjelly, .header2xs): return 24
@@ -149,6 +152,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.lyfeboat, .body3xl): return 28
         case (.lyfeboat, .body4xl): return 32
         case (.lyfeboat, .body5xl): return 36
+        case (.lyfeboat, .header5xs): return 12
         case (.lyfeboat, .header4xs): return 16
         case (.lyfeboat, .header3xs): return 20
         case (.lyfeboat, .header2xs): return 24
@@ -180,6 +184,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.swaytide, .body3xl): return 28
         case (.swaytide, .body4xl): return 32
         case (.swaytide, .body5xl): return 36
+        case (.swaytide, .header5xs): return 12
         case (.swaytide, .header4xs): return 16
         case (.swaytide, .header3xs): return 20
         case (.swaytide, .header2xs): return 24
@@ -211,6 +216,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.drydock, .body3xl): return 28
         case (.drydock, .body4xl): return 32
         case (.drydock, .body5xl): return 36
+        case (.drydock, .header5xs): return 12
         case (.drydock, .header4xs): return 16
         case (.drydock, .header3xs): return 20
         case (.drydock, .header2xs): return 24
@@ -242,6 +248,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.deadbyte, .body3xl): return 28
         case (.deadbyte, .body4xl): return 32
         case (.deadbyte, .body5xl): return 36
+        case (.deadbyte, .header5xs): return 12
         case (.deadbyte, .header4xs): return 16
         case (.deadbyte, .header3xs): return 20
         case (.deadbyte, .header2xs): return 24
@@ -273,6 +280,7 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.ddMonoSharp, .body3xl): return 28
         case (.ddMonoSharp, .body4xl): return 32
         case (.ddMonoSharp, .body5xl): return 36
+        case (.ddMonoSharp, .header5xs): return 12
         case (.ddMonoSharp, .header4xs): return 16
         case (.ddMonoSharp, .header3xs): return 20
         case (.ddMonoSharp, .header2xs): return 24
@@ -318,6 +326,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
     case displayBold = "display-bold"
     case displayExtraBold = "display-extra-bold"
     case accent
+    case labelTextWeight = "label-text-weight"
 
     public func numeric(for brand: DrydockBrand) -> Int {
         switch (brand, self) {
@@ -340,6 +349,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.combjelly, .displayBold): return 400
         case (.combjelly, .displayExtraBold): return 400
         case (.combjelly, .accent): return 400
+        case (.combjelly, .labelTextWeight): return 600
         case (.lyfeboat, .bodyLight): return 300
         case (.lyfeboat, .bodyRegular): return 400
         case (.lyfeboat, .bodyMedium): return 500
@@ -359,6 +369,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.lyfeboat, .displayBold): return 700
         case (.lyfeboat, .displayExtraBold): return 800
         case (.lyfeboat, .accent): return 400
+        case (.lyfeboat, .labelTextWeight): return 600
         case (.swaytide, .bodyLight): return 300
         case (.swaytide, .bodyRegular): return 400
         case (.swaytide, .bodyMedium): return 500
@@ -378,6 +389,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.swaytide, .displayBold): return 700
         case (.swaytide, .displayExtraBold): return 800
         case (.swaytide, .accent): return 400
+        case (.swaytide, .labelTextWeight): return 500
         case (.drydock, .bodyLight): return 300
         case (.drydock, .bodyRegular): return 400
         case (.drydock, .bodyMedium): return 500
@@ -397,6 +409,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.drydock, .displayBold): return 700
         case (.drydock, .displayExtraBold): return 800
         case (.drydock, .accent): return 400
+        case (.drydock, .labelTextWeight): return 700
         case (.deadbyte, .bodyLight): return 300
         case (.deadbyte, .bodyRegular): return 400
         case (.deadbyte, .bodyMedium): return 500
@@ -416,6 +429,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.deadbyte, .displayBold): return 700
         case (.deadbyte, .displayExtraBold): return 800
         case (.deadbyte, .accent): return 400
+        case (.deadbyte, .labelTextWeight): return 500
         case (.ddMonoSharp, .bodyLight): return 300
         case (.ddMonoSharp, .bodyRegular): return 400
         case (.ddMonoSharp, .bodyMedium): return 500
@@ -435,6 +449,7 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.ddMonoSharp, .displayBold): return 700
         case (.ddMonoSharp, .displayExtraBold): return 800
         case (.ddMonoSharp, .accent): return 400
+        case (.ddMonoSharp, .labelTextWeight): return 700
         }
     }
 }

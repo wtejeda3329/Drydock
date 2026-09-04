@@ -58,14 +58,15 @@ Put `data-density` on the **same element as `data-brand` or below it** — the d
 
 ### Line height model
 
-All 98 composite text styles in `src/drydock.css` use
+All 102 composite text styles in `src/drydock.css` (display / header / body / accent, plus the four **Brand Label Text** styles `label-lg` … `label-xs` used by buttons) use
 `line-height: var(--dd-density-line-height, var(--dd-lh-normal))` — i.e. **density → brand → breakpoint**. Switching `data-density` re-flows type through the brand's own tight/normal/loose picks; with no density attribute, the brand's `normal` applies. Don't hand-pick a pixel line height in a text style; if a style must deviate, reference a `--dd-lh-*` token.
 
 ### Tailwind Mapping
 
 - **v4 (this repo):** `generated/tailwind.theme.css` is an `@theme inline` block imported by `src/drydock.css`. It disables Tailwind's default palette (`--color-*: initial`) and maps colors (`bg-surface-elevation-0`, `text-text-primary`, `border-stroke-primary`), spacing (`p-sm`, `gap-md`), density spacing (`py-density-sm`, `gap-density-md`), radii (`rounded-md`, `rounded-button-sm`), font families (`font-body`) and line heights (`leading-tight`, `leading-density`).
 - **v3 consumers:** `generated/tailwind.preset.js` exposes the same names via `theme.extend`.
-- **Text styles** are single composite classes (`header-lg-semibold`, `body-xl`, …) authored as `@utility` blocks in `src/drydock.css` — never compose family + size + weight by hand.
+- **Text styles** are single composite classes (`header-lg-semibold`, `body-xl`, `label-md`, …) authored as `@utility` blocks in `src/drydock.css` — never compose family + size + weight by hand. `label-*` = header typeface + the brand's `--dd-weight-label-text-weight` + density line height; use it for button / chip / tab labels.
+- **Hover overlays:** `overlay-<color-token>` paints a transparent token over the current background (Figma's overlay-fill pattern), e.g. `hover:overlay-surface-transparent-primary-25`.
 
 ---
 
@@ -142,7 +143,7 @@ import { twMerge } from 'tailwind-merge'
 export function cn(...inputs) { return twMerge(clsx(inputs)) }
 ```
 
-Example component pattern (see `src/Components/UI/Button/Button.tsx`):
+Example component pattern (see `src/Components/UI/Button/Button.tsx` — a 1:1 mirror of the Figma Button set: hierarchy primary/secondary/tertiary, sizes lg/md/sm/xs = Figma Large/Medium/Small/Xs, destructive, generic, pill; `IconButton` wraps it with Figma's Circle variant):
 ```tsx
 const styles = cva(["base-classes"], {
   variants: {

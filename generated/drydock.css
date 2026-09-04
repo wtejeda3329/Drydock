@@ -279,6 +279,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -320,6 +321,7 @@
   --dd-weight-display-bold: 400;
   --dd-weight-display-extra-bold: 400;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 600;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -603,6 +605,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -644,6 +647,7 @@
   --dd-weight-display-bold: 400;
   --dd-weight-display-extra-bold: 400;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 600;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -927,6 +931,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -968,6 +973,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 700;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -1251,6 +1257,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -1292,6 +1299,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 700;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -1575,6 +1583,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -1616,6 +1625,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 500;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -1899,6 +1909,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -1940,6 +1951,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 500;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -2223,6 +2235,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -2264,6 +2277,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 700;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -2547,6 +2561,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -2588,6 +2603,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 700;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -2871,6 +2887,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -2912,6 +2929,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 600;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -3195,6 +3213,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -3236,6 +3255,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 600;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -3519,6 +3539,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -3560,6 +3581,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 500;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -3843,6 +3865,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -3884,6 +3907,7 @@
   --dd-weight-display-bold: 700;
   --dd-weight-display-extra-bold: 800;
   --dd-weight-accent: 400;
+  --dd-weight-label-text-weight: 500;
   --dd-opacity-scrim-light: 0.25;
   --dd-opacity-scrim-medium: 0.45;
   --dd-opacity-scrim-heavy: 0.65;
@@ -3946,6 +3970,7 @@
   --dd-text-body-3xl: 28px;
   --dd-text-body-4xl: 32px;
   --dd-text-body-5xl: 36px;
+  --dd-text-header-5xs: 12px;
   --dd-text-header-4xs: 16px;
   --dd-text-header-3xs: 20px;
   --dd-text-header-2xs: 24px;
@@ -4029,6 +4054,7 @@
     --dd-text-body-3xl: 22px;
     --dd-text-body-4xl: 24px;
     --dd-text-body-5xl: 28px;
+    --dd-text-header-5xs: 12px;
     --dd-text-header-4xs: 12px;
     --dd-text-header-3xs: 16px;
     --dd-text-header-2xs: 18px;

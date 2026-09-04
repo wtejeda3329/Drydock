@@ -317,6 +317,7 @@ module.exports = {
         "body-3xl": "var(--dd-text-body-3xl)",
         "body-4xl": "var(--dd-text-body-4xl)",
         "body-5xl": "var(--dd-text-body-5xl)",
+        "header-5xs": "var(--dd-text-header-5xs)",
         "header-4xs": "var(--dd-text-header-4xs)",
         "header-3xs": "var(--dd-text-header-3xs)",
         "header-2xs": "var(--dd-text-header-2xs)",
@@ -357,7 +358,8 @@ module.exports = {
         "display-semibold": "var(--dd-weight-display-semibold)",
         "display-bold": "var(--dd-weight-display-bold)",
         "display-extra-bold": "var(--dd-weight-display-extra-bold)",
-        "accent": "var(--dd-weight-accent)"
+        "accent": "var(--dd-weight-accent)",
+        "label-text-weight": "var(--dd-weight-label-text-weight)"
       },
       "lineHeight": {
         "extra-tight": "var(--dd-lh-extra-tight)",

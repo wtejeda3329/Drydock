@@ -701,6 +701,19 @@
           }
         }
       },
+      "Header-5xs": {
+        "$type": "number",
+        "$value": 12,
+        "$extensions": {
+          "com.figma.variableId": "VariableID:4428:12014",
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:44f592daa30498f3a77807f3dfdf24c5abbbf42c/-1:-1",
+            "targetVariableName": "4-Scale/300",
+            "targetVariableSetId": "VariableCollectionId:b0aff35e0cd17729ea4530b20415b45eece3f703/-1:-1",
+            "targetVariableSetName": "NautyPrimNumbers"
+          }
+        }
+      },
       "Header-4xs": {
         "$type": "number",
         "$value": 16,

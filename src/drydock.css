@@ -2,6 +2,19 @@
 @import "../generated/drydock.css";
 @import "../generated/tailwind.theme.css";
 
+/* `hover:` utilities also apply when an element carries `data-hover` — lets
+   Storybook / docs render hover states statically without touching components. */
+@custom-variant hover {
+    @media (hover: hover) {
+        &:hover {
+            @slot;
+        }
+    }
+    &[data-hover] {
+        @slot;
+    }
+}
+
 html, body {
     background-color: var(--dd-surface-primary-elevation-1);
 }
@@ -814,6 +827,40 @@ html, body {
     font-size: var(--dd-text-display-lg);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
+}
+
+/* Brand Label Text — button / chip / tab labels. Header typeface, brand-tokenized
+   weight (--dd-weight-label-text-weight), same density line height as everything else.
+   Mirrors the Figma "Brand Label Text" styles: Large 24 · Medium 20 · Small 16 · Xs 12. */
+@utility label-lg {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-2xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-label-text-weight);
+}
+@utility label-md {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-3xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-label-text-weight);
+}
+@utility label-sm {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-4xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-label-text-weight);
+}
+@utility label-xs {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-5xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-label-text-weight);
+}
+
+/* Hover overlays — paint a transparent token over an existing background
+   (Figma "overlay fill" pattern), e.g. `hover:overlay-surface-transparent-primary-25`. */
+@utility overlay-* {
+    background-image: linear-gradient(--value(--color-*), --value(--color-*));
 }
 
 /* ========== EXTENDED BODY TEXT STYLES ========== */

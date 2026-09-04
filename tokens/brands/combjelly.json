@@ -403,6 +403,9 @@
     },
     "accent": {
       "value": 400
+    },
+    "label-text-weight": {
+      "value": 600
     }
   },
   "font-size": {
@@ -449,6 +452,10 @@
     "body-5xl": {
       "value": 36,
       "breakpointRef": "body-5xl"
+    },
+    "header-5xs": {
+      "value": 12,
+      "breakpointRef": "header-5xs"
     },
     "header-4xs": {
       "value": 16,
