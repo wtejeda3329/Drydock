@@ -30,3 +30,7 @@ storybook-static
 .build/
 .swiftpm/
 *.xcuserstate
+
+# Secrets / local env
+.env
+.env.*

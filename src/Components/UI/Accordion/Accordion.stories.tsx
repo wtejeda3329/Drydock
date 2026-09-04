@@ -1,0 +1,145 @@
+import {useState} from 'react'
+import type {Meta, StoryObj} from '@storybook/react-vite'
+import {Accordion} from './Accordion'
+import {WavesIcon, SparkleIcon, SlidersHorizontalIcon, BrowserIcon} from '@phosphor-icons/react'
+
+const meta: Meta<typeof Accordion> = {
+    title: 'Components/UI/Accordion',
+    component: Accordion,
+    tags: ['autodocs'],
+    parameters: {
+        docs: {
+            description: {
+                component: `
+The Accordion component features a unique "connect" interaction on hover.
+
+## States
+- **Default**: A pill-shaped label with icon sits alongside a circular + button, separated by a gap.
+- **Hover**: An organic connector SVG scales in from center between the pill and circle, visually bridging them. A 10% primary action color overlays all three elements.
+- **Expanded**: The pill morphs into a rounded card with body content. The + rotates 45° to become ×. Clicking again collapses it.
+
+## Props
+- \`icon\` — Phosphor icon component displayed in the pill
+- \`title\` — Text label in the pill (truncated with ellipsis when closed, wraps when open)
+- \`children\` — Expandable body content
+- \`isOpen\` / \`onToggle\` — Controlled open state
+- \`elevation\` — Base surface elevation (2–5), controls the background shade. Each accordion in a group can use a different elevation for visual depth.
+
+## Tokens used
+- \`surface-primary-elevation-{n}\` — base background per elevation
+- \`surface-transparent-primary-action-10\` — hover overlay
+- \`corner-xl\` / \`corner-lg\` — expanded card and button corners
+- \`space-md\` — expanded content margin
+- All sizes use \`clamp()\` for responsive scaling
+
+## Animation
+All transitions are 500ms ease-in-out. The connector uses a center-outward scale. The + icon rotates to × on open. Border radii, padding, and content height all animate simultaneously.
+                `,
+            },
+        },
+    },
+    argTypes: {
+        icon: {table: {disable: true}},
+        children: {table: {disable: true}},
+        isOpen: {control: 'boolean'},
+        elevation: {control: {type: 'range', min: 1, max: 5, step: 1}},
+        size: {control: 'select', options: ['sm', 'md', 'lg']},
+    },
+}
+
+export default meta
+type Story = StoryObj<typeof Accordion>
+
+// Interactive wrapper to handle state
+function AccordionDemo({elevation, size}: {elevation?: number, size?: 'sm' | 'md' | 'lg'}) {
+    const [open, setOpen] = useState<number | null>(null)
+    return (
+        <div className="flex flex-col gap-density-xl" style={{maxWidth: 900}}>
+            <Accordion
+                icon={WavesIcon}
+                title="Depth & Character"
+                isOpen={open === 0}
+                onToggle={() => setOpen(open === 0 ? null : 0)}
+                elevation={elevation ?? 2}
+                size={size ?? 'lg'}
+            >
+                <p className="mb-density-md">Like all things cosmetic, the trends seen in digital interfaces have experienced constant change over the years. These trends are often shaped by technology. As user experience matured and interfaces became simpler and more intuitive as flat design took over, something was lost along the way; <strong>character.</strong></p>
+                <p>Now, in the age of AI, it's easier than ever to design a user interface, though many end up looking more or less the same. Drydock aims to break the mold and encourages expression and playfulness within the UI.</p>
+            </Accordion>
+        </div>
+    )
+}
+
+export const Default: Story = {
+    render: () => <AccordionDemo />,
+}
+
+// Group with staggered elevations
+function AccordionGroupDemo() {
+    const [open, setOpen] = useState<number | null>(null)
+    return (
+        <div className="flex flex-col gap-density-xl" style={{maxWidth: 900}}>
+            <Accordion icon={WavesIcon} title="Depth & Character" isOpen={open === 0} onToggle={() => setOpen(open === 0 ? null : 0)} elevation={2}>
+                <p className="mb-density-md">Like all things cosmetic, the trends seen in digital interfaces have experienced constant change over the years. These trends are often shaped by technology.</p>
+                <p>Drydock aims to break the mold and encourages expression and playfulness within the UI.</p>
+            </Accordion>
+            <Accordion icon={SparkleIcon} title="Heightened Interactivity & Motion" isOpen={open === 1} onToggle={() => setOpen(open === 1 ? null : 1)} elevation={3}>
+                <p>Interactions should feel alive. From micro-animations to transitions between states, motion is a first-class design consideration that reinforces brand personality and guides the user.</p>
+            </Accordion>
+            <Accordion icon={SlidersHorizontalIcon} title="Brand Flexibility & Customization" isOpen={open === 2} onToggle={() => setOpen(open === 2 ? null : 2)} elevation={4}>
+                <p>The token architecture is built so that any brand can diverge meaningfully while sharing the same underlying component system. Fonts, colors, corners, spacing, and density are all brand-configurable.</p>
+            </Accordion>
+            <Accordion icon={BrowserIcon} title="Novelty without Compromising Established Mental Models" isOpen={open === 3} onToggle={() => setOpen(open === 3 ? null : 3)} elevation={5}>
+                <p>Drydock brands push visual boundaries while respecting the interaction patterns users already know. Innovation lives in the aesthetic layer, not at the expense of usability.</p>
+            </Accordion>
+        </div>
+    )
+}
+
+export const Group: Story = {
+    render: () => <AccordionGroupDemo />,
+    parameters: {
+        docs: {
+            description: {
+                story: 'Four accordions with staggered elevations (2–5). Only one can be open at a time.',
+            },
+        },
+    },
+}
+
+// Elevation variants
+export const Elevation2: Story = {
+    render: () => <AccordionDemo elevation={2} />,
+    parameters: {docs: {description: {story: 'Surface primary elevation 2 — lightest.'}}},
+}
+
+export const Elevation3: Story = {
+    render: () => <AccordionDemo elevation={3} />,
+    parameters: {docs: {description: {story: 'Surface primary elevation 3.'}}},
+}
+
+export const Elevation4: Story = {
+    render: () => <AccordionDemo elevation={4} />,
+    parameters: {docs: {description: {story: 'Surface primary elevation 4.'}}},
+}
+
+export const Elevation5: Story = {
+    render: () => <AccordionDemo elevation={5} />,
+    parameters: {docs: {description: {story: 'Surface primary elevation 5 — darkest.'}}},
+}
+
+// Size variants
+export const Small: Story = {
+    render: () => <AccordionDemo size="sm" />,
+    parameters: {docs: {description: {story: 'Small — compact, 40px height, 20px icon. Good for dense UIs and sidebars.'}}},
+}
+
+export const Medium: Story = {
+    render: () => <AccordionDemo size="md" />,
+    parameters: {docs: {description: {story: 'Medium — 64px height, 28px icon. Standard size for most use cases.'}}},
+}
+
+export const Large: Story = {
+    render: () => <AccordionDemo size="lg" />,
+    parameters: {docs: {description: {story: 'Large — 124px height, 48px icon. Hero/feature sections. Responsive via clamp().'}}},
+}

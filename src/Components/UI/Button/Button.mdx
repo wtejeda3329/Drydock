@@ -1,0 +1,184 @@
+import {Meta, Story, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ButtonStories from './Button.stories';
+
+<Meta of={ButtonStories} />
+
+# Button
+
+A flexible, theme-aware button built with `cva` and `cn`. Supports multiple hierarchies, sizes, icons, and states — all driven by design tokens.
+
+```tsx
+import {Button} from '@drydock/components/UI/Button'
+```
+
+## Playground
+
+<Canvas of={ButtonStories.Playground} />
+<Controls of={ButtonStories.Playground} />
+
+---
+
+## Hierarchy
+
+Controls the visual weight of the button. Choose based on the action's importance in the UI.
+
+| Variant | Use case |
+|---|---|
+| `primary` | Main call-to-action. Solid background. |
+| `secondary` | Supporting action. Outlined. |
+| `tertiary` | Low-emphasis action. No border, subtle background on hover. |
+| `textOnly` | Inline or minimal action. No padding, no background — just text color. |
+
+<Canvas of={ButtonStories.Primary} />
+<Canvas of={ButtonStories.Secondary} />
+<Canvas of={ButtonStories.Tertiary} />
+<Canvas of={ButtonStories.TextOnly} />
+
+```tsx
+<Button hierarchy="primary">Save</Button>
+<Button hierarchy="secondary">Cancel</Button>
+<Button hierarchy="tertiary">Learn more</Button>
+<Button hierarchy="textOnly">Skip</Button>
+```
+
+---
+
+## Sizes
+
+Four sizes that control padding, font size, border radius, and icon dimensions.
+
+| Size | Icon size | Typical use |
+|---|---|---|
+| `xl` | 24px | Hero sections, landing pages |
+| `lg` | 20px | Page-level actions |
+| `md` | 16px | Default. Forms, cards, dialogs |
+| `sm` | 14px | Compact UI, tables, inline actions |
+
+<Canvas of={ButtonStories.Sizes} />
+
+```tsx
+<Button size="xl">Extra Large</Button>
+<Button size="lg">Large</Button>
+<Button size="md">Medium</Button>
+<Button size="sm">Small</Button>
+```
+
+---
+
+## Destructive
+
+Combines with any hierarchy to signal a dangerous or irreversible action. Overrides colors to use `status-error` tokens.
+
+<Canvas of={ButtonStories.Destructive} />
+
+```tsx
+<Button destructive>Delete</Button>
+<Button destructive hierarchy="secondary">Remove</Button>
+<Button destructive hierarchy="tertiary">Clear all</Button>
+<Button destructive hierarchy="textOnly">Revoke</Button>
+```
+
+---
+
+## Icons
+
+Accepts any [Phosphor Icon](https://phosphoricons.com) component via `leadingIcon` and `trailingIcon`. Icon sizes scale automatically with the button size. Weight defaults to `"regular"` but can be overridden with `iconWeight`.
+
+<Canvas of={ButtonStories.LeadingIcon} />
+<Canvas of={ButtonStories.TrailingIcon} />
+<Canvas of={ButtonStories.BothIcons} />
+
+```tsx
+import {PlusIcon, ArrowRightIcon, TrashIcon} from '@phosphor-icons/react'
+
+<Button leadingIcon={PlusIcon}>Create</Button>
+<Button trailingIcon={ArrowRightIcon}>Continue</Button>
+<Button leadingIcon={TrashIcon} trailingIcon={ArrowRightIcon} destructive>Delete</Button>
+<Button leadingIcon={PlusIcon} iconWeight="bold">Bold icon</Button>
+```
+
+---
+
+## Icon Only
+
+Renders a square button with just an icon — no text. Requires `aria-label` for accessibility (enforced by TypeScript).
+
+<Canvas of={ButtonStories.IconOnly} />
+
+```tsx
+<Button leadingIcon={PlusIcon} iconOnly aria-label="Add item" />
+<Button leadingIcon={TrashIcon} iconOnly aria-label="Delete" destructive size="sm" />
+```
+
+---
+
+## Pill
+
+Forces fully-rounded corners regardless of size.
+
+<Canvas of={ButtonStories.Pill} />
+
+```tsx
+<Button pill>Rounded</Button>
+<Button pill hierarchy="secondary" size="sm">Tag</Button>
+```
+
+---
+
+## Full Width
+
+Stretches the button to fill its container.
+
+<Canvas of={ButtonStories.FullWidth} />
+
+```tsx
+<Button fullWidth>Submit</Button>
+```
+
+---
+
+## Loading
+
+Replaces content with an animated spinner and disables interaction. The spinner inherits the current icon size.
+
+<Canvas of={ButtonStories.Loading} />
+
+```tsx
+<Button loading>Saving</Button>
+```
+
+---
+
+## Disabled
+
+Reduces opacity to 50% and removes pointer events. Also automatically applied when `loading` is true.
+
+<Canvas of={ButtonStories.Disabled} />
+
+```tsx
+<Button disabled>Unavailable</Button>
+```
+
+---
+
+## Focus
+
+All buttons show a `primary-action` colored focus ring on keyboard navigation via `focus-visible`.
+
+<Canvas of={ButtonStories.Focused} />
+
+---
+
+## Extending with `className`
+
+The button accepts a `className` prop that gets merged via `cn()` (clsx + tailwind-merge), so you can safely add or override Tailwind classes without conflicts.
+
+```tsx
+<Button className="mt-lg shadow-lg">Custom</Button>
+```
+
+---
+
+## API Reference
+
+<ArgTypes of={ButtonStories} />

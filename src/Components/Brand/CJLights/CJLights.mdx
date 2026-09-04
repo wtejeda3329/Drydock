@@ -1,0 +1,93 @@
+import {Meta, Canvas} from '@storybook/addon-docs/blocks';
+import * as CascadeStories from './CJLights.stories';
+import * as WaveStories from './CJLightsWave.stories';
+import * as StaticStories from './CJLightsStatic.stories';
+import * as InteractiveStories from './CJLightsInteractive.stories';
+
+<Meta title="Components/Brand/CJ Lights/Overview" />
+
+# CJ Lights
+
+A CombJelly brand asset — 18 colored pills representing the brand's color spectrum. The design is directly derived from the bioluminescent light rows on a real comb jelly (ctenophore). The cascade animation in particular replicates how their cilia scatter light in shimmering, sequential waves along their bodies. Available in three variants for different contexts.
+
+```tsx
+import {CJLights} from '@drydock/Components/Brand/CJLights/CJLights'
+import {CJLightsWave} from '@drydock/Components/Brand/CJLights/CJLightsWave'
+import {CJLightsStatic} from '@drydock/Components/Brand/CJLights/CJLightsStatic'
+import {CJLightsInteractive} from '@drydock/Components/Brand/CJLights/CJLightsInteractive'
+```
+
+---
+
+## Cascade
+
+Pills sweep in from the right and exit to the left in a staggered cascade. Bold and dynamic — use for **page loaders, splash screens, and transitions**.
+
+<Canvas of={CascadeStories.Default} />
+
+```tsx
+<CJLights />
+<CJLights className="w-[200px]" /> {/* constrained width */}
+```
+
+---
+
+## Wave
+
+A subtle stadium-wave ripple across the pills. Each pill gently rises and brightens, then settles back. Use as an **ambient divider or decorative separator** between content sections.
+
+<Canvas of={WaveStories.Default} />
+<Canvas of={WaveStories.AsDivider} />
+
+```tsx
+<CJLightsWave />
+```
+
+---
+
+## Interactive
+
+Hover-driven — mousing over a pill lifts it and its neighbors like pulling up a string. The hovered pill rises 75%, immediate neighbors 50%, and the next pair 25%. Use for **navigation elements, interactive dividers, or playful brand moments**.
+
+<Canvas of={InteractiveStories.Default} />
+<Canvas of={InteractiveStories.AsDivider} />
+
+```tsx
+<CJLightsInteractive />
+```
+
+---
+
+## Static
+
+No animation. The raw SVG rendered at full width. Use for **print, static layouts, or contexts where motion is unwanted** (e.g. `prefers-reduced-motion`).
+
+<Canvas of={StaticStories.Default} />
+
+```tsx
+<CJLightsStatic />
+```
+
+---
+
+## Inline Loader
+
+A compact, single-color variant with 6 pills used inside CombJelly buttons during loading states. Uses `currentColor` to inherit the button's text color. This is applied automatically — you don't need to use it directly.
+
+---
+
+## Variant Comparison
+
+| Variant | Animation | Use case |
+|---|---|---|
+| `CJLights` | Cascade (slide in/out) | Page loaders, splash screens |
+| `CJLightsWave` | Stadium wave | Dividers, ambient decoration |
+| `CJLightsInteractive` | Hover lift | Nav elements, interactive dividers |
+| `CJLightsStatic` | None | Print, reduced motion, static layouts |
+| `CJLightsInline` | Cascade (compact) | Button loading state (auto-applied for CombJelly) |
+
+---
+
+## Props
+
+All variants accept `className` and `style` for sizing and layout control. The SVG scales responsively to fill its container width.

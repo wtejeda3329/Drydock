@@ -1,0 +1,76 @@
+import { Meta } from '@storybook/addon-docs/blocks'
+
+<Meta title="Introduction" />
+
+# Drydock Design System
+
+A multi-brand, token-driven design system optimized to manage completely different brands from one set of design tokens.
+
+Drydock provides a shared foundation of components, tokens, and principles that allow each brand to diverge meaningfully in visual identity while maintaining a common architectural core. Fonts, colors, corners, spacing, density, shadows, and typography are all brand-configurable through a layered token pipeline.
+
+---
+
+## Design Principles
+
+Drydock brands are guided by four core design principles:
+
+### 1. Depth & Character
+
+Like all things cosmetic, the trends seen in digital interfaces have experienced constant change over the years. These trends are often shaped by technology. As user experience matured and interfaces became simpler and more intuitive as flat design took over, something was lost along the way; **character.**
+
+Now, in the age of AI, it's easier than ever to design a user interface, though many end up looking more or less the same. Drydock aims to break the mold and encourages expression and playfulness within the UI.
+
+### 2. Heightened Interactivity & Motion
+
+Interactions should feel alive. From micro-animations to transitions between states, motion is a first-class design consideration that reinforces brand personality and guides the user.
+
+### 3. Brand Flexibility & Customization
+
+Drydock was originally built with the purpose of being able to quickly spin-up a new brand or product, but as the brands using Drydock grew, Drydock needed to evolve to be able to handle each brand's unique voice without making them share any elements that would be off-brand.
+
+Drydock is now a very robust and expansive token system, allowing brands to customize nearly anything they need to just by adding a new brand to the existing token structure and selecting the desired tokens to create the desired look and feel. Of course, each brand will need its own unique components and elements, though Drydock provides a base set of universal components a brand can start with. Even still, the one thing that ties all Drydock brands together, is the token system.
+
+### 4. Novelty without Compromising Established Mental Models
+
+Let's keep things interesting. There is so much you can do with a UI component — really — there are endless possibilities. So why do most components behave pretty much the same? The answer is because people tend to think "if it ain't broke, don't fix it." But if that's the case, where does innovation come in? How is your UI supposed to stand out and be **memorable** for a user?
+
+Drydock tackles this by exploring new patterns in areas that won't negatively affect the user. Think corner radius transitions, 3D UI elements, novel loading animations, things that might pleasantly surprise the user, but not force them to learn something new.
+
+---
+
+## Token Architecture
+
+Drydock's token pipeline flows through multiple layers:
+
+| Layer | Purpose | Scoped by |
+|-------|---------|-----------|
+| **Primitives** | Raw color palette, numbers | Global |
+| **Brands** | Semantic colors, fonts, spacing, corners, font-sizes, font-weights | `[data-brand]` |
+| **Themes** | Light/dark color mapping | `[data-theme]` |
+| **Breakpoints** | Desktop/mobile sizing | `@media` |
+| **Density** | Tight/normal/loose vertical spacing | `[data-density]` |
+
+Each layer can override the one below it. Brand tokens override breakpoint defaults. Mobile breakpoints override brand tokens on small screens.
+
+---
+
+## Brands
+
+| Brand | Display Font | Header Font | Body Font | Character |
+|-------|-------------|-------------|-----------|-----------|
+| **CombJelly** | Alice | Space Grotesk | IBM Plex Sans | Organic, warm |
+| **Lyfeboat** | Raleway | Raleway | Open Sans | Clean, modern |
+| **Swaytide** | Futura | Space Grotesk | Open Sans | Bold, geometric |
+| **Drydock** | Refrigerator Deluxe | Helvetica | IBM Plex Sans | Industrial, sharp |
+| **DeadByte** | Snowbell | IBM 3270 | Oxanium | Retro, digital |
+| **DD-Mono-Sharp** | Refrigerator Deluxe | Helvetica | IBM Plex Sans | Minimal, sharp corners |
+
+---
+
+## Using This Storybook
+
+- **Switch brands** using the Brand toolbar at the top to see how components adapt
+- **Switch themes** between Light and Dark
+- **Switch density** between Tight, Normal, and Loose to see vertical spacing change
+- Browse **Foundations** for color, typography, and shadow documentation
+- Browse **Components** for interactive component demos with controls
