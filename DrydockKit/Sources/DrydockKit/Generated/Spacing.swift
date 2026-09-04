@@ -6,7 +6,7 @@
 
 import CoreGraphics
 
-/// A spacing-scale token (points).
+/// A spacing token (points). Brand-scoped.
 public enum DrydockSpace: String, CaseIterable, Sendable {
     case none
     case xs4 = "4xs"
@@ -247,40 +247,6 @@ public extension DrydockBrand {
             case .xl21: return 76
             case .xl22: return 80
             case .xl23: return 84
-            }
-        case .roo:
-            switch token {
-            case .none: return 0
-            case .xs4: return 1
-            case .xs3: return 2
-            case .xs2: return 4
-            case .xs: return 8
-            case .sm: return 12
-            case .md: return 16
-            case .lg: return 20
-            case .xl: return 24
-            case .xl2: return 28
-            case .xl3: return 32
-            case .xl4: return 36
-            case .xl5: return 40
-            case .xl6: return 44
-            case .xl7: return 48
-            case .xl8: return 52
-            case .xl9: return 56
-            case .xl10: return 60
-            case .xl11: return 64
-            case .xl12: return 68
-            case .xl13: return 72
-            case .xl14: return 76
-            case .xl15: return 80
-            case .xl16: return 84
-            case .xl17: return 88
-            case .xl18: return 92
-            case .xl19: return 96
-            case .xl20: return 100
-            case .xl21: return 120
-            case .xl22: return 144
-            case .xl23: return 200
             }
         }
     }

@@ -48,13 +48,13 @@ struct ContentView: View {
 }
 ```
 
-- **Colors** — `theme.colors.<token>` (161 tokens). Iterate `theme.colors.all` for the full ordered list.
-- **Compound text styles** — `.drydockText(_:)` with one of 98 `DrydockTextStyle` cases (`displayLg`, `headerMd`, `bodyMdSemibold`, `accentLg`, …). Mirrors `@utility` classes in `src/drydock.css` 1:1 and references the underlying tokens, so a token change cascades. **Always prefer this over composing family + size + weight by hand.**
+- **Colors** — `theme.colors.<token>` (205 tokens, including Figma composed colors resolved per brand). Iterate `theme.colors.all` for the full ordered list.
+- **Compound text styles** — `.drydockText(_:)` with one of 98 `DrydockTextStyle` cases (`displayLg`, `headerMd`, `bodyMdSemibold`, `accentLg`, …). Mirrors `@utility` classes in `src/drydock.css` 1:1 and references the underlying tokens, so a token change cascades. Line height is `.density` by default: the environment's `DrydockDensity` selects the brand's `tight` / `normal` / `loose` multiplier (`DrydockLineHeight.multiplier(for:)`) × font size. **Always prefer this over composing family + size + weight by hand.**
 - **Padding rule (Y = density · X = spacing)** — use `.drydockPaddingY(_:)` (density token) and `.drydockPaddingX(_:)` (spacing token), never raw `.padding(_:)`. `.drydockPadding(x:y:)` is a convenience.
 - **Spacing / corners** — `theme.space(.md)`, `theme.corner(.lg)` (brand-scoped `CGFloat`) when you need the raw value.
-- **Density** — `theme.colors` is brand+appearance-scoped; `.drydockPaddingY` reads density from the environment.
+- **Density** — every density token is a reference into the brand's own spacing / line-height tokens (`DrydockDensity.spaceToken(_:)`, `.value(_:brand:)`, `.lineHeight(brand:)`), mirroring `--dd-density-sm: var(--dd-space-xs)` on web. `.drydockPaddingY` and `.drydockText` read both `\.drydockDensity` and `\.drydockTheme`.
 
-Brands: `combjelly`, `lyfeboat`, `swaytide`, `drydock`, `deadbyte`, `ddMonoSharp`, `roo`. Appearances: `light`, `dark`. Densities: `tight`, `normal`, `loose`.
+Brands: `combjelly`, `lyfeboat`, `swaytide`, `drydock`, `deadbyte`, `ddMonoSharp`. Appearances: `light`, `dark`. Densities: `tight`, `normal`, `loose`.
 
 ### Brand fonts
 
@@ -71,9 +71,9 @@ token change:
 node generate-drydock-swift.mjs --verify
 ```
 
-`--verify` resolves every color the same way `build.mjs` does and diffs it against
-`generated/drydock.css` — currently **2254/2254 values match** (7 brands × 2 themes
-× 161 tokens). Never edit `Generated/*.swift` by hand. The generator hard-fails if
+`--verify` resolves every color through the same `drydock-tokens.mjs` module `build.mjs`
+uses and diffs it against `generated/drydock.css` — currently **2460/2460 values match**
+(6 brands × 2 themes × 205 tokens). Never edit `Generated/*.swift` by hand. The generator hard-fails if
 `tokens/brands/` diverges from the `DrydockBrand` enum, keeping the two in lockstep.
 
 ## Demo
@@ -91,9 +91,12 @@ SwiftUI `#Preview` in `GalleryView.swift` also renders in the canvas.
 ## Building & testing
 
 ```bash
-swift build
+# Preferred — Xcode's build system handles PhosphorSwift's asset catalog:
+xcodebuild test -scheme DrydockKit -destination 'platform=macOS'
 
-# Tests need XCTest, which ships with Xcode (not the Command Line Tools).
-# If `swift test` reports "no such module 'XCTest'", point at the Xcode toolchain:
+# Command-line SwiftPM also works for the package itself, but the PhosphorSwift
+# dependency ships an asset catalog without declaring it as a resource, so on
+# Swift 6.2+ `swift build` fails inside .build/checkouts/swift with
+# "type 'Bundle?' has no member 'module'". Tests need XCTest (Xcode, not CLT):
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test
 ```

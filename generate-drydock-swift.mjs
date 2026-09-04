@@ -3,27 +3,22 @@
 /**
  * generate-drydock-swift.mjs
  *
- * One-off generator that reads the Drydock Design System `tokens/` directory and
- * emits Swift source for DrydockKit. It mirrors Drydock's own `build.mjs`
- * resolution logic (primitiveRef / brandRef / themeRef + the "themed" brand
- * override) so the Swift output has guaranteed parity with `generated/drydock.css`.
- *
- * It does NOT modify Drydock. It only reads `tokens/` by path.
+ * Reads the Drydock `tokens/` directory and emits Swift source for DrydockKit.
+ * Resolution goes through drydock-tokens.mjs — the SAME module build.mjs uses —
+ * so the Swift output has guaranteed parity with `generated/drydock.css`.
  *
  * Usage:
  *   node generate-drydock-swift.mjs [--tokens <dir>] [--out <dir>] [--verify]
  *
- *   --tokens <dir>   Path to Drydock's tokens/ directory.
- *                    Default: env DRYDOCK_TOKENS, else the known local path.
- *   --out <dir>      Output dir for Generated/*.swift.
- *                    Default: ./DrydockKit/Sources/DrydockKit/Generated
- *   --verify         After generating, diff resolved colors against the
- *                    sibling generated/drydock.css and report any mismatch.
+ *   --tokens <dir>   Path to Drydock's tokens/ directory (default: ./tokens).
+ *   --out <dir>      Output dir (default: ./DrydockKit/Sources/DrydockKit/Generated).
+ *   --verify         Diff every resolved color against generated/drydock.css.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "fs";
-import { join, basename, dirname, resolve } from "path";
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
+import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
+import { loadTokens, createResolver, parseColor } from "./drydock-tokens.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -35,14 +30,8 @@ function getArg(flag) {
   return i !== -1 && process.argv[i + 1] ? process.argv[i + 1] : null;
 }
 const VERIFY = process.argv.includes("--verify");
-
-// This generator lives at the Drydock repo root (sibling of build.mjs), so
-// tokens/ and DrydockKit/ are resolved relative to __dirname — no absolute paths.
-const DEFAULT_TOKENS = join(__dirname, "tokens");
-const TOKENS_DIR = resolve(getArg("--tokens") || process.env.DRYDOCK_TOKENS || DEFAULT_TOKENS);
-const OUT_DIR = resolve(
-  getArg("--out") || join(__dirname, "DrydockKit", "Sources", "DrydockKit", "Generated")
-);
+const TOKENS_DIR = resolve(getArg("--tokens") || process.env.DRYDOCK_TOKENS || join(__dirname, "tokens"));
+const OUT_DIR = resolve(getArg("--out") || join(__dirname, "DrydockKit", "Sources", "DrydockKit", "Generated"));
 
 if (!existsSync(TOKENS_DIR)) {
   console.error(`\n✗ Tokens dir not found: ${TOKENS_DIR}\n  Pass --tokens <dir> or set DRYDOCK_TOKENS.\n`);
@@ -50,36 +39,20 @@ if (!existsSync(TOKENS_DIR)) {
 }
 
 // ---------------------------------------------------------------------------
-// Load token layers (same shape as build.mjs)
+// Load + resolve (shared with build.mjs)
 // ---------------------------------------------------------------------------
-const readJSON = (p) => JSON.parse(readFileSync(p, "utf-8"));
-function loadAllInDir(dir) {
-  const out = {};
-  let files;
-  try {
-    files = readdirSync(dir).filter((f) => f.endsWith(".json"));
-  } catch {
-    return out;
-  }
-  for (const f of files) out[basename(f, ".json")] = readJSON(join(dir, f));
-  return out;
-}
-
-const primitiveColors = readJSON(join(TOKENS_DIR, "primitives/colors.json"));
-const brands = loadAllInDir(join(TOKENS_DIR, "brands"));
-const breakpoints = loadAllInDir(join(TOKENS_DIR, "breakpoints"));
-const themes = loadAllInDir(join(TOKENS_DIR, "themes"));
-const densities = loadAllInDir(join(TOKENS_DIR, "density"));
+const tokens = loadTokens(TOKENS_DIR);
+const R = createResolver(tokens);
+const { brands, breakpoints, densities, themes } = tokens;
 
 // Composite text styles are authored (not in tokens/) as @utility blocks in
-// src/drydock.css, referencing the --dd-* token vars. We read that file as the
-// source of truth for the style→token mapping and emit Swift that references the
-// same tokens (never baked values), so a token change cascades to every style.
+// src/drydock.css, referencing --dd-* vars. We read that file as the source of
+// truth for the style→token mapping and emit Swift that references the same
+// tokens (never baked values), so a token change cascades to every style.
 const DRYDOCK_CSS_PATH = join(TOKENS_DIR, "..", "src", "drydock.css");
 
-// Canonical brand ordering + Swift enum case names.
-// Throws if the token set diverges, so the hand-written DrydockBrand enum
-// can never silently drift from the data.
+// Canonical brand ordering + Swift enum case names. Throws if the token set
+// diverges, so the hand-written DrydockBrand enum can never silently drift.
 const BRAND_CASES = {
   combjelly: "combjelly",
   lyfeboat: "lyfeboat",
@@ -87,10 +60,10 @@ const BRAND_CASES = {
   drydock: "drydock",
   deadbyte: "deadbyte",
   "dd-mono-sharp": "ddMonoSharp",
-  roo: "roo",
 };
 const BRAND_KEYS = Object.keys(BRAND_CASES);
-const THEME_KEYS = Object.keys(themes); // ["dark","light"] or ["light","dark"]
+const THEME_KEYS = Object.keys(themes);
+const DENSITY_LEVELS = ["tight", "normal", "loose"];
 
 {
   const found = Object.keys(brands).sort().join(",");
@@ -98,94 +71,27 @@ const THEME_KEYS = Object.keys(themes); // ["dark","light"] or ["light","dark"]
   if (found !== expected) {
     console.error(
       `\n✗ Brand set mismatch.\n  tokens/brands: ${found}\n  generator expects: ${expected}\n` +
-        `  Update BRAND_CASES (and DrydockBrand.swift) to match.\n`
+        `  Update BRAND_CASES here AND DrydockBrand.swift to match.\n`
     );
     process.exit(1);
   }
-}
-
-// ---------------------------------------------------------------------------
-// Resolution — faithful port of build.mjs
-// ---------------------------------------------------------------------------
-function resolvePrimitiveColor(ref) {
-  let cur = primitiveColors;
-  for (const p of ref.split(".")) cur = cur?.[p];
-  return cur || null;
-}
-function resolveBrandColor(brandData, colorKey) {
-  return brandData.colors[colorKey]?.value ?? null;
-}
-function resolveSemanticToken(token, section, brandData, themeData) {
-  if (!token || typeof token !== "object") return null;
-  if (token.brandRef) return resolveBrandColor(brandData, token.brandRef);
-  if (token.primitiveRef) return resolvePrimitiveColor(token.primitiveRef);
-  if (token.themeRef) {
-    const parts = token.themeRef.split(".");
-    const target = themeData[parts[0]]?.[parts.slice(1).join(".")];
-    return target ? resolveSemanticToken(target, parts[0], brandData, themeData) : null;
+  for (const lvl of DENSITY_LEVELS) {
+    if (!densities[lvl]) throw new Error(`Missing density file: tokens/density/${lvl}.json`);
   }
-  if (token.value !== undefined) return token.value;
-  return null;
-}
-
-// Variable-name logic identical to build.mjs (so names line up with --dd-* vars).
-function varNameFor(section, tokenKey) {
-  if (section === "themed") return tokenKey;
-  if (tokenKey.startsWith(section)) return tokenKey;
-  return `${section}-${tokenKey}`;
-}
-
-// Returns an ordered { varName: cssValue } map for one brand × theme — the
-// color portion of generateBrandThemeCSS, with later writes winning (cascade).
-function resolveColors(brandKey, themeKey) {
-  const brandData = brands[brandKey];
-  const themeData = themes[themeKey];
-  const out = {};
-  for (const [section, tokens] of Object.entries(themeData)) {
-    if (section === "name" || typeof tokens !== "object") continue;
-    for (const [tokenKey, tokenDef] of Object.entries(tokens)) {
-      let value;
-      if (section === "themed" && tokenDef.value !== undefined && brandData.colors[tokenKey]) {
-        value = brandData.colors[tokenKey].value;
-      } else {
-        value = resolveSemanticToken(tokenDef, section, brandData, themeData);
-      }
-      if (value !== null && value !== undefined) out[varNameFor(section, tokenKey)] = value;
-    }
-  }
-  return out;
 }
 
 // ---------------------------------------------------------------------------
-// Color value → uniform hex string (#RRGGBB or #RRGGBBAA)
+// Helpers
 // ---------------------------------------------------------------------------
+/** Any CSS color → "#RRGGBB" or "#RRGGBBAA" */
 function toHex(value) {
-  const v = String(value).trim();
-  if (v.startsWith("#")) {
-    let h = v.slice(1).toUpperCase();
-    if (h.length === 3) h = h.split("").map((c) => c + c).join("");
-    if (h.length === 6 || h.length === 8) return "#" + h;
-    throw new Error(`Bad hex: ${value}`);
-  }
-  const m = v.match(/^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*(?:,\s*([\d.]+)\s*)?\)$/i);
-  if (m) {
-    const [r, g, b] = [m[1], m[2], m[3]].map((n) => Math.round(parseFloat(n)));
-    const a = m[4] === undefined ? 1 : parseFloat(m[4]);
-    const hh = (n) => n.toString(16).padStart(2, "0").toUpperCase();
-    const base = `#${hh(r)}${hh(g)}${hh(b)}`;
-    return a >= 1 ? base : base + hh(Math.round(a * 255));
-  }
-  throw new Error(`Unrecognized color value: ${value}`);
+  const { r, g, b, a } = parseColor(value);
+  const hh = (n) => Math.round(n).toString(16).padStart(2, "0").toUpperCase();
+  const base = `#${hh(r)}${hh(g)}${hh(b)}`;
+  return a >= 0.999 ? base : base + hh(a * 255);
 }
-
-// ---------------------------------------------------------------------------
-// Identifier helpers
-// ---------------------------------------------------------------------------
 function camel(s) {
-  return s
-    .split("-")
-    .map((p, i) => (i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1)))
-    .join("");
+  return s.split("-").map((p, i) => (i === 0 ? p : p.charAt(0).toUpperCase() + p.slice(1))).join("");
 }
 // Swift-safe case name: a leading digit is moved to the end (4xs -> xs4, 2xl -> xl2).
 function caseName(key) {
@@ -194,93 +100,78 @@ function caseName(key) {
   if (m) c = m[2] + m[1];
   return c;
 }
+const fmt = (n) => (Number.isInteger(n) ? String(n) : String(Number(n.toFixed(4))));
+const brandCase = (b) => `.${BRAND_CASES[b]}`;
+const themeCase = (t) => `.${t}`;
+const HEADER = (name) =>
+  `//\n//  ${name}\n//  DrydockKit — GENERATED FILE. Do not edit by hand.\n` +
+  `//  Source: Drydock tokens/ → generate-drydock-swift.mjs\n//\n\n`;
+const enumCases = (keys) => keys.map((k) => (caseName(k) === k ? `    case ${k}\n` : `    case ${caseName(k)} = "${k}"\n`)).join("");
 
 // ---------------------------------------------------------------------------
-// Build color model
+// Color model
 // ---------------------------------------------------------------------------
 const colorByCombo = {}; // "brand|theme" -> { varName: hex }
-for (const b of BRAND_KEYS) for (const t of THEME_KEYS) colorByCombo[`${b}|${t}`] = {};
-
-// Union of varNames in first-seen order (themes define an identical key set,
-// so order is stable across combos).
 const colorVarOrder = [];
-const seenVar = new Set();
-for (const b of BRAND_KEYS) {
-  for (const t of THEME_KEYS) {
-    const resolved = resolveColors(b, t);
-    for (const [vn, val] of Object.entries(resolved)) {
-      colorByCombo[`${b}|${t}`][vn] = toHex(val);
-      if (!seenVar.has(vn)) {
-        seenVar.add(vn);
-        colorVarOrder.push(vn);
+{
+  const seen = new Set();
+  for (const b of BRAND_KEYS) {
+    for (const t of THEME_KEYS) {
+      const map = {};
+      for (const [vn, val] of Object.entries(R.colorVars(b, t))) {
+        map[vn] = toHex(val);
+        if (!seen.has(vn)) (seen.add(vn), colorVarOrder.push(vn));
       }
+      colorByCombo[`${b}|${t}`] = map;
     }
   }
 }
-
-// Map varName -> Swift property name, guarding collisions.
+if (R.warnings.length) {
+  console.error("✗ Token resolution problems:\n  - " + R.warnings.join("\n  - "));
+  process.exit(1);
+}
 const colorProp = {};
-const propSeen = new Map();
-for (const vn of colorVarOrder) {
-  const p = camel(vn);
-  if (propSeen.has(p) && propSeen.get(p) !== vn) {
-    throw new Error(`Swift property collision: "${vn}" and "${propSeen.get(p)}" both -> ${p}`);
+{
+  const propSeen = new Map();
+  for (const vn of colorVarOrder) {
+    const p = camel(vn);
+    if (propSeen.has(p) && propSeen.get(p) !== vn) throw new Error(`Swift property collision: "${vn}" and "${propSeen.get(p)}" both -> ${p}`);
+    propSeen.set(p, vn);
+    colorProp[vn] = p;
   }
-  propSeen.set(p, vn);
-  colorProp[vn] = p;
 }
 
 // ---------------------------------------------------------------------------
-// Build scale models (spacing / corners / font-size / line-height / font-weight)
-// Brand values override breakpoint desktop defaults (matching the CSS cascade).
+// Scale models — brand values override breakpoint desktop defaults (CSS cascade)
 // ---------------------------------------------------------------------------
-function numVal(def) {
-  return typeof def === "object" ? def.value : def;
-}
-function mergedScale(sectionKey) {
-  // returns { brandKey: { tokenKey: number } } merging desktop + brand
-  const desktop = breakpoints.desktop?.[sectionKey] || {};
+function mergedScale(group) {
   const out = {};
-  for (const b of BRAND_KEYS) {
-    const merged = {};
-    for (const [k, def] of Object.entries(desktop)) merged[k] = numVal(def);
-    for (const [k, v] of Object.entries(brands[b][sectionKey] || {})) merged[k] = numVal(v);
-    out[b] = merged;
-  }
+  for (const b of BRAND_KEYS) out[b] = { ...R.breakpointScale("desktop", group), ...R.brandScale(b, group) };
   return out;
 }
 const spacing = mergedScale("spacing");
 const corners = mergedScale("corners");
 const fontSize = mergedScale("font-size");
-const lineHeight = mergedScale("line-height");
-const fontWeight = mergedScale("font-weight"); // desktop has none; brand-only
+const fontWeight = mergedScale("font-weight");
+const lineHeight = {}; // unitless multipliers
+for (const b of BRAND_KEYS) lineHeight[b] = R.lineHeights(b);
 
-// Ordered, unioned key lists for each scale (case enums).
 function unionKeys(table) {
   const order = [];
   const seen = new Set();
-  for (const b of BRAND_KEYS)
-    for (const k of Object.keys(table[b])) if (!seen.has(k)) (seen.add(k), order.push(k));
+  for (const b of BRAND_KEYS) for (const k of Object.keys(table[b])) if (!seen.has(k)) (seen.add(k), order.push(k));
   return order;
 }
 
 // ---------------------------------------------------------------------------
-// Swift emission helpers
+// Emitters
 // ---------------------------------------------------------------------------
-const HEADER = (name) =>
-  `//\n//  ${name}\n//  DrydockKit — GENERATED FILE. Do not edit by hand.\n` +
-  `//  Source: Drydock tokens/ → generate-drydock-swift.mjs\n//\n\n`;
-
-const brandCase = (b) => `.${BRAND_CASES[b]}`;
-const themeCase = (t) => `.${t}`; // "light" / "dark" map 1:1 to DrydockAppearance
-
 function emitColors() {
   let s = HEADER("Colors.swift") + "import SwiftUI\n\n";
   s += "/// Every semantic color token, resolved per brand × appearance.\n";
   s += "public struct DrydockColors: Sendable {\n";
   for (const vn of colorVarOrder) s += `    public let ${colorProp[vn]}: Color\n`;
   s += "}\n\n";
-
   s += "public extension DrydockColors {\n";
   s += "    /// Resolve the full color set for a brand + appearance.\n";
   s += "    static func resolve(brand: DrydockBrand, appearance: DrydockAppearance) -> DrydockColors {\n";
@@ -288,19 +179,12 @@ function emitColors() {
   for (const b of BRAND_KEYS) {
     for (const t of THEME_KEYS) {
       const map = colorByCombo[`${b}|${t}`];
-      s += `        case (${brandCase(b)}, ${themeCase(t)}):\n`;
-      s += "            return DrydockColors(\n";
-      const lines = colorVarOrder.map((vn) => {
-        const hex = map[vn] ?? "#00000000";
-        return `                ${colorProp[vn]}: Color(hex: "${hex}")`;
-      });
-      s += lines.join(",\n") + "\n            )\n";
+      s += `        case (${brandCase(b)}, ${themeCase(t)}):\n            return DrydockColors(\n`;
+      s += colorVarOrder.map((vn) => `                ${colorProp[vn]}: Color(hex: "${map[vn] ?? "#00000000"}")`).join(",\n");
+      s += "\n            )\n";
     }
   }
   s += "        }\n    }\n}\n";
-
-  // Comprehensive ordered list — iterate this instead of hard-coding tokens, so
-  // validation/inspection UIs always show every color (new tokens appear on regen).
   s += "\npublic extension DrydockColors {\n";
   s += "    /// Every color token as (cssName, color), in declaration order.\n";
   s += "    var all: [(name: String, color: Color)] {\n        [\n";
@@ -309,28 +193,14 @@ function emitColors() {
   return s;
 }
 
-function emitScale(fileName, structDoc, enumName, table, { cgFloat = true }) {
+function emitScale(fileName, doc, enumName, table) {
   const keys = unionKeys(table);
   let s = HEADER(fileName) + "import CoreGraphics\n\n";
-  s += `/// ${structDoc}\n`;
-  s += `public enum ${enumName}: String, CaseIterable, Sendable {\n`;
-  for (const k of keys) {
-    const c = caseName(k);
-    s += c === k ? `    case ${c}\n` : `    case ${c} = "${k}"\n`;
-  }
-  s += "}\n\n";
-
-  const valType = cgFloat ? "CGFloat" : "Double";
-  s += `public extension DrydockBrand {\n`;
-  s += `    func value(_ token: ${enumName}) -> ${valType} {\n`;
-  s += "        switch self {\n";
+  s += `/// ${doc}\npublic enum ${enumName}: String, CaseIterable, Sendable {\n${enumCases(keys)}}\n\n`;
+  s += `public extension DrydockBrand {\n    func value(_ token: ${enumName}) -> CGFloat {\n        switch self {\n`;
   for (const b of BRAND_KEYS) {
     s += `        case ${brandCase(b)}:\n            switch token {\n`;
-    for (const k of keys) {
-      const v = table[b][k];
-      const num = v === undefined ? 0 : v;
-      s += `            case .${caseName(k)}: return ${num}\n`;
-    }
+    for (const k of keys) s += `            case .${caseName(k)}: return ${fmt(table[b][k] ?? 0)}\n`;
     s += "            }\n";
   }
   s += "        }\n    }\n}\n";
@@ -340,31 +210,21 @@ function emitScale(fileName, structDoc, enumName, table, { cgFloat = true }) {
 function emitTypography() {
   let s = HEADER("Typography.swift") + "import SwiftUI\n\n";
 
-  // Font families per brand
   s += "/// The four font-family roles for a brand.\n";
   s += "public struct DrydockFontFamilies: Sendable {\n";
-  s += "    public let display: String\n    public let header: String\n";
-  s += "    public let body: String\n    public let accent: String\n}\n\n";
+  s += "    public let display: String\n    public let header: String\n    public let body: String\n    public let accent: String\n}\n\n";
   s += "public extension DrydockBrand {\n    var fontFamilies: DrydockFontFamilies {\n        switch self {\n";
   for (const b of BRAND_KEYS) {
     const ty = brands[b].typography || {};
-    s += `        case ${brandCase(b)}:\n`;
-    s += `            return DrydockFontFamilies(display: ${JSON.stringify(ty.display || "")}, header: ${JSON.stringify(
-      ty.header || ""
-    )}, body: ${JSON.stringify(ty.body || "")}, accent: ${JSON.stringify(ty.accent || "")})\n`;
+    const q = (k) => JSON.stringify(ty[k] || "");
+    s += `        case ${brandCase(b)}:\n            return DrydockFontFamilies(display: ${q("display")}, header: ${q("header")}, body: ${q("body")}, accent: ${q("accent")})\n`;
   }
   s += "        }\n    }\n}\n\n";
 
-  // Font-size enum carries its role (body/header/display) so the Font helper
-  // can pick the right family.
   const sizeKeys = unionKeys(fontSize);
   s += "/// A font-size token. `.role` reflects the family it belongs to.\n";
-  s += "public enum DrydockFontSize: String, CaseIterable, Sendable {\n";
-  for (const k of sizeKeys) {
-    const c = caseName(k);
-    s += c === k ? `    case ${c}\n` : `    case ${c} = "${k}"\n`;
-  }
-  s += "\n    public enum Role: Sendable { case body, header, display }\n\n";
+  s += `public enum DrydockFontSize: String, CaseIterable, Sendable {\n${enumCases(sizeKeys)}\n`;
+  s += "    public enum Role: Sendable { case body, header, display }\n\n";
   s += "    public var role: Role {\n        switch self {\n";
   for (const k of sizeKeys) {
     const role = k.startsWith("display") ? "display" : k.startsWith("header") ? "header" : "body";
@@ -372,94 +232,77 @@ function emitTypography() {
   }
   s += "        }\n    }\n\n";
   s += "    public func points(for brand: DrydockBrand) -> CGFloat {\n        switch (brand, self) {\n";
-  for (const b of BRAND_KEYS) {
-    for (const k of sizeKeys) {
-      s += `        case (${brandCase(b)}, .${caseName(k)}): return ${fontSize[b][k] ?? 0}\n`;
-    }
-  }
+  for (const b of BRAND_KEYS) for (const k of sizeKeys) s += `        case (${brandCase(b)}, .${caseName(k)}): return ${fmt(fontSize[b][k] ?? 0)}\n`;
   s += "        }\n    }\n}\n\n";
 
-  // Font weights (Int -> Font.Weight via helper)
   const weightKeys = unionKeys(fontWeight);
   s += "/// A named font-weight token.\n";
-  s += "public enum DrydockFontWeight: String, CaseIterable, Sendable {\n";
-  for (const k of weightKeys) {
-    const c = caseName(k);
-    s += c === k ? `    case ${c}\n` : `    case ${c} = "${k}"\n`;
-  }
-  s += "\n    public func numeric(for brand: DrydockBrand) -> Int {\n        switch (brand, self) {\n";
-  for (const b of BRAND_KEYS) {
-    for (const k of weightKeys) {
-      s += `        case (${brandCase(b)}, .${caseName(k)}): return ${fontWeight[b][k] ?? 400}\n`;
-    }
-  }
+  s += `public enum DrydockFontWeight: String, CaseIterable, Sendable {\n${enumCases(weightKeys)}\n`;
+  s += "    public func numeric(for brand: DrydockBrand) -> Int {\n        switch (brand, self) {\n";
+  for (const b of BRAND_KEYS) for (const k of weightKeys) s += `        case (${brandCase(b)}, .${caseName(k)}): return ${fontWeight[b][k] ?? 400}\n`;
   s += "        }\n    }\n}\n\n";
 
-  // Line heights
   const lhKeys = unionKeys(lineHeight);
-  s += "/// A line-height token (points).\n";
-  s += "public enum DrydockLineHeight: String, CaseIterable, Sendable {\n";
-  for (const k of lhKeys) {
-    const c = caseName(k);
-    s += c === k ? `    case ${c}\n` : `    case ${c} = "${k}"\n`;
-  }
-  s += "\n    public func points(for brand: DrydockBrand) -> CGFloat {\n        switch (brand, self) {\n";
-  for (const b of BRAND_KEYS) {
-    for (const k of lhKeys) {
-      s += `        case (${brandCase(b)}, .${caseName(k)}): return ${lineHeight[b][k] ?? 0}\n`;
-    }
-  }
+  s += "/// A line-height token — a unitless multiplier of the font size (CSS `line-height: 1.5`).\n";
+  s += "/// The breakpoint defines the full scale; each brand picks its own tight / normal / loose.\n";
+  s += `public enum DrydockLineHeight: String, CaseIterable, Sendable {\n${enumCases(lhKeys)}\n`;
+  s += "    public func multiplier(for brand: DrydockBrand) -> CGFloat {\n        switch (brand, self) {\n";
+  for (const b of BRAND_KEYS) for (const k of lhKeys) s += `        case (${brandCase(b)}, .${caseName(k)}): return ${fmt(lineHeight[b][k] ?? 1)}\n`;
   s += "        }\n    }\n}\n";
   return s;
 }
 
 // ---------------------------------------------------------------------------
-// Density (global y-axis spacing scale: tight / normal / loose)
+// Density — every density token is a REFERENCE into the brand's spacing /
+// line-height tokens (mirrors the CSS `var(--dd-space-*)` chain), so density
+// resolves through the active brand.
 // ---------------------------------------------------------------------------
-const DENSITY_LEVELS = ["tight", "normal", "loose"];
-function densityValue(level, key) {
-  const v = densities[level]?.[key];
-  return typeof v === "object" ? v.value : v;
-}
 function emitDensity() {
-  for (const lvl of DENSITY_LEVELS) {
-    if (!densities[lvl]) throw new Error(`Missing density file: tokens/density/${lvl}.json`);
-  }
-  // Density token keys (shared across levels); take canonical order from "normal".
-  const keys = Object.keys(densities.normal).filter((k) => k !== "name");
+  const keys = Object.keys(R.densitySpacing("normal"));
+  const spaceKeys = new Set(unionKeys(spacing));
+  const lhKeys = new Set(unionKeys(lineHeight));
+
+  const spaceRefOf = (lvl, k) => {
+    const def = R.densitySpacing(lvl)[k];
+    if (!def?.spaceRef) throw new Error(`density ${lvl}.${k} has no spaceRef (must alias a brand spacing token)`);
+    if (!spaceKeys.has(def.spaceRef)) throw new Error(`density ${lvl}.${k} → spacing "${def.spaceRef}" is not a DrydockSpace token`);
+    return def.spaceRef;
+  };
+  const lhRefOf = (lvl) => {
+    const lh = R.densityLineHeight(lvl);
+    if (!lh?.lineHeightRef) throw new Error(`density ${lvl} has no line-height alias`);
+    if (!lhKeys.has(lh.lineHeightRef)) throw new Error(`density ${lvl} → line-height "${lh.lineHeightRef}" is not a DrydockLineHeight token`);
+    return lh.lineHeightRef;
+  };
 
   let s = HEADER("Density.swift") + "import CoreGraphics\n\n";
-  s += "/// Density mode — the y-axis spacing scale (mirrors `data-density` on web).\n";
+  s += "/// Density mode — the y-axis spacing + line-height scale (mirrors `data-density` on web).\n";
   s += "public enum DrydockDensity: String, CaseIterable, Sendable {\n";
   for (const lvl of DENSITY_LEVELS) s += `    case ${lvl}\n`;
   s += "\n    public static let `default`: DrydockDensity = .normal\n}\n\n";
 
-  s += "/// A density spacing token (points). Global — not brand-scoped.\n";
-  s += "public enum DrydockDensitySpace: String, CaseIterable, Sendable {\n";
-  for (const k of keys) {
-    const c = caseName(k);
-    s += c === k ? `    case ${c}\n` : `    case ${c} = "${k}"\n`;
-  }
-  s += "}\n\n";
+  s += "/// A density spacing token. Resolves to a brand spacing token per density mode.\n";
+  s += `public enum DrydockDensitySpace: String, CaseIterable, Sendable {\n${enumCases(keys)}}\n\n`;
 
   s += "public extension DrydockDensity {\n";
-  s += "    /// Resolve a density spacing token to points for this density mode.\n";
-  s += "    func value(_ token: DrydockDensitySpace) -> CGFloat {\n        switch (self, token) {\n";
-  for (const lvl of DENSITY_LEVELS) {
-    for (const k of keys) {
-      const v = densityValue(lvl, k);
-      s += `        case (.${lvl}, .${caseName(k)}): return ${v === undefined ? 0 : v}\n`;
-    }
-  }
-  s += "        }\n    }\n}\n";
+  s += "    /// The brand spacing token this density token maps to in this mode.\n";
+  s += "    func spaceToken(_ token: DrydockDensitySpace) -> DrydockSpace {\n        switch (self, token) {\n";
+  for (const lvl of DENSITY_LEVELS) for (const k of keys) s += `        case (.${lvl}, .${caseName(k)}): return .${caseName(spaceRefOf(lvl, k))}\n`;
+  s += "        }\n    }\n\n";
+  s += "    /// Resolve a density spacing token to points for this mode and brand.\n";
+  s += "    func value(_ token: DrydockDensitySpace, brand: DrydockBrand) -> CGFloat {\n";
+  s += "        brand.value(spaceToken(token))\n    }\n\n";
+  s += "    /// The brand line-height token this density mode selects.\n";
+  s += "    var lineHeightToken: DrydockLineHeight {\n        switch self {\n";
+  for (const lvl of DENSITY_LEVELS) s += `        case .${lvl}: return .${caseName(lhRefOf(lvl))}\n`;
+  s += "        }\n    }\n\n";
+  s += "    /// The line-height multiplier for this mode, resolved through the brand.\n";
+  s += "    func lineHeight(brand: DrydockBrand) -> CGFloat {\n        lineHeightToken.multiplier(for: brand)\n    }\n}\n";
   return s;
 }
 
 // ---------------------------------------------------------------------------
-// Composite text styles — parse the authored @utility blocks in src/drydock.css.
-// Each block references --dd-* token vars; we emit cases that reference the same
-// DrydockKit token enums (font-size / line-height / weight / family), so values
-// resolve live per brand and a token change cascades. Never bakes values.
+// Composite text styles — parsed from the @utility blocks in src/drydock.css.
 // ---------------------------------------------------------------------------
 function parseTextStyles() {
   const css = readFileSync(DRYDOCK_CSS_PATH, "utf-8");
@@ -467,25 +310,28 @@ function parseTextStyles() {
   const re = /@utility\s+([a-z0-9-]+)\s*\{([\s\S]*?)\}/g;
   let m;
   while ((m = re.exec(css))) {
-    const name = m[1];
-    const body = m[2];
+    const [, name, body] = m;
     const fam = body.match(/font-family:\s*var\(--dd-font-([a-z]+)\)/);
     const size = body.match(/font-size:\s*var\(--dd-text-([a-z0-9-]+)\)/);
-    const lh = body.match(/line-height:\s*var\(--dd-lh-([a-z0-9-]+)\)/);
+    const lh = body.match(/line-height:\s*([^;]+);/);
     const wt = body.match(/font-weight:\s*var\(--dd-weight-([a-z0-9-]+)\)/);
-    // Only blocks that are full text styles (have all four type properties).
-    if (fam && size && lh && wt) {
-      styles.push({ name, role: fam[1], size: size[1], lh: lh[1], weight: wt[1] });
+    if (!(fam && size && lh && wt)) continue; // not a full text style (shadows, gradients…)
+    let lineHeightSource;
+    if (/--dd-density-line-height/.test(lh[1])) lineHeightSource = { density: true };
+    else {
+      const t = lh[1].match(/var\(--dd-lh-([a-z0-9-]+)\)/);
+      if (!t) throw new Error(`text style "${name}": unrecognised line-height "${lh[1].trim()}"`);
+      lineHeightSource = { token: t[1] };
     }
+    styles.push({ name, role: fam[1], size: size[1], lineHeight: lineHeightSource, weight: wt[1] });
   }
   return styles;
 }
+
 function emitTextStyles() {
   const styles = parseTextStyles();
   if (!styles.length) throw new Error(`No @utility text styles found in ${DRYDOCK_CSS_PATH}`);
 
-  // Validate every referenced token exists in its enum, so styles can never
-  // silently reference a non-existent token.
   const sizeKeys = new Set(unionKeys(fontSize));
   const lhKeys = new Set(unionKeys(lineHeight));
   const weightKeys = new Set(unionKeys(fontWeight));
@@ -494,38 +340,37 @@ function emitTextStyles() {
   for (const st of styles) {
     if (!ROLES.has(st.role)) throw new Error(`text style "${st.name}": unknown family role "${st.role}"`);
     if (!sizeKeys.has(st.size)) throw new Error(`text style "${st.name}": font-size token "${st.size}" not in DrydockFontSize`);
-    if (!lhKeys.has(st.lh)) throw new Error(`text style "${st.name}": line-height token "${st.lh}" not in DrydockLineHeight`);
+    if (st.lineHeight.token && !lhKeys.has(st.lineHeight.token)) throw new Error(`text style "${st.name}": line-height token "${st.lineHeight.token}" not in DrydockLineHeight`);
     if (!weightKeys.has(st.weight)) throw new Error(`text style "${st.name}": weight token "${st.weight}" not in DrydockFontWeight`);
     const c = caseName(st.name);
-    if (caseSeen.has(c) && caseSeen.get(c) !== st.name)
-      throw new Error(`DrydockTextStyle case collision: "${st.name}" and "${caseSeen.get(c)}" both -> ${c}`);
+    if (caseSeen.has(c) && caseSeen.get(c) !== st.name) throw new Error(`DrydockTextStyle case collision: "${st.name}" and "${caseSeen.get(c)}" both -> ${c}`);
     caseSeen.set(c, st.name);
   }
 
   let s = HEADER("TextStyles.swift") + "import CoreGraphics\n\n";
   s += "/// A Drydock composite text style (`{role}-{size}[-{weight}]`), mirroring the\n";
   s += "/// @utility classes in src/drydock.css. Each case references the underlying\n";
-  s += "/// font-size / line-height / weight tokens (resolved live per brand) — values\n";
-  s += "/// are never baked, so a token change cascades to every style that uses it.\n";
+  s += "/// font-size / line-height / weight tokens (resolved live per brand and density) —\n";
+  s += "/// values are never baked, so a token change cascades to every style.\n";
   s += "public enum DrydockTextStyle: String, CaseIterable, Sendable {\n";
-  for (const st of styles) {
-    const c = caseName(st.name);
-    s += c === st.name ? `    case ${c}\n` : `    case ${c} = "${st.name}"\n`;
-  }
+  s += enumCases(styles.map((st) => st.name));
   s += "\n    public enum Family: String, Sendable { case display, header, body, accent }\n\n";
+  s += "    /// Where a style's line height comes from: the active density's line-height\n";
+  s += "    /// (the default — `var(--dd-density-line-height)` on web) or a fixed token.\n";
+  s += "    public enum LineHeight: Sendable, Equatable {\n        case density\n        case token(DrydockLineHeight)\n    }\n\n";
 
-  const block = (doc, type, pick) => {
-    let b = `    ${doc}\n    public var ${type.name}: ${type.swift} {\n        switch self {\n`;
-    for (const st of styles) b += `        case .${caseName(st.name)}: return .${pick(st)}\n`;
+  const block = (doc, name, type, pick) => {
+    let b = `    ${doc}\n    public var ${name}: ${type} {\n        switch self {\n`;
+    for (const st of styles) b += `        case .${caseName(st.name)}: return ${pick(st)}\n`;
     return b + "        }\n    }\n\n";
   };
-  s += block("/// The font-family role this style uses.", { name: "family", swift: "Family" }, (st) => st.role);
-  s += block("/// The font-size token this style references.", { name: "size", swift: "DrydockFontSize" }, (st) => caseName(st.size));
-  s += block("/// The line-height token this style references.", { name: "lineHeightToken", swift: "DrydockLineHeight" }, (st) => caseName(st.lh));
-  s += block("/// The font-weight token this style references.", { name: "weight", swift: "DrydockFontWeight" }, (st) => caseName(st.weight));
-  // trim trailing blank line before closing brace
-  s = s.replace(/\n\n$/, "\n");
-  s += "}\n";
+  s += block("/// The font-family role this style uses.", "family", "Family", (st) => `.${st.role}`);
+  s += block("/// The font-size token this style references.", "size", "DrydockFontSize", (st) => `.${caseName(st.size)}`);
+  s += block("/// The line-height source this style references.", "lineHeight", "LineHeight", (st) =>
+    st.lineHeight.density ? ".density" : `.token(.${caseName(st.lineHeight.token)})`
+  );
+  s += block("/// The font-weight token this style references.", "weight", "DrydockFontWeight", (st) => `.${caseName(st.weight)}`);
+  s = s.replace(/\n\n$/, "\n") + "}\n";
   return s;
 }
 
@@ -545,18 +390,24 @@ function verify() {
     for (const t of THEME_KEYS) {
       const sel = `[data-brand="${b}"][data-theme="${t}"]`;
       const idx = css.indexOf(sel + " {");
-      if (idx === -1) continue;
+      if (idx === -1) {
+        console.error(`    ✗ ${sel} missing from drydock.css`);
+        mismatches++;
+        continue;
+      }
       const block = css.slice(idx, css.indexOf("}", idx));
-      const map = colorByCombo[`${b}|${t}`];
-      for (const [vn, hex] of Object.entries(map)) {
+      for (const [vn, hex] of Object.entries(colorByCombo[`${b}|${t}`])) {
         const re = new RegExp(`--dd-${vn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:\\s*([^;]+);`);
         const m = block.match(re);
-        if (!m) continue;
         checked++;
+        if (!m) {
+          mismatches++;
+          if (mismatches <= 20) console.error(`    ✗ ${b}/${t} --dd-${vn}: missing in css`);
+          continue;
+        }
         if (toHex(m[1]) !== hex) {
           mismatches++;
-          if (mismatches <= 20)
-            console.error(`    ✗ ${b}/${t} --dd-${vn}: css=${toHex(m[1])} swift=${hex}`);
+          if (mismatches <= 20) console.error(`    ✗ ${b}/${t} --dd-${vn}: css=${toHex(m[1])} swift=${hex}`);
         }
       }
     }
@@ -569,43 +420,38 @@ function verify() {
 // Main
 // ---------------------------------------------------------------------------
 function main() {
-  console.log("\n🩻  DrydockKit generator\n");
-  console.log(`  tokens: ${TOKENS_DIR}`);
-  console.log(`  out:    ${OUT_DIR}`);
-  console.log(
-    `  ${BRAND_KEYS.length} brands × ${THEME_KEYS.length} themes, ${colorVarOrder.length} color tokens each\n`
-  );
-
+  console.log("\n🛠  DrydockKit generator\n");
+  console.log(`  tokens: ${TOKENS_DIR}\n  out:    ${OUT_DIR}\n`);
   mkdirSync(OUT_DIR, { recursive: true });
-  writeFileSync(join(OUT_DIR, "Colors.swift"), emitColors());
-  console.log("  ✓ Colors.swift");
-  writeFileSync(
-    join(OUT_DIR, "Spacing.swift"),
-    emitScale("Spacing.swift", "A spacing-scale token (points).", "DrydockSpace", spacing, {})
+
+  const files = {
+    "Colors.swift": emitColors(),
+    "Spacing.swift": emitScale("Spacing.swift", "A spacing token (points). Brand-scoped.", "DrydockSpace", spacing),
+    "Corners.swift": emitScale("Corners.swift", "A corner-radius token (points). Brand-scoped.", "DrydockCorner", corners),
+    "Typography.swift": emitTypography(),
+    "Density.swift": emitDensity(),
+    "TextStyles.swift": emitTextStyles(),
+  };
+  for (const [name, src] of Object.entries(files)) {
+    writeFileSync(join(OUT_DIR, name), src);
+    console.log(`  ✓ ${name}`);
+  }
+  console.log(
+    `\n  ${BRAND_KEYS.length} brands × ${THEME_KEYS.length} themes × ${colorVarOrder.length} color tokens = ${
+      BRAND_KEYS.length * THEME_KEYS.length * colorVarOrder.length
+    } resolved colors`
   );
-  console.log("  ✓ Spacing.swift");
-  writeFileSync(
-    join(OUT_DIR, "Corners.swift"),
-    emitScale("Corners.swift", "A corner-radius token (points).", "DrydockCorner", corners, {})
-  );
-  console.log("  ✓ Corners.swift");
-  writeFileSync(join(OUT_DIR, "Typography.swift"), emitTypography());
-  console.log("  ✓ Typography.swift");
-  writeFileSync(join(OUT_DIR, "Density.swift"), emitDensity());
-  console.log("  ✓ Density.swift");
-  const textStyles = emitTextStyles();
-  writeFileSync(join(OUT_DIR, "TextStyles.swift"), textStyles);
-  console.log(`  ✓ TextStyles.swift (${(textStyles.match(/ = "/g) || []).length} styles)`);
 
   if (VERIFY) {
-    console.log("\n  Verifying parity…");
-    const ok = verify();
-    if (!ok) {
+    console.log("\n  Verifying against generated/drydock.css …");
+    if (!verify()) {
       console.error("\n✗ Parity check FAILED.\n");
       process.exit(1);
     }
+    console.log("  ✓ Parity OK — Swift output matches drydock.css.\n");
+  } else {
+    console.log("");
   }
-  console.log("\n✅ Done.\n");
 }
 
 main();

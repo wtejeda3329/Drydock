@@ -6,7 +6,7 @@
 
 import CoreGraphics
 
-/// A corner-radius token (points).
+/// A corner-radius token (points). Brand-scoped.
 public enum DrydockCorner: String, CaseIterable, Sendable {
     case sharp
     case xs3 = "3xs"
@@ -197,33 +197,6 @@ public extension DrydockBrand {
             case .button2xl: return 0
             case .button3xl: return 0
             case .button4xl: return 0
-            case .buttonPill: return 500
-            }
-        case .roo:
-            switch token {
-            case .sharp: return 0
-            case .xs3: return 2
-            case .xs2: return 4
-            case .xs: return 6
-            case .sm: return 8
-            case .md: return 12
-            case .lg: return 16
-            case .xl: return 20
-            case .xl2: return 24
-            case .xl3: return 32
-            case .xl4: return 40
-            case .pill: return 500
-            case .buttonSharp: return 0
-            case .button3xs: return 2
-            case .button2xs: return 4
-            case .buttonXs: return 6
-            case .buttonSm: return 8
-            case .buttonMd: return 12
-            case .buttonLg: return 16
-            case .buttonXl: return 20
-            case .button2xl: return 24
-            case .button3xl: return 32
-            case .button4xl: return 40
             case .buttonPill: return 500
             }
         }

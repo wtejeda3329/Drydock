@@ -29,8 +29,6 @@ public extension DrydockBrand {
             return DrydockFontFamilies(display: "Snowbell", header: "IBM 3270 Semi-Condensed", body: "Oxanium", accent: "Paris Script")
         case .ddMonoSharp:
             return DrydockFontFamilies(display: "Refrigerator Deluxe", header: "Helvetica", body: "IBM Plex Sans", accent: "Paris Script")
-        case .roo:
-            return DrydockFontFamilies(display: "Excon Variable", header: "Excon Variable", body: "Excon Variable", accent: "Charlotte")
         }
     }
 }
@@ -295,37 +293,6 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
         case (.ddMonoSharp, .displayLg): return 100
         case (.ddMonoSharp, .displayXl): return 120
         case (.ddMonoSharp, .display2xl): return 120
-        case (.roo, .body3xs): return 8
-        case (.roo, .body2xs): return 10
-        case (.roo, .bodyXs): return 12
-        case (.roo, .bodySm): return 14
-        case (.roo, .bodyDefault): return 16
-        case (.roo, .bodyLg): return 18
-        case (.roo, .bodyXl): return 20
-        case (.roo, .body2xl): return 24
-        case (.roo, .body3xl): return 28
-        case (.roo, .body4xl): return 32
-        case (.roo, .body5xl): return 36
-        case (.roo, .header4xs): return 16
-        case (.roo, .header3xs): return 20
-        case (.roo, .header2xs): return 24
-        case (.roo, .headerXs): return 28
-        case (.roo, .headerSm): return 32
-        case (.roo, .headerDefault): return 36
-        case (.roo, .headerLg): return 40
-        case (.roo, .headerXl): return 44
-        case (.roo, .header2xl): return 48
-        case (.roo, .header3xl): return 56
-        case (.roo, .header4xl): return 60
-        case (.roo, .header5xl): return 72
-        case (.roo, .display3xs): return 28
-        case (.roo, .display2xs): return 36
-        case (.roo, .displayXs): return 48
-        case (.roo, .displaySm): return 60
-        case (.roo, .displayDefault): return 72
-        case (.roo, .displayLg): return 84
-        case (.roo, .displayXl): return 100
-        case (.roo, .display2xl): return 120
         }
     }
 }
@@ -468,138 +435,51 @@ public enum DrydockFontWeight: String, CaseIterable, Sendable {
         case (.ddMonoSharp, .displayBold): return 700
         case (.ddMonoSharp, .displayExtraBold): return 800
         case (.ddMonoSharp, .accent): return 400
-        case (.roo, .bodyLight): return 300
-        case (.roo, .bodyRegular): return 400
-        case (.roo, .bodyMedium): return 500
-        case (.roo, .bodySemibold): return 600
-        case (.roo, .bodyBold): return 700
-        case (.roo, .bodyExtraBold): return 800
-        case (.roo, .headerLight): return 300
-        case (.roo, .headerRegular): return 400
-        case (.roo, .headerMedium): return 500
-        case (.roo, .headerSemibold): return 600
-        case (.roo, .headerBold): return 700
-        case (.roo, .headerExtraBold): return 800
-        case (.roo, .displayLight): return 300
-        case (.roo, .displayRegular): return 400
-        case (.roo, .displayMedium): return 500
-        case (.roo, .displaySemibold): return 600
-        case (.roo, .displayBold): return 700
-        case (.roo, .displayExtraBold): return 800
-        case (.roo, .accent): return 400
         }
     }
 }
 
-/// A line-height token (points).
+/// A line-height token — a unitless multiplier of the font size (CSS `line-height: 1.5`).
+/// The breakpoint defines the full scale; each brand picks its own tight / normal / loose.
 public enum DrydockLineHeight: String, CaseIterable, Sendable {
-    case lh300
-    case lh350
-    case lh450
-    case lh500
-    case lh550
-    case lh600
-    case lh800
-    case lh950
-    case lh1100
-    case lh1500
-    case lh1800
-    case lh2300
-    case lh3000
+    case extraTight = "extra-tight"
+    case tight
+    case normal
+    case loose
+    case extraLoose = "extra-loose"
 
-    public func points(for brand: DrydockBrand) -> CGFloat {
+    public func multiplier(for brand: DrydockBrand) -> CGFloat {
         switch (brand, self) {
-        case (.combjelly, .lh300): return 12
-        case (.combjelly, .lh350): return 14
-        case (.combjelly, .lh450): return 18
-        case (.combjelly, .lh500): return 20
-        case (.combjelly, .lh550): return 22
-        case (.combjelly, .lh600): return 24
-        case (.combjelly, .lh800): return 32
-        case (.combjelly, .lh950): return 38
-        case (.combjelly, .lh1100): return 44
-        case (.combjelly, .lh1500): return 60
-        case (.combjelly, .lh1800): return 72
-        case (.combjelly, .lh2300): return 92
-        case (.combjelly, .lh3000): return 120
-        case (.lyfeboat, .lh300): return 12
-        case (.lyfeboat, .lh350): return 14
-        case (.lyfeboat, .lh450): return 18
-        case (.lyfeboat, .lh500): return 20
-        case (.lyfeboat, .lh550): return 22
-        case (.lyfeboat, .lh600): return 24
-        case (.lyfeboat, .lh800): return 32
-        case (.lyfeboat, .lh950): return 38
-        case (.lyfeboat, .lh1100): return 44
-        case (.lyfeboat, .lh1500): return 60
-        case (.lyfeboat, .lh1800): return 72
-        case (.lyfeboat, .lh2300): return 92
-        case (.lyfeboat, .lh3000): return 120
-        case (.swaytide, .lh300): return 12
-        case (.swaytide, .lh350): return 14
-        case (.swaytide, .lh450): return 18
-        case (.swaytide, .lh500): return 20
-        case (.swaytide, .lh550): return 22
-        case (.swaytide, .lh600): return 24
-        case (.swaytide, .lh800): return 32
-        case (.swaytide, .lh950): return 38
-        case (.swaytide, .lh1100): return 44
-        case (.swaytide, .lh1500): return 60
-        case (.swaytide, .lh1800): return 72
-        case (.swaytide, .lh2300): return 92
-        case (.swaytide, .lh3000): return 120
-        case (.drydock, .lh300): return 12
-        case (.drydock, .lh350): return 14
-        case (.drydock, .lh450): return 18
-        case (.drydock, .lh500): return 20
-        case (.drydock, .lh550): return 22
-        case (.drydock, .lh600): return 24
-        case (.drydock, .lh800): return 32
-        case (.drydock, .lh950): return 38
-        case (.drydock, .lh1100): return 44
-        case (.drydock, .lh1500): return 60
-        case (.drydock, .lh1800): return 72
-        case (.drydock, .lh2300): return 92
-        case (.drydock, .lh3000): return 120
-        case (.deadbyte, .lh300): return 12
-        case (.deadbyte, .lh350): return 14
-        case (.deadbyte, .lh450): return 18
-        case (.deadbyte, .lh500): return 20
-        case (.deadbyte, .lh550): return 22
-        case (.deadbyte, .lh600): return 24
-        case (.deadbyte, .lh800): return 32
-        case (.deadbyte, .lh950): return 38
-        case (.deadbyte, .lh1100): return 38
-        case (.deadbyte, .lh1500): return 44
-        case (.deadbyte, .lh1800): return 60
-        case (.deadbyte, .lh2300): return 92
-        case (.deadbyte, .lh3000): return 92
-        case (.ddMonoSharp, .lh300): return 12
-        case (.ddMonoSharp, .lh350): return 14
-        case (.ddMonoSharp, .lh450): return 18
-        case (.ddMonoSharp, .lh500): return 20
-        case (.ddMonoSharp, .lh550): return 22
-        case (.ddMonoSharp, .lh600): return 24
-        case (.ddMonoSharp, .lh800): return 32
-        case (.ddMonoSharp, .lh950): return 38
-        case (.ddMonoSharp, .lh1100): return 44
-        case (.ddMonoSharp, .lh1500): return 60
-        case (.ddMonoSharp, .lh1800): return 72
-        case (.ddMonoSharp, .lh2300): return 92
-        case (.ddMonoSharp, .lh3000): return 120
-        case (.roo, .lh300): return 12
-        case (.roo, .lh350): return 14
-        case (.roo, .lh450): return 18
-        case (.roo, .lh500): return 20
-        case (.roo, .lh550): return 22
-        case (.roo, .lh600): return 24
-        case (.roo, .lh800): return 32
-        case (.roo, .lh950): return 38
-        case (.roo, .lh1100): return 44
-        case (.roo, .lh1500): return 60
-        case (.roo, .lh1800): return 72
-        case (.roo, .lh2300): return 92
-        case (.roo, .lh3000): return 120
+        case (.combjelly, .extraTight): return 1
+        case (.combjelly, .tight): return 1.25
+        case (.combjelly, .normal): return 1.5
+        case (.combjelly, .loose): return 1.75
+        case (.combjelly, .extraLoose): return 2
+        case (.lyfeboat, .extraTight): return 1
+        case (.lyfeboat, .tight): return 1.25
+        case (.lyfeboat, .normal): return 1.5
+        case (.lyfeboat, .loose): return 1.75
+        case (.lyfeboat, .extraLoose): return 2
+        case (.swaytide, .extraTight): return 1
+        case (.swaytide, .tight): return 1.25
+        case (.swaytide, .normal): return 1.5
+        case (.swaytide, .loose): return 1.75
+        case (.swaytide, .extraLoose): return 2
+        case (.drydock, .extraTight): return 1
+        case (.drydock, .tight): return 1.25
+        case (.drydock, .normal): return 1.5
+        case (.drydock, .loose): return 1.75
+        case (.drydock, .extraLoose): return 2
+        case (.deadbyte, .extraTight): return 1
+        case (.deadbyte, .tight): return 1.25
+        case (.deadbyte, .normal): return 1.5
+        case (.deadbyte, .loose): return 1.75
+        case (.deadbyte, .extraLoose): return 2
+        case (.ddMonoSharp, .extraTight): return 1
+        case (.ddMonoSharp, .tight): return 1.25
+        case (.ddMonoSharp, .normal): return 1.5
+        case (.ddMonoSharp, .loose): return 1.75
+        case (.ddMonoSharp, .extraLoose): return 2
         }
     }
 }

@@ -32,7 +32,10 @@ public struct DrydockTheme: Sendable {
     public func space(_ token: DrydockSpace) -> CGFloat { brand.value(token) }
     public func corner(_ token: DrydockCorner) -> CGFloat { brand.value(token) }
     public func fontSize(_ token: DrydockFontSize) -> CGFloat { token.points(for: brand) }
-    public func lineHeight(_ token: DrydockLineHeight) -> CGFloat { token.points(for: brand) }
+    /// Unitless line-height multiplier for a token (CSS `line-height: 1.5`).
+    public func lineHeight(_ token: DrydockLineHeight) -> CGFloat { token.multiplier(for: brand) }
+    /// Points for a density-driven padding token, resolved through this brand.
+    public func densitySpace(_ token: DrydockDensitySpace, density: DrydockDensity) -> CGFloat { density.value(token, brand: brand) }
 
     /// The DeadByte default theme.
     public static let `default` = DrydockTheme(brand: .default, appearance: .dark)

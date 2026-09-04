@@ -25,8 +25,38 @@ final class DrydockKitTests: XCTestCase {
             for c in DrydockCorner.allCases { _ = brand.value(c) }
             for f in DrydockFontSize.allCases { _ = f.points(for: brand) }
             for w in DrydockFontWeight.allCases { _ = w.numeric(for: brand) }
-            for l in DrydockLineHeight.allCases { _ = l.points(for: brand) }
+            for l in DrydockLineHeight.allCases { XCTAssertGreaterThan(l.multiplier(for: brand), 0) }
         }
+    }
+
+    func testDensityResolvesThroughBrand() {
+        for brand in DrydockBrand.allCases {
+            for density in DrydockDensity.allCases {
+                for t in DrydockDensitySpace.allCases { _ = density.value(t, brand: brand) }
+                XCTAssertGreaterThan(density.lineHeight(brand: brand), 0)
+            }
+        }
+        // tight `sm` is the brand's `xs` — mirrors `--dd-density-sm: var(--dd-space-xs)` on web
+        XCTAssertEqual(DrydockDensity.tight.value(.sm, brand: .combjelly), DrydockBrand.combjelly.value(DrydockSpace.xs))
+        XCTAssertEqual(DrydockDensity.normal.value(.sm, brand: .combjelly), DrydockBrand.combjelly.value(DrydockSpace.sm))
+        XCTAssertEqual(DrydockDensity.tight.lineHeightToken, .tight)
+        XCTAssertEqual(DrydockDensity.normal.lineHeightToken, .normal)
+        XCTAssertEqual(DrydockDensity.loose.lineHeightToken, .loose)
+    }
+
+    func testTextStylesResolveForEveryBrandAndDensity() {
+        for brand in DrydockBrand.allCases {
+            for style in DrydockTextStyle.allCases {
+                _ = brand.font(style)
+                for density in DrydockDensity.allCases {
+                    let size = style.size.points(for: brand)
+                    XCTAssertGreaterThanOrEqual(brand.lineHeight(style, density: density), size)
+                }
+            }
+        }
+        // Density-driven styles follow the brand's tight/normal/loose picks.
+        XCTAssertEqual(DrydockBrand.combjelly.lineHeightMultiplier(.bodyXl, density: .tight), DrydockLineHeight.tight.multiplier(for: .combjelly))
+        XCTAssertEqual(DrydockBrand.combjelly.lineHeightMultiplier(.bodyXl, density: .loose), DrydockLineHeight.loose.multiplier(for: .combjelly))
     }
 
     func testDeadByteIsDefaultDark() {

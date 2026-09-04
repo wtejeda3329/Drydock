@@ -8,8 +8,8 @@ import CoreGraphics
 
 /// A Drydock composite text style (`{role}-{size}[-{weight}]`), mirroring the
 /// @utility classes in src/drydock.css. Each case references the underlying
-/// font-size / line-height / weight tokens (resolved live per brand) — values
-/// are never baked, so a token change cascades to every style that uses it.
+/// font-size / line-height / weight tokens (resolved live per brand and density) —
+/// values are never baked, so a token change cascades to every style.
 public enum DrydockTextStyle: String, CaseIterable, Sendable {
     case display2xlLight = "display-2xl-light"
     case display2xl = "display-2xl"
@@ -111,6 +111,13 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
     case body4xlBold = "body-4xl-bold"
 
     public enum Family: String, Sendable { case display, header, body, accent }
+
+    /// Where a style's line height comes from: the active density's line-height
+    /// (the default — `var(--dd-density-line-height)` on web) or a fixed token.
+    public enum LineHeight: Sendable, Equatable {
+        case density
+        case token(DrydockLineHeight)
+    }
 
     /// The font-family role this style uses.
     public var family: Family {
@@ -320,107 +327,107 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         }
     }
 
-    /// The line-height token this style references.
-    public var lineHeightToken: DrydockLineHeight {
+    /// The line-height source this style references.
+    public var lineHeight: LineHeight {
         switch self {
-        case .display2xlLight: return .lh2300
-        case .display2xl: return .lh2300
-        case .display2xlMedium: return .lh2300
-        case .display2xlSemibold: return .lh2300
-        case .display2xlBold: return .lh2300
-        case .display2xlExtrabold: return .lh2300
-        case .displayXlLight: return .lh1800
-        case .displayXl: return .lh1800
-        case .displayXlMedium: return .lh1800
-        case .displayXlSemibold: return .lh1800
-        case .displayXlBold: return .lh1800
-        case .displayXlExtrabold: return .lh1800
-        case .displayLgLight: return .lh1500
-        case .displayLg: return .lh1500
-        case .displayLgMedium: return .lh1500
-        case .displayLgSemibold: return .lh1500
-        case .displayLgBold: return .lh1500
-        case .displayLgExtrabold: return .lh1500
-        case .displayMdLight: return .lh1100
-        case .displayMd: return .lh1100
-        case .displayMdMedium: return .lh1100
-        case .displayMdSemibold: return .lh1100
-        case .displayMdBold: return .lh1100
-        case .displayMdExtrabold: return .lh1100
-        case .displaySmLight: return .lh950
-        case .displaySm: return .lh950
-        case .displaySmMedium: return .lh950
-        case .displaySmSemibold: return .lh950
-        case .displaySmBold: return .lh950
-        case .displaySmExtrabold: return .lh950
-        case .header4xl: return .lh1500
-        case .header4xlMedium: return .lh1500
-        case .header4xlSemibold: return .lh1500
-        case .header4xlBold: return .lh1500
-        case .header3xl: return .lh1100
-        case .header3xlMedium: return .lh1100
-        case .header3xlSemibold: return .lh1100
-        case .header3xlBold: return .lh1100
-        case .header2xl: return .lh950
-        case .header2xlMedium: return .lh950
-        case .header2xlSemibold: return .lh950
-        case .header2xlBold: return .lh950
-        case .headerXl: return .lh950
-        case .headerXlMedium: return .lh950
-        case .headerXlSemibold: return .lh950
-        case .headerXlBold: return .lh950
-        case .headerLg: return .lh800
-        case .headerLgMedium: return .lh800
-        case .headerLgSemibold: return .lh800
-        case .headerLgBold: return .lh800
-        case .headerMd: return .lh600
-        case .headerMdMedium: return .lh600
-        case .headerMdSemibold: return .lh600
-        case .headerMdBold: return .lh600
-        case .headerSm: return .lh500
-        case .headerSmMedium: return .lh500
-        case .headerSmSemibold: return .lh500
-        case .headerSmBold: return .lh500
-        case .bodyXl: return .lh500
-        case .bodyXlMedium: return .lh500
-        case .bodyXlSemibold: return .lh500
-        case .bodyXlBold: return .lh500
-        case .bodyLg: return .lh450
-        case .bodyLgMedium: return .lh450
-        case .bodyLgSemibold: return .lh450
-        case .bodyLgBold: return .lh450
-        case .bodyMd: return .lh350
-        case .bodyMdMedium: return .lh350
-        case .bodyMdSemibold: return .lh350
-        case .bodyMdBold: return .lh350
-        case .bodySm: return .lh300
-        case .bodySmMedium: return .lh300
-        case .bodySmSemibold: return .lh300
-        case .bodySmBold: return .lh300
-        case .bodyXs: return .lh300
-        case .bodyXsMedium: return .lh300
-        case .bodyXsSemibold: return .lh300
-        case .bodyXsBold: return .lh300
-        case .accent2xs: return .lh350
-        case .accentXs: return .lh500
-        case .accentSm: return .lh800
-        case .accentMd: return .lh1100
-        case .accentLg: return .lh1500
-        case .accentXl: return .lh1800
-        case .accent2xl: return .lh2300
-        case .accent3xl: return .lh2300
-        case .body2xl: return .lh550
-        case .body2xlMedium: return .lh550
-        case .body2xlSemibold: return .lh550
-        case .body2xlBold: return .lh550
-        case .body3xl: return .lh600
-        case .body3xlMedium: return .lh600
-        case .body3xlSemibold: return .lh600
-        case .body3xlBold: return .lh600
-        case .body4xl: return .lh800
-        case .body4xlMedium: return .lh800
-        case .body4xlSemibold: return .lh800
-        case .body4xlBold: return .lh800
+        case .display2xlLight: return .density
+        case .display2xl: return .density
+        case .display2xlMedium: return .density
+        case .display2xlSemibold: return .density
+        case .display2xlBold: return .density
+        case .display2xlExtrabold: return .density
+        case .displayXlLight: return .density
+        case .displayXl: return .density
+        case .displayXlMedium: return .density
+        case .displayXlSemibold: return .density
+        case .displayXlBold: return .density
+        case .displayXlExtrabold: return .density
+        case .displayLgLight: return .density
+        case .displayLg: return .density
+        case .displayLgMedium: return .density
+        case .displayLgSemibold: return .density
+        case .displayLgBold: return .density
+        case .displayLgExtrabold: return .density
+        case .displayMdLight: return .density
+        case .displayMd: return .density
+        case .displayMdMedium: return .density
+        case .displayMdSemibold: return .density
+        case .displayMdBold: return .density
+        case .displayMdExtrabold: return .density
+        case .displaySmLight: return .density
+        case .displaySm: return .density
+        case .displaySmMedium: return .density
+        case .displaySmSemibold: return .density
+        case .displaySmBold: return .density
+        case .displaySmExtrabold: return .density
+        case .header4xl: return .density
+        case .header4xlMedium: return .density
+        case .header4xlSemibold: return .density
+        case .header4xlBold: return .density
+        case .header3xl: return .density
+        case .header3xlMedium: return .density
+        case .header3xlSemibold: return .density
+        case .header3xlBold: return .density
+        case .header2xl: return .density
+        case .header2xlMedium: return .density
+        case .header2xlSemibold: return .density
+        case .header2xlBold: return .density
+        case .headerXl: return .density
+        case .headerXlMedium: return .density
+        case .headerXlSemibold: return .density
+        case .headerXlBold: return .density
+        case .headerLg: return .density
+        case .headerLgMedium: return .density
+        case .headerLgSemibold: return .density
+        case .headerLgBold: return .density
+        case .headerMd: return .density
+        case .headerMdMedium: return .density
+        case .headerMdSemibold: return .density
+        case .headerMdBold: return .density
+        case .headerSm: return .density
+        case .headerSmMedium: return .density
+        case .headerSmSemibold: return .density
+        case .headerSmBold: return .density
+        case .bodyXl: return .density
+        case .bodyXlMedium: return .density
+        case .bodyXlSemibold: return .density
+        case .bodyXlBold: return .density
+        case .bodyLg: return .density
+        case .bodyLgMedium: return .density
+        case .bodyLgSemibold: return .density
+        case .bodyLgBold: return .density
+        case .bodyMd: return .density
+        case .bodyMdMedium: return .density
+        case .bodyMdSemibold: return .density
+        case .bodyMdBold: return .density
+        case .bodySm: return .density
+        case .bodySmMedium: return .density
+        case .bodySmSemibold: return .density
+        case .bodySmBold: return .density
+        case .bodyXs: return .density
+        case .bodyXsMedium: return .density
+        case .bodyXsSemibold: return .density
+        case .bodyXsBold: return .density
+        case .accent2xs: return .density
+        case .accentXs: return .density
+        case .accentSm: return .density
+        case .accentMd: return .density
+        case .accentLg: return .density
+        case .accentXl: return .density
+        case .accent2xl: return .density
+        case .accent3xl: return .density
+        case .body2xl: return .density
+        case .body2xlMedium: return .density
+        case .body2xlSemibold: return .density
+        case .body2xlBold: return .density
+        case .body3xl: return .density
+        case .body3xlMedium: return .density
+        case .body3xlSemibold: return .density
+        case .body3xlBold: return .density
+        case .body4xl: return .density
+        case .body4xlMedium: return .density
+        case .body4xlSemibold: return .density
+        case .body4xlBold: return .density
         }
     }
 

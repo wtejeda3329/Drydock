@@ -18,7 +18,6 @@ public enum DrydockBrand: String, CaseIterable, Sendable {
     case drydock
     case deadbyte
     case ddMonoSharp = "dd-mono-sharp"
-    case roo
 
     /// The app's default brand.
     public static let `default`: DrydockBrand = .deadbyte
