@@ -1,353 +1,252 @@
 #!/usr/bin/env node
 
 /**
- * Drydock Build Script
+ * Drydock Build Script — tokens/ → generated/
  *
- * Reads normalized tokens from ./tokens and generates:
- *   1. dist/drydock.css        — All CSS custom properties, scoped to data attributes
- *   2. dist/tailwind.preset.js — Tailwind preset mapping custom properties to utilities
+ *   generated/drydock.css          every --dd-* custom property, scoped to
+ *                                  [data-brand][data-theme], :root breakpoints,
+ *                                  and [data-density]
+ *   generated/tailwind.preset.js   Tailwind v3 preset (for consumers still on v3)
+ *   generated/tailwind.theme.css   Tailwind v4 `@theme inline` map, imported by
+ *                                  src/drydock.css
  *
- * Usage:
- *   node build.mjs
+ * Usage:  node build.mjs
+ *
+ * Resolution rules live in drydock-tokens.mjs and are shared with
+ * generate-drydock-swift.mjs, so web and native output always agree.
+ *
+ * Reference chains that stay LIVE in CSS (never baked):
+ *   density spacing  --dd-density-sm      → var(--dd-space-xs)   (brand-scoped)
+ *   density line-hgt --dd-density-line-height → var(--dd-lh-tight) (brand-scoped)
+ * so `data-density` resolves through the active brand. Put data-density on the
+ * same element as data-brand (or below it) — a density attribute ABOVE the
+ * brand element would resolve against :root defaults instead.
  */
 
-import { readFileSync, writeFileSync, mkdirSync, readdirSync } from "fs";
-import { join, basename } from "path";
+import { writeFileSync, mkdirSync } from "fs";
+import { join } from "path";
+import { loadTokens, createResolver, num, pct } from "./drydock-tokens.mjs";
 
 const TOKENS_DIR = "./tokens";
-const DIST_DIR = "./dist";
+const DIST_DIR = "./generated";
+const MOBILE_QUERY = "@media (max-width: 768px)";
+const DENSITY_ORDER = ["tight", "normal", "loose"];
+
+const tokens = loadTokens(TOKENS_DIR);
+const R = createResolver(tokens);
+const { brands, breakpoints, densities, themes } = tokens;
+
+const brandKeys = Object.keys(brands); // loadAllInDir sorts → stable output
+const themeKeys = Object.keys(themes);
+const densityKeys = [
+  ...DENSITY_ORDER.filter((k) => densities[k]),
+  ...Object.keys(densities).filter((k) => !DENSITY_ORDER.includes(k)),
+];
+
+const px = (v) => `${v}px`;
+const cssKey = (k) => k.replace(/\s+/g, "-").toLowerCase();
+const indent = (lines, n = 2) => lines.map((l) => " ".repeat(n) + l);
 
 // ---------------------------------------------------------------------------
-// Helpers
+// Brand × theme block
 // ---------------------------------------------------------------------------
-function readJSON(filepath) {
-  return JSON.parse(readFileSync(filepath, "utf-8"));
-}
-
-function loadAllInDir(dir) {
-  const results = {};
-  let files;
-  try {
-    files = readdirSync(dir).filter((f) => f.endsWith(".json"));
-  } catch {
-    return results;
-  }
-  for (const file of files) {
-    const key = basename(file, ".json");
-    results[key] = readJSON(join(dir, file));
-  }
-  return results;
-}
-
-// ---------------------------------------------------------------------------
-// Load all token layers
-// ---------------------------------------------------------------------------
-const primitiveColors = readJSON(join(TOKENS_DIR, "primitives/colors.json"));
-const primitiveNumbers = readJSON(join(TOKENS_DIR, "primitives/numbers.json"));
-const brands = loadAllInDir(join(TOKENS_DIR, "brands"));
-const breakpoints = loadAllInDir(join(TOKENS_DIR, "breakpoints"));
-const themes = loadAllInDir(join(TOKENS_DIR, "themes"));
-
-// ---------------------------------------------------------------------------
-// Resolution: resolve a primitive color ref like "grey.800" → "#1D2939"
-// ---------------------------------------------------------------------------
-function resolvePrimitiveColor(ref) {
-  const parts = ref.split(".");
-  let current = primitiveColors;
-  for (const p of parts) {
-    current = current?.[p];
-  }
-  return current || null;
-}
-
-// ---------------------------------------------------------------------------
-// Resolution: resolve a brand color key → final hex value
-// ---------------------------------------------------------------------------
-function resolveBrandColor(brandData, colorKey) {
-  const entry = brandData.colors[colorKey];
-  if (!entry) return null;
-  return entry.value; // Brand tokens always carry their resolved value
-}
-
-// ---------------------------------------------------------------------------
-// Resolution: resolve a full semantic token → final CSS value
-// Handles brandRef, primitiveRef, themeRef, direct value
-// ---------------------------------------------------------------------------
-function resolveSemanticToken(token, section, brandData, themeData) {
-  if (!token || typeof token !== "object") return null;
-
-  if (token.brandRef) {
-    return resolveBrandColor(brandData, token.brandRef);
-  }
-
-  if (token.primitiveRef) {
-    return resolvePrimitiveColor(token.primitiveRef);
-  }
-
-  if (token.themeRef) {
-    // e.g. "text.text-primary" → look up themeData.text["text-primary"]
-    const parts = token.themeRef.split(".");
-    const targetSection = parts[0];
-    const targetKey = parts.slice(1).join(".");
-    const target = themeData[targetSection]?.[targetKey];
-    if (target) {
-      return resolveSemanticToken(target, targetSection, brandData, themeData);
-    }
-    return null;
-  }
-
-  if (token.value !== undefined) {
-    // For tokens in the "themed" section, check if the brand has an override
-    // This handles accents which Figma exports as direct values but vary per brand
-    if (section === "themed") {
-      // We need the token key to look it up in brand — caller handles this
-      return token.value;
-    }
-    return token.value;
-  }
-
-  return null;
-}
-
-// ---------------------------------------------------------------------------
-// Generate CSS for one brand × theme combination
-// ---------------------------------------------------------------------------
-function generateBrandThemeCSS(brandKey, themeKey) {
-  const brandData = brands[brandKey];
-  const themeData = themes[themeKey];
-  if (!brandData || !themeData) return "";
-
+function brandThemeVars(b, t) {
+  const brandData = brands[b];
   const vars = [];
+  for (const [vn, val] of Object.entries(R.colorVars(b, t))) vars.push(`--dd-${vn}: ${val};`);
+  for (const [k, v] of Object.entries(brandData.typography || {})) vars.push(`--dd-font-${k}: '${v}', sans-serif;`);
+  vars.push(...brandScaleVars(b, "desktop"));
+  for (const [k, v] of Object.entries(R.brandOpacities(b))) vars.push(`--dd-opacity-${k}: ${v};`);
+  return vars;
+}
 
-  // Semantic color tokens
-  for (const [section, tokens] of Object.entries(themeData)) {
-    if (section === "name" || typeof tokens !== "object") continue;
+// ---------------------------------------------------------------------------
+// Breakpoint vars (desktop = :root defaults, mobile = overrides)
+// ---------------------------------------------------------------------------
+function breakpointVars(bpKey, { corners = true, spacing = true } = {}) {
+  const vars = [];
+  if (corners) for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "corners"))) vars.push(`--dd-corner-${k}: ${px(v)};`);
+  if (spacing) for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "spacing"))) vars.push(`--dd-space-${k}: ${px(v)};`);
+  for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "font-size"))) vars.push(`--dd-text-${cssKey(k)}: ${px(v)};`);
+  for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "font-weight"))) vars.push(`--dd-weight-${k}: ${v};`);
+  for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "line-height"))) vars.push(`--dd-lh-${k}: ${pct(v)};`);
+  return vars;
+}
 
-    for (const [tokenKey, tokenDef] of Object.entries(tokens)) {
-      // For "themed" section tokens with direct values, check brand overrides
-      let value;
-      if (
-        section === "themed" &&
-        tokenDef.value !== undefined &&
-        brandData.colors[tokenKey]
-      ) {
-        // Use brand's value instead of the baked-in export value
-        value = brandData.colors[tokenKey].value;
-      } else {
-        value = resolveSemanticToken(
-          tokenDef,
-          section,
-          brandData,
-          themeData
-        );
-      }
+const BRAND_SCALE_GROUPS = [
+  ["corners", (k) => `--dd-corner-${k}`, px],
+  ["spacing", (k) => `--dd-space-${k}`, px],
+  ["font-size", (k) => `--dd-text-${cssKey(k)}`, px],
+  ["line-height", (k) => `--dd-lh-${k}`, pct],
+  ["font-weight", (k) => `--dd-weight-${k}`, String],
+];
 
-      if (value !== null && value !== undefined) {
-        // Clean variable name: avoid stutter like "text-text-primary"
-        let varName;
-        if (section === "themed") {
-          // "themed" is not a useful prefix — drop it entirely
-          varName = tokenKey;
-        } else if (tokenKey.startsWith(section)) {
-          // Token already contains section name (e.g. section "text", key "text-primary")
-          varName = tokenKey;
-        } else {
-          varName = `${section}-${tokenKey}`;
-        }
-        vars.push(`  --dd-${varName}: ${value};`);
-      }
+/**
+ * A brand's size vars resolved for one breakpoint mode (follows each token's
+ * breakpointRef). With `onlyIfChangedFrom`, emit just the tokens whose value
+ * differs from that mode — the mobile brand block only needs to re-declare
+ * what actually changes; everything else keeps the desktop brand value.
+ */
+function brandScaleVars(b, bpKey, onlyIfChangedFrom = null) {
+  const vars = [];
+  for (const [group, name, fmt] of BRAND_SCALE_GROUPS) {
+    const scale = R.brandScale(b, group, bpKey);
+    const base = onlyIfChangedFrom ? R.brandScale(b, group, onlyIfChangedFrom) : null;
+    for (const [k, v] of Object.entries(scale)) {
+      if (base && base[k] === v) continue;
+      vars.push(`${name(k)}: ${fmt(v)};`);
     }
   }
-
-  // Brand typography (font families)
-  for (const [key, value] of Object.entries(brandData.typography || {})) {
-    vars.push(`  --dd-font-${key}: '${value}', sans-serif;`);
-  }
-
-  return vars.join("\n");
+  return vars;
 }
 
 // ---------------------------------------------------------------------------
-// Generate CSS for one breakpoint
+// Density — live references into the brand's spacing / line-height tokens
 // ---------------------------------------------------------------------------
-function generateBreakpointCSS(bpKey) {
-  const bp = breakpoints[bpKey];
-  if (!bp) return "";
-
+function densityVars(d) {
   const vars = [];
-
-  // Corners
-  for (const [key, def] of Object.entries(bp.corners || {})) {
-    const val = typeof def === "object" ? def.value : def;
-    vars.push(`  --dd-corner-${key}: ${val}px;`);
+  for (const [k, def] of Object.entries(R.densitySpacing(d))) {
+    vars.push(def.spaceRef ? `--dd-density-${k}: var(--dd-space-${def.spaceRef});` : `--dd-density-${k}: ${px(num(def))};`);
   }
-
-  // Spacing
-  for (const [key, def] of Object.entries(bp.spacing || {})) {
-    const val = typeof def === "object" ? def.value : def;
-    vars.push(`  --dd-space-${key}: ${val}px;`);
-  }
-
-  // Font sizes
-  for (const [key, def] of Object.entries(bp["font-size"] || {})) {
-    const val = typeof def === "object" ? def.value : def;
-    const cssKey = key.replace(/\s+/g, "-").toLowerCase();
-    vars.push(`  --dd-text-${cssKey}: ${val}px;`);
-  }
-
-  // Font weights
-  for (const [key, def] of Object.entries(bp["font-weight"] || {})) {
-    const val = typeof def === "object" ? def.value : def;
-    vars.push(`  --dd-weight-${key}: ${val};`);
-  }
-
-  // Line heights
-  for (const [key, def] of Object.entries(bp["line-height"] || {})) {
-    const val = typeof def === "object" ? def.value : def;
-    vars.push(`  --dd-lh-${key}: ${val}px;`);
-  }
-
-  return vars.join("\n");
+  const lh = R.densityLineHeight(d);
+  if (lh) vars.push(lh.lineHeightRef ? `--dd-density-line-height: var(--dd-lh-${lh.lineHeightRef});` : `--dd-density-line-height: ${lh.value};`);
+  return vars;
 }
 
 // ---------------------------------------------------------------------------
-// Build the full CSS file
+// drydock.css
 // ---------------------------------------------------------------------------
 function buildCSS() {
-  const lines = [];
+  const out = [];
+  out.push("/* ================================================");
+  out.push("   Drydock Design System — Generated CSS");
+  out.push("   Do not edit manually. Run: node build.mjs");
+  out.push("   ================================================ */\n");
 
-  lines.push("/* ================================================");
-  lines.push("   Drydock Design System — Generated CSS");
-  lines.push("   Do not edit manually. Run: node build.mjs");
-  lines.push("   ================================================ */\n");
-
-  // --- Brand × Theme combinations ---
-  const brandKeys = Object.keys(brands);
-  const themeKeys = Object.keys(themes);
-
-  for (const brandKey of brandKeys) {
-    for (const themeKey of themeKeys) {
-      const selector = `[data-brand="${brandKey}"][data-theme="${themeKey}"]`;
-      const vars = generateBrandThemeCSS(brandKey, themeKey);
-      if (vars) {
-        lines.push(`${selector} {`);
-        lines.push(vars);
-        lines.push("}\n");
-      }
+  // Brand × theme
+  for (const b of brandKeys) {
+    for (const t of themeKeys) {
+      out.push(`[data-brand="${b}"][data-theme="${t}"] {`);
+      out.push(...indent(brandThemeVars(b, t)));
+      out.push("}\n");
     }
   }
 
-  // --- Breakpoints ---
-  // Desktop is the default (mobile-first is standard, but since your Figma
-  // uses desktop-first with mobile overrides, we'll match that)
-  const desktopVars = generateBreakpointCSS("desktop");
-  if (desktopVars) {
-    lines.push(":root {");
-    lines.push(desktopVars);
-    lines.push("}\n");
+  // Breakpoints — desktop is the default
+  const desktopVars = breakpointVars("desktop");
+  if (desktopVars.length) {
+    out.push(":root {");
+    out.push(...indent(desktopVars));
+    out.push("}\n");
   }
 
-  const mobileVars = generateBreakpointCSS("mobile");
-  if (mobileVars) {
-    lines.push("@media (max-width: 768px) {");
-    lines.push("  :root {");
-    // Re-indent
-    lines.push(
-      mobileVars
-        .split("\n")
-        .map((l) => "  " + l)
-        .join("\n")
-    );
-    lines.push("  }");
-    lines.push("}\n");
+  if (breakpoints.mobile) {
+    out.push(`${MOBILE_QUERY} {`);
+    out.push("  :root {");
+    out.push(...indent(breakpointVars("mobile"), 4));
+    out.push("  }");
+
+    // [data-brand][data-theme] outranks :root, so mobile values must be
+    // re-applied per brand at the same specificity. Each brand token aliases
+    // a Breakpoint token, so resolve the brand's OWN chain in mobile mode
+    // (Drydock display-default → display-lg → 56px), never the generic key.
+    for (const b of brandKeys) {
+      for (const t of themeKeys) {
+        const vars = brandScaleVars(b, "mobile", "desktop");
+        if (!vars.length) continue;
+        out.push(`  [data-brand="${b}"][data-theme="${t}"] {`);
+        out.push(...indent(vars, 4));
+        out.push("  }");
+      }
+    }
+    out.push("}\n");
   }
 
-  return lines.join("\n");
+  // Density modes (references resolve through the active brand, incl. mobile)
+  for (const d of densityKeys) {
+    out.push(`[data-density="${d}"] {`);
+    out.push(...indent(densityVars(d)));
+    out.push("}\n");
+  }
+
+  return out.join("\n");
 }
 
 // ---------------------------------------------------------------------------
-// Build the Tailwind preset
+// Shared Tailwind maps (v3 preset + v4 @theme)
 // ---------------------------------------------------------------------------
-function buildTailwindPreset() {
-  // Collect all semantic color tokens and map to CSS vars
-  // Flat namespace so Tailwind utilities read cleanly:
-  //   text-text-primary, bg-surface-elevation-0, border-stroke-primary
+function tailwindMaps() {
   const colors = {};
-  for (const themeData of Object.values(themes)) {
-    for (const [section, tokens] of Object.entries(themeData)) {
-      if (section === "name" || typeof tokens !== "object") continue;
-      for (const tokenKey of Object.keys(tokens)) {
-        let varName;
-        if (section === "themed") {
-          varName = tokenKey;
-        } else if (tokenKey.startsWith(section)) {
-          varName = tokenKey;
-        } else {
-          varName = `${section}-${tokenKey}`;
-        }
-        colors[varName] = `var(--dd-${varName})`;
-      }
-    }
-  }
+  for (const t of themeKeys) for (const vn of Object.keys(R.colorVars(brandKeys[0], t))) colors[vn] = `var(--dd-${vn})`;
 
-  // Spacing from CSS vars
-  const spacingKeys = Object.keys(
-    breakpoints.desktop?.spacing || {}
-  );
   const spacing = {};
-  for (const key of spacingKeys) {
-    spacing[key] = `var(--dd-space-${key})`;
-  }
+  for (const k of Object.keys(R.breakpointScale("desktop", "spacing"))) spacing[k] = `var(--dd-space-${k})`;
+  const densitySpacing = {};
+  const firstDensity = densityKeys[0];
+  for (const k of Object.keys(R.densitySpacing(firstDensity))) densitySpacing[`density-${k}`] = `var(--dd-density-${k})`;
 
-  // Border radius from CSS vars
-  const cornerKeys = Object.keys(
-    breakpoints.desktop?.corners || {}
-  );
-  const borderRadius = {};
-  for (const key of cornerKeys) {
-    borderRadius[key] = `var(--dd-corner-${key})`;
-  }
+  const radius = {};
+  const cornerKeys = new Set(Object.keys(R.breakpointScale("desktop", "corners")));
+  for (const b of brandKeys) for (const k of Object.keys(R.brandScale(b, "corners"))) cornerKeys.add(k);
+  for (const k of cornerKeys) radius[k] = `var(--dd-corner-${k})`;
 
-  // Font families
-  const fontFamily = {
-    display: "var(--dd-font-display)",
-    header: "var(--dd-font-header)",
-    caption: "var(--dd-font-caption)",
-  };
+  const fontFamily = { display: "var(--dd-font-display)", header: "var(--dd-font-header)", body: "var(--dd-font-body)", accent: "var(--dd-font-accent)" };
 
-  // Font sizes
-  const fontSizeKeys = Object.keys(
-    breakpoints.desktop?.["font-size"] || {}
-  );
   const fontSize = {};
-  for (const key of fontSizeKeys) {
-    const cssKey = key.replace(/\s+/g, "-").toLowerCase();
-    fontSize[cssKey] = `var(--dd-text-${cssKey})`;
-  }
+  for (const k of Object.keys(R.breakpointScale("desktop", "font-size"))) fontSize[cssKey(k)] = `var(--dd-text-${cssKey(k)})`;
 
-  // Font weights
-  const weightKeys = Object.keys(
-    breakpoints.desktop?.["font-weight"] || {}
-  );
   const fontWeight = {};
-  for (const key of weightKeys) {
-    fontWeight[key] = `var(--dd-weight-${key})`;
-  }
+  for (const b of brandKeys) for (const k of Object.keys(R.brandScale(b, "font-weight"))) fontWeight[k] = `var(--dd-weight-${k})`;
 
+  const lineHeight = {};
+  for (const k of Object.keys(R.lineHeights(brandKeys[0]))) lineHeight[k] = `var(--dd-lh-${k})`;
+  if (R.densityLineHeight(firstDensity)) lineHeight.density = "var(--dd-density-line-height)";
+
+  return { colors, spacing, densitySpacing, radius, fontFamily, fontSize, fontWeight, lineHeight };
+}
+
+function buildTailwindPreset() {
+  const m = tailwindMaps();
   const preset = {
     theme: {
       extend: {
-        colors,
-        spacing,
-        borderRadius,
-        fontFamily,
-        fontSize,
-        fontWeight,
+        colors: m.colors,
+        spacing: { ...m.spacing, ...m.densitySpacing },
+        borderRadius: m.radius,
+        fontFamily: m.fontFamily,
+        fontSize: m.fontSize,
+        fontWeight: m.fontWeight,
+        lineHeight: m.lineHeight,
       },
     },
   };
-
   return `/** Drydock Tailwind Preset — Generated. Do not edit. */\nmodule.exports = ${JSON.stringify(preset, null, 2)};\n`;
+}
+
+function buildTailwindThemeCSS() {
+  const m = tailwindMaps();
+  const lines = [];
+  const section = (title, prefix, map, reset) => {
+    lines.push(`  /* ${title} */`);
+    if (reset) lines.push(`  --${prefix}-*: initial;`);
+    for (const [k, v] of Object.entries(map)) lines.push(`  --${prefix}-${k}: ${v};`);
+    lines.push("");
+  };
+  lines.push("/* ================================================");
+  lines.push("   Drydock — Tailwind v4 theme map (generated)");
+  lines.push("   Do not edit manually. Run: node build.mjs");
+  lines.push("   Imported by src/drydock.css after generated/drydock.css.");
+  lines.push("   ================================================ */\n");
+  lines.push("@theme inline {");
+  section("Colors — Tailwind's default palette is disabled; only Drydock tokens exist", "color", m.colors, true);
+  section("Spacing (x-axis / fixed)", "spacing", m.spacing);
+  section("Density spacing (y-axis, follows data-density)", "spacing", m.densitySpacing);
+  section("Border radius", "radius", m.radius);
+  section("Font families", "font", m.fontFamily);
+  section("Line heights (unitless; `leading-density` follows data-density)", "leading", m.lineHeight);
+  while (lines[lines.length - 1] === "") lines.pop();
+  lines.push("}\n");
+  return lines.join("\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -355,18 +254,38 @@ function buildTailwindPreset() {
 // ---------------------------------------------------------------------------
 function main() {
   console.log("\n🚢 Drydock Build\n");
+  console.log(`  brands: ${brandKeys.join(", ")}`);
+  console.log(`  themes: ${themeKeys.join(", ")} · density: ${densityKeys.join(", ")}\n`);
 
   mkdirSync(DIST_DIR, { recursive: true });
 
-  // Build CSS
   const css = buildCSS();
-  writeFileSync(join(DIST_DIR, "drydock.css"), css);
-  console.log("  ✓ dist/drydock.css");
-
-  // Build Tailwind preset
   const preset = buildTailwindPreset();
+  const themeCSS = buildTailwindThemeCSS();
+
+  // The brand file bakes the desktop resolution of every alias; if following
+  // the alias into the desktop breakpoint gives a different number, the brand
+  // and breakpoint exports are from different moments — re-export both.
+  for (const b of brandKeys) {
+    for (const g of ["corners", "spacing", "font-size", "line-height", "font-weight"]) {
+      const stored = R.brandScale(b, g), live = R.brandScale(b, g, "desktop");
+      for (const k of Object.keys(stored)) if (stored[k] !== live[k]) R.warnings.push(`stale export: ${b} ${g}.${k} baked ${stored[k]} but breakpoint desktop resolves ${live[k]}`);
+    }
+  }
+
+  if (R.warnings.length) {
+    console.error("  ✗ Token resolution problems:");
+    for (const w of R.warnings) console.error(`    - ${w}`);
+    console.error("\n❌ Build aborted — fix the tokens (or the Figma export) and re-run.\n");
+    process.exit(1);
+  }
+
+  writeFileSync(join(DIST_DIR, "drydock.css"), css);
+  console.log("  ✓ generated/drydock.css");
   writeFileSync(join(DIST_DIR, "tailwind.preset.js"), preset);
-  console.log("  ✓ dist/tailwind.preset.js");
+  console.log("  ✓ generated/tailwind.preset.js");
+  writeFileSync(join(DIST_DIR, "tailwind.theme.css"), themeCSS);
+  console.log("  ✓ generated/tailwind.theme.css");
 
   console.log("\n✅ Build complete.\n");
 }

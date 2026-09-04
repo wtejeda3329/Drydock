@@ -1,0 +1,133 @@
+{
+  "name": "Loose",
+  "spacing": {
+    "none": {
+      "value": 0,
+      "spaceRef": "none"
+    },
+    "4xs": {
+      "value": 1,
+      "spaceRef": "4xs"
+    },
+    "3xs": {
+      "value": 4,
+      "spaceRef": "2xs"
+    },
+    "2xs": {
+      "value": 4,
+      "spaceRef": "2xs"
+    },
+    "xs": {
+      "value": 12,
+      "spaceRef": "sm"
+    },
+    "sm": {
+      "value": 16,
+      "spaceRef": "md"
+    },
+    "md": {
+      "value": 20,
+      "spaceRef": "lg"
+    },
+    "lg": {
+      "value": 28,
+      "spaceRef": "2xl"
+    },
+    "xl": {
+      "value": 32,
+      "spaceRef": "3xl"
+    },
+    "2xl": {
+      "value": 36,
+      "spaceRef": "4xl"
+    },
+    "3xl": {
+      "value": 40,
+      "spaceRef": "5xl"
+    },
+    "4xl": {
+      "value": 44,
+      "spaceRef": "6xl"
+    },
+    "5xl": {
+      "value": 48,
+      "spaceRef": "7xl"
+    },
+    "6xl": {
+      "value": 52,
+      "spaceRef": "8xl"
+    },
+    "7xl": {
+      "value": 60,
+      "spaceRef": "10xl"
+    },
+    "8xl": {
+      "value": 64,
+      "spaceRef": "11xl"
+    },
+    "9xl": {
+      "value": 68,
+      "spaceRef": "12xl"
+    },
+    "10xl": {
+      "value": 72,
+      "spaceRef": "13xl"
+    },
+    "11xl": {
+      "value": 80,
+      "spaceRef": "15xl"
+    },
+    "12xl": {
+      "value": 84,
+      "spaceRef": "16xl"
+    },
+    "13xl": {
+      "value": 88,
+      "spaceRef": "17xl"
+    },
+    "14xl": {
+      "value": 96,
+      "spaceRef": "19xl"
+    },
+    "15xl": {
+      "value": 120,
+      "spaceRef": "21xl"
+    },
+    "16xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "17xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "18xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "19xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "20xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "21xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "22xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    },
+    "23xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    }
+  },
+  "line-height": {
+    "value": 175,
+    "lineHeightRef": "loose"
+  }
+}

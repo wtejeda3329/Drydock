@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../generated/drydock.css";
+@import "../generated/tailwind.theme.css";
 
 html, body {
     background-color: var(--dd-surface-primary-elevation-1);
@@ -243,296 +244,6 @@ html, body {
     font-style: normal;
 }
 
-@theme inline {
-    /* Brand Colors */
-    --color-*: initial;
-    --color-primary-action: var(--dd-primary-action);
-    --color-primary-action-hover: var(--dd-primary-action-hover);
-    --color-primary-action-inverted: var(--dd-primary-action-inverted);
-    --color-primary-action-hover-inverted: var(--dd-primary-action-hover-inverted);
-    --color-primary-inverted: var(--dd-primary-inverted);
-    --color-primary-accent: var(--dd-primary-accent);
-    --color-primary-contrast: var(--dd-primary-contrast);
-    --color-secondary-action: var(--dd-secondary-action);
-    --color-secondary-action-hover: var(--dd-secondary-action-hover);
-    --color-secondary-action-inverted: var(--dd-secondary-action-inverted);
-    --color-secondary-action-hover-inverted: var(--dd-secondary-action-hover-inverted);
-    --color-secondary: var(--dd-secondary);
-    --color-secondary-accent: var(--dd-secondary-accent);
-    --color-secondary-contrast: var(--dd-secondary-contrast);
-    --color-tertiary-action: var(--dd-tertiary-action);
-    --color-tertiary-action-hover: var(--dd-tertiary-action-hover);
-    --color-tertiary-action-inverted: var(--dd-tertiary-action-inverted);
-    --color-tertiary-action-hover-inverted: var(--dd-tertiary-action-hover-inverted);
-    --color-tertiary: var(--dd-tertiary);
-    --color-tertiary-accent: var(--dd-tertiary-accent);
-    --color-tertiary-contrast: var(--dd-tertiary-contrast);
-    --color-accent-1: var(--dd-accent-1);
-    --color-accent-2: var(--dd-accent-2);
-    --color-accent-3: var(--dd-accent-3);
-    --color-unchanging-black: var(--dd-unchanging-black);
-    --color-unchanging-white: var(--dd-unchanging-white);
-
-    /* Splash Colors */
-    --color-splash-1: var(--dd-splash-1);
-    --color-splash-2: var(--dd-splash-2);
-    --color-splash-3: var(--dd-splash-3);
-    --color-splash-4: var(--dd-splash-4);
-    --color-splash-1-inverted: var(--dd-splash-1-inverted);
-    --color-splash-2-inverted: var(--dd-splash-2-inverted);
-    --color-splash-3-inverted: var(--dd-splash-3-inverted);
-    --color-splash-4-inverted: var(--dd-splash-4-inverted);
-
-    /* Text Colors */
-    --color-text-primary: var(--dd-text-primary);
-    --color-text-secondary: var(--dd-text-secondary);
-    --color-text-tertiary: var(--dd-text-tertiary);
-    --color-text-disabled: var(--dd-text-disabled);
-    --color-text-colored-primary: var(--dd-text-colored-primary);
-    --color-text-primary-inverted: var(--dd-text-primary-inverted);
-    --color-text-secondary-inverted: var(--dd-text-secondary-inverted);
-    --color-text-disabled-inverted: var(--dd-text-disabled-inverted);
-    --color-text-on-primary: var(--dd-text-on-primary);
-    --color-text-on-primary-inverted: var(--dd-text-on-primary-inverted);
-    --color-text-on-secondary: var(--dd-text-on-secondary);
-    --color-text-on-secondary-inverted: var(--dd-text-on-secondary-inverted);
-    --color-text-on-tertiary: var(--dd-text-on-tertiary);
-    --color-text-on-tertiary-inverted: var(--dd-text-on-tertiary-inverted);
-    --color-text-on-splash-1: var(--dd-text-on-splash-1);
-    --color-text-on-splash-2: var(--dd-text-on-splash-2);
-    --color-text-on-splash-3: var(--dd-text-on-splash-3);
-    --color-text-on-splash-4: var(--dd-text-on-splash-4);
-    --color-text-on-splash-1-inverted: var(--dd-text-on-splash-1-inverted);
-    --color-text-on-splash-2-inverted: var(--dd-text-on-splash-2-inverted);
-    --color-text-on-splash-3-inverted: var(--dd-text-on-splash-3-inverted);
-    --color-text-on-splash-4-inverted: var(--dd-text-on-splash-4-inverted);
-    --color-text-link: var(--dd-text-link);
-    --color-text-link-inverted: var(--dd-text-link-inverted);
-
-    /* Stroke Colors */
-    --color-stroke-primary: var(--dd-stroke-primary);
-    --color-stroke-subtle: var(--dd-stroke-subtle);
-    --color-stroke-neutral: var(--dd-stroke-neutral);
-    --color-stroke-primary-inverted: var(--dd-stroke-primary-inverted);
-    --color-stroke-subtle-inverted: var(--dd-stroke-subtle-inverted);
-    --color-stroke-invisistroke: var(--dd-stroke-invisistroke);
-
-    /* Surface Colors — Mono Elevations */
-    --color-surface-elevation-0: var(--dd-surface-elevation-0);
-    --color-surface-elevation-1: var(--dd-surface-elevation-1);
-    --color-surface-elevation-2: var(--dd-surface-elevation-2);
-    --color-surface-elevation-3: var(--dd-surface-elevation-3);
-    --color-surface-elevation-4: var(--dd-surface-elevation-4);
-    --color-surface-elevation-5: var(--dd-surface-elevation-5);
-    --color-surface-elevation-0-inverted: var(--dd-surface-elevation-0-inverted);
-    --color-surface-elevation-1-inverted: var(--dd-surface-elevation-1-inverted);
-    --color-surface-elevation-2-inverted: var(--dd-surface-elevation-2-inverted);
-    --color-surface-elevation-3-inverted: var(--dd-surface-elevation-3-inverted);
-    --color-surface-elevation-4-inverted: var(--dd-surface-elevation-4-inverted);
-    --color-surface-elevation-5-inverted: var(--dd-surface-elevation-5-inverted);
-
-    /* Surface Colors — Primary Elevations */
-    --color-surface-primary-elevation-1: var(--dd-surface-primary-elevation-1);
-    --color-surface-primary-elevation-2: var(--dd-surface-primary-elevation-2);
-    --color-surface-primary-elevation-3: var(--dd-surface-primary-elevation-3);
-    --color-surface-primary-elevation-4: var(--dd-surface-primary-elevation-4);
-    --color-surface-primary-elevation-5: var(--dd-surface-primary-elevation-5);
-    --color-surface-primary-elevation-1-inverted: var(--dd-surface-primary-elevation-1-inverted);
-    --color-surface-primary-elevation-2-inverted: var(--dd-surface-primary-elevation-2-inverted);
-    --color-surface-primary-elevation-3-inverted: var(--dd-surface-primary-elevation-3-inverted);
-    --color-surface-primary-elevation-4-inverted: var(--dd-surface-primary-elevation-4-inverted);
-    --color-surface-primary-elevation-5-inverted: var(--dd-surface-primary-elevation-5-inverted);
-
-    /* Surface Colors — Secondary Elevations */
-    --color-surface-secondary-elevation-1: var(--dd-surface-secondary-elevation-1);
-    --color-surface-secondary-elevation-2: var(--dd-surface-secondary-elevation-2);
-    --color-surface-secondary-elevation-3: var(--dd-surface-secondary-elevation-3);
-    --color-surface-secondary-elevation-4: var(--dd-surface-secondary-elevation-4);
-    --color-surface-secondary-elevation-5: var(--dd-surface-secondary-elevation-5);
-    --color-surface-secondary-elevation-1-inverted: var(--dd-surface-secondary-elevation-1-inverted);
-    --color-surface-secondary-elevation-2-inverted: var(--dd-surface-secondary-elevation-2-inverted);
-    --color-surface-secondary-elevation-3-inverted: var(--dd-surface-secondary-elevation-3-inverted);
-    --color-surface-secondary-elevation-4-inverted: var(--dd-surface-secondary-elevation-4-inverted);
-    --color-surface-secondary-elevation-5-inverted: var(--dd-surface-secondary-elevation-5-inverted);
-
-    /* Surface Colors — Tertiary Elevations */
-    --color-surface-tertiary-elevation-1: var(--dd-surface-tertiary-elevation-1);
-    --color-surface-tertiary-elevation-2: var(--dd-surface-tertiary-elevation-2);
-    --color-surface-tertiary-elevation-3: var(--dd-surface-tertiary-elevation-3);
-    --color-surface-tertiary-elevation-4: var(--dd-surface-tertiary-elevation-4);
-    --color-surface-tertiary-elevation-5: var(--dd-surface-tertiary-elevation-5);
-    --color-surface-tertiary-elevation-1-inverted: var(--dd-surface-tertiary-elevation-1-inverted);
-    --color-surface-tertiary-elevation-2-inverted: var(--dd-surface-tertiary-elevation-2-inverted);
-    --color-surface-tertiary-elevation-3-inverted: var(--dd-surface-tertiary-elevation-3-inverted);
-    --color-surface-tertiary-elevation-4-inverted: var(--dd-surface-tertiary-elevation-4-inverted);
-    --color-surface-tertiary-elevation-5-inverted: var(--dd-surface-tertiary-elevation-5-inverted);
-
-    /* Surface Colors — Splash */
-    --color-surface-splash-1: var(--dd-surface-splash-1);
-    --color-surface-splash-2: var(--dd-surface-splash-2);
-    --color-surface-splash-3: var(--dd-surface-splash-3);
-    --color-surface-splash-4: var(--dd-surface-splash-4);
-    --color-surface-splash-1-inverted: var(--dd-surface-splash-1-inverted);
-    --color-surface-splash-2-inverted: var(--dd-surface-splash-2-inverted);
-    --color-surface-splash-3-inverted: var(--dd-surface-splash-3-inverted);
-    --color-surface-splash-4-inverted: var(--dd-surface-splash-4-inverted);
-
-    /* Surface Colors — Transparent */
-    --color-surface-transparent-10: var(--dd-surface-transparent-10);
-    --color-surface-transparent-25: var(--dd-surface-transparent-25);
-    --color-surface-transparent-50: var(--dd-surface-transparent-50);
-    --color-surface-transparent-75: var(--dd-surface-transparent-75);
-    --color-surface-transparent-90: var(--dd-surface-transparent-90);
-    --color-surface-transparent-10-inverted: var(--dd-surface-transparent-10-inverted);
-    --color-surface-transparent-25-inverted: var(--dd-surface-transparent-25-inverted);
-    --color-surface-transparent-50-inverted: var(--dd-surface-transparent-50-inverted);
-    --color-surface-transparent-75-inverted: var(--dd-surface-transparent-75-inverted);
-    --color-surface-transparent-90-inverted: var(--dd-surface-transparent-90-inverted);
-    --color-surface-transparent-neutral-10: var(--dd-surface-transparent-neutral-10);
-    --color-surface-transparent-neutral-25: var(--dd-surface-transparent-neutral-25);
-    --color-surface-transparent-neutral-50: var(--dd-surface-transparent-neutral-50);
-    --color-surface-transparent-neutral-75: var(--dd-surface-transparent-neutral-75);
-    --color-surface-transparent-neutral-90: var(--dd-surface-transparent-neutral-90);
-    --color-surface-transparent-primary-10: var(--dd-surface-transparent-primary-10);
-    --color-surface-transparent-primary-25: var(--dd-surface-transparent-primary-25);
-    --color-surface-transparent-primary-50: var(--dd-surface-transparent-primary-50);
-    --color-surface-transparent-primary-75: var(--dd-surface-transparent-primary-75);
-    --color-surface-transparent-primary-90: var(--dd-surface-transparent-primary-90);
-    --color-surface-transparent-primary-10-inverted: var(--dd-surface-transparent-primary-10-inverted);
-    --color-surface-transparent-primary-25-inverted: var(--dd-surface-transparent-primary-25-inverted);
-    --color-surface-transparent-primary-50-inverted: var(--dd-surface-transparent-primary-50-inverted);
-    --color-surface-transparent-primary-75-inverted: var(--dd-surface-transparent-primary-75-inverted);
-    --color-surface-transparent-primary-90-inverted: var(--dd-surface-transparent-primary-90-inverted);
-    --color-surface-transparent-primary-action-10: var(--dd-surface-transparent-primary-action-10);
-    --color-surface-transparent-primary-action-25: var(--dd-surface-transparent-primary-action-25);
-    --color-surface-transparent-primary-action-50: var(--dd-surface-transparent-primary-action-50);
-    --color-surface-transparent-primary-action-75: var(--dd-surface-transparent-primary-action-75);
-    --color-surface-transparent-primary-action-90: var(--dd-surface-transparent-primary-action-90);
-    --color-surface-transparent-primary-action-10-inverted: var(--dd-surface-transparent-primary-action-10-inverted);
-    --color-surface-transparent-primary-action-25-inverted: var(--dd-surface-transparent-primary-action-25-inverted);
-    --color-surface-transparent-primary-action-50-inverted: var(--dd-surface-transparent-primary-action-50-inverted);
-    --color-surface-transparent-primary-action-75-inverted: var(--dd-surface-transparent-primary-action-75-inverted);
-    --color-surface-transparent-primary-action-90-inverted: var(--dd-surface-transparent-primary-action-90-inverted);
-
-    /* Surface Colors — Scrim */
-    --color-surface-scrim-light: var(--dd-surface-scrim-light);
-    --color-surface-scrim-medium: var(--dd-surface-scrim-medium);
-    --color-surface-scrim-heavy: var(--dd-surface-scrim-heavy);
-
-    /* Surface Colors — Status */
-    --color-surface-success: var(--dd-surface-success);
-    --color-surface-success-inverted: var(--dd-surface-success-inverted);
-    --color-surface-warning: var(--dd-surface-warning);
-    --color-surface-warning-inverted: var(--dd-surface-warning-inverted);
-    --color-surface-error: var(--dd-surface-error);
-    --color-surface-error-inverted: var(--dd-surface-error-inverted);
-
-    /* Status Colors */
-    --color-status-success: var(--dd-status-success);
-    --color-status-success-inverted: var(--dd-status-success-inverted);
-    --color-status-error: var(--dd-status-error);
-    --color-status-error-inverted: var(--dd-status-error-inverted);
-    --color-status-warning: var(--dd-status-warning);
-    --color-status-warning-inverted: var(--dd-status-warning-inverted);
-
-    /* Shadow Colors */
-    --color-shadow-themed: var(--dd-shadow-colors-themed-shadow-color);
-    --color-shadow-mist-lighter: var(--dd-shadow-colors-mist-shadow-color-lighter);
-    --color-shadow-mist-darker: var(--dd-shadow-colors-mist-shadow-color-darker);
-    --color-shadow-mist-darkest: var(--dd-shadow-colors-mist-shadow-color-darkest);
-
-    /* Spacing */
-    --spacing-none: var(--dd-space-none);
-    --spacing-4xs: var(--dd-space-4xs);
-    --spacing-3xs: var(--dd-space-3xs);
-    --spacing-2xs: var(--dd-space-2xs);
-    --spacing-xs: var(--dd-space-xs);
-    --spacing-sm: var(--dd-space-sm);
-    --spacing-md: var(--dd-space-md);
-    --spacing-lg: var(--dd-space-lg);
-    --spacing-xl: var(--dd-space-xl);
-    --spacing-2xl: var(--dd-space-2xl);
-    --spacing-3xl: var(--dd-space-3xl);
-    --spacing-4xl: var(--dd-space-4xl);
-    --spacing-5xl: var(--dd-space-5xl);
-    --spacing-6xl: var(--dd-space-6xl);
-    --spacing-7xl: var(--dd-space-7xl);
-    --spacing-8xl: var(--dd-space-8xl);
-    --spacing-9xl: var(--dd-space-9xl);
-    --spacing-10xl: var(--dd-space-10xl);
-    --spacing-11xl: var(--dd-space-11xl);
-    --spacing-12xl: var(--dd-space-12xl);
-    --spacing-13xl: var(--dd-space-13xl);
-    --spacing-14xl: var(--dd-space-14xl);
-    --spacing-15xl: var(--dd-space-15xl);
-    --spacing-16xl: var(--dd-space-16xl);
-    --spacing-17xl: var(--dd-space-17xl);
-    --spacing-18xl: var(--dd-space-18xl);
-    --spacing-19xl: var(--dd-space-19xl);
-    --spacing-20xl: var(--dd-space-20xl);
-    --spacing-21xl: var(--dd-space-21xl);
-    --spacing-22xl: var(--dd-space-22xl);
-    --spacing-23xl: var(--dd-space-23xl);
-
-    /* Density Spacing */
-    --spacing-density-none: var(--dd-density-none);
-    --spacing-density-4xs: var(--dd-density-4xs);
-    --spacing-density-3xs: var(--dd-density-3xs);
-    --spacing-density-2xs: var(--dd-density-2xs);
-    --spacing-density-xs: var(--dd-density-xs);
-    --spacing-density-sm: var(--dd-density-sm);
-    --spacing-density-md: var(--dd-density-md);
-    --spacing-density-lg: var(--dd-density-lg);
-    --spacing-density-xl: var(--dd-density-xl);
-    --spacing-density-2xl: var(--dd-density-2xl);
-    --spacing-density-3xl: var(--dd-density-3xl);
-    --spacing-density-4xl: var(--dd-density-4xl);
-    --spacing-density-5xl: var(--dd-density-5xl);
-    --spacing-density-6xl: var(--dd-density-6xl);
-    --spacing-density-7xl: var(--dd-density-7xl);
-    --spacing-density-8xl: var(--dd-density-8xl);
-    --spacing-density-9xl: var(--dd-density-9xl);
-    --spacing-density-10xl: var(--dd-density-10xl);
-    --spacing-density-11xl: var(--dd-density-11xl);
-    --spacing-density-12xl: var(--dd-density-12xl);
-    --spacing-density-13xl: var(--dd-density-13xl);
-    --spacing-density-14xl: var(--dd-density-14xl);
-    --spacing-density-15xl: var(--dd-density-15xl);
-    --spacing-density-16xl: var(--dd-density-16xl);
-    --spacing-density-17xl: var(--dd-density-17xl);
-    --spacing-density-18xl: var(--dd-density-18xl);
-    --spacing-density-19xl: var(--dd-density-19xl);
-    --spacing-density-20xl: var(--dd-density-20xl);
-    --spacing-density-21xl: var(--dd-density-21xl);
-    --spacing-density-22xl: var(--dd-density-22xl);
-    --spacing-density-23xl: var(--dd-density-23xl);
-
-    /* Border Radius */
-    --radius-sharp: var(--dd-corner-sharp);
-    --radius-3xs: var(--dd-corner-3xs);
-    --radius-2xs: var(--dd-corner-2xs);
-    --radius-xs: var(--dd-corner-xs);
-    --radius-sm: var(--dd-corner-sm);
-    --radius-md: var(--dd-corner-md);
-    --radius-lg: var(--dd-corner-lg);
-    --radius-xl: var(--dd-corner-xl);
-    --radius-2xl: var(--dd-corner-2xl);
-    --radius-3xl: var(--dd-corner-3xl);
-    --radius-4xl: var(--dd-corner-4xl);
-    --radius-pill: var(--dd-corner-pill);
-    --radius-button-sharp: var(--dd-corner-button-sharp);
-    --radius-button-3xs: var(--dd-corner-button-3xs);
-    --radius-button-2xs: var(--dd-corner-button-2xs);
-    --radius-button-xs: var(--dd-corner-button-xs);
-    --radius-button-sm: var(--dd-corner-button-sm);
-
-    /* Font Families */
-    --font-display: var(--dd-font-display);
-    --font-header: var(--dd-font-header);
-    --font-body: var(--dd-font-body);
-    --font-accent: var(--dd-font-accent);
-}
-
 /* THE FOLLOWING THEME VARIABLES ARE NOT SOURCED FROM FIGMA TOKENS AND MUST BE ADDED/REMOVED/EDITED MANUALLY HERE */
 
 /* ========== DISPLAY TEXT STYLES ========== */
@@ -540,37 +251,37 @@ html, body {
 @utility display-2xl-light {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-2xl {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-2xl-medium {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-2xl-semibold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-2xl-bold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-2xl-extrabold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }
 
@@ -578,37 +289,37 @@ html, body {
 @utility display-xl-light {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-xl {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-xl-medium {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-xl-semibold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-xl-bold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-xl-extrabold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }
 
@@ -616,37 +327,37 @@ html, body {
 @utility display-lg-light {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-lg {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-lg-medium {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-lg-semibold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-lg-bold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-lg-extrabold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }
 
@@ -654,37 +365,37 @@ html, body {
 @utility display-md-light {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-md {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-md-medium {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-md-semibold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-md-bold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-md-extrabold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }
 
@@ -692,37 +403,37 @@ html, body {
 @utility display-sm-light {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-sm {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-sm-medium {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-sm-semibold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-sm-bold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-sm-extrabold {
     font-family: var(--dd-font-display);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }
 
@@ -731,25 +442,25 @@ html, body {
 @utility header-4xl {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-lg);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-4xl-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-lg);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-4xl-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-lg);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-4xl-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-lg);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -757,25 +468,25 @@ html, body {
 @utility header-3xl {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-3xl-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-3xl-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-3xl-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -783,25 +494,25 @@ html, body {
 @utility header-2xl {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-sm);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-2xl-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-sm);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-2xl-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-sm);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-2xl-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-sm);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -809,25 +520,25 @@ html, body {
 @utility header-xl {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-xl-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-xl-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-xl-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-xs);
-    line-height: var(--dd-lh-lh950);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -835,25 +546,25 @@ html, body {
 @utility header-lg {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-2xs);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-lg-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-2xs);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-lg-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-2xs);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-lg-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-2xs);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -861,25 +572,25 @@ html, body {
 @utility header-md {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-3xs);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-md-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-3xs);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-md-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-3xs);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-md-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-3xs);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -887,25 +598,25 @@ html, body {
 @utility header-sm {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-4xs);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-regular);
 }
 @utility header-sm-medium {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-4xs);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-medium);
 }
 @utility header-sm-semibold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-4xs);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-semibold);
 }
 @utility header-sm-bold {
     font-family: var(--dd-font-header);
     font-size: var(--dd-text-header-4xs);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
 
@@ -914,25 +625,25 @@ html, body {
 @utility body-xl {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-default);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-xl-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-default);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-xl-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-default);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-xl-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-default);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -940,25 +651,25 @@ html, body {
 @utility body-lg {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-sm);
-    line-height: var(--dd-lh-lh450);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-lg-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-sm);
-    line-height: var(--dd-lh-lh450);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-lg-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-sm);
-    line-height: var(--dd-lh-lh450);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-lg-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-sm);
-    line-height: var(--dd-lh-lh450);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -966,25 +677,25 @@ html, body {
 @utility body-md {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xs);
-    line-height: var(--dd-lh-lh350);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-md-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xs);
-    line-height: var(--dd-lh-lh350);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-md-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xs);
-    line-height: var(--dd-lh-lh350);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-md-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xs);
-    line-height: var(--dd-lh-lh350);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -992,25 +703,25 @@ html, body {
 @utility body-sm {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-sm-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-sm-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-sm-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -1018,25 +729,25 @@ html, body {
 @utility body-xs {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-3xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-xs-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-3xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-xs-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-3xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-xs-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-3xs);
-    line-height: var(--dd-lh-lh300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -1045,7 +756,7 @@ html, body {
 @utility accent-2xs {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-body-xs);
-    line-height: var(--dd-lh-lh350);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1053,7 +764,7 @@ html, body {
 @utility accent-xs {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-header-4xs);
-    line-height: var(--dd-lh-lh500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1061,7 +772,7 @@ html, body {
 @utility accent-sm {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-header-2xs);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1069,7 +780,7 @@ html, body {
 @utility accent-md {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-header-default);
-    line-height: var(--dd-lh-lh1100);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1077,7 +788,7 @@ html, body {
 @utility accent-lg {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-display-xs);
-    line-height: var(--dd-lh-lh1500);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1085,7 +796,7 @@ html, body {
 @utility accent-xl {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-display-sm);
-    line-height: var(--dd-lh-lh1800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1093,7 +804,7 @@ html, body {
 @utility accent-2xl {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-display-default);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1101,7 +812,7 @@ html, body {
 @utility accent-3xl {
     font-family: var(--dd-font-accent);
     font-size: var(--dd-text-display-lg);
-    line-height: var(--dd-lh-lh2300);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-accent);
 }
 
@@ -1110,25 +821,25 @@ html, body {
 @utility body-2xl {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-lg);
-    line-height: var(--dd-lh-lh550);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-2xl-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-lg);
-    line-height: var(--dd-lh-lh550);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-2xl-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-lg);
-    line-height: var(--dd-lh-lh550);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-2xl-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-lg);
-    line-height: var(--dd-lh-lh550);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -1136,25 +847,25 @@ html, body {
 @utility body-3xl {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xl);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-3xl-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xl);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-3xl-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xl);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-3xl-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-xl);
-    line-height: var(--dd-lh-lh600);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -1162,25 +873,25 @@ html, body {
 @utility body-4xl {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xl);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-regular);
 }
 @utility body-4xl-medium {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xl);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-medium);
 }
 @utility body-4xl-semibold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xl);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-semibold);
 }
 @utility body-4xl-bold {
     font-family: var(--dd-font-body);
     font-size: var(--dd-text-body-2xl);
-    line-height: var(--dd-lh-lh800);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-body-bold);
 }
 
@@ -1309,8 +1020,8 @@ html, body {
     background-image: linear-gradient(
             to bottom right,
             var(--dd-secondary-accent) 0%,
-            var(--dd-tertiary) 33%,
-            var(--dd-accent-1) 66%,
+            var(--dd-tertiary-action) 33%,
+            var(--dd-splash-1) 66%,
             var(--dd-primary-action) 100%
     );
 }

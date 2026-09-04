@@ -5,14 +5,18 @@ then `build.mjs` generates the web output and `generate-drydock-swift.mjs` gener
 native output:
 
 ```
-figma-export/ → normalize.mjs → tokens/ ─┬─ build.mjs                 → generated/drydock.css + tailwind.preset.js  (web: React + Tailwind)
-                                          └─ generate-drydock-swift.mjs → DrydockKit/ (Swift)                         (native: SwiftUI)
+figma-export/ → normalize.mjs → tokens/ ─┬─ build.mjs                 → generated/drydock.css + tailwind.theme.css + tailwind.preset.js  (web)
+                                          └─ generate-drydock-swift.mjs → DrydockKit/ (Swift)                                                (native)
+                                             (both resolve through drydock-tokens.mjs, so they can never disagree)
 ```
 
-- **Web:** React 19 + Tailwind v4 + Storybook. See `CLAUDE.md` for the token pipeline and component conventions.
-- **Native:** [`DrydockKit/`](DrydockKit/README.md) — SwiftUI port of the tokens with verified 2254/2254 parity to the CSS. Run `node generate-drydock-swift.mjs --verify` after token changes.
+`tokens/` is fully derived from the Figma export — edit variables in Figma, re-export, then run
+`node normalize.mjs && node build.mjs && node generate-drydock-swift.mjs --verify`.
 
-Brands: CombJelly, Lyfeboat, Swaytide, Drydock, DeadByte, DD-Mono-Sharp, Roo. Themes: light, dark.
+- **Web:** React 19 + Tailwind v4 + Storybook. See `CLAUDE.md` for the token pipeline and component conventions.
+- **Native:** [`DrydockKit/`](DrydockKit/README.md) — SwiftUI port of the tokens with verified 2460/2460 parity to the CSS. Run `node generate-drydock-swift.mjs --verify` after token changes.
+
+Brands: CombJelly, Lyfeboat, Swaytide, Drydock, DeadByte, DD-Mono-Sharp. Themes: light, dark. Density: tight, normal, loose.
 
 ---
 

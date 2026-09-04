@@ -1,0 +1,133 @@
+{
+  "name": "Normal",
+  "spacing": {
+    "none": {
+      "value": 0,
+      "spaceRef": "none"
+    },
+    "4xs": {
+      "value": 1,
+      "spaceRef": "4xs"
+    },
+    "3xs": {
+      "value": 2,
+      "spaceRef": "3xs"
+    },
+    "2xs": {
+      "value": 4,
+      "spaceRef": "2xs"
+    },
+    "xs": {
+      "value": 8,
+      "spaceRef": "xs"
+    },
+    "sm": {
+      "value": 12,
+      "spaceRef": "sm"
+    },
+    "md": {
+      "value": 16,
+      "spaceRef": "md"
+    },
+    "lg": {
+      "value": 20,
+      "spaceRef": "lg"
+    },
+    "xl": {
+      "value": 24,
+      "spaceRef": "xl"
+    },
+    "2xl": {
+      "value": 28,
+      "spaceRef": "2xl"
+    },
+    "3xl": {
+      "value": 32,
+      "spaceRef": "3xl"
+    },
+    "4xl": {
+      "value": 36,
+      "spaceRef": "4xl"
+    },
+    "5xl": {
+      "value": 40,
+      "spaceRef": "5xl"
+    },
+    "6xl": {
+      "value": 44,
+      "spaceRef": "6xl"
+    },
+    "7xl": {
+      "value": 48,
+      "spaceRef": "7xl"
+    },
+    "8xl": {
+      "value": 52,
+      "spaceRef": "8xl"
+    },
+    "9xl": {
+      "value": 56,
+      "spaceRef": "9xl"
+    },
+    "10xl": {
+      "value": 60,
+      "spaceRef": "10xl"
+    },
+    "11xl": {
+      "value": 64,
+      "spaceRef": "11xl"
+    },
+    "12xl": {
+      "value": 68,
+      "spaceRef": "12xl"
+    },
+    "13xl": {
+      "value": 72,
+      "spaceRef": "13xl"
+    },
+    "14xl": {
+      "value": 76,
+      "spaceRef": "14xl"
+    },
+    "15xl": {
+      "value": 80,
+      "spaceRef": "15xl"
+    },
+    "16xl": {
+      "value": 84,
+      "spaceRef": "16xl"
+    },
+    "17xl": {
+      "value": 88,
+      "spaceRef": "17xl"
+    },
+    "18xl": {
+      "value": 92,
+      "spaceRef": "18xl"
+    },
+    "19xl": {
+      "value": 96,
+      "spaceRef": "19xl"
+    },
+    "20xl": {
+      "value": 100,
+      "spaceRef": "20xl"
+    },
+    "21xl": {
+      "value": 120,
+      "spaceRef": "21xl"
+    },
+    "22xl": {
+      "value": 144,
+      "spaceRef": "22xl"
+    },
+    "23xl": {
+      "value": 200,
+      "spaceRef": "23xl"
+    }
+  },
+  "line-height": {
+    "value": 150,
+    "lineHeightRef": "normal"
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Project Overview
 
-Multi-brand token-driven design system supporting three public brands: **CombJelly**, **Lyfeboat**, **Swaytide** (plus internal brands: Drydock, DeadByte, DD-Mono-Sharp, Roo — 7 total).
+Multi-brand token-driven design system supporting three public brands: **CombJelly**, **Lyfeboat**, **Swaytide** (plus internal brands: Drydock, DeadByte, DD-Mono-Sharp — 6 total). Roo was retired from the Figma file in September 2026.
 
 **Stack (web):** React 19, TypeScript, Tailwind CSS v4, Vite, Storybook, CVA (class-variance-authority), Phosphor Icons
 
@@ -15,60 +15,57 @@ Multi-brand token-driven design system supporting three public brands: **CombJel
 ### Source → Generated
 
 ```
-tokens/                        → build.mjs → generated/drydock.css
-  primitives/colors.json                     generated/tailwind.preset.js
-  primitives/numbers.json
-  brands/{brand}.json
-  themes/light.json
-  themes/dark.json
-  breakpoints/desktop.json
-  breakpoints/mobile.json
-  density/loose|normal|tight.json
+Figma (variables)  ──export──▶  figma-export/*.tokens.json      (6 zips: NautyPrimColors, NautyPrimNumbers,
+                                                                  Brand, Breakpoint, Density, Theme)
+figma-export/      ──node normalize.mjs──▶  tokens/
+tokens/            ──node build.mjs──────▶  generated/drydock.css          (all --dd-* custom properties)
+                                            generated/tailwind.preset.js   (Tailwind v3 preset for consumers)
+                                            generated/tailwind.theme.css   (Tailwind v4 @theme map, imported by src/drydock.css)
+tokens/ + src/drydock.css ──node generate-drydock-swift.mjs --verify──▶ DrydockKit/Sources/DrydockKit/Generated/*.swift
 ```
 
-Run `node build.mjs` after any token change. **Never edit `generated/` manually.**
+**`tokens/` is 100% derived from `figma-export/`.** Never hand-edit it — the next normalize run overwrites it and prunes files whose Figma mode no longer exists. To change a variable: change it in Figma, re-export, drop the files (or the unzipped folders — the input is scanned recursively and classified by content) into `figma-export/`, then run:
+
+```bash
+node normalize.mjs && node build.mjs && node generate-drydock-swift.mjs --verify
+```
+
+`build.mjs` and the Swift generator share **`drydock-tokens.mjs`** (loading + resolution rules), so web and native output cannot disagree. Both abort on any unresolved reference. **Never edit `generated/` manually.**
 
 ### Token Layers (resolution order)
 
-1. **Primitives** (`tokens/primitives/`) — raw color palette + numbers. Named by color family + shade (e.g. `phthalo green.500`).
-2. **Brands** (`tokens/brands/{brand}.json`) — semantic brand colors referencing primitives via `primitiveRef`. Keys like `primary`, `primary-hover`, `tertiary`, `splash-1`, etc.
-3. **Themes** (`tokens/themes/light.json`, `dark.json`) — semantic UI tokens referencing brand via `brandRef` or primitives via `primitiveRef`. Keys like `primary-action`, `surface-elevation-0`, `text-primary`.
-4. **Breakpoints** (`tokens/breakpoints/`) — spacing, corners, font-size, font-weight, line-height. Desktop is default; mobile overrides at `max-width: 768px`.
-5. **Density** (`tokens/density/`) — density spacing tokens (`tight`, `normal`, `loose`).
+1. **Primitives** (`tokens/primitives/`) — `colors.json`: 14 named palettes × 15 steps (`phthalo green.500`, `abyssal grey.800`, `bw.black`). `numbers.json`: the `4-scale` number ramp and the `opacity` ramp (0–100).
+2. **Brands** (`tokens/brands/{brand}.json`) — brand colors referencing primitives via `primitiveRef` (`primary`, `primary-hover`, `splash-1`, `stroke`, `scrim`, …), plus per-brand typefaces, font sizes, weights, corners, spacing, **line-height picks** (`tight/normal/loose`, percentages) and **opacity ingredients** (`opacity.scrim-light`, `opacity.primary-stroke`, …). Size tokens keep the Breakpoint token they alias as `breakpointRef` (Drydock `display-default → display-lg`), and the build follows that alias per breakpoint mode — so a brand's mobile sizes are its own chain resolved in Mobile, never the generic key. `build.mjs` aborts if the baked desktop value disagrees with the alias (brand and breakpoint exported at different moments).
+3. **Themes** (`tokens/themes/light.json`, `dark.json`) — semantic UI tokens (`primary-action`, `surface-elevation-0`, `text-primary`, …) referencing brand (`brandRef`), primitives (`primitiveRef`), other theme tokens (`themeRef`), or a **Figma composed color** `{ composed: { color: Ref, opacity: OpacityRef } }` = color alias × opacity alias. Dark re-points each token at the brand's `-inverted` keys. Composed tokens are resolved **per brand** at build time (e.g. `stroke-primary` = brand `stroke` @ brand `opacity.primary-stroke`; `text-secondary` = `text-primary` @ 80%).
+4. **Breakpoints** (`tokens/breakpoints/`) — spacing, corners, font sizes, and the **line-height scale** (`extra-tight 100 … extra-loose 200`, percentages). Desktop is the default; mobile overrides at `max-width: 768px`.
+5. **Density** (`tokens/density/`) — `tight`, `normal`, `loose`. Every density token is a **reference** into the brand's spacing (`density-sm → space-xs` in tight) or line-height (`line-height → tight`), so density resolves through the active brand and follows mobile automatically.
 
 ### CSS Output Structure
 
 Tokens become CSS custom properties prefixed `--dd-`:
-- Colors: `--dd-{token-name}` (e.g. `--dd-primary-action`, `--dd-text-primary`, `--dd-surface-elevation-0`)
-- Spacing: `--dd-space-{key}`
-- Corners: `--dd-corner-{key}`
-- Font size: `--dd-text-{key}`
-- Font weight: `--dd-weight-{key}`
-- Line height: `--dd-lh-{key}`
-- Density: `--dd-density-{key}`
-- Font families: `--dd-font-display`, `--dd-font-header`, `--dd-font-body`
+- Colors: `--dd-{token-name}` (e.g. `--dd-primary-action`, `--dd-text-primary`, `--dd-surface-elevation-0`, `--dd-surface-transparent-secondary-action-25`, `--dd-stroke-neutral-primary`). Composed colors are emitted as `rgba(...)` per brand × theme.
+- Spacing: `--dd-space-{key}` · Corners: `--dd-corner-{key}` (incl. `button-*`) · Font size: `--dd-text-{key}` · Font weight: `--dd-weight-{key}`
+- Line height: `--dd-lh-{extra-tight|tight|normal|loose|extra-loose}` — **unitless multipliers** (`1.25`, `1.5`, `1.75`); `:root` holds the breakpoint scale, each brand block overrides its own `tight/normal/loose`.
+- Density: `--dd-density-{key}: var(--dd-space-…)` and `--dd-density-line-height: var(--dd-lh-…)` — live references, never baked numbers.
+- Brand opacity ingredients: `--dd-opacity-{key}` (0–1), e.g. `--dd-opacity-scrim-medium: 0.45`.
+- Font families: `--dd-font-display`, `--dd-font-header`, `--dd-font-body`, `--dd-font-accent`
 
 Brand × theme scoping uses data attributes:
 ```html
-<div data-brand="combjelly" data-theme="light">
-<div data-brand="lyfeboat" data-theme="dark">
+<div data-brand="combjelly" data-theme="light" data-density="normal">
 ```
+Put `data-density` on the **same element as `data-brand` or below it** — the density references resolve where they are declared, so a density attribute above the brand element would resolve against `:root` defaults.
 
-Density scoping:
-```html
-<div data-density="tight">
-```
+### Line height model
+
+All 98 composite text styles in `src/drydock.css` use
+`line-height: var(--dd-density-line-height, var(--dd-lh-normal))` — i.e. **density → brand → breakpoint**. Switching `data-density` re-flows type through the brand's own tight/normal/loose picks; with no density attribute, the brand's `normal` applies. Don't hand-pick a pixel line height in a text style; if a style must deviate, reference a `--dd-lh-*` token.
 
 ### Tailwind Mapping
 
-`generated/tailwind.preset.js` maps CSS vars to Tailwind utilities:
-- `text-text-primary` → `--dd-text-primary`
-- `bg-surface-elevation-0` → `--dd-surface-elevation-0`
-- `border-stroke-primary` → `--dd-stroke-primary`
-- `p-sm`, `gap-md` → spacing vars
-- `rounded-sm` → corner vars
-- `p-density-sm`, `gap-density-md` → density vars
-- `font-display`, `font-header`, `font-body` → font family vars
+- **v4 (this repo):** `generated/tailwind.theme.css` is an `@theme inline` block imported by `src/drydock.css`. It disables Tailwind's default palette (`--color-*: initial`) and maps colors (`bg-surface-elevation-0`, `text-text-primary`, `border-stroke-primary`), spacing (`p-sm`, `gap-md`), density spacing (`py-density-sm`, `gap-density-md`), radii (`rounded-md`, `rounded-button-sm`), font families (`font-body`) and line heights (`leading-tight`, `leading-density`).
+- **v3 consumers:** `generated/tailwind.preset.js` exposes the same names via `theme.extend`.
+- **Text styles** are single composite classes (`header-lg-semibold`, `body-xl`, …) authored as `@utility` blocks in `src/drydock.css` — never compose family + size + weight by hand.
 
 ---
 
@@ -82,12 +79,12 @@ generated from the same `tokens/` source of truth.
 
 ```
 tokens/  → node generate-drydock-swift.mjs → DrydockKit/Sources/DrydockKit/Generated/*.swift
-            (repo root, sibling of build.mjs)   Colors / Spacing / Corners / Typography
+            (repo root, sibling of build.mjs)   Colors / Spacing / Corners / Typography / Density / TextStyles
 ```
 
 Run `node generate-drydock-swift.mjs --verify` after any token change. `--verify`
-resolves every color the same way `build.mjs` does and diffs against
-`generated/drydock.css` — parity is **2254/2254** (7 brands × 2 themes × 161 tokens).
+resolves every color through the shared `drydock-tokens.mjs` and diffs against
+`generated/drydock.css` — parity is **2460/2460** (6 brands × 2 themes × 205 tokens).
 **Never edit `DrydockKit/Sources/DrydockKit/Generated/*.swift` by hand.** The generator
 hard-fails if `tokens/brands/` diverges from the `DrydockBrand` enum.
 
@@ -104,18 +101,18 @@ ContentView()
 @Environment(\.drydockTheme) private var theme
 
 Text("Hi")
-    .drydockText(.headerLg)                      // compound text style (family+size+weight+lh)
-    .foregroundStyle(theme.colors.textPrimary)   // 161 semantic color tokens
-    .drydockPaddingY(.md)                        // y-axis → density token (scales w/ density)
+    .drydockText(.headerLg)                      // compound text style (family+size+weight+line height)
+    .foregroundStyle(theme.colors.textPrimary)   // 205 semantic color tokens
+    .drydockPaddingY(.md)                        // y-axis → density token (resolves through the brand)
     .drydockPaddingX(.md)                        // x-axis → spacing token (brand-scoped)
     .clipShape(RoundedRectangle(cornerRadius: theme.corner(.md)))   // corner token
 ```
 
-**Always** use the compound text styles (`DrydockTextStyle` — `displayLg`, `headerXl`, `bodyMdSemibold`, `accentLg`, etc.) via `.drydockText(_:)`. These mirror the `@utility` classes in `src/drydock.css` 1:1 and reference the underlying tokens, so a token change cascades to every style. Don't compose family + size + weight by hand.
+**Always** use the compound text styles (`DrydockTextStyle` — `displayLg`, `headerXl`, `bodyMdSemibold`, `accentLg`, etc.) via `.drydockText(_:)`. These mirror the `@utility` classes in `src/drydock.css` 1:1 and reference the underlying tokens, so a token change cascades to every style. Their line height is `.density` by default (the environment's `DrydockDensity` → the brand's `DrydockLineHeight` multiplier × font size), exactly like the CSS. `DrydockLineHeight.multiplier(for:)` returns the unitless multiplier; `DrydockDensity.value(_:brand:)` and `.lineHeight(brand:)` resolve density through a brand.
 
 **Padding rule (Y = density · X = spacing):** mirrors the web. Use `.drydockPaddingY(_:)` / `.drydockPaddingX(_:)` / `.drydockPadding(x:y:)`, never raw `.padding(_:)`, so spacing stays token-controlled and density-aware.
 
-Call `DrydockKit.registerFonts()` once at app launch — this loads the 36 bundled brand-font files and routes through the display-name→PostScript-name alias map (`DrydockFontAlias`). Brands: `combjelly, lyfeboat, swaytide, drydock, deadbyte, ddMonoSharp, roo`. Appearances: `light, dark`. Densities: `tight, normal, loose`. Iterate `theme.colors.all` for an ordered list of every color token.
+Call `DrydockKit.registerFonts()` once at app launch — this loads the bundled brand-font files and routes through the display-name→PostScript-name alias map (`DrydockFontAlias`). Brands: `combjelly, lyfeboat, swaytide, drydock, deadbyte, ddMonoSharp`. Appearances: `light, dark`. Densities: `tight, normal, loose`. Iterate `theme.colors.all` for an ordered list of every color token.
 
 ### Demo, build & test
 
@@ -126,6 +123,7 @@ Call `DrydockKit.registerFonts()` once at app launch — this loads the 36 bundl
   If it reports `no such module 'XCTest'`, run with
   `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test`, or set the
   default once: `sudo xcode-select -s /Applications/Xcode.app/Contents/Developer`.
+- **Known dependency issue:** the PhosphorSwift package ships an asset catalog without declaring it as a SwiftPM resource, so command-line `swift build` on Swift 6.2+ fails inside `.build/checkouts/swift` with `type 'Bundle?' has no member 'module'`. Build and test through Xcode instead: `xcodebuild test -scheme DrydockKit -destination 'platform=macOS'`.
 
 See `DrydockKit/README.md` for the full package docs.
 
@@ -165,7 +163,7 @@ export const Component = forwardRef<HTMLElement, Props>(({ ...variants, classNam
 - **UI Components:** `src/Components/UI/{ComponentName}/{ComponentName}.tsx`
 - **Brand Components:** `src/Components/Brand/{ComponentName}/`
 - **Stories:** co-located as `{ComponentName}.stories.tsx` + `{ComponentName}.mdx`
-- **Foundation Stories:** `src/FoundationStories/`
+- **Foundation Stories:** `src/FoundationStories/` — the Colors story reads `tokens/*.json` directly, so it never drifts from the export.
 
 ### Icons
 
@@ -182,37 +180,40 @@ Never import from the barrel `@phosphor-icons/react` for large icon sets; import
 
 ### Figma Export Location
 
-Raw Figma token exports land in `figma-export/`. These are **source exports only** — do not use them directly. The canonical token source is `tokens/`.
+Raw Figma variable exports land in `figma-export/` (one `{Mode}.tokens.json` per collection mode; nested folders from the zips are fine). These are **source exports only** — do not use them directly. The canonical token source is `tokens/`.
+
+Export from Figma: Local variables → ⋯ menu → **Export variables** → all collections. You get one zip per collection (`NautyPrimColors`, `NautyPrimNumbers`, `Brand`, `Breakpoint`, `Density`, `Theme`); unzip into `figma-export/`, replacing the previous files. Figma resolves aliases against whichever brand mode was active at export time, which is why `normalize.mjs` keeps the alias/composed metadata and ignores the baked value.
 
 Current figma-export files:
 - `All Primitive Colors.tokens.json`, `All Primitive Numbers.tokens.json`
-- `CombJelly.tokens.json`, `Lyfeboat.tokens.json`, `Swaytide.tokens.json`
+- `CombJelly.tokens.json`, `Lyfeboat.tokens.json`, `Swaytide.tokens.json`, `Drydock.tokens.json`, `DeadByte.tokens.json`, `DD-Mono-Sharp.tokens.json`
 - `Light.tokens.json`, `Dark.tokens.json`
 - `Desktop.tokens.json`, `Mobile.tokens.json`
 - `Tight.tokens.json`, `Normal.tokens.json`, `Loose.tokens.json`
-- `Drydock.tokens.json`, `DeadByte.tokens.json`, `DD-Mono-Sharp.tokens.json`
+
+The Figma MCP (`get_variable_defs`) is read-only and only returns variables bound on a node — it is not a substitute for the export.
 
 ### When Translating Figma Designs to Code
 
 1. **Never hardcode colors.** Always use `--dd-*` CSS vars via Tailwind utilities.
 2. **Map Figma color tokens → semantic `--dd-` vars**, not primitives. E.g. Figma "Primary/Action" → `bg-primary-action`.
-3. **Spacing** must use `--dd-space-*` or `--dd-density-*` via Tailwind (`p-sm`, `gap-md`, `p-density-sm`).
-4. **Typography** classes follow the pattern `{role}-{size}-{weight}` (e.g. `header-lg-medium`, `body-md-regular`) — these are defined in Storybook Typography stories and the Tailwind preset.
+3. **Spacing** must use `--dd-space-*` or `--dd-density-*` via Tailwind (`px-sm`, `gap-md`, `py-density-sm`).
+4. **Typography** classes follow the pattern `{role}-{size}-{weight}` (e.g. `header-lg-medium`, `body-md`) — these are the `@utility` blocks in `src/drydock.css` and are documented in the Storybook Typography stories.
 5. **Border radius** uses `rounded-{key}` from the corner tokens.
 6. **New components** must follow the CVA + Tailwind + `cn()` pattern. No inline styles, no hardcoded hex values, no Styled Components.
-7. **Set data attributes** on the root element when previewing: `data-brand="combjelly" data-theme="light"`.
+7. **Set data attributes** on the root element when previewing: `data-brand="combjelly" data-theme="light" data-density="normal"`.
 
 ### Token Naming Reference
 
 | Figma Layer | Token file | CSS var prefix | Tailwind class prefix |
 |---|---|---|---|
-| Primitive colors | `primitives/colors.json` | (not exposed directly) | — |
-| Brand colors | `brands/{brand}.json` | — | — |
-| Semantic (themed) | `themes/light|dark.json` | `--dd-` | varies |
-| Spacing | `breakpoints/desktop.json` | `--dd-space-` | `p-`, `m-`, `gap-` |
-| Corners | `breakpoints/desktop.json` | `--dd-corner-` | `rounded-` |
-| Density | `density/*.json` | `--dd-density-` | `p-density-`, `gap-density-` |
-| Typography | `breakpoints/desktop.json` | `--dd-text-`, `--dd-weight-`, `--dd-lh-` | `text-`, `font-` |
+| Primitive colors / numbers | `primitives/colors.json`, `numbers.json` | (not exposed directly) | — |
+| Brand colors / opacity | `brands/{brand}.json` | `--dd-opacity-` (opacity only) | — |
+| Semantic (themed) | `themes/light|dark.json` | `--dd-` | `bg-`, `text-`, `border-` |
+| Spacing | `breakpoints/desktop.json` (+ brand) | `--dd-space-` | `p-`, `m-`, `gap-` |
+| Corners | `breakpoints/desktop.json` (+ brand `button-*`) | `--dd-corner-` | `rounded-` |
+| Density | `density/*.json` | `--dd-density-` | `p-density-`, `gap-density-`, `leading-density` |
+| Typography | `breakpoints/desktop.json` (+ brand) | `--dd-text-`, `--dd-weight-`, `--dd-lh-` | `text-`, `font-`, `leading-` |
 
 ---
 
@@ -229,19 +230,21 @@ Current figma-export files:
 
 | File | Purpose |
 |---|---|
-| `build.mjs` | Token build script — runs `tokens/` → `generated/` |
+| `normalize.mjs` | Figma export → `tokens/` (recursive scan, content-based classification, prunes retired modes) |
+| `drydock-tokens.mjs` | Shared loader + resolver (composed colors, opacity, density references) used by both generators |
+| `build.mjs` | `tokens/` → `generated/` (CSS, Tailwind v3 preset, Tailwind v4 theme map) |
 | `generated/drydock.css` | All CSS custom properties (do not edit) |
-| `generated/tailwind.preset.js` | Tailwind config preset (do not edit) |
+| `generated/tailwind.theme.css` | Tailwind v4 `@theme inline` map (do not edit) |
+| `generated/tailwind.preset.js` | Tailwind v3 preset (do not edit) |
 | `tokens/primitives/colors.json` | Raw color palette |
-| `tokens/brands/{brand}.json` | Per-brand semantic color mapping |
-| `tokens/themes/light.json` | Light theme semantic token mapping |
-| `tokens/themes/dark.json` | Dark theme semantic token mapping |
+| `tokens/brands/{brand}.json` | Per-brand colors, type, corners, spacing, line-height picks, opacity ingredients |
+| `tokens/themes/light.json` / `dark.json` | Semantic token mapping (incl. composed colors) |
+| `tokens/density/*.json` | Density references into brand spacing + line height |
 | `src/lib/cn.ts` | Class composition utility |
-| `src/drydock.css` | Global font-face declarations + base styles |
-| `normalize.mjs` | Token normalization helper |
+| `src/drydock.css` | Font-face declarations, base styles, and the composite text-style / shadow `@utility` blocks |
 | `figma-export/` | Raw Figma exports (reference only) |
 | `generate-drydock-swift.mjs` | Generates DrydockKit Swift from `tokens/` (run with `--verify`) |
 | `DrydockKit/` | SwiftUI port of the tokens (iOS/macOS) — see DrydockKit section + `DrydockKit/README.md` |
 | `DrydockKit/Sources/DrydockKit/Generated/TextStyles.swift` | Compound text styles (`DrydockTextStyle`) — generated from `@utility` blocks in `src/drydock.css`, mirrors web 1:1 |
-| `DrydockKit/Sources/DrydockKit/Generated/Density.swift` | Density scale (tight/normal/loose) — generated from `tokens/density/` |
+| `DrydockKit/Sources/DrydockKit/Generated/Density.swift` | Density → brand token references (tight/normal/loose) — generated from `tokens/density/` |
 | `DrydockKit/Sources/DrydockKit/Theme/FontAlias.swift` | Brand display-name → PostScript-name map for `Font.custom`. Add new brand fonts here. |

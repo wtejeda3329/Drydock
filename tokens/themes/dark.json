@@ -2,13 +2,16 @@
   "name": "Dark",
   "themed": {
     "primary-action": {
-      "brandRef": "primary"
+      "brandRef": "primary-inverted"
     },
     "primary-action-hover": {
-      "brandRef": "primary-accent"
+      "brandRef": "primary-hover-inverted"
     },
-    "primary-inverted": {
-      "brandRef": "primary-dark"
+    "primary-action-inverted": {
+      "brandRef": "primary"
+    },
+    "primary-action-hover-inverted": {
+      "brandRef": "primary-hover"
     },
     "primary-accent": {
       "brandRef": "primary-contrast"
@@ -16,8 +19,17 @@
     "primary-contrast": {
       "brandRef": "primary-accent"
     },
-    "secondary": {
+    "secondary-action": {
       "brandRef": "secondary-inverted"
+    },
+    "secondary-action-hover": {
+      "brandRef": "secondary-hover-inverted"
+    },
+    "secondary-action-inverted": {
+      "brandRef": "secondary"
+    },
+    "secondary-action-hover-inverted": {
+      "brandRef": "secondary-hover"
     },
     "secondary-accent": {
       "brandRef": "secondary-contrast"
@@ -25,8 +37,17 @@
     "secondary-contrast": {
       "brandRef": "secondary-accent"
     },
-    "tertiary": {
+    "tertiary-action": {
+      "brandRef": "tertiary-inverted"
+    },
+    "tertiary-action-hover": {
+      "brandRef": "tertiary-hover-inverted"
+    },
+    "tertiary-action-inverted": {
       "brandRef": "tertiary"
+    },
+    "tertiary-action-hover-inverted": {
+      "brandRef": "tertiary-hover"
     },
     "tertiary-accent": {
       "brandRef": "tertiary-contrast"
@@ -34,66 +55,243 @@
     "tertiary-contrast": {
       "brandRef": "tertiary-accent"
     },
-    "accent-1": {
-      "value": "#FCCA46"
+    "splash-1": {
+      "brandRef": "splash-1-inverted"
     },
-    "accent-2": {
-      "value": "#C09AE6"
+    "splash-2": {
+      "brandRef": "splash-2-inverted"
     },
-    "accent-3": {
-      "value": "#F05FD0"
+    "splash-3": {
+      "brandRef": "splash-3-inverted"
+    },
+    "splash-4": {
+      "brandRef": "splash-4-inverted"
+    },
+    "splash-1-inverted": {
+      "brandRef": "splash-1"
+    },
+    "splash-2-inverted": {
+      "brandRef": "splash-2"
+    },
+    "splash-3-inverted": {
+      "brandRef": "splash-3"
+    },
+    "splash-4-inverted": {
+      "brandRef": "splash-4"
+    },
+    "unchanging-black": {
+      "brandRef": "black-sea"
+    },
+    "unchanging-white": {
+      "brandRef": "white-foam"
     }
   },
   "text": {
     "text-primary": {
-      "brandRef": "white"
+      "brandRef": "white-foam"
     },
     "text-secondary": {
-      "primitiveRef": "grey.100"
+      "composed": {
+        "color": {
+          "themeRef": "text.text-primary"
+        },
+        "opacity": {
+          "numberRef": "opacity.80"
+        }
+      }
     },
     "text-tertiary": {
-      "primitiveRef": "grey.500"
+      "composed": {
+        "color": {
+          "themeRef": "text.text-primary"
+        },
+        "opacity": {
+          "numberRef": "opacity.70"
+        }
+      }
     },
     "text-disabled": {
-      "primitiveRef": "grey.700"
-    },
-    "text-colored-primary": {
-      "brandRef": "secondary-contrast"
+      "composed": {
+        "color": {
+          "themeRef": "text.text-primary"
+        },
+        "opacity": {
+          "numberRef": "opacity.40"
+        }
+      }
     },
     "text-primary-inverted": {
       "brandRef": "black-sea"
     },
     "text-secondary-inverted": {
-      "primitiveRef": "grey.800"
+      "composed": {
+        "color": {
+          "themeRef": "text.text-primary-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.80"
+        }
+      }
+    },
+    "text-tertiary-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "text.text-primary-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.70"
+        }
+      }
     },
     "text-disabled-inverted": {
-      "primitiveRef": "grey.300"
+      "composed": {
+        "color": {
+          "themeRef": "text.text-primary-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.40"
+        }
+      }
+    },
+    "text-on-primary": {
+      "brandRef": "text-on-primary-inverted"
+    },
+    "text-on-secondary": {
+      "brandRef": "text-on-secondary-inverted"
+    },
+    "text-on-tertiary": {
+      "brandRef": "text-on-tertiary-inverted"
+    },
+    "text-on-primary-inverted": {
+      "brandRef": "text-on-primary"
+    },
+    "text-on-secondary-inverted": {
+      "brandRef": "text-on-secondary"
+    },
+    "text-on-tertiary-inverted": {
+      "brandRef": "text-on-tertiary"
+    },
+    "text-on-splash-1": {
+      "brandRef": "text-on-splash-1-inverted"
+    },
+    "text-on-splash-2": {
+      "brandRef": "text-on-splash-2-inverted"
+    },
+    "text-on-splash-3": {
+      "brandRef": "text-on-splash-3-inverted"
+    },
+    "text-on-splash-4": {
+      "brandRef": "text-on-splash-4-inverted"
+    },
+    "text-on-splash-1-inverted": {
+      "brandRef": "text-on-splash-1"
+    },
+    "text-on-splash-2-inverted": {
+      "brandRef": "text-on-splash-2"
+    },
+    "text-on-splash-3-inverted": {
+      "brandRef": "text-on-splash-3"
+    },
+    "text-on-splash-4-inverted": {
+      "brandRef": "text-on-splash-4"
     },
     "link": {
-      "value": "#232F9D"
+      "value": "#6881FF"
     },
     "link-inverted": {
-      "value": "#3633F4"
+      "value": "#232F9D"
     }
   },
   "stroke": {
     "stroke-primary": {
-      "primitiveRef": "grey.700"
+      "composed": {
+        "color": {
+          "brandRef": "stroke-inverted"
+        },
+        "opacity": {
+          "brandOpacityRef": "primary-stroke"
+        }
+      }
     },
     "stroke-subtle": {
-      "primitiveRef": "grey.900"
+      "composed": {
+        "color": {
+          "brandRef": "stroke-inverted"
+        },
+        "opacity": {
+          "brandOpacityRef": "subtle-stroke"
+        }
+      }
     },
-    "stroke-neutral": {
-      "primitiveRef": "grey.500"
+    "stroke-neutral-primary": {
+      "composed": {
+        "color": {
+          "primitiveRef": "bw.white"
+        },
+        "opacity": {
+          "brandOpacityRef": "scrim-light"
+        }
+      }
+    },
+    "stroke-neutral-subtle": {
+      "composed": {
+        "color": {
+          "primitiveRef": "bw.white"
+        },
+        "opacity": {
+          "brandOpacityRef": "subtle-stroke"
+        }
+      }
     },
     "stroke-primary-inverted": {
-      "primitiveRef": "grey.300"
+      "composed": {
+        "color": {
+          "brandRef": "stroke"
+        },
+        "opacity": {
+          "brandOpacityRef": "primary-stroke"
+        }
+      }
     },
     "stroke-subtle-inverted": {
-      "primitiveRef": "grey.100"
+      "composed": {
+        "color": {
+          "brandRef": "stroke"
+        },
+        "opacity": {
+          "brandOpacityRef": "subtle-stroke"
+        }
+      }
     },
-    "base-icon-color": {
-      "themeRef": "text.text-primary"
+    "stroke-neutral-primary-inverted": {
+      "composed": {
+        "color": {
+          "primitiveRef": "bw.black"
+        },
+        "opacity": {
+          "brandOpacityRef": "scrim-light"
+        }
+      }
+    },
+    "stroke-neutral-subtle-inverted": {
+      "composed": {
+        "color": {
+          "primitiveRef": "bw.black"
+        },
+        "opacity": {
+          "brandOpacityRef": "subtle-stroke"
+        }
+      }
+    },
+    "invisistroke": {
+      "composed": {
+        "color": {
+          "brandRef": "stroke-inverted"
+        },
+        "opacity": {
+          "brandOpacityRef": "primary-stroke"
+        }
+      }
     }
   },
   "surface": {
@@ -101,108 +299,983 @@
       "brandRef": "black-sea"
     },
     "surface-elevation-1": {
-      "primitiveRef": "grey.900"
+      "primitiveRef": "abyssal grey.975"
     },
     "surface-elevation-2": {
-      "primitiveRef": "grey.800"
+      "primitiveRef": "abyssal grey.950"
+    },
+    "surface-elevation-3": {
+      "primitiveRef": "abyssal grey.925"
+    },
+    "surface-elevation-4": {
+      "primitiveRef": "abyssal grey.900"
+    },
+    "surface-elevation-5": {
+      "primitiveRef": "abyssal grey.800"
     },
     "surface-elevation-0-inverted": {
-      "brandRef": "white"
+      "brandRef": "white-foam"
     },
     "surface-elevation-1-inverted": {
-      "primitiveRef": "grey.50"
+      "primitiveRef": "abyssal grey.25"
     },
     "surface-elevation-2-inverted": {
-      "primitiveRef": "grey.100"
+      "primitiveRef": "abyssal grey.50"
     },
-    "surface-shade-blue": {
-      "primitiveRef": "navy.6"
+    "surface-elevation-3-inverted": {
+      "primitiveRef": "abyssal grey.75"
     },
-    "surface-shade-aqua": {
-      "primitiveRef": "aqua.6"
+    "surface-elevation-4-inverted": {
+      "primitiveRef": "abyssal grey.100"
     },
-    "surface-shade-orange": {
-      "primitiveRef": "orange.6"
+    "surface-elevation-5-inverted": {
+      "primitiveRef": "abyssal grey.200"
     },
-    "surface-shade-blue-inverted": {
-      "primitiveRef": "navy.1"
+    "surface-primary-elevation-1": {
+      "brandRef": "themed-surface-primary-elevation-1-inverted"
     },
-    "surface-shade-aqua-inverted": {
-      "primitiveRef": "aqua.1"
+    "surface-primary-elevation-2": {
+      "brandRef": "themed-surface-primary-elevation-2-inverted"
     },
-    "surface-shade-orange-inverted": {
-      "primitiveRef": "orange.1"
+    "surface-primary-elevation-3": {
+      "brandRef": "themed-surface-primary-elevation-3-inverted"
+    },
+    "surface-primary-elevation-4": {
+      "brandRef": "themed-surface-primary-elevation-4-inverted"
+    },
+    "surface-primary-elevation-5": {
+      "brandRef": "themed-surface-primary-elevation-5-inverted"
+    },
+    "surface-primary-elevation-1-inverted": {
+      "brandRef": "themed-surface-primary-elevation-1"
+    },
+    "surface-primary-elevation-2-inverted": {
+      "brandRef": "themed-surface-primary-elevation-2"
+    },
+    "surface-primary-elevation-3-inverted": {
+      "brandRef": "themed-surface-primary-elevation-3"
+    },
+    "surface-primary-elevation-4-inverted": {
+      "brandRef": "themed-surface-primary-elevation-4"
+    },
+    "surface-primary-elevation-5-inverted": {
+      "brandRef": "themed-surface-primary-elevation-5"
+    },
+    "surface-secondary-elevation-1": {
+      "brandRef": "themed-surface-secondary-elevation-1-inverted"
+    },
+    "surface-secondary-elevation-2": {
+      "brandRef": "themed-surface-secondary-elevation-2-inverted"
+    },
+    "surface-secondary-elevation-3": {
+      "brandRef": "themed-surface-secondary-elevation-3-inverted"
+    },
+    "surface-secondary-elevation-4": {
+      "brandRef": "themed-surface-secondary-elevation-4-inverted"
+    },
+    "surface-secondary-elevation-5": {
+      "brandRef": "themed-surface-secondary-elevation-5-inverted"
+    },
+    "surface-secondary-elevation-1-inverted": {
+      "brandRef": "themed-surface-secondary-elevation-1"
+    },
+    "surface-secondary-elevation-2-inverted": {
+      "brandRef": "themed-surface-secondary-elevation-2"
+    },
+    "surface-secondary-elevation-3-inverted": {
+      "brandRef": "themed-surface-secondary-elevation-3"
+    },
+    "surface-secondary-elevation-4-inverted": {
+      "brandRef": "themed-surface-secondary-elevation-4"
+    },
+    "surface-secondary-elevation-5-inverted": {
+      "brandRef": "themed-surface-secondary-elevation-5"
+    },
+    "surface-tertiary-elevation-1": {
+      "brandRef": "themed-surface-tertiary-elevation-1-inverted"
+    },
+    "surface-tertiary-elevation-2": {
+      "brandRef": "themed-surface-tertiary-elevation-2-inverted"
+    },
+    "surface-tertiary-elevation-3": {
+      "brandRef": "themed-surface-tertiary-elevation-3-inverted"
+    },
+    "surface-tertiary-elevation-4": {
+      "brandRef": "themed-surface-tertiary-elevation-4-inverted"
+    },
+    "surface-tertiary-elevation-5": {
+      "brandRef": "themed-surface-tertiary-elevation-5-inverted"
+    },
+    "surface-tertiary-elevation-1-inverted": {
+      "brandRef": "themed-surface-tertiary-elevation-1"
+    },
+    "surface-tertiary-elevation-2-inverted": {
+      "brandRef": "themed-surface-tertiary-elevation-2"
+    },
+    "surface-tertiary-elevation-3-inverted": {
+      "brandRef": "themed-surface-tertiary-elevation-3"
+    },
+    "surface-tertiary-elevation-4-inverted": {
+      "brandRef": "themed-surface-tertiary-elevation-4"
+    },
+    "surface-tertiary-elevation-5-inverted": {
+      "brandRef": "themed-surface-tertiary-elevation-5"
     },
     "surface-success": {
-      "primitiveRef": "green.900"
+      "primitiveRef": "phthalo green.975"
     },
     "surface-warning": {
-      "primitiveRef": "yellow.900"
+      "primitiveRef": "horizon yellow.975"
     },
     "surface-error": {
-      "primitiveRef": "red.900"
+      "primitiveRef": "beacon red.975"
     },
     "surface-success-inverted": {
-      "primitiveRef": "green.50"
+      "primitiveRef": "phthalo green.100"
     },
     "surface-warning-inverted": {
-      "primitiveRef": "yellow.50"
+      "primitiveRef": "horizon yellow.100"
     },
     "surface-error-inverted": {
-      "primitiveRef": "red.50"
+      "primitiveRef": "beacon red.100"
+    },
+    "surface-splash-1": {
+      "brandRef": "themed-surface-splash-1-inverted"
+    },
+    "surface-splash-2": {
+      "brandRef": "themed-surface-splash-2-inverted"
+    },
+    "surface-splash-3": {
+      "brandRef": "themed-surface-splash-3-inverted"
+    },
+    "surface-splash-4": {
+      "brandRef": "themed-surface-splash-4-inverted"
+    },
+    "surface-splash-1-inverted": {
+      "brandRef": "themed-surface-splash-1"
+    },
+    "surface-splash-2-inverted": {
+      "brandRef": "themed-surface-splash-2"
+    },
+    "surface-splash-3-inverted": {
+      "brandRef": "themed-surface-splash-3"
+    },
+    "surface-splash-4-inverted": {
+      "brandRef": "themed-surface-splash-4"
     },
     "surface-transparent-10": {
-      "value": "rgba(255, 255, 255, 0.1)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
     },
     "surface-transparent-25": {
-      "value": "rgba(255, 255, 255, 0.25)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
     },
     "surface-transparent-50": {
-      "value": "rgba(255, 255, 255, 0.5)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
     },
     "surface-transparent-75": {
-      "value": "rgba(255, 255, 255, 0.75)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
     },
     "surface-transparent-90": {
-      "value": "rgba(255, 255, 255, 0.9)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
     },
     "surface-transparent-10-inverted": {
-      "value": "rgba(0, 0, 0, 0.1)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
     },
     "surface-transparent-25-inverted": {
-      "value": "rgba(0, 0, 0, 0.25)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
     },
     "surface-transparent-50-inverted": {
-      "value": "rgba(0, 0, 0, 0.5)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
     },
     "surface-transparent-75-inverted": {
-      "value": "rgba(0, 0, 0, 0.75)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
     },
     "surface-transparent-90-inverted": {
-      "value": "rgba(0, 0, 0, 0.9)"
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-elevation-0-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
     },
-    "scrim": {
-      "value": "rgba(0, 0, 0, 0.65)"
+    "surface-transparent-neutral-10": {
+      "composed": {
+        "color": {
+          "primitiveRef": "abyssal grey.500"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-neutral-25": {
+      "composed": {
+        "color": {
+          "primitiveRef": "abyssal grey.500"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-neutral-50": {
+      "composed": {
+        "color": {
+          "primitiveRef": "abyssal grey.500"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-neutral-75": {
+      "composed": {
+        "color": {
+          "primitiveRef": "abyssal grey.500"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-neutral-90": {
+      "composed": {
+        "color": {
+          "primitiveRef": "abyssal grey.500"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-primary-10": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-primary-25": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-primary-50": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-primary-75": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-primary-90": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-primary-10-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-primary-25-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-primary-50-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-primary-75-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-primary-90-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-primary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-primary-action-10": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-primary-action-25": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-primary-action-50": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-primary-action-75": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-primary-action-90": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-primary-action-10-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-primary-action-25-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-primary-action-50-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-primary-action-75-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-primary-action-90-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-secondary-10": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-secondary-25": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-secondary-50": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-secondary-75": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-secondary-90": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-secondary-10-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-secondary-25-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-secondary-50-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-secondary-75-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-secondary-90-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-secondary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-10": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-25": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-50": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-75": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-90": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-10-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-25-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-50-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-75-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-secondary-action-90-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.secondary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-tertiary-10": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-tertiary-25": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-tertiary-50": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-tertiary-75": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-tertiary-90": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-tertiary-10-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-tertiary-25-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-tertiary-50-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-tertiary-75-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-tertiary-90-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "surface.surface-tertiary-elevation-1-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-10": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-25": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-50": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-75": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-90": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-10-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.10"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-25-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.25"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-50-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-75-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
+    },
+    "surface-transparent-tertiary-action-90-inverted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.tertiary-action-inverted"
+        },
+        "opacity": {
+          "numberRef": "opacity.90"
+        }
+      }
+    },
+    "scrim-light": {
+      "composed": {
+        "color": {
+          "brandRef": "scrim"
+        },
+        "opacity": {
+          "brandOpacityRef": "scrim-light"
+        }
+      }
+    },
+    "scrim-medium": {
+      "composed": {
+        "color": {
+          "brandRef": "scrim"
+        },
+        "opacity": {
+          "brandOpacityRef": "scrim-medium"
+        }
+      }
+    },
+    "scrim-heavy": {
+      "composed": {
+        "color": {
+          "brandRef": "scrim"
+        },
+        "opacity": {
+          "brandOpacityRef": "scrim-heavy"
+        }
+      }
+    }
+  },
+  "shadow-colors": {
+    "themed-shadow-color": {
+      "brandRef": "shadow-color-inverted"
+    },
+    "mist-shadow-color-lighter": {
+      "value": "rgba(9, 9, 9, 0.04)"
+    },
+    "mist-shadow-color-darker": {
+      "value": "rgba(9, 9, 9, 0.08)"
+    },
+    "mist-shadow-color-darkest": {
+      "value": "rgba(9, 9, 9, 0.12)"
     }
   },
   "status": {
     "success": {
-      "primitiveRef": "green.600"
+      "primitiveRef": "phthalo green.400"
     },
     "error": {
-      "primitiveRef": "red.600"
+      "primitiveRef": "beacon red.400"
     },
     "warning": {
-      "primitiveRef": "yellow.600"
+      "primitiveRef": "horizon yellow.400"
     },
     "success-inverted": {
-      "primitiveRef": "green.400"
+      "primitiveRef": "phthalo green.600"
     },
     "error-inverted": {
-      "primitiveRef": "red.400"
+      "primitiveRef": "beacon red.600"
     },
     "warning-inverted": {
-      "primitiveRef": "yellow.400"
+      "primitiveRef": "horizon yellow.600"
     }
   }
 }

@@ -1,0 +1,581 @@
+{
+  "None": {
+    "$type": "number",
+    "$value": 0,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:149",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:c8bca66056fd6e174ffcadf00e47a8d399c1c636/-1:-1",
+        "targetVariableName": "Size/Spacing/none",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-4xs": {
+    "$type": "number",
+    "$value": 1,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:155",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:fcd85e29e300b3cf28945bc851e6a057e9f48ff9/-1:-1",
+        "targetVariableName": "Size/Spacing/4xs",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-3xs": {
+    "$type": "number",
+    "$value": 4,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:158",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:a7216cc6281c5c86473c51f3ed2b58f7b3d6fa92/-1:-1",
+        "targetVariableName": "Size/Spacing/2xs",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-2xs": {
+    "$type": "number",
+    "$value": 4,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:162",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:a7216cc6281c5c86473c51f3ed2b58f7b3d6fa92/-1:-1",
+        "targetVariableName": "Size/Spacing/2xs",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-xs": {
+    "$type": "number",
+    "$value": 12,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:165",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:fceefdffb57a1ec483dbd86538ab3ff62d823a52/-1:-1",
+        "targetVariableName": "Size/Spacing/sm",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-sm": {
+    "$type": "number",
+    "$value": 16,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:170",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:5c1c6e4a7ea7b94a96b80c739ab62d649e3a683c/-1:-1",
+        "targetVariableName": "Size/Spacing/md",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-md": {
+    "$type": "number",
+    "$value": 20,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:173",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:7130157ab02c9e67abe231c3c4ee5a90c8331d8b/-1:-1",
+        "targetVariableName": "Size/Spacing/lg",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-lg": {
+    "$type": "number",
+    "$value": 28,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:176",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:44e97817996842744cd3333e5b8568c9a6df0ca2/-1:-1",
+        "targetVariableName": "Size/Spacing/2xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-xl": {
+    "$type": "number",
+    "$value": 32,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:180",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:e1eacbc469ad3f9c6a235959520f55f7ea32eefe/-1:-1",
+        "targetVariableName": "Size/Spacing/3xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-2xl": {
+    "$type": "number",
+    "$value": 36,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:184",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:c6cb3af27a8c99a4d277950d064ccf8ba3a89231/-1:-1",
+        "targetVariableName": "Size/Spacing/4xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-3xl": {
+    "$type": "number",
+    "$value": 40,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:187",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:5b1e01d168b48b565fcc1d5d1b7ef5771c85e3e4/-1:-1",
+        "targetVariableName": "Size/Spacing/5xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-4xl": {
+    "$type": "number",
+    "$value": 44,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:190",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:0fd003de0a59823800c9a237622c898c60462ce7/-1:-1",
+        "targetVariableName": "Size/Spacing/6xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-5xl": {
+    "$type": "number",
+    "$value": 48,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:193",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6b89bb8133596ad3b204e522a36b80dd8d8e302d/-1:-1",
+        "targetVariableName": "Size/Spacing/7xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-6xl": {
+    "$type": "number",
+    "$value": 52,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:196",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:41456fbb08fde394ee4b68d504885a41a0ccc712/-1:-1",
+        "targetVariableName": "Size/Spacing/8xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-7xl": {
+    "$type": "number",
+    "$value": 60,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:199",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:bd02ebdb9ad1cba459ac092de5f819525aa8d49a/-1:-1",
+        "targetVariableName": "Size/Spacing/10xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-8xl": {
+    "$type": "number",
+    "$value": 64,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:202",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:db18e411768c3165c1da1c73af0e10c716d8efab/-1:-1",
+        "targetVariableName": "Size/Spacing/11xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-9xl": {
+    "$type": "number",
+    "$value": 68,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:205",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:75119b3928947f29da4b5e3c829af227bd65fd4e/-1:-1",
+        "targetVariableName": "Size/Spacing/12xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-10xl": {
+    "$type": "number",
+    "$value": 72,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:208",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:2f3c74911c5c345a2604343ffe65a9e66ec83197/-1:-1",
+        "targetVariableName": "Size/Spacing/13xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-11xl": {
+    "$type": "number",
+    "$value": 80,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:211",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:b551b51e4d1fbde079ec90e99cf43cbe38b2d502/-1:-1",
+        "targetVariableName": "Size/Spacing/15xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-12xl": {
+    "$type": "number",
+    "$value": 84,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:214",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:535a210576ff0a926d303e53427b73a9d5c0084f/-1:-1",
+        "targetVariableName": "Size/Spacing/16xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-13xl": {
+    "$type": "number",
+    "$value": 88,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:217",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:281f8f0bd322195a8224b2635163d374ff783910/-1:-1",
+        "targetVariableName": "Size/Spacing/17xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-14xl": {
+    "$type": "number",
+    "$value": 96,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:224",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:e5486bfe357a6b76037bce74e90497558fec0550/-1:-1",
+        "targetVariableName": "Size/Spacing/19xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-15xl": {
+    "$type": "number",
+    "$value": 120,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:260",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:f082329c737b7b5b7390509020115cad0fdb9d3b/-1:-1",
+        "targetVariableName": "Size/Spacing/21xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-16xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:257",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-17xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:254",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-18xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:251",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-19xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:248",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-20xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:245",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-21xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:242",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-22xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:231",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "density-23xl": {
+    "$type": "number",
+    "$value": 200,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:3108:264",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:6fee74dcac0a43e022a2b220f90eeb21dbf68549/-1:-1",
+        "targetVariableName": "Size/Spacing/23xl",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "line-height": {
+    "$type": "number",
+    "$value": 175,
+    "$extensions": {
+      "com.figma.variableId": "VariableID:4409:7985",
+      "com.figma.scopes": [
+        "WIDTH_HEIGHT",
+        "GAP",
+        "PARAGRAPH_SPACING"
+      ],
+      "com.figma.aliasData": {
+        "targetVariableId": "VariableID:063c111376c0e71673001e666d2799654fa19fcc/-1:-1",
+        "targetVariableName": "Size/Typography/Line Height/loose",
+        "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+        "targetVariableSetName": "Brand"
+      }
+    }
+  },
+  "$extensions": {
+    "com.figma.modeName": "Loose"
+  }
+}
