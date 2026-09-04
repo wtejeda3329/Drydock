@@ -5,24 +5,47 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
 
-const buttonStyles = cva(
-    ["inline-flex items-center justify-center focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action disabled:opacity-50 disabled:pointer-events-none transition-all duration-300 cursor-pointer"],
+/**
+ * Button — mirrors the Figma `Button` component set 1:1
+ * (Hierarchy × State × Size × Destructive × Generic × Pill).
+ *
+ * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`.
+ * Labels use the Brand Label Text styles (`label-lg` … `label-xs`): header
+ * typeface, brand-tokenized weight (`--dd-weight-label-text-weight`), density
+ * line height. Icon sizes: 32 / 24 / 20 / 14.
+ *
+ * Corner "contraction" on hover: primary and secondary buttons tighten their
+ * radius on hover (button-sm/xs → button-3xs, xs → sharp). Tertiary has no box
+ * at rest, so its hover box simply uses the size's rest radius. Pill never
+ * contracts. Destructive and generic are mutually exclusive in Figma —
+ * destructive wins if both are passed.
+ */
+export const buttonStyles = cva(
+    [
+        "inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
+        "transition-all duration-300",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+        "disabled:opacity-40 disabled:pointer-events-none",
+    ],
     {
         variants: {
             hierarchy: {
                 primary: "bg-primary-action text-text-on-primary hover:bg-primary-action-hover",
-                secondary: "bg-transparent border border-primary-action text-primary-action hover:bg-primary-action/10 hover:text-primary-action-hover",
-                tertiary: "bg-transparent text-primary-action hover:bg-primary-action/10 hover:text-primary-action-hover",
-                textOnly: "bg-transparent text-primary-action hover:text-primary-action-hover",
+                secondary: "bg-transparent border border-stroke-primary text-primary-action hover:bg-surface-transparent-primary-action-10",
+                tertiary: "bg-transparent text-primary-action hover:bg-surface-transparent-primary-action-10",
             },
             size: {
-                xl: "py-md px-2xl gap-xs header-lg-medium rounded-button-sm hover:rounded-button-3xs",
-                lg: "py-sm px-lg gap-xs header-md-medium rounded-button-xs hover:rounded-button-3xs",
-                md: "p-sm gap-2xs header-sm-medium rounded-button-xs hover:rounded-button-3xs",
-                sm: "p-sm gap-3xs body-md rounded-button-3xs hover:rounded-button-sharp",
+                lg: "px-2xl py-md gap-xs label-lg rounded-button-sm",
+                md: "px-lg py-sm gap-xs label-md rounded-button-xs",
+                sm: "p-sm gap-2xs label-sm rounded-button-xs",
+                xs: "p-sm gap-2xs label-xs rounded-button-3xs",
             },
             pill: {
-                true: "rounded-pill!",
+                true: "rounded-pill! hover:rounded-pill!",
+                false: "",
+            },
+            destructive: {
+                true: "",
                 false: "",
             },
             generic: {
@@ -33,47 +56,45 @@ const buttonStyles = cva(
                 true: "w-full",
                 false: "",
             },
-            destructive: {
-                true: "",
-                false: "",
-            },
             iconOnly: {
                 true: "aspect-square",
                 false: "",
             },
         },
         compoundVariants: [
-            // iconOnly: equalize padding so button is square
-            {iconOnly: true, size: "xl", className: "px-md!"},
-            {iconOnly: true, size: "lg", className: "px-sm!"},
-            // md and sm already use p-sm (equal all sides), no override needed
-            // destructive
-            {destructive: true, hierarchy: "primary", className: "bg-status-error-inverted! text-text-primary-inverted! hover:bg-status-error!"},
-            {destructive: true, hierarchy: "secondary", className: "border-status-error-inverted! text-status-error-inverted! hover:bg-status-error/20!"},
-            {destructive: true, hierarchy: "tertiary", className: "text-status-error-inverted! hover:bg-status-error/20!"},
-            {hierarchy: "textOnly", size: "xl", className: "p-0!"},
-            {hierarchy: "textOnly", size: "lg", className: "p-0!"},
-            {hierarchy: "textOnly", size: "md", className: "p-0!"},
-            {hierarchy: "textOnly", size: "sm", className: "p-0!"},
-            {destructive: true, hierarchy: "textOnly", className: "text-status-error-inverted! hover:text-status-error!"},
-            // generic — white/inverted button for use on dark brand surfaces
-            {generic: true, hierarchy: "primary", className: "bg-surface-elevation-0-inverted! text-text-primary-inverted! hover:bg-surface-elevation-0-inverted/80!"},
-            {generic: true, hierarchy: "secondary", className: "border-surface-elevation-0-inverted! text-surface-elevation-0-inverted! hover:bg-surface-elevation-0-inverted/10!"},
-            {generic: true, hierarchy: "tertiary", className: "text-surface-elevation-0-inverted! hover:bg-surface-elevation-0-inverted/10! rounded-pill!"},
+            // Corner contraction on hover — primary & secondary only, never pill.
+            {hierarchy: ["primary", "secondary"], size: ["lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
+            {hierarchy: ["primary", "secondary"], size: "xs", pill: false, className: "hover:rounded-button-sharp"},
+            // iconOnly: equalize padding so the button is a square — 64 / 48 / 44 / 38 (Figma IconButton sizes).
+            {iconOnly: true, size: "lg", className: "px-md!"},
+            {iconOnly: true, size: "md", className: "px-sm!"},
+            // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.
+            {destructive: true, hierarchy: "primary", className: "bg-status-error! text-text-primary-inverted! hover:bg-status-error! hover:overlay-surface-transparent-primary-10-inverted"},
+            {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error!"},
+            {destructive: true, hierarchy: "tertiary", className: "text-status-error! hover:bg-surface-error!"},
+            // Generic — monochrome "inverted surface" button for use on brand-colored surfaces.
+            {generic: true, destructive: false, hierarchy: "primary", className: "bg-surface-elevation-0-inverted! text-text-primary-inverted! hover:bg-surface-elevation-0-inverted! hover:overlay-surface-transparent-primary-25"},
+            {generic: true, destructive: false, hierarchy: "secondary", className: "border-stroke-neutral-primary! text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted!"},
+            {generic: true, destructive: false, hierarchy: "tertiary", className: "text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted!"},
         ],
         defaultVariants: {
             hierarchy: "primary",
             size: "md",
             pill: false,
+            destructive: false,
             generic: false,
             fullWidth: false,
-            destructive: false,
             iconOnly: false,
         },
     }
 )
 
-const iconSizeMap = {xl: 32, lg: 24, md: 20, sm: 14} as const
+export type ButtonVariantProps = VariantProps<typeof buttonStyles>
+export type ButtonSize = NonNullable<ButtonVariantProps["size"]>
+export type ButtonHierarchy = NonNullable<ButtonVariantProps["hierarchy"]>
+
+/** Phosphor icon size per button size (Figma: 32 / 24 / 20 / 14). */
+export const buttonIconSize: Record<ButtonSize, number> = {lg: 32, md: 24, sm: 20, xs: 14}
 
 type IconOnlyProps = {
     iconOnly: true
@@ -85,7 +106,7 @@ type DefaultProps = {
     'aria-label'?: string
 }
 
-type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonStyles> & {
+export type ButtonProps = ComponentProps<"button"> & ButtonVariantProps & {
     leadingIcon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
@@ -94,7 +115,7 @@ type ButtonProps = ComponentProps<"button"> & VariantProps<typeof buttonStyles> 
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly, loading, leadingIcon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", className, children, ...props}, ref) => {
-        const iconSize = iconSizeMap[size ?? "md"]
+        const iconSize = buttonIconSize[size ?? "md"]
         return (
             <button
                 ref={ref}
@@ -103,15 +124,21 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {...props}
             >
                 {loading ? (
-                    <>
-                        <span className="dd-loader-default inline-flex">
-                            <SpinnerGapIcon size={iconSize} className="animate-spin" />
-                        </span>
-                        <CJLightsInline
-                            className="dd-loader-cj hidden"
-                            style={{height: iconSize}}
-                        />
-                    </>
+                    iconOnly ? (
+                        // Icon-only buttons are squares: the CJ Lights strip (39:10) would
+                        // stretch them, so every brand gets the spinner here.
+                        <SpinnerGapIcon size={iconSize} className="animate-spin" />
+                    ) : (
+                        <>
+                            <span className="dd-loader-default inline-flex">
+                                <SpinnerGapIcon size={iconSize} className="animate-spin" />
+                            </span>
+                            <CJLightsInline
+                                className="dd-loader-cj hidden"
+                                style={{height: iconSize}}
+                            />
+                        </>
+                    )
                 ) : (
                     <>
                         {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}

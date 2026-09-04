@@ -1,15 +1,18 @@
-import {Meta, Story, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
 import * as ButtonStories from './Button.stories';
 
 <Meta of={ButtonStories} />
 
 # Button
 
-A flexible, theme-aware button built with `cva` and `cn`. Supports multiple hierarchies, sizes, icons, and states — all driven by design tokens.
+A theme-aware button built with `cva` and `cn`, mirroring the Figma **Button** component set one-to-one:
+Hierarchy × State × Size × Destructive × Generic × Pill. Every color, radius, and font comes from `--dd-*` tokens.
 
 ```tsx
 import {Button} from '@drydock/components/UI/Button'
 ```
+
+For a square, icon-only button use [`IconButton`](?path=/docs/components-ui-iconbutton--docs).
 
 ## Playground
 
@@ -20,54 +23,50 @@ import {Button} from '@drydock/components/UI/Button'
 
 ## Hierarchy
 
-Controls the visual weight of the button. Choose based on the action's importance in the UI.
+| Variant | Rest | Hover |
+|---|---|---|
+| `primary` | `primary-action` fill, `text-on-primary` label | `primary-action-hover` fill, corners contract |
+| `secondary` | `stroke-primary` outline, `primary-action` label | `surface-transparent-primary-action-10` fill, corners contract |
+| `tertiary` | no box, `primary-action` label | `surface-transparent-primary-action-10` fill at the size's rest radius |
 
-| Variant | Use case |
-|---|---|
-| `primary` | Main call-to-action. Solid background. |
-| `secondary` | Supporting action. Outlined. |
-| `tertiary` | Low-emphasis action. No border, subtle background on hover. |
-| `textOnly` | Inline or minimal action. No padding, no background — just text color. |
-
-<Canvas of={ButtonStories.Primary} />
-<Canvas of={ButtonStories.Secondary} />
-<Canvas of={ButtonStories.Tertiary} />
-<Canvas of={ButtonStories.TextOnly} />
+<Canvas of={ButtonStories.Hierarchies} />
 
 ```tsx
 <Button hierarchy="primary">Save</Button>
 <Button hierarchy="secondary">Cancel</Button>
 <Button hierarchy="tertiary">Learn more</Button>
-<Button hierarchy="textOnly">Skip</Button>
 ```
 
 ---
 
 ## Sizes
 
-Four sizes that control padding, font size, border radius, and icon dimensions.
+Sizes map to Figma Large / Medium / Small / Xs. Each size sets padding, the **Brand Label Text** style
+(`label-lg` … `label-xs`: header typeface, brand-tokenized weight, density line height), the rest radius, and the icon size.
 
-| Size | Icon size | Typical use |
-|---|---|---|
-| `xl` | 24px | Hero sections, landing pages |
-| `lg` | 20px | Page-level actions |
-| `md` | 16px | Default. Forms, cards, dialogs |
-| `sm` | 14px | Compact UI, tables, inline actions |
+| Size | Label | Icon | Rest radius | Hover radius |
+|---|---|---|---|---|
+| `lg` | `label-lg` · 24px | 32px | `button-sm` | `button-3xs` |
+| `md` | `label-md` · 20px | 24px | `button-xs` | `button-3xs` |
+| `sm` | `label-sm` · 16px | 20px | `button-xs` | `button-3xs` |
+| `xs` | `label-xs` · 12px | 14px | `button-3xs` | `button-sharp` |
+
+Hover radius applies to primary and secondary only. Tertiary keeps the rest radius; pill never contracts.
 
 <Canvas of={ButtonStories.Sizes} />
 
 ```tsx
-<Button size="xl">Extra Large</Button>
 <Button size="lg">Large</Button>
 <Button size="md">Medium</Button>
 <Button size="sm">Small</Button>
+<Button size="xs">Xs</Button>
 ```
 
 ---
 
 ## Destructive
 
-Combines with any hierarchy to signal a dangerous or irreversible action. Overrides colors to use `status-error` tokens.
+Combines with any hierarchy to signal a dangerous or irreversible action. Uses the `status-error` / `surface-error` tokens.
 
 <Canvas of={ButtonStories.Destructive} />
 
@@ -75,14 +74,31 @@ Combines with any hierarchy to signal a dangerous or irreversible action. Overri
 <Button destructive>Delete</Button>
 <Button destructive hierarchy="secondary">Remove</Button>
 <Button destructive hierarchy="tertiary">Clear all</Button>
-<Button destructive hierarchy="textOnly">Revoke</Button>
+```
+
+---
+
+## Generic
+
+A monochrome button built from the inverted surface tokens (`surface-elevation-0-inverted`, `stroke-neutral-primary`),
+for use on brand-colored surfaces where a primary-colored button would disappear. Destructive and generic are
+mutually exclusive; destructive wins if both are set.
+
+<Canvas of={ButtonStories.Generic} />
+
+```tsx
+<div className="bg-primary-action p-lg">
+  <Button generic>Primary</Button>
+  <Button generic hierarchy="secondary">Secondary</Button>
+</div>
 ```
 
 ---
 
 ## Icons
 
-Accepts any [Phosphor Icon](https://phosphoricons.com) component via `leadingIcon` and `trailingIcon`. Icon sizes scale automatically with the button size. Weight defaults to `"regular"` but can be overridden with `iconWeight`.
+Accepts any [Phosphor Icon](https://phosphoricons.com) component via `leadingIcon` and `trailingIcon`.
+Icon sizes scale with the button size (32 / 24 / 20 / 14). Weight defaults to `"regular"`; override with `iconWeight`.
 
 <Canvas of={ButtonStories.LeadingIcon} />
 <Canvas of={ButtonStories.TrailingIcon} />
@@ -101,33 +117,27 @@ import {PlusIcon, ArrowRightIcon, TrashIcon} from '@phosphor-icons/react'
 
 ## Icon Only
 
-Renders a square button with just an icon — no text. Requires `aria-label` for accessibility (enforced by TypeScript).
+`iconOnly` renders a square button (64 / 48 / 44 / 38px) with just an icon. `aria-label` is required and enforced by
+TypeScript. Prefer the `IconButton` component, which wraps this and adds Figma's `circle` variant.
 
 <Canvas of={ButtonStories.IconOnly} />
-
-```tsx
-<Button leadingIcon={PlusIcon} iconOnly aria-label="Add item" />
-<Button leadingIcon={TrashIcon} iconOnly aria-label="Delete" destructive size="sm" />
-```
 
 ---
 
 ## Pill
 
-Forces fully-rounded corners regardless of size.
+Fully rounded corners at rest **and** on hover — pill buttons don't contract.
 
 <Canvas of={ButtonStories.Pill} />
 
 ```tsx
 <Button pill>Rounded</Button>
-<Button pill hierarchy="secondary" size="sm">Tag</Button>
+<Button pill hierarchy="secondary" size="xs">Tag</Button>
 ```
 
 ---
 
 ## Full Width
-
-Stretches the button to fill its container.
 
 <Canvas of={ButtonStories.FullWidth} />
 
@@ -139,7 +149,7 @@ Stretches the button to fill its container.
 
 ## Loading
 
-Replaces content with an animated spinner and disables interaction. The spinner inherits the current icon size.
+Replaces content with an animated spinner (CJ Lights on the CombJelly brand) and disables interaction.
 
 <Canvas of={ButtonStories.Loading} />
 
@@ -151,27 +161,31 @@ Replaces content with an animated spinner and disables interaction. The spinner 
 
 ## Disabled
 
-Reduces opacity to 50% and removes pointer events. Also automatically applied when `loading` is true.
+40% opacity, pointer events removed. Also applied while `loading`.
 
 <Canvas of={ButtonStories.Disabled} />
-
-```tsx
-<Button disabled>Unavailable</Button>
-```
 
 ---
 
 ## Focus
 
-All buttons show a `primary-action` colored focus ring on keyboard navigation via `focus-visible`.
+All buttons show a `primary-action` outline on keyboard focus via `focus-visible`. This is a code-only state — Figma doesn't document it.
 
 <Canvas of={ButtonStories.Focused} />
 
 ---
 
+## Matrix
+
+The complete Figma set: 3 families × 2 shapes × 3 hierarchies × 4 states × 4 sizes. Hover is rendered statically via the `data-hover` attribute (any element with `data-hover` gets its `hover:` styles).
+
+<Canvas of={ButtonStories.Matrix} />
+
+---
+
 ## Extending with `className`
 
-The button accepts a `className` prop that gets merged via `cn()` (clsx + tailwind-merge), so you can safely add or override Tailwind classes without conflicts.
+`className` is merged via `cn()` (clsx + tailwind-merge), so Tailwind overrides compose safely.
 
 ```tsx
 <Button className="mt-lg shadow-lg">Custom</Button>

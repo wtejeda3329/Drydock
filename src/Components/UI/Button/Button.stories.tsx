@@ -2,6 +2,8 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {ArrowRightIcon, PlusIcon, TrashIcon} from '@phosphor-icons/react';
 import {Button} from './Button';
 
+const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
+
 const meta: Meta<typeof Button> = {
     title: "Components/UI/Button",
     component: Button,
@@ -11,17 +13,19 @@ const meta: Meta<typeof Button> = {
     argTypes: {
         hierarchy: {
             control: "select",
-            options: ["primary", "secondary", "tertiary", "textOnly"],
+            options: ["primary", "secondary", "tertiary"],
         },
         size: {
             control: "select",
-            options: ["xl", "lg", "md", "sm"],
+            options: ["lg", "md", "sm", "xs"],
         },
         pill: {control: "boolean"},
         fullWidth: {control: "boolean"},
         destructive: {control: "boolean"},
+        generic: {control: "boolean"},
         iconOnly: {control: "boolean"},
         loading: {control: "boolean"},
+        disabled: {control: "boolean"},
     },
 };
 
@@ -43,45 +47,64 @@ export const Tertiary: Story = {
     args: {hierarchy: "tertiary"},
 };
 
-export const TextOnly: Story = {
-    args: {hierarchy: "textOnly"},
-};
-
-export const Destructive: Story = {
-    args: {destructive: true},
+export const Hierarchies: Story = {
     render: (args) => (
-        <div style={{display: "flex", alignItems: "center", gap: 12}}>
+        <div style={row}>
             <Button {...args} hierarchy="primary">Primary</Button>
             <Button {...args} hierarchy="secondary">Secondary</Button>
             <Button {...args} hierarchy="tertiary">Tertiary</Button>
-            <Button {...args} hierarchy="textOnly">Text Only</Button>
         </div>
     ),
 };
 
 export const Sizes: Story = {
     render: (args) => (
-        <div style={{display: "flex", alignItems: "center", gap: 12}}>
-            <Button {...args} size="xl">Extra Large</Button>
+        <div style={row}>
             <Button {...args} size="lg">Large</Button>
             <Button {...args} size="md">Medium</Button>
             <Button {...args} size="sm">Small</Button>
+            <Button {...args} size="xs">Xs</Button>
+        </div>
+    ),
+};
+
+export const Destructive: Story = {
+    args: {destructive: true},
+    render: (args) => (
+        <div style={row}>
+            <Button {...args} hierarchy="primary">Delete</Button>
+            <Button {...args} hierarchy="secondary">Remove</Button>
+            <Button {...args} hierarchy="tertiary">Clear all</Button>
+        </div>
+    ),
+};
+
+/** Generic buttons are monochrome (inverted surface ink) for use on brand-colored surfaces. */
+export const Generic: Story = {
+    args: {generic: true},
+    render: (args) => (
+        <div style={{...row, padding: 24, borderRadius: 12}} className="bg-primary-action">
+            <Button {...args} hierarchy="primary">Primary</Button>
+            <Button {...args} hierarchy="secondary">Secondary</Button>
+            <Button {...args} hierarchy="tertiary">Tertiary</Button>
         </div>
     ),
 };
 
 export const Pill: Story = {
     args: {pill: true},
+    render: (args) => (
+        <div style={row}>
+            <Button {...args} hierarchy="primary">Primary</Button>
+            <Button {...args} hierarchy="secondary">Secondary</Button>
+            <Button {...args} hierarchy="tertiary">Tertiary</Button>
+            <Button {...args} hierarchy="primary" size="xs">Xs pill</Button>
+        </div>
+    ),
 };
 
 export const FullWidth: Story = {
     args: {fullWidth: true},
-};
-
-export const Focused: Story = {
-    args: {
-        className: "outline-2 outline-offset-2 outline-primary-action",
-    },
 };
 
 export const LeadingIcon: Story = {
@@ -96,14 +119,15 @@ export const BothIcons: Story = {
     args: {leadingIcon: TrashIcon, trailingIcon: ArrowRightIcon, children: "Delete", destructive: true},
 };
 
+/** Prefer the `IconButton` component; this shows the underlying `iconOnly` mode. */
 export const IconOnly: Story = {
     args: {leadingIcon: PlusIcon, iconOnly: true, "aria-label": "Add item"},
     render: (args) => (
-        <div style={{display: "flex", alignItems: "center", gap: 12}}>
-            <Button {...args} size="xl" />
+        <div style={row}>
             <Button {...args} size="lg" />
             <Button {...args} size="md" />
             <Button {...args} size="sm" />
+            <Button {...args} size="xs" />
         </div>
     ),
 };
@@ -111,7 +135,7 @@ export const IconOnly: Story = {
 export const Loading: Story = {
     args: {loading: true},
     render: (args) => (
-        <div style={{display: "flex", alignItems: "center", gap: 12}}>
+        <div style={row}>
             <Button {...args} hierarchy="primary">Saving</Button>
             <Button {...args} hierarchy="secondary">Saving</Button>
             <Button {...args} hierarchy="tertiary">Saving</Button>
@@ -122,10 +146,102 @@ export const Loading: Story = {
 export const Disabled: Story = {
     args: {disabled: true},
     render: (args) => (
-        <div style={{display: "flex", alignItems: "center", gap: 12}}>
+        <div style={row}>
             <Button {...args} hierarchy="primary">Primary</Button>
             <Button {...args} hierarchy="secondary">Secondary</Button>
             <Button {...args} hierarchy="tertiary">Tertiary</Button>
+        </div>
+    ),
+};
+
+export const Focused: Story = {
+    args: {
+        className: "outline-2 outline-offset-2 outline-primary-action",
+    },
+};
+
+/* ── Full matrix ─────────────────────────────────────────────────────────
+ * Every Figma variant: family (default / destructive / generic) × shape
+ * (square / pill) × hierarchy × state × size. Hover is rendered statically via
+ * the `data-hover` attribute (see the `hover` custom variant in drydock.css).
+ */
+const SIZES = ["lg", "md", "sm", "xs"] as const;
+const HIERARCHIES = ["primary", "secondary", "tertiary"] as const;
+const STATES = [
+    {label: "Default", props: {}},
+    {label: "Hover", props: {"data-hover": ""}},
+    {label: "Disabled", props: {disabled: true}},
+    {label: "Loading", props: {loading: true}},
+] as const;
+const FAMILIES = [
+    {label: "Default", props: {}, onBrandSurface: false},
+    {label: "Destructive", props: {destructive: true}, onBrandSurface: false},
+    {label: "Generic", props: {generic: true}, onBrandSurface: true},
+] as const;
+
+function MatrixTable({family, pill}: { family: (typeof FAMILIES)[number]; pill: boolean }) {
+    const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
+    const head = "body-lg-semibold text-text-secondary";
+    return (
+        <div
+            className={family.onBrandSurface ? "bg-primary-action rounded-md" : "rounded-md border border-stroke-subtle"}
+            style={{padding: 16, overflowX: "auto"}}
+        >
+            <table style={{borderCollapse: "collapse"}}>
+                <thead>
+                    <tr>
+                        <th style={cell} />
+                        <th style={cell} />
+                        {SIZES.map((s) => (
+                            <th key={s} style={{...cell, textAlign: "left"}} className={family.onBrandSurface ? "body-lg-semibold text-text-on-primary" : head}>
+                                {s}
+                            </th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {HIERARCHIES.map((h) =>
+                        STATES.map((st, i) => (
+                            <tr key={`${h}-${st.label}`}>
+                                {i === 0 && (
+                                    <th rowSpan={STATES.length} style={{...cell, textAlign: "left", verticalAlign: "top"}} className={family.onBrandSurface ? "body-lg-semibold text-text-on-primary" : head}>
+                                        {h}
+                                    </th>
+                                )}
+                                <td style={cell} className={family.onBrandSurface ? "body-lg text-text-on-primary" : "body-lg text-text-tertiary"}>
+                                    {st.label}
+                                </td>
+                                {SIZES.map((s) => (
+                                    <td key={s} style={cell}>
+                                        <Button hierarchy={h} size={s} pill={pill} leadingIcon={PlusIcon} {...family.props} {...st.props}>
+                                            Button
+                                        </Button>
+                                    </td>
+                                ))}
+                            </tr>
+                        )),
+                    )}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+/** The complete Figma matrix — 3 families × 2 shapes × 3 hierarchies × 4 states × 4 sizes. */
+export const Matrix: Story = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "grid", gap: 40, padding: 24}}>
+            {FAMILIES.map((family) =>
+                [false, true].map((pill) => (
+                    <section key={`${family.label}-${pill}`}>
+                        <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                            {family.label} · {pill ? "Pill" : "Square"}
+                        </h2>
+                        <MatrixTable family={family} pill={pill} />
+                    </section>
+                )),
+            )}
         </div>
     ),
 };

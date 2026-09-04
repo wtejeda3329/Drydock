@@ -9,14 +9,15 @@ import {
     CheckIcon,
 } from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
+import {IconButton} from '../../Components/UI/IconButton/IconButton'
 
 /* ── types ─────────────────────────────────────────────────────── */
 
-type Hierarchy = 'primary' | 'secondary' | 'tertiary' | 'textOnly'
-type Size = 'xl' | 'lg' | 'md' | 'sm'
+type Hierarchy = 'primary' | 'secondary' | 'tertiary'
+type Size = 'lg' | 'md' | 'sm' | 'xs'
 
-const hierarchies: Hierarchy[] = ['primary', 'secondary', 'tertiary', 'textOnly']
-const sizes: Size[] = ['xl', 'lg', 'md', 'sm']
+const hierarchies: Hierarchy[] = ['primary', 'secondary', 'tertiary']
+const sizes: Size[] = ['lg', 'md', 'sm', 'xs']
 
 /* ── component ────────────────────────────────────────────────── */
 
@@ -27,7 +28,7 @@ export default function ButtonPage() {
         <div>
             <h1 className="display-lg-bold mb-[8px]">Button</h1>
             <p className="body-xl text-text-secondary mb-[32px]">
-                Four hierarchy levels, four sizes, icons, loading states, pills, and destructive variants.
+                Three hierarchy levels, four sizes, icons, loading states, pills, destructive and generic variants — a 1:1 mirror of the Figma Button and IconButton sets.
                 Fully token-driven — every color, radius, and font adapts to the active brand and theme.
             </p>
 
@@ -36,18 +37,18 @@ export default function ButtonPage() {
                 <h2 className="header-xl-bold mb-[16px]">Hierarchy</h2>
                 <p className="body-md text-text-secondary mb-[20px]">
                     Use hierarchy to convey importance. Primary for the main action, secondary for alternatives,
-                    tertiary for low-emphasis, and text-only for inline actions.
+                    tertiary for low-emphasis actions — no box at rest, a soft fill on hover.
                 </p>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40">
                     <div className="flex items-center gap-[12px] flex-wrap mb-[20px]">
                         {hierarchies.map((h) => (
-                            <Button key={h} hierarchy={h} size="lg">
-                                {h === 'textOnly' ? 'Text only' : h.charAt(0).toUpperCase() + h.slice(1)}
+                            <Button key={h} hierarchy={h} size="md">
+                                {h.charAt(0).toUpperCase() + h.slice(1)}
                             </Button>
                         ))}
                     </div>
                     <div className="body-xs text-text-tertiary">
-                        primary &middot; secondary &middot; tertiary &middot; textOnly
+                        primary &middot; secondary &middot; tertiary
                     </div>
                 </div>
             </section>
@@ -56,7 +57,7 @@ export default function ButtonPage() {
             <section className="mb-[48px]">
                 <h2 className="header-xl-bold mb-[16px]">Sizes</h2>
                 <p className="body-md text-text-secondary mb-[20px]">
-                    Four sizes from xl to sm. Each adjusts padding, font size, border radius, and icon dimensions.
+                    Four sizes from lg to xs (Figma Large → Xs). Each adjusts padding, label style, border radius, and icon size. Primary and secondary tighten their corners on hover; tertiary and pill don't.
                 </p>
 
                 {/* hierarchy selector */}
@@ -98,23 +99,25 @@ export default function ButtonPage() {
                 </p>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40">
                     <div className="flex items-center gap-[12px] flex-wrap mb-[16px]">
-                        <Button hierarchy="primary" size="lg" leadingIcon={PlusIcon}>
+                        <Button hierarchy="primary" size="md" leadingIcon={PlusIcon}>
                             Create
                         </Button>
-                        <Button hierarchy="secondary" size="lg" trailingIcon={ArrowRightIcon}>
+                        <Button hierarchy="secondary" size="md" trailingIcon={ArrowRightIcon}>
                             Continue
                         </Button>
-                        <Button hierarchy="primary" size="lg" leadingIcon={DownloadIcon} trailingIcon={ArrowRightIcon}>
+                        <Button hierarchy="primary" size="md" leadingIcon={DownloadIcon} trailingIcon={ArrowRightIcon}>
                             Download
                         </Button>
                     </div>
-                    <div className="body-sm-semibold text-text-secondary mb-[8px]">Icon Only</div>
+                    <div className="body-sm-semibold text-text-secondary mb-[8px]">IconButton</div>
                     <div className="flex items-center gap-[8px] flex-wrap">
-                        <Button hierarchy="primary" size="lg" iconOnly aria-label="Like" leadingIcon={HeartIcon} />
-                        <Button hierarchy="secondary" size="lg" iconOnly aria-label="Share" leadingIcon={ShareNetworkIcon} />
-                        <Button hierarchy="tertiary" size="lg" iconOnly aria-label="Check" leadingIcon={CheckIcon} />
-                        <Button hierarchy="primary" size="md" iconOnly aria-label="Add" leadingIcon={PlusIcon} />
-                        <Button hierarchy="primary" size="sm" iconOnly aria-label="Add" leadingIcon={PlusIcon} />
+                        <IconButton hierarchy="primary" size="md" aria-label="Like" icon={HeartIcon} />
+                        <IconButton hierarchy="secondary" size="md" aria-label="Share" icon={ShareNetworkIcon} />
+                        <IconButton hierarchy="tertiary" size="md" aria-label="Check" icon={CheckIcon} />
+                        <IconButton hierarchy="primary" size="sm" aria-label="Add" icon={PlusIcon} />
+                        <IconButton hierarchy="primary" size="xs" aria-label="Add" icon={PlusIcon} />
+                        <IconButton hierarchy="primary" size="md" circle aria-label="Add" icon={PlusIcon} />
+                        <IconButton hierarchy="secondary" size="md" circle aria-label="Share" icon={ShareNetworkIcon} />
                     </div>
                 </div>
             </section>
@@ -123,14 +126,14 @@ export default function ButtonPage() {
             <section className="mb-[48px]">
                 <h2 className="header-xl-bold mb-[16px]">Pill</h2>
                 <p className="body-md text-text-secondary mb-[20px]">
-                    Fully rounded ends for a softer, more playful feel.
+                    Fully rounded ends for a softer, more playful feel. Pill buttons keep their radius on hover.
                 </p>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40">
                     <div className="flex items-center gap-[12px] flex-wrap">
-                        <Button hierarchy="primary" size="lg" pill>Primary Pill</Button>
-                        <Button hierarchy="secondary" size="lg" pill>Secondary Pill</Button>
-                        <Button hierarchy="tertiary" size="md" pill leadingIcon={HeartIcon}>Like</Button>
-                        <Button hierarchy="primary" size="sm" pill iconOnly aria-label="Add" leadingIcon={PlusIcon} />
+                        <Button hierarchy="primary" size="md" pill>Primary Pill</Button>
+                        <Button hierarchy="secondary" size="md" pill>Secondary Pill</Button>
+                        <Button hierarchy="tertiary" size="sm" pill leadingIcon={HeartIcon}>Like</Button>
+                        <IconButton hierarchy="primary" size="xs" circle aria-label="Add" icon={PlusIcon} />
                     </div>
                 </div>
             </section>
@@ -143,18 +146,32 @@ export default function ButtonPage() {
                 </p>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40">
                     <div className="flex items-center gap-[12px] flex-wrap">
-                        <Button hierarchy="primary" size="lg" destructive leadingIcon={TrashIcon}>
+                        <Button hierarchy="primary" size="md" destructive leadingIcon={TrashIcon}>
                             Delete
                         </Button>
-                        <Button hierarchy="secondary" size="lg" destructive>
+                        <Button hierarchy="secondary" size="md" destructive>
                             Remove
                         </Button>
-                        <Button hierarchy="tertiary" size="lg" destructive>
+                        <Button hierarchy="tertiary" size="md" destructive>
                             Cancel
                         </Button>
-                        <Button hierarchy="textOnly" size="lg" destructive>
-                            Delete account
-                        </Button>
+                    </div>
+                </div>
+            </section>
+
+            {/* ── generic ───────────────────────────────── */}
+            <section className="mb-[48px]">
+                <h2 className="header-xl-bold mb-[16px]">Generic</h2>
+                <p className="body-md text-text-secondary mb-[20px]">
+                    Monochrome buttons built from the inverted surface tokens, for use on brand-colored surfaces
+                    where a primary-colored button would disappear.
+                </p>
+                <div className="rounded-sm p-[24px] bg-primary-action">
+                    <div className="flex items-center gap-[12px] flex-wrap">
+                        <Button hierarchy="primary" size="md" generic>Primary</Button>
+                        <Button hierarchy="secondary" size="md" generic>Secondary</Button>
+                        <Button hierarchy="tertiary" size="md" generic>Tertiary</Button>
+                        <IconButton hierarchy="secondary" size="md" generic circle aria-label="Share" icon={ShareNetworkIcon} />
                     </div>
                 </div>
             </section>
@@ -167,11 +184,11 @@ export default function ButtonPage() {
                 </p>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40">
                     <div className="flex items-center gap-[12px] flex-wrap">
-                        <Button hierarchy="primary" size="xl" loading>Loading</Button>
                         <Button hierarchy="primary" size="lg" loading>Loading</Button>
-                        <Button hierarchy="secondary" size="lg" loading>Loading</Button>
-                        <Button hierarchy="tertiary" size="md" loading>Loading</Button>
-                        <Button hierarchy="primary" size="sm" loading>Loading</Button>
+                        <Button hierarchy="primary" size="md" loading>Loading</Button>
+                        <Button hierarchy="secondary" size="md" loading>Loading</Button>
+                        <Button hierarchy="tertiary" size="sm" loading>Loading</Button>
+                        <Button hierarchy="primary" size="xs" loading>Loading</Button>
                     </div>
                 </div>
             </section>
@@ -180,14 +197,13 @@ export default function ButtonPage() {
             <section className="mb-[48px]">
                 <h2 className="header-xl-bold mb-[16px]">Disabled</h2>
                 <p className="body-md text-text-secondary mb-[20px]">
-                    50% opacity, pointer events disabled.
+                    40% opacity, pointer events disabled.
                 </p>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40">
                     <div className="flex items-center gap-[12px] flex-wrap">
-                        <Button hierarchy="primary" size="lg" disabled>Disabled</Button>
-                        <Button hierarchy="secondary" size="lg" disabled>Disabled</Button>
-                        <Button hierarchy="tertiary" size="lg" disabled>Disabled</Button>
-                        <Button hierarchy="textOnly" size="lg" disabled>Disabled</Button>
+                        <Button hierarchy="primary" size="md" disabled>Disabled</Button>
+                        <Button hierarchy="secondary" size="md" disabled>Disabled</Button>
+                        <Button hierarchy="tertiary" size="md" disabled>Disabled</Button>
                     </div>
                 </div>
             </section>
@@ -196,8 +212,8 @@ export default function ButtonPage() {
             <section className="mb-[48px]">
                 <h2 className="header-xl-bold mb-[16px]">Full Width</h2>
                 <div className="rounded-sm border border-stroke-subtle p-[24px] bg-surface-elevation-1/40 space-y-[8px]">
-                    <Button hierarchy="primary" size="lg" fullWidth>Full Width Primary</Button>
-                    <Button hierarchy="secondary" size="lg" fullWidth>Full Width Secondary</Button>
+                    <Button hierarchy="primary" size="md" fullWidth>Full Width Primary</Button>
+                    <Button hierarchy="secondary" size="md" fullWidth>Full Width Secondary</Button>
                 </div>
             </section>
 
@@ -215,11 +231,12 @@ export default function ButtonPage() {
                         </thead>
                         <tbody>
                             {[
-                                ['hierarchy', '"primary" | "secondary" | "tertiary" | "textOnly"', '"primary"'],
-                                ['size', '"xl" | "lg" | "md" | "sm"', '"md"'],
+                                ['hierarchy', '"primary" | "secondary" | "tertiary"', '"primary"'],
+                                ['size', '"lg" | "md" | "sm" | "xs"', '"md"'],
                                 ['pill', 'boolean', 'false'],
                                 ['fullWidth', 'boolean', 'false'],
                                 ['destructive', 'boolean', 'false'],
+                                ['generic', 'boolean', 'false'],
                                 ['iconOnly', 'boolean', 'false'],
                                 ['loading', 'boolean', 'false'],
                                 ['leadingIcon', 'PhosphorIcon', '—'],

@@ -1,0 +1,58 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as IconButtonStories from './IconButton.stories';
+
+<Meta of={IconButtonStories} />
+
+# IconButton
+
+The Figma **IconButton** component set: a square `Button` with a single icon and no label.
+Hierarchy × State × Size × Destructive × Generic × Circle.
+
+```tsx
+import {IconButton} from '@drydock/components/UI/IconButton'
+
+<IconButton icon={PlusIcon} aria-label="Add" />
+<IconButton icon={ShareNetworkIcon} aria-label="Share" hierarchy="secondary" circle />
+```
+
+`aria-label` is required — there is no visible text. Sizes are 64 / 48 / 44 / 38px for `lg` / `md` / `sm` / `xs`,
+with 32 / 24 / 20 / 14px icons. `circle` is Figma's Circle variant: fully round, and it never contracts on hover.
+
+## Playground
+
+<Canvas of={IconButtonStories.Playground} />
+<Controls of={IconButtonStories.Playground} />
+
+## Hierarchies
+
+<Canvas of={IconButtonStories.Hierarchies} />
+
+## Sizes
+
+<Canvas of={IconButtonStories.Sizes} />
+
+## Circle
+
+<Canvas of={IconButtonStories.Circle} />
+
+## Destructive
+
+<Canvas of={IconButtonStories.Destructive} />
+
+## Generic
+
+<Canvas of={IconButtonStories.Generic} />
+
+## Disabled
+
+<Canvas of={IconButtonStories.Disabled} />
+
+## Matrix
+
+Every variant, with hover rendered statically via `data-hover`.
+
+<Canvas of={IconButtonStories.Matrix} />
+
+## API Reference
+
+<ArgTypes of={IconButtonStories} />
