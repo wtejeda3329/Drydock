@@ -1,0 +1,89 @@
+import type {ReactElement, ReactNode} from 'react'
+import type {Icon} from '@phosphor-icons/react/dist/lib/types'
+import {BugIcon, CheeseIcon, InfoIcon, TrophyIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
+import {Button} from '../Button/Button'
+import {IconButton} from '../IconButton/IconButton'
+
+/**
+ * Shared pieces of the Figma **Notifications** page — Snackbar, Alert Banner
+ * and Alert Dialogue all use the same Reason (Info · Error · Warning ·
+ * Success) palette, the same copy block and the same generic controls.
+ *
+ * Reason → surface / ink (Figma):
+ * - Info: `surface-transparent-primary-action-10-inverted` glass, `text-primary`
+ * - Error: `surface-error`, ink `surface-error-inverted`
+ * - Warning: `surface-warning`, ink `surface-warning-inverted`
+ * - Success: `surface-success`, ink `surface-success-inverted`
+ *
+ * Every surface carries the Mist Shadow lg (drop shadows + backdrop blur +
+ * the inner glow). Icons are Phosphor Light in the reason ink: Cheese (Info,
+ * Figma's "new" glyph — the dialogue uses Info), Bug, Warning, Trophy.
+ * Title is `header-md-semibold`, the caption `body-md` (12px — one of the
+ * Figma-sanctioned type-floor exceptions). Controls are the `generic`
+ * (mono) Button family so they sit on any reason colour: a tertiary Small
+ * action and a 48px tertiary circle IconButton with a Light ×.
+ */
+export type NotificationReason = "info" | "error" | "warning" | "success"
+
+export const NOTIFICATION_REASONS: NotificationReason[] = ["info", "error", "warning", "success"]
+
+/** Reason surface + ink. */
+export const notificationSurface: Record<NotificationReason, string> = {
+    info: "bg-surface-transparent-primary-action-10-inverted text-text-primary",
+    error: "bg-surface-error text-surface-error-inverted",
+    warning: "bg-surface-warning text-surface-warning-inverted",
+    success: "bg-surface-success text-surface-success-inverted",
+}
+
+/** Reason icons for Snackbar / Alert Banner (Figma: Cheese, Bug, Warning, Trophy). */
+export const notificationIcon: Record<NotificationReason, Icon> = {
+    info: CheeseIcon,
+    error: BugIcon,
+    warning: WarningIcon,
+    success: TrophyIcon,
+}
+
+/** Reason icons for the Alert Dialogue (Figma swaps Cheese for Info). */
+export const alertDialogueIcon: Record<NotificationReason, Icon> = {...notificationIcon, info: InfoIcon}
+
+export type NotificationAction = {
+    label: ReactNode
+    onClick?: () => void
+}
+
+export type NotificationCopyProps = {
+    /** Figma Reason. */
+    reason?: NotificationReason
+    /** Replace the reason's icon. */
+    icon?: Icon
+    title: ReactNode
+    /** Figma "caption copy". */
+    description?: ReactNode
+}
+
+/** Text block shared by the row layouts. */
+export function NotificationCopy({title, description, center = false}: {title: ReactNode; description?: ReactNode; center?: boolean}) {
+    return (
+        <div className={center ? "flex w-full flex-col items-center pt-density-xs pb-density-md text-center" : "flex min-w-0 flex-1 flex-col"}>
+            <div className="header-md-semibold">{title}</div>
+            {description != null && <div className="body-md">{description}</div>}
+        </div>
+    )
+}
+
+/** The Small generic tertiary text button Figma draws as the row action. */
+export function NotificationActionButton({action}: {action: NotificationAction | ReactElement}) {
+    if ("label" in action) {
+        return (
+            <Button hierarchy="tertiary" size="sm" generic onClick={action.onClick}>
+                {action.label}
+            </Button>
+        )
+    }
+    return action
+}
+
+/** The 48px generic circle × Figma draws at the end of every notification. */
+export function NotificationCloseButton({onClick, label = "Dismiss", className}: {onClick?: () => void; label?: string; className?: string}) {
+    return <IconButton hierarchy="tertiary" size="md" circle generic icon={XIcon} aria-label={label} onClick={onClick} className={className} />
+}

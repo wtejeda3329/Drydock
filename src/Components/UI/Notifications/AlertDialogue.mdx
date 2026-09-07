@@ -1,12 +1,66 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as AlertDialogueStories from './AlertDialogue.stories';
 
-<Meta title="Components/Universal/Notifications/Alert Dialogue" />
+<Meta of={AlertDialogueStories} />
 
 # Alert Dialogue
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A centred confirmation built with `cva` and `cn` on Base UI `AlertDialog`, mirroring the Figma
+**Notification/AlertDialogue** set one-to-one: Reason (Info · Error · Warning · Success).
 
-- **Figma:** Components → *Notifications*
-- **Variants:** Reason (Info · Error · Warning · Success). Centered dialog with icon, copy and two actions; Base UI AlertDialog.
+```tsx
+import {AlertDialogue} from '@drydock/components/UI/Notifications/AlertDialogue'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<AlertDialogue
+  trigger={<Button hierarchy="secondary" destructive>Delete</Button>}
+  reason="error"
+  title="Delete this watchlist?"
+  description="The markets in it stay where they are; only the list goes."
+  cancel={{label: "Keep it"}}
+  confirm={{label: "Delete", onClick: remove}}
+/>
+```
+
+Base UI gives it `role="alertdialog"`, a modal focus trap, a title and description wired to the dialog, Escape and
+the × to close, and focus return to the trigger. Clicking the scrim does **not** close it — an alert needs an answer.
+
+## Playground
+
+<Canvas of={AlertDialogueStories.Playground} />
+<Controls of={AlertDialogueStories.Playground} />
+
+---
+
+## Anatomy
+
+A 598px card with `corner-md`, `px-xl py-density-5xl` and the reason surface with the Mist Shadow lg. The hairline
+is `stroke-subtle` for Info and `stroke-neutral-subtle` for the status reasons. Stacked and centred with `gap-xs`:
+
+- the reason icon at 48 — Info · Bug · Warning · Trophy, Light, in the reason ink;
+- the title (`header-md-semibold`) and caption (`body-md`) block, `pt-density-xs pb-density-md`;
+- two generic Small buttons `gap-md` apart — secondary for `cancel`, primary for `confirm`;
+- a generic 48px circle × in the top-right corner (`dismissible`).
+
+<Canvas of={AlertDialogueStories.Reasons} />
+<Canvas of={AlertDialogueStories.ConfirmOnly} />
+<Canvas of={AlertDialogueStories.Controlled} />
+
+---
+
+## Card
+
+`AlertDialogueCard` is the same panel without the dialog behaviour, for docs and inline use.
+
+<Canvas of={AlertDialogueStories.Card} />
+
+---
+
+## Matrix
+
+<Canvas of={AlertDialogueStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={AlertDialogueStories} />

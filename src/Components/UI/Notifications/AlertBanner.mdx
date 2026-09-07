@@ -1,12 +1,54 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as AlertBannerStories from './AlertBanner.stories';
 
-<Meta title="Components/Universal/Notifications/Alert Banner" />
+<Meta of={AlertBannerStories} />
 
 # Alert Banner
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) row without the pill, mirroring the
+Figma **Notification/AlertBanner** set one-to-one: Reason (Info · Error · Warning · Success). Full width, square
+corners and a bottom rule, so it docks under a nav bar or at the top of a card and stays until dismissed.
 
-- **Figma:** Components → *Notifications*
-- **Variants:** Reason (Info · Error · Warning · Success). Inline banner sharing the Snackbar shell.
+```tsx
+import {AlertBanner} from '@drydock/components/UI/Notifications/AlertBanner'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<AlertBanner reason="error" title="We couldn't reach the exchange" description="Prices may be stale." action={{label: "Retry", onClick: retry}} />
+```
+
+Base UI has no primitive for a static banner, so the semantics live here: Info and Success are `role="status"`
+(polite), Error and Warning are `role="alert"` (assertive). `dismissible` shows the × — an uncontrolled banner removes
+itself; `open` / `onOpenChange` put you in charge.
+
+## Playground
+
+<Canvas of={AlertBannerStories.Playground} />
+<Controls of={AlertBannerStories.Playground} />
+
+---
+
+## Reasons
+
+Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-subtle` for Info and
+`stroke-neutral-primary` for the status reasons.
+
+<Canvas of={AlertBannerStories.Reasons} />
+<Canvas of={AlertBannerStories.NotDismissible} />
+
+---
+
+## Behaviour
+
+<Canvas of={AlertBannerStories.Controlled} />
+<Canvas of={AlertBannerStories.Docked} />
+
+---
+
+## Matrix
+
+<Canvas of={AlertBannerStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={AlertBannerStories} />

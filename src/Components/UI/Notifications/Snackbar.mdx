@@ -1,12 +1,79 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SnackbarStories from './Snackbar.stories';
 
-<Meta title="Components/Universal/Notifications/Snackbar" />
+<Meta of={SnackbarStories} />
 
 # Snackbar
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A pill notification built with `cva` and `cn`, mirroring the Figma **Notification/Snackbar** set one-to-one:
+Reason (Info · Error · Warning · Success). Transient toasts run on Base UI `Toast`; the same row can also be
+placed inline.
 
-- **Figma:** Components → *Notifications*
-- **Variants:** Reason (Info · Error · Warning · Success). Transient toast; Base UI Toast.
+```tsx
+import {SnackbarProvider, useSnackbar, Snackbar} from '@drydock/components/UI/Notifications/Snackbar'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+// once, around the app (inside the [data-brand] scope)
+<SnackbarProvider>{app}</SnackbarProvider>
+
+// anywhere below it
+const snackbar = useSnackbar()
+snackbar.show({reason: "success", title: "Trade placed", description: "You'll be notified when it settles.", action: {label: "View", onClick: openTrade}})
+
+// or inline, for a persistent message
+<Snackbar reason="warning" title="Markets are closed" onDismiss={hide} />
+```
+
+## Playground
+
+<Canvas of={SnackbarStories.Playground} />
+<Controls of={SnackbarStories.Playground} />
+
+---
+
+## Reasons
+
+| Reason | Surface | Ink | Icon |
+|---|---|---|---|
+| `info` | `surface-transparent-primary-action-10-inverted` | `text-primary` | Cheese (Figma's "new" glyph) |
+| `error` | `surface-error` | `surface-error-inverted` | Bug |
+| `warning` | `surface-warning` | `surface-warning-inverted` | Warning |
+| `success` | `surface-success` | `surface-success-inverted` | Trophy |
+
+Every reason carries the Mist Shadow lg (drop shadows, backdrop blur and the inner glow). Icons are Phosphor Light
+at 24 in the reason ink; pass `icon` to swap one. The title is `header-md-semibold`, the caption `body-md` (12px is
+a Figma-sanctioned type-floor exception here). The action is a generic tertiary Small `Button`; the × is a generic
+tertiary 48px circle `IconButton`.
+
+<Canvas of={SnackbarStories.Reasons} />
+<Canvas of={SnackbarStories.TitleOnly} />
+<Canvas of={SnackbarStories.NoAction} />
+
+---
+
+## Toasts
+
+`SnackbarProvider` renders the stack (Figma: centred at the bottom, `xl` from the edge; `position` moves it) and
+gives `useSnackbar()` its `show` / `close` / `update`. Base UI provides the live region, the limit, auto-dismiss
+that pauses on hover and focus, swipe to dismiss, F6 to jump to the stack, and focus return. Toasts rise in and
+fade out over 300ms.
+
+| Option | |
+|---|---|
+| `timeout` | ms before auto-dismiss; `0` keeps it until dismissed. Provider default 5000. |
+| `priority: "high"` | announces assertively — use for errors that block the user. |
+| `id` | showing again with the same id updates the toast in place. |
+
+<Canvas of={SnackbarStories.Toasts} />
+<Canvas of={SnackbarStories.ToastsTopEnd} />
+
+---
+
+## Matrix
+
+<Canvas of={SnackbarStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={SnackbarStories} />

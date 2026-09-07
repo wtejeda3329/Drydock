@@ -1,0 +1,190 @@
+import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
+import {AlertDialog} from '@base-ui/react/alert-dialog'
+import type {Icon} from '@phosphor-icons/react/dist/lib/types'
+import {XIcon} from '@phosphor-icons/react'
+import {cva, type VariantProps} from 'class-variance-authority'
+import {cn} from '../../../lib/cn'
+import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
+import {Button} from '../Button/Button'
+import {IconButton} from '../IconButton/IconButton'
+import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificationSurface, type NotificationAction, type NotificationReason} from './Notification'
+
+/**
+ * AlertDialogue — mirrors the Figma `Notification/AlertDialogue` set 1:1
+ * (Reason: Info · Error · Warning · Success).
+ *
+ * A centred 598px card: `corner-md`, `px-xl py-density-5xl`, the reason
+ * surface with the Mist Shadow lg and a hairline (`stroke-subtle` for Info,
+ * `stroke-neutral-subtle` otherwise). Inside, stacked and centred with
+ * `gap-xs`: the reason icon at 48 (Info · Bug · Warning · Trophy, Light),
+ * the title + caption block (`pt-density-xs pb-density-md`), and two generic
+ * Small buttons `gap-md` apart — secondary (cancel) and primary (confirm).
+ * A 48px circle × sits in the top-right corner.
+ *
+ * Built on Base UI AlertDialog: `role="alertdialog"`, modal focus trap,
+ * labelled by the title and described by the caption, Escape and the ×
+ * close it, clicking the scrim does not (an alert needs an answer), focus
+ * returns to the trigger. `AlertDialogueCard` is the same panel without the
+ * dialog behaviour, for docs and inline use.
+ */
+export const alertDialogueStyles = cva(
+    ["relative flex w-full flex-col items-center gap-xs rounded-md border px-xl py-density-5xl text-center mist-shadow-lg"],
+    {
+        variants: {
+            reason: {
+                info: cn(notificationSurface.info, "border-stroke-subtle"),
+                error: cn(notificationSurface.error, "border-stroke-neutral-subtle"),
+                warning: cn(notificationSurface.warning, "border-stroke-neutral-subtle"),
+                success: cn(notificationSurface.success, "border-stroke-neutral-subtle"),
+            },
+        },
+        defaultVariants: {reason: "info"},
+    },
+)
+
+export type AlertDialogueVariantProps = VariantProps<typeof alertDialogueStyles>
+
+/** Figma: the 48px × sits 9px from the right edge and 11px from the top. */
+const CLOSE_POSITION = "absolute top-sm right-xs"
+
+export type AlertDialogueCardProps = Omit<ComponentProps<"div">, "title"> & {
+    /** Figma Reason. */
+    reason?: NotificationReason
+    /** Replace the reason's icon. */
+    icon?: Icon
+    title: ReactNode
+    /** Figma "caption copy". */
+    description?: ReactNode
+    /** Secondary (generic outline) button. */
+    cancel?: NotificationAction
+    /** Primary (generic filled) button. */
+    confirm?: NotificationAction
+    /** Show the × and call this when it is pressed. */
+    onDismiss?: () => void
+    dismissLabel?: string
+}
+
+/** The panel on its own — no dialog semantics. */
+export const AlertDialogueCard = forwardRef<HTMLDivElement, AlertDialogueCardProps>(
+    ({reason = "info", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", className, ...props}, ref) => {
+        const ReasonIcon = icon ?? alertDialogueIcon[reason]
+        return (
+            <div ref={ref} className={cn(alertDialogueStyles({reason}), className)} {...props}>
+                <ReasonIcon size={48} weight="light" className="shrink-0" aria-hidden />
+                <NotificationCopy title={title} description={description} center />
+                {(cancel || confirm) && (
+                    <div className="flex items-center justify-end gap-md">
+                        {cancel && (
+                            <Button hierarchy="secondary" size="sm" generic onClick={cancel.onClick}>
+                                {cancel.label}
+                            </Button>
+                        )}
+                        {confirm && (
+                            <Button hierarchy="primary" size="sm" generic onClick={confirm.onClick}>
+                                {confirm.label}
+                            </Button>
+                        )}
+                    </div>
+                )}
+                {onDismiss && <NotificationCloseButton onClick={onDismiss} label={dismissLabel} className={CLOSE_POSITION} />}
+            </div>
+        )
+    },
+)
+AlertDialogueCard.displayName = "AlertDialogueCard"
+
+export type AlertDialogueProps = {
+    /** The element that opens the dialogue. It must forward its ref and spread props (every Drydock control does). */
+    trigger?: ReactElement
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+    /** Figma Reason. */
+    reason?: NotificationReason
+    /** Replace the reason's icon. */
+    icon?: Icon
+    title: ReactNode
+    /** Figma "caption copy". */
+    description?: ReactNode
+    /** Secondary (generic outline) button; closes the dialogue. Default "Cancel". */
+    cancel?: NotificationAction | false
+    /** Primary (generic filled) button; closes the dialogue after `onClick`. */
+    confirm?: NotificationAction
+    /** Show the ×. Default true (Figma always draws it). */
+    dismissible?: boolean
+    dismissLabel?: string
+    /** Extra classes for the card. */
+    className?: string
+}
+
+export function AlertDialogue({
+    trigger,
+    open,
+    defaultOpen,
+    onOpenChange,
+    reason = "info",
+    icon,
+    title,
+    description,
+    cancel = {label: "Cancel"},
+    confirm,
+    dismissible = true,
+    dismissLabel = "Close",
+    className,
+}: AlertDialogueProps) {
+    const [container, triggerRef] = useTokenScope()
+    const ReasonIcon = icon ?? alertDialogueIcon[reason]
+    return (
+        <AlertDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
+            {trigger ? <AlertDialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
+            <AlertDialog.Portal container={container}>
+                <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-surface-scrim-medium transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+                <AlertDialog.Popup
+                    data-slot="alert-dialogue"
+                    className={cn(
+                        alertDialogueStyles({reason}),
+                        "fixed left-1/2 top-1/2 z-50 w-[598px] max-w-[calc(100vw-2*var(--spacing-xl))] -translate-x-1/2 -translate-y-1/2 outline-none",
+                        "transition-[opacity,scale] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
+                        className,
+                    )}
+                >
+                    <ReasonIcon size={48} weight="light" className="shrink-0" aria-hidden />
+                    <div className="flex w-full flex-col items-center pt-density-xs pb-density-md text-center">
+                        <AlertDialog.Title className="header-md-semibold">{title}</AlertDialog.Title>
+                        {description != null && <AlertDialog.Description className="body-md">{description}</AlertDialog.Description>}
+                    </div>
+                    {(cancel || confirm) && (
+                        <div className="flex items-center justify-end gap-md">
+                            {cancel && (
+                                <AlertDialog.Close
+                                    onClick={cancel.onClick}
+                                    render={
+                                        <Button hierarchy="secondary" size="sm" generic>
+                                            {cancel.label}
+                                        </Button>
+                                    }
+                                />
+                            )}
+                            {confirm && (
+                                <AlertDialog.Close
+                                    onClick={confirm.onClick}
+                                    render={
+                                        <Button hierarchy="primary" size="sm" generic>
+                                            {confirm.label}
+                                        </Button>
+                                    }
+                                />
+                            )}
+                        </div>
+                    )}
+                    {dismissible && (
+                        <AlertDialog.Close
+                            className={CLOSE_POSITION}
+                            render={<IconButton hierarchy="tertiary" size="md" circle generic icon={XIcon} aria-label={dismissLabel} />}
+                        />
+                    )}
+                </AlertDialog.Popup>
+            </AlertDialog.Portal>
+        </AlertDialog.Root>
+    )
+}
