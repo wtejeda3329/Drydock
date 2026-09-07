@@ -144,6 +144,7 @@ export function cn(...inputs) { return twMerge(clsx(inputs)) }
 ```
 
 Example component pattern (see `src/Components/UI/Button/Button.tsx` — a 1:1 mirror of the Figma Button set: hierarchy primary/secondary/tertiary, sizes lg/md/sm/xs = Figma Large/Medium/Small/Xs, destructive, generic, pill; `IconButton` wraps it with Figma's Circle variant):
+
 ```tsx
 const styles = cva(["base-classes"], {
   variants: {
@@ -158,6 +159,14 @@ export const Component = forwardRef<HTMLElement, Props>(({ ...variants, classNam
   <element ref={ref} className={cn(styles({ ...variants }), className)} {...props} />
 ))
 ```
+
+Built so far (each mirrors its Figma set 1:1, with a full static `Matrix` story that renders hover via `data-hover`):
+- `Button` / `IconButton` — see above.
+- `Chip` (`src/Components/UI/Chip`) — Radix `Toggle`; State via `data-state="off|on"` + `:hover`, sizes lg/md/sm = Figma Large/Medium/Small (Header Medium labels, pill, icons 28/24/16), `dismissible` (trailing × while selected), `elevated` (mist-shadow-md).
+- `FilterRow` (`src/Components/UI/FilterRow`) — Radix `ToggleGroup` of Chips; `size`, `selection="multiple|single"`, `value`/`defaultValue`/`onValueChange` (always `string[]`), `dismissible` + `elevated` default on (Figma). The row hands the Mist Shadow to each chip because a box-shadow on a transparent row would draw a rectangle.
+
+Interactive components use Radix primitives (`@radix-ui/react-*`) for keyboard/ARIA behavior and are styled through their `data-state` attributes.
+
 
 ### Component Locations
 

@@ -1,12 +1,161 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ChipStories from './Chip.stories';
 
-<Meta title="Components/Universal/Chip & Filter Row/Chip" />
+<Meta of={ChipStories} />
 
 # Chip
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A toggleable pill built with `cva` and `cn` on top of Radix `Toggle`, mirroring the Figma **Chip** component set
+one-to-one: State (Default · Hover · Selected · SelectedHover) × Size (Large · Medium · Small) × Disabled.
+Every color, radius, and font comes from `--dd-*` tokens.
 
-- **Figma:** Components → *Chip & Filter Row*
-- **Variants:** State (Default · Hover · Selected · SelectedHover) × Size (Large · Medium · Small) × Disabled — Header Medium labels, pill corners.
+```tsx
+import {Chip} from '@drydock/components/UI/Chip'
+```
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+For a group of chips that share selection, use [`FilterRow`](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
+
+## Playground
+
+<Canvas of={ChipStories.Playground} />
+<Controls of={ChipStories.Playground} />
+
+---
+
+## States
+
+A chip is a toggle. Selection is exposed as Radix `data-state="off" | "on"` (and `aria-pressed`), so every Figma
+state is reachable with just `selected` and the pointer:
+
+| State | Box | Label |
+|---|---|---|
+| Default | `stroke-primary` outline, no fill | `primary-action` |
+| Hover | outline + `surface-transparent-primary-action-10-inverted` fill | `primary-action` |
+| Selected | `primary-action` fill, no outline | `text-on-primary` |
+| Selected · Hover | `primary-action` fill + `surface-transparent-10` overlay | `text-on-primary` |
+| Disabled | any of the above at 40% opacity | — |
+
+The outline becomes transparent (not removed) when selected, so the chip keeps the same footprint in every state.
+
+<Canvas of={ChipStories.Selected} />
+
+```tsx
+<Chip>Tooltips</Chip>
+<Chip selected>Tooltips</Chip>
+<Chip defaultSelected>Starts selected</Chip>
+```
+
+---
+
+## Sizes
+
+Sizes map to Figma Large / Medium / Small. Each size sets padding, the **Header Medium** text style (chips use header
+type on purpose — they read as headings, not as button labels) and the icon size. Corners are always `pill`.
+
+| Size | Label | Padding | Gap | Icon | Height |
+|---|---|---|---|---|---|
+| `lg` | `header-lg-medium` · 24px | `md` | `xs` | 28px | 68px |
+| `md` | `header-md-medium` · 20px | `sm` | `2xs` | 24px | 54px |
+| `sm` | `header-sm-medium` · 16px | `sm` | `2xs` | 16px | 48px |
+
+<Canvas of={ChipStories.Sizes} />
+
+```tsx
+<Chip size="lg">Large</Chip>
+<Chip size="md">Medium</Chip>
+<Chip size="sm">Small</Chip>
+```
+
+---
+
+## Icons
+
+Accepts any [Phosphor Icon](https://phosphoricons.com) component via `leadingIcon` and `trailingIcon`.
+Icon sizes scale with the chip size (28 / 24 / 16). Weight defaults to `"regular"`; override with `iconWeight`.
+
+<Canvas of={ChipStories.Icons} />
+
+```tsx
+import {FunnelIcon, CaretDownIcon} from '@phosphor-icons/react'
+
+<Chip leadingIcon={FunnelIcon}>Filter</Chip>
+<Chip trailingIcon={CaretDownIcon}>Sort</Chip>
+```
+
+---
+
+## Dismissible
+
+`dismissible` shows a trailing × while the chip is selected — the affordance Figma draws on the selected chip of a
+Filter Row. Clicking the chip toggles it off; the × is a cue, not a second button. It replaces `trailingIcon` while
+selected. `FilterRow` turns this on for every chip it contains.
+
+<Canvas of={ChipStories.Dismissible} />
+
+```tsx
+<Chip dismissible selected>Tooltips</Chip>
+```
+
+---
+
+## Elevated
+
+`elevated` applies the **Mist Shadow md** effect (three mist layers, inset highlight, backdrop blur) for chips that
+float over scrolling content. Standalone chips are flat by default; `FilterRow` elevates its chips to match Figma.
+
+<Canvas of={ChipStories.Elevated} />
+
+---
+
+## Controlled
+
+Standalone chips are controlled with `selected` / `onSelectedChange`, or uncontrolled with `defaultSelected`.
+Inside a `FilterRow` the row owns selection and these props are ignored — give each chip a `value` instead.
+
+<Canvas of={ChipStories.Controlled} />
+
+```tsx
+const [on, setOn] = useState(false)
+<Chip selected={on} onSelectedChange={setOn}>Favorites</Chip>
+```
+
+---
+
+## Disabled
+
+40% opacity, pointer events removed.
+
+<Canvas of={ChipStories.Disabled} />
+
+---
+
+## Focus
+
+Chips show a `primary-action` outline on keyboard focus via `focus-visible`. This is a code-only state — Figma doesn't document it.
+
+<Canvas of={ChipStories.Focused} />
+
+---
+
+## Matrix
+
+The complete Figma set: 4 states (+ 2 disabled) × 3 sizes, with and without icons. Hover is rendered statically via
+the `data-hover` attribute (any element with `data-hover` gets its `hover:` styles).
+
+<Canvas of={ChipStories.Matrix} />
+
+---
+
+## Extending with `className`
+
+`className` is merged via `cn()` (clsx + tailwind-merge), so Tailwind overrides compose safely.
+
+```tsx
+<Chip className="mt-lg">Custom</Chip>
+```
+
+---
+
+## API Reference
+
+<ArgTypes of={ChipStories} />

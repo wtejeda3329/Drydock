@@ -1,12 +1,92 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as FilterRowStories from './FilterRow.stories';
 
-<Meta title="Components/Universal/Chip & Filter Row/Filter Row" />
+<Meta of={FilterRowStories} />
 
 # Filter Row
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A horizontal group of [`Chip`](?path=/docs/components-universal-chip-filter-row-chip--docs)s that share one selection,
+mirroring the Figma **Filter Row** component (Size: Small · Medium · Large). Built on Radix `ToggleGroup`:
+arrow keys move between chips, Space / Enter toggles, and `disabled` disables the whole row.
 
-- **Figma:** Components → *Chip & Filter Row*
-- **Variants:** Size (Small · Medium · Large). A horizontal row of Chips.
+```tsx
+import {FilterRow} from '@drydock/components/UI/FilterRow'
+import {Chip} from '@drydock/components/UI/Chip'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<FilterRow defaultValue={["Tooltips"]} onValueChange={setFilters}>
+  <Chip value="Tooltips">Tooltips</Chip>
+  <Chip value="Buttons">Buttons</Chip>
+  <Chip value="Chips">Chips</Chip>
+</FilterRow>
+```
+
+The row owns everything the chips share: the size, the trailing × on selected chips (`dismissible`), and the
+mist shadow (`elevated`). Give each chip a `value`; it falls back to the chip's text.
+
+## Playground
+
+<Canvas of={FilterRowStories.Playground} />
+<Controls of={FilterRowStories.Playground} />
+
+---
+
+## Sizes
+
+`size` sizes every chip in the row — Figma's Small / Medium / Large rows are `sm` / `md` / `lg`.
+
+<Canvas of={FilterRowStories.Sizes} />
+
+---
+
+## Selection
+
+`selection="multiple"` (default) lets any number of chips be selected. `selection="single"` behaves like a radio
+group: picking a chip clears the others, and clicking the selected chip clears the selection.
+`value` / `onValueChange` are always a `string[]` in both modes.
+
+<Canvas of={FilterRowStories.MultipleSelection} />
+<Canvas of={FilterRowStories.SingleSelection} />
+<Canvas of={FilterRowStories.Controlled} />
+
+```tsx
+<FilterRow selection="single" defaultValue={["All"]}>…</FilterRow>
+
+const [value, setValue] = useState<string[]>([])
+<FilterRow value={value} onValueChange={setValue}>…</FilterRow>
+```
+
+---
+
+## Elevated
+
+Figma applies the **Mist Shadow md** effect to the row frame. A CSS box-shadow on a transparent row would draw a
+rectangle, so the row hands the effect to each chip — which is how Figma rasterizes it. Turn it off with
+`elevated={false}` when the row sits on a plain surface.
+
+<Canvas of={FilterRowStories.OverContent} />
+<Canvas of={FilterRowStories.Flat} />
+
+---
+
+## Disabled
+
+<Canvas of={FilterRowStories.Disabled} />
+
+---
+
+## Overflow
+
+The row is a single non-wrapping line (Figma clips it). It doesn't scroll on its own: wrap it in an
+`overflow-x-auto` container with enough padding for the shadows when the chips can exceed the width.
+
+---
+
+## Matrix
+
+<Canvas of={FilterRowStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={FilterRowStories} />
