@@ -43,9 +43,9 @@ and the digit use the display face.
 
 ## States
 
-Hover fills a slot with `surface-transparent-10`. Focus and a filled slot draw a 2px `primary-action` ring (an
-outline inside the border, so nothing resizes) and switch the digit to primary ink; the placeholder hides while a
-slot is focused so only the caret shows. Disabled is 40% opacity.
+Hover fills a slot with `surface-transparent-10`. A filled slot draws a 2px `primary-action` ring and the focused
+slot a 4px one (outlines inside the border, so nothing resizes), both with primary ink; the placeholder hides while
+a slot is focused so only the caret shows. Disabled is 40% opacity.
 `error` turns the ring `status-error` and shows the message.
 
 <Canvas of={VerificationCodeStories.States} />

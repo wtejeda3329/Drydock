@@ -17,8 +17,9 @@ import {cn} from '../../../lib/cn'
  * Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the
  * Primary Shadow xs; the placeholder "0" and the digit use the display face
  * (display md / lg / xl medium). Hover fills with `surface-transparent-10`;
- * focus and a filled slot draw a 2px `primary-action` ring (outline inside
- * the border, so the box never resizes) and primary ink; the "0" placeholder
+ * a filled slot draws a 2px `primary-action` ring and the focused slot a 4px
+ * one (outlines inside the border, so the box never resizes) with primary
+ * ink; the "0" placeholder
  * disappears while a slot is focused so the caret stands alone. Six digits split
  * 3 – 3 around a dash. The label and hint reuse the Text Field's styles.
  */
@@ -27,8 +28,9 @@ export const verificationSlotStyles = cva(
         "flex w-[84px] items-center justify-center text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
         "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
         "hover:bg-surface-transparent-10",
-        "data-focused:border-primary-action data-focused:outline-solid data-focused:outline-1 data-focused:-outline-offset-2 data-focused:outline-primary-action data-focused:text-primary-action",
+        // Filled: 2px primary ring (1px border + 1px outline inside it). Focused: 4px, so the active slot is unmistakable.
         "data-filled:border-primary-action data-filled:outline-solid data-filled:outline-1 data-filled:-outline-offset-2 data-filled:outline-primary-action data-filled:text-primary-action",
+        "data-focused:border-primary-action data-focused:outline-solid data-focused:outline-3 data-focused:-outline-offset-4 data-focused:outline-primary-action data-focused:text-primary-action",
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
     ],
