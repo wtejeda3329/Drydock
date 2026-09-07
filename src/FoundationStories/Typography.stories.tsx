@@ -168,7 +168,7 @@ function TypographyPage() {
 }
 
 const meta: Meta = {
-    title: "Foundations/Typography",
+    title: "Anchors/Typography",
     parameters: {
         layout: "fullscreen",
     },

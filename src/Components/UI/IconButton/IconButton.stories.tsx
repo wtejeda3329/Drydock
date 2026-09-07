@@ -5,7 +5,7 @@ import {IconButton} from './IconButton';
 const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
 
 const meta: Meta<typeof IconButton> = {
-    title: "Components/UI/IconButton",
+    title: "Components/Universal/Button/IconButton",
     component: IconButton,
     args: {
         icon: PlusIcon,

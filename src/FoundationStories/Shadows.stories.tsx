@@ -206,7 +206,7 @@ const ShadowShowcase = () => {
 };
 
 const meta: Meta = {
-    title: "Foundations/Shadows",
+    title: "Anchors/Shadows & Blurs",
     component: ShadowShowcase,
 };
 

@@ -3,6 +3,14 @@ import type { Preview } from "@storybook/react-vite";
 
 const preview: Preview = {
     parameters: {
+        // Sidebar mirrors the Figma file: Introduction → Anchors → Components (Universal, then Brand Specific),
+        // alphabetical inside each group so it stays in lockstep with Figma's page list.
+        options: {
+            storySort: {
+                method: 'alphabetical',
+                order: ['Introduction', 'Anchors', 'Components', ['Universal', 'Brand Specific']],
+            },
+        },
         controls: {
             matchers: {
                 color: /(background|color)$/i,

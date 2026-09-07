@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import {CJLightsStatic} from './CJLightsStatic'
 
 const meta: Meta<typeof CJLightsStatic> = {
-    title: 'Components/Brand/CJ Lights/Static',
+    title: 'Components/Brand Specific/CJ Lights/Static',
     component: CJLightsStatic,
     parameters: {
         layout: 'padded',

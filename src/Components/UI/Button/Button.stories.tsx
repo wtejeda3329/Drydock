@@ -5,7 +5,7 @@ import {Button} from './Button';
 const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
 
 const meta: Meta<typeof Button> = {
-    title: "Components/UI/Button",
+    title: "Components/Universal/Button/Button",
     component: Button,
     args: {
         children: "Button",

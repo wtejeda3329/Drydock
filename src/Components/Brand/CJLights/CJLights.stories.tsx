@@ -2,7 +2,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite'
 import {CJLights} from './CJLights'
 
 const meta: Meta<typeof CJLights> = {
-    title: 'Components/Brand/CJ Lights/Cascade',
+    title: 'Components/Brand Specific/CJ Lights/Cascade',
     component: CJLights,
     parameters: {
         layout: 'padded',

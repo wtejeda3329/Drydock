@@ -327,7 +327,7 @@ function OverviewPage() {
 // Story config
 // ---------------------------------------------------------------------------
 const meta: Meta = {
-    title: "Foundations/Colors",
+    title: "Anchors/Colors",
     parameters: {layout: "padded"},
 };
 
