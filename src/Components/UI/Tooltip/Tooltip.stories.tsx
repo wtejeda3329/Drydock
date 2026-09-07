@@ -124,9 +124,9 @@ export const Matrix: Story = {
             {[false, true].map((supporting) => (
                 <section key={String(supporting)}>
                     <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Supporting text = {String(supporting)}</h2>
-                    <div className="rounded-md border border-stroke-subtle" style={{display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 24, padding: 24}}>
+                    <div className="rounded-md border border-stroke-subtle" style={{display: "grid", gridTemplateColumns: `repeat(${supporting ? 2 : 4}, 1fr)`, gap: 24, padding: 24}}>
                         {ARROWS.map((a) => (
-                            <div key={a.label} style={{display: "grid", gap: 8, justifyItems: "center", paddingTop: supporting ? 130 : 60, paddingBottom: supporting ? 130 : 60, paddingInline: 40}}>
+                            <div key={a.label} style={{display: "grid", gap: 8, justifyItems: "center", paddingTop: supporting ? 130 : 60, paddingBottom: supporting ? 130 : 60, paddingInline: supporting ? 360 : 40}}>
                                 <Tooltip content="This is a tooltip" supporting={supporting ? SUPPORTING : undefined} open {...a.props}>
                                     <span className="rounded-xs bg-surface-transparent-primary-action-25" style={{display: "inline-block", width: 24, height: 24}} />
                                 </Tooltip>
