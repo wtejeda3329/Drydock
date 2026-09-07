@@ -8,8 +8,8 @@ import * as SegmentedControlStories from './SegmentedControl.stories';
 A full-width pill whose [`ToolTab`](?path=/docs/components-universal-tabs-tooltab--docs)s share the width equally,
 mirroring the Figma **SegmentedControl** set (Size: Small · Medium · Large). Base surface, `pill` corners. Small has
 no inner padding, so the active pill fills the control; Medium and Large inset the segments by `xs`. The active pill
-is a Base UI `Tabs.Indicator` that slides between segments. There is no shadow by default — add `mist-shadow-md`
-at the instance when the control floats over content.
+is a Base UI `Tabs.Indicator` that slides between segments. It carries the Mist Shadow md by default (`elevated`);
+pass `elevated={false}` when it sits on a plain surface.
 
 It is a Base UI `Tabs.List`. Because a segmented control is usually a value picker, arrow keys switch the value
 immediately (`activateOnFocus` defaults to true).
@@ -45,10 +45,11 @@ import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
 
 ---
 
-## With panels · controlled · disabled
+## With panels · controlled · flat · disabled
 
 <Canvas of={SegmentedControlStories.WithPanels} />
 <Canvas of={SegmentedControlStories.Controlled} />
+<Canvas of={SegmentedControlStories.Flat} />
 <Canvas of={SegmentedControlStories.DisabledSegment} />
 
 ---

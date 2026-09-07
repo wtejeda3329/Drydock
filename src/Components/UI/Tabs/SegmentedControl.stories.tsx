@@ -18,10 +18,12 @@ const meta: Meta<typeof SegmentedControl> = {
         size: "md",
         defaultValue: "one",
         activateOnFocus: true,
+        elevated: true,
     },
     argTypes: {
         size: {control: "select", options: ["lg", "md", "sm"]},
         activateOnFocus: {control: "boolean"},
+        elevated: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
     },
@@ -105,6 +107,11 @@ function ControlledExample() {
 /** As a value picker with no panels — `value` / `onValueChange`. */
 export const Controlled: Story = {
     render: () => <ControlledExample />,
+};
+
+/** `elevated={false}` drops the mist shadow for a control that sits on a plain surface. */
+export const Flat: Story = {
+    args: {elevated: false},
 };
 
 export const DisabledSegment: Story = {
