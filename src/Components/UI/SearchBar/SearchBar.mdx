@@ -1,12 +1,89 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SearchBarStories from './SearchBar.stories';
 
-<Meta title="Components/Universal/Search Bar" />
+<Meta of={SearchBarStories} />
 
 # Search Bar
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A pill search input built with `cva` and `cn` on Base UI `Input`, mirroring the Figma **Search Bar** set
+one-to-one: State (Default · Hover · Active · Filled) × Size (Small · Medium · Large).
 
-- **Figma:** Components → *Search Bar*
-- **Variants:** State (Default · Hover · Active · Filled) × Size (Small · Medium · Large). Leading search icon, ⌘K badge, clear action.
+```tsx
+import {SearchBar} from '@drydock/components/UI/SearchBar'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<SearchBar placeholder="Search markets..." onSubmit={runSearch} />
+```
+
+## Playground
+
+<Canvas of={SearchBarStories.Playground} />
+<Controls of={SearchBarStories.Playground} />
+
+---
+
+## States
+
+| State | Outline | Right side |
+|---|---|---|
+| Default | `stroke-subtle` | shortcut badge |
+| Hover | `stroke-primary` | shortcut badge |
+| Active (focused) | `primary-action` | — |
+| Filled | `primary-action`, query in `text-primary` | clear button |
+
+The pill sits on `surface-primary-elevation-2`. The shortcut badge is `surface-elevation-3` with a
+`surface-transparent-neutral-10` outline and `corner-2xs`. The clear button is an xs tertiary
+[`IconButton`](?path=/docs/components-universal-button-iconbutton--docs), so it brings its own hover state and tooltip.
+
+<Canvas of={SearchBarStories.States} />
+<Canvas of={SearchBarStories.Filled} />
+
+---
+
+## Sizes
+
+Padding is `density-sm` × `density-xs` at every size; the text style and icon scale.
+
+| Size | Text | Icon | Height |
+|---|---|---|---|
+| `sm` | `body-md` · 12px | 14px | 34px |
+| `md` | `body-xl` · 16px | 16px | 40px |
+| `lg` | `body-3xl` · 20px | 18px | 46px |
+
+<Canvas of={SearchBarStories.Sizes} />
+
+---
+
+## Keyboard
+
+- **⌘K / Ctrl+K** focuses the bar from anywhere on the page while a shortcut badge is shown (`bindShortcut={false}` to opt out).
+- **Enter** calls `onSubmit(value)`.
+- **Escape** clears the query, or blurs an already-empty bar.
+
+The badge is display only — pass the label that matches the platform, or `shortcut={false}` to hide it.
+
+<Canvas of={SearchBarStories.Controlled} />
+<Canvas of={SearchBarStories.NoShortcut} />
+<Canvas of={SearchBarStories.WindowsShortcut} />
+
+```tsx
+<SearchBar shortcut="Ctrl K" />
+<SearchBar shortcut={false} />
+```
+
+---
+
+## Disabled
+
+<Canvas of={SearchBarStories.Disabled} />
+
+---
+
+## Matrix
+
+<Canvas of={SearchBarStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={SearchBarStories} />
