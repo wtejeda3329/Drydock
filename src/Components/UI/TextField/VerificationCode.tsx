@@ -12,7 +12,9 @@ import {cn} from '../../../lib/cn'
  * Built on Base UI OTP Field: one input per digit, typing advances, Backspace
  * retreats, arrow keys move, pasting fills every slot, `autocomplete` is
  * `one-time-code`, and the group is labelled by the label. Slots expose
- * `data-focused` / `data-filled` / `data-disabled`, which the styles read.
+ * `data-filled` / `data-disabled` / `data-invalid`, which the styles read;
+ * `data-focused` is group-level in Base UI (set on every slot while any has
+ * focus), so the focused ring uses native `:focus` instead.
  *
  * Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the
  * Primary Shadow xs; the placeholder "0" and the digit use the display face
@@ -30,7 +32,8 @@ export const verificationSlotStyles = cva(
         "hover:bg-surface-transparent-10",
         // Filled: 2px primary ring (1px border + 1px outline inside it). Focused: 4px, so the active slot is unmistakable.
         "data-filled:border-primary-action data-filled:outline-solid data-filled:outline-1 data-filled:-outline-offset-2 data-filled:outline-primary-action data-filled:text-primary-action",
-        "data-focused:border-primary-action data-focused:outline-solid data-focused:outline-3 data-focused:-outline-offset-4 data-focused:outline-primary-action data-focused:text-primary-action",
+        // Native :focus — Base UI's data-focused is group-level (every slot carries it while any slot has focus).
+        "focus:border-primary-action focus:outline-solid focus:outline-3 focus:-outline-offset-4 focus:outline-primary-action focus:text-primary-action",
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
     ],
