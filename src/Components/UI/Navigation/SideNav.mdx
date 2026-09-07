@@ -1,12 +1,58 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SideNavStories from './SideNav.stories';
 
-<Meta title="Components/Universal/Navigation/SideNav" />
+<Meta of={SideNavStories} />
 
 # SideNav
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The collapsible rail, mirroring the Figma **Navigation/SideNav** set (Expanded: True · False — 290 / 96 wide, full
+height): brand mark on top, icon + label items, a collapse toggle at the bottom.
 
-- **Figma:** Components → *Navigation*
-- **Variants:** Expanded (True · False). Collapsible rail with icon + label items.
+> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the SideNav design contexts
+> (4531:24230 / 24265) could be pulled (2026-09-07). Widths come from the node tree, item styling from the page
+> screenshot.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {SideNav, SideNavItem} from '@drydock/components/UI/Navigation/SideNav'
+
+<SideNav brand={<Logo />} footer={<DockStack />}>
+  <SideNavItem icon={HouseIcon} href="/" active>Home</SideNavItem>
+  <SideNavItem icon={AnchorIcon} render={<NavLink to="/anchors" />}>Anchors</SideNavItem>
+</SideNav>
+```
+
+## Playground
+
+<Canvas of={SideNavStories.Playground} />
+<Controls of={SideNavStories.Playground} />
+
+---
+
+## Items
+
+Pill rows (`px-md py-density-sm gap-sm`) with a Light icon at 24 and a `label-md` label.
+
+| State | Fill | Ink |
+|---|---|---|
+| Rest | — | `text-tertiary` |
+| Hover | `surface-transparent-primary-action-10` | `text-primary` |
+| Active | `surface-transparent-primary-action-10-inverted` | `primary-contrast` |
+
+Collapsed, the labels fold away (the Tool Tab Bar's `grid-template-columns` reveal) and every item shows its label as
+a tooltip on the right — the rule for unlabelled controls. The width animates over 300ms. The toggle is a button with
+`aria-expanded`; `expanded` / `onExpandedChange` control it.
+
+<Canvas of={SideNavStories.Collapsed} />
+<Canvas of={SideNavStories.Controlled} />
+
+---
+
+## Matrix
+
+<Canvas of={SideNavStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={SideNavStories} />

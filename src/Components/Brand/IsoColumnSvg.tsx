@@ -58,7 +58,8 @@ export function IsoColumnSvg({ className, style, bottomOffsetVh = 10, topBarHeig
         return () => window.removeEventListener('resize', calc)
     }, [bottomOffsetVh, topBarHeight])
 
-    const vbHeight = ORIGINAL_VB_HEIGHT + delta
+    // Never below the traced height — a zero-height frame (docs iframes measuring) would yield a negative viewBox.
+    const vbHeight = Math.max(ORIGINAL_VB_HEIGHT, ORIGINAL_VB_HEIGHT + delta)
 
     return (
         <svg className={className} style={style} viewBox={`0 0 279 ${vbHeight}`} fill="none" xmlns="http://www.w3.org/2000/svg">

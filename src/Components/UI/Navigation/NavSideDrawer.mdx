@@ -1,12 +1,43 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as NavSideDrawerStories from './NavSideDrawer.stories';
 
-<Meta title="Components/Universal/Navigation/NavSideDrawer" />
+<Meta of={NavSideDrawerStories} />
 
 # NavSideDrawer
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The mobile navigation sheet, mirroring the Figma **Navigation/NavSideDrawer** component (300 × 445): the brand mark on
+top and a stack of Classic Tabs as section links, sliding in from the left on `surface-primary-elevation-1` with the
+Paper Shadow lg. Built on Base UI `Dialog`.
 
-- **Figma:** Components → *Navigation*
-- **Variants:** Single component. Mobile slide-in nav using ClassicTab items (Paper-Shadow-lg).
+> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the design context
+> (4531:25218) could be pulled (2026-09-07). Geometry comes from the node tree (an instance with its children: logo
+> 40 × 35 at 12 / 16, links 276 × 42); the surface from the notes taken when the Storybook tree was built.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {NavSideDrawer, NavSideDrawerItem} from '@drydock/components/UI/Navigation/NavSideDrawer'
+
+<NavSideDrawer brand={<Logo />}>
+  <NavSideDrawerItem href="/" active>Home</NavSideDrawerItem>
+  <NavSideDrawerItem render={<NavLink to="/anchors" />}>Anchors</NavSideDrawerItem>
+</NavSideDrawer>
+```
+
+The default `trigger` is a hamburger IconButton (`trigger={false}` to control it yourself). The sheet is a
+`role="dialog"` labelled "Navigation" with a focus trap; Escape and the scrim close it, and so does picking a link.
+
+## Playground
+
+<Canvas of={NavSideDrawerStories.Playground} />
+<Controls of={NavSideDrawerStories.Playground} />
+
+---
+
+## Behaviour
+
+<Canvas of={NavSideDrawerStories.Controlled} />
+
+---
+
+## API Reference
+
+<ArgTypes of={NavSideDrawerStories} />

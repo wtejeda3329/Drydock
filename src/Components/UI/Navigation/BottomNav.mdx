@@ -1,12 +1,51 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as BottomNavStories from './BottomNav.stories';
 
-<Meta title="Components/Universal/Navigation/BottomNav" />
+<Meta of={BottomNavStories} />
 
 # BottomNav
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The mobile tab bar, mirroring the Figma **Navigation/BottomNav** (393 × 86) and **Navigation/BottomNavItem** (31 × 44,
+Active: True · False) components, with the iOS home indicator under it.
 
-- **Figma:** Components → *Navigation*
-- **Variants:** BottomNav + BottomNavItem (Active True · False). Mobile tab bar with home indicator.
+> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the design contexts
+> (719:6985 / 7537 / 7542) could be pulled (2026-09-07). Geometry comes from the node tree (instances with their
+> children), the colours from the page screenshot.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {BottomNav, BottomNavItem} from '@drydock/components/UI/Navigation/BottomNav'
+
+<BottomNav>
+  <BottomNavItem icon={HouseIcon} href="/" active>Home</BottomNavItem>
+  <BottomNavItem icon={ChartLineUpIcon} render={<NavLink to="/markets" />}>Markets</BottomNavItem>
+</BottomNav>
+```
+
+The bar is `surface-primary-elevation-1` with a `stroke-neutral-subtle` top rule; the 52px row has `3xl` side
+padding and spreads the items. An item stacks the icon (24, Light; Fill when active) over a `body-md` label with
+`3xs` between: `text-tertiary` at rest, `primary-action` when active. A `nav` of links with `aria-current="page"`.
+
+## Playground
+
+<Canvas of={BottomNavStories.Playground} />
+<Controls of={BottomNavStories.Playground} />
+
+---
+
+## Behaviour
+
+<Canvas of={BottomNavStories.Controlled} />
+<Canvas of={BottomNavStories.InPhone} />
+<Canvas of={BottomNavStories.NoHomeIndicator} />
+
+---
+
+## Matrix
+
+<Canvas of={BottomNavStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={BottomNavStories} />

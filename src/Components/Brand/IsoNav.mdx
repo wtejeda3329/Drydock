@@ -1,12 +1,58 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as IsoNavStories from './IsoNav.stories';
 
-<Meta title="Components/Brand Specific/Iso Nav" />
+<Meta of={IsoNavStories} />
 
 # Iso Nav
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The Drydock site's isometric navigation, mirroring the Figma **_IsoNavItem** set (Item: Home · Anchors · Components ·
+Playground × State: Default · Hover · Active) and **_IsoNavigation**, the column the items sit on. Brand-specific:
+the four labels are SVG paths traced from Figma in isometric perspective, so the items are fixed.
 
-- **Figma:** Components → *Navigation (_IsoNavItem, _IsoNavigation)*
-- **Variants:** Item (Home · Anchors · Components · Playground) × State (Default · Hover · Active). The Drydock site's isometric navigation — already implemented in `src/Components/DDWebsiteComponents`.
+```tsx
+import {IsoNav, IsoNavigation} from '@drydock/components/Brand/IsoNav/IsoNav'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<IsoNav active="anchors" items={[{item: "home", render: <NavLink to="/" />}, …]} />
+<IsoNavigation active="anchors" />   // column + items, as the site lays them out
+```
+
+A `nav` of links with `aria-current="page"` on the active item; router-agnostic through `href` or `render`. The site's
+router-bound `IsoNavItems` reads the same `IsoNavPaths`.
+
+## Playground
+
+<Canvas of={IsoNavStories.Playground} />
+<Controls of={IsoNavStories.Playground} />
+
+---
+
+## States
+
+| State | Parallelogram | Label |
+|---|---|---|
+| Default | — | `primary-action` at 60 % |
+| Hover / focus | `primary-action` at 10 % | `primary-contrast` |
+| Active | `surface-primary-elevation-4` | `primary-contrast` |
+
+Items stack with a 123px overlap so their slanted edges meet; each is clipped to its parallelogram so hover and click
+follow the shape rather than the bounding box.
+
+<Canvas of={IsoNavStories.Controlled} />
+
+---
+
+## Composition
+
+<Canvas of={IsoNavStories.Composition} />
+
+---
+
+## Matrix
+
+<Canvas of={IsoNavStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={IsoNavStories} />

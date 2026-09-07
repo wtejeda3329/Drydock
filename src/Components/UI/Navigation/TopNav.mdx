@@ -1,12 +1,43 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as TopNavStories from './TopNav.stories';
 
-<Meta title="Components/Universal/Navigation/TopNav" />
+<Meta of={TopNavStories} />
 
 # TopNav
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The app header, mirroring the Figma **Navigation/TopNav** component (1096 × 96): brand mark at the start, section
+links in the middle, actions at the end.
 
-- **Figma:** Components → *Navigation*
-- **Variants:** Single component. Brand mark + nav items + actions.
+> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the TopNav design context
+> (4531:24229) could be pulled (2026-09-07). The strip follows the Classic Tab Bar surface and the page screenshot.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {TopNav, TopNavItem} from '@drydock/components/UI/Navigation/TopNav'
+
+<TopNav brand={<Logo />} actions={<Button size="sm">Get started</Button>}>
+  <TopNavItem href="/products" active>Products</TopNavItem>
+  <TopNavItem render={<NavLink to="/pricing" />}>Pricing</TopNavItem>
+</TopNav>
+```
+
+A `header` with a `nav` landmark (`navLabel`) of anchors. `TopNavItem` is a
+[Classic Tab](?path=/docs/components-universal-tabs-classictab--docs) rendered as a link: `label-md`, the underline
+and hover, `aria-current="page"` when `active`. `render` swaps the anchor for a router link.
+
+## Playground
+
+<Canvas of={TopNavStories.Playground} />
+<Controls of={TopNavStories.Playground} />
+
+---
+
+## Behaviour
+
+<Canvas of={TopNavStories.Controlled} />
+<Canvas of={TopNavStories.Minimal} />
+
+---
+
+## API Reference
+
+<ArgTypes of={TopNavStories} />
