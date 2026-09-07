@@ -1,12 +1,93 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ToolTabStories from './ToolTab.stories';
 
-<Meta title="Components/Universal/Tabs/ToolTab" />
+<Meta of={ToolTabStories} />
 
 # ToolTab
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The pill tab with a big leading icon — the tool-palette flavour of a tab. Built with `cva` and `cn` on Base UI
+`Tabs.Tab`, mirroring the Figma **ToolTab** set one-to-one: State (Default · Hover · Selected · Disabled) × Size
+(Large · Medium · Small).
 
-- **Figma:** Components → *Tabs*
-- **Variants:** State (Default · Hover · Selected · Disabled) × Size (Large · Medium · Small). Pill tab with icon + Brand Label.
+```tsx
+import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
+import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
+```
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+A ToolTab always lives in a tab list: a [`ToolTabBar`](?path=/docs/components-universal-tabs-tooltabbar--docs)
+or a [`SegmentedControl`](?path=/docs/components-universal-tabs-segmentedcontrol--docs). The bar hands it its size,
+whether it stretches, and whether its label shows only while active. The stories here wrap single tabs in a root
+so each state can be shown on its own.
+
+## Playground
+
+<Canvas of={ToolTabStories.Playground} />
+<Controls of={ToolTabStories.Playground} />
+
+---
+
+## States
+
+Selection is Base UI's `data-active` (and `aria-selected`); hover is `:hover`.
+
+| State | Box | Ink |
+|---|---|---|
+| Default | none | `surface-transparent-primary-action-50` |
+| Hover | `surface-transparent-primary-action-10` | `primary-contrast` |
+| Active | `surface-primary-elevation-4` | `primary-contrast` |
+| Disabled | any of the above at 40% opacity | `text-disabled` |
+
+<Canvas of={ToolTabStories.States} />
+
+---
+
+## Sizes
+
+Sizes map to Figma Large / Medium / Small. Each sets padding, the **Brand Label Text** style and the icon sizes.
+Corners are always `pill`.
+
+| Size | Label | Padding | Gap | Leading icon | Trailing icon | Height |
+|---|---|---|---|---|---|---|
+| `lg` | `label-lg` · 24px | `md` | `xs` | 40px | 28px | 72px |
+| `md` | `label-md` · 20px | `sm` | `xs` | 32px | 24px | 56px |
+| `sm` | `label-sm` · 16px | `sm` | `2xs` | 20px | 16px | 48px |
+
+<Canvas of={ToolTabStories.Sizes} />
+
+---
+
+## Icons
+
+`icon` is the leading Phosphor icon; `trailingIcon` adds one after the label. Without a label the tab is a circle,
+and `aria-label` becomes required (enforced by TypeScript).
+
+<Canvas of={ToolTabStories.IconOnly} />
+<Canvas of={ToolTabStories.TrailingIcon} />
+
+```tsx
+<ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
+<ToolTab value="nav" icon={CompassRoseIcon} aria-label="Navigation" />
+```
+
+---
+
+## Focus
+
+A `primary-action` outline on keyboard focus via `focus-visible`. Code-only; Figma doesn't document it.
+
+<Canvas of={ToolTabStories.Focused} />
+
+---
+
+## Matrix
+
+The complete Figma set — 4 states × 3 sizes, with icon + label, icon only, and label only. Hover is rendered
+statically via `data-hover`.
+
+<Canvas of={ToolTabStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={ToolTabStories} />

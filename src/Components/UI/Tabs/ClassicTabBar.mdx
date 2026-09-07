@@ -1,12 +1,60 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ClassicTabBarStories from './ClassicTabBar.stories';
 
-<Meta title="Components/Universal/Tabs/ClassicTabBar" />
+<Meta of={ClassicTabBarStories} />
 
 # ClassicTabBar
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A full-width strip of [`ClassicTab`](?path=/docs/components-universal-tabs-classictab--docs)s, mirroring the Figma
+**ClassicTabBar** component: `surface-primary-elevation-1` with a `stroke-neutral-subtle` baseline, `3xl` side
+padding, tabs spaced by `xl`. Figma centres the tab group; `align="start"` left-aligns it. Content wider than the
+bar is clipped, as in Figma.
 
-- **Figma:** Components → *Tabs*
-- **Variants:** Single component. Row of ClassicTabs on `surface-primary-elevation-1`.
+The tab group is a Base UI `Tabs.List`: `role="tablist"`, arrow keys move focus, Home / End, Enter / Space activates.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
+import {ClassicTabBar} from '@drydock/components/UI/Tabs/ClassicTabBar'
+import {ClassicTab} from '@drydock/components/UI/Tabs/ClassicTab'
+
+<Tabs defaultValue="trending">
+  <ClassicTabBar>
+    <ClassicTab value="trending">Trending</ClassicTab>
+    <ClassicTab value="latest">Latest</ClassicTab>
+  </ClassicTabBar>
+  <TabPanel value="trending">…</TabPanel>
+  <TabPanel value="latest">…</TabPanel>
+</Tabs>
+```
+
+## Playground
+
+<Canvas of={ClassicTabBarStories.Playground} />
+<Controls of={ClassicTabBarStories.Playground} />
+
+---
+
+## Sizes · alignment
+
+<Canvas of={ClassicTabBarStories.Sizes} />
+<Canvas of={ClassicTabBarStories.AlignStart} />
+
+---
+
+## With panels · controlled · disabled
+
+<Canvas of={ClassicTabBarStories.WithPanels} />
+<Canvas of={ClassicTabBarStories.Controlled} />
+<Canvas of={ClassicTabBarStories.DisabledTab} />
+
+---
+
+## Matrix
+
+<Canvas of={ClassicTabBarStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={ClassicTabBarStories} />

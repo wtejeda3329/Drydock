@@ -1,0 +1,149 @@
+import type {Meta, StoryObj} from '@storybook/react-vite';
+import {CaretDownIcon, CursorClickIcon} from '@phosphor-icons/react';
+import {TabList, Tabs} from './Tabs';
+import {ToolTab, type ToolTabProps} from './ToolTab';
+
+const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
+
+type SoloProps = Omit<ToolTabProps, "value"> & {active?: boolean};
+
+/** One tab in its own Tabs root, so `active` can be shown statically. */
+function Solo({active = false, ...props}: SoloProps) {
+    return (
+        <Tabs value={active ? "tab" : "other"}>
+            <TabList className="inline-flex">
+                <ToolTab {...(props as ToolTabProps)} value="tab" />
+            </TabList>
+        </Tabs>
+    );
+}
+
+const meta: Meta<SoloProps> = {
+    title: "Components/Universal/Tabs/ToolTab",
+    component: Solo,
+    args: {
+        children: "Tooltips",
+        icon: CursorClickIcon,
+        size: "lg",
+        active: false,
+        disabled: false,
+    },
+    argTypes: {
+        size: {control: "select", options: ["lg", "md", "sm"]},
+        active: {control: "boolean"},
+        disabled: {control: "boolean"},
+        icon: {control: false},
+        trailingIcon: {control: false},
+    },
+};
+
+export default meta;
+
+type Story = StoryObj<SoloProps>;
+
+export const Playground: Story = {};
+
+export const Active: Story = {
+    args: {active: true},
+};
+
+export const Sizes: Story = {
+    render: (args) => (
+        <div style={row}>
+            <Solo {...args} size="lg">Large</Solo>
+            <Solo {...args} size="md">Medium</Solo>
+            <Solo {...args} size="sm">Small</Solo>
+        </div>
+    ),
+};
+
+export const States: Story = {
+    render: (args) => (
+        <div style={row}>
+            <Solo {...args}>Default</Solo>
+            <Solo {...args} data-hover="">Hover</Solo>
+            <Solo {...args} active>Active</Solo>
+            <Solo {...args} disabled>Disabled</Solo>
+        </div>
+    ),
+};
+
+/** Without a label the tab is a circle. `aria-label` is required and enforced by TypeScript. */
+export const IconOnly: Story = {
+    render: (args) => (
+        <div style={row}>
+            <Solo {...args} size="lg" aria-label="Tooltips" children={undefined} />
+            <Solo {...args} size="md" aria-label="Tooltips" children={undefined} />
+            <Solo {...args} size="sm" aria-label="Tooltips" children={undefined} />
+            <Solo {...args} size="lg" aria-label="Tooltips" children={undefined} active />
+        </div>
+    ),
+};
+
+export const TrailingIcon: Story = {
+    args: {trailingIcon: CaretDownIcon},
+};
+
+export const Focused: Story = {
+    args: {className: "outline-2 outline-offset-2 outline-primary-action"},
+};
+
+/* ── Full matrix ───────────────────────────────────────────────────────── */
+const SIZES = ["lg", "md", "sm"] as const;
+const STATES = [
+    {label: "Default", props: {}},
+    {label: "Hover", props: {"data-hover": ""}},
+    {label: "Active", props: {active: true}},
+    {label: "Disabled", props: {disabled: true}},
+] as const;
+
+function MatrixTable({variant}: { variant: "icon-label" | "icon" | "label" }) {
+    const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
+    return (
+        <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
+            <table style={{borderCollapse: "collapse"}}>
+                <thead>
+                    <tr>
+                        <th style={cell} />
+                        {SIZES.map((s) => (
+                            <th key={s} style={{...cell, textAlign: "left"}} className="body-lg-semibold text-text-secondary">{s}</th>
+                        ))}
+                    </tr>
+                </thead>
+                <tbody>
+                    {STATES.map((st) => (
+                        <tr key={st.label}>
+                            <td style={cell} className="body-lg text-text-tertiary">{st.label}</td>
+                            {SIZES.map((s) => (
+                                <td key={s} style={cell}>
+                                    {variant === "icon" ? (
+                                        <Solo size={s} icon={CursorClickIcon} aria-label="Tooltips" {...st.props} />
+                                    ) : (
+                                        <Solo size={s} icon={variant === "icon-label" ? CursorClickIcon : undefined} {...st.props}>
+                                            Tooltips
+                                        </Solo>
+                                    )}
+                                </td>
+                            ))}
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    );
+}
+
+/** The complete Figma set — 4 states × 3 sizes, with icon + label, icon only, and label only. */
+export const Matrix: Story = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "grid", gap: 40, padding: 24}}>
+            {([["Icon + label", "icon-label"], ["Icon only", "icon"], ["Label only", "label"]] as const).map(([title, variant]) => (
+                <section key={variant}>
+                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{title}</h2>
+                    <MatrixTable variant={variant} />
+                </section>
+            ))}
+        </div>
+    ),
+};

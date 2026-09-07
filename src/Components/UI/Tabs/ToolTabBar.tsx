@@ -1,0 +1,45 @@
+import {type ComponentProps, forwardRef, useMemo} from 'react'
+import {cn} from '../../../lib/cn'
+import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
+
+/**
+ * ToolTabBar — mirrors the Figma `ToolTabBar` component: a floating pill
+ * tray of `ToolTab`s (mist shadow, backdrop blur, inverted 10% primary fill).
+ *
+ * Figma shows the label on the active tab only, with the rest collapsed to
+ * icons — that is `labels="active"` (the default). Use `labels="always"` for
+ * a conventional labelled bar. Renders a Base UI `Tabs.List`; wrap it in
+ * `<Tabs>` with `TabPanel`s, or use it alone with `value` / `onValueChange`.
+ */
+export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
+    StandaloneSelectionProps & {
+        /** Sizes every tab in the bar. Figma's bar uses Large. */
+        size?: TabSize
+        /** `active` (Figma): only the active tab shows its label. */
+        labels?: "always" | "active"
+        /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
+        activateOnFocus?: boolean
+        loopFocus?: boolean
+    }
+
+export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
+    ({size = "lg", labels = "active", className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch: false, labels}), [size, labels])
+        return (
+            <TabBarContext.Provider value={context}>
+                <TabList
+                    ref={ref}
+                    className={cn(
+                        "inline-flex items-center gap-xs p-xs rounded-pill",
+                        "bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
+                        className,
+                    )}
+                    {...props}
+                >
+                    {children}
+                </TabList>
+            </TabBarContext.Provider>
+        )
+    },
+)
+ToolTabBar.displayName = "ToolTabBar"

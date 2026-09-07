@@ -1,12 +1,75 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ClassicTabStories from './ClassicTab.stories';
 
-<Meta title="Components/Universal/Tabs/ClassicTab" />
+<Meta of={ClassicTabStories} />
 
 # ClassicTab
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The underlined text tab, built with `cva` and `cn` on Base UI `Tabs.Tab` and mirroring the Figma **ClassicTab**
+set one-to-one: State (Default · Hover · Selected) × Size (Small · Medium · Large).
 
-- **Figma:** Components → *Tabs*
-- **Variants:** State (Default · Hover · Selected) × Size (Small · Medium · Large). Underlined text tab.
+```tsx
+import {ClassicTab} from '@drydock/components/UI/Tabs/ClassicTab'
+```
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+A ClassicTab lives in a [`ClassicTabBar`](?path=/docs/components-universal-tabs-classictabbar--docs), which hands it
+its size and spaces tabs with its gap — the tab itself has no horizontal padding. The stories here wrap single tabs
+in a root so each state can be shown on its own.
+
+## Playground
+
+<Canvas of={ClassicTabStories.Playground} />
+<Controls of={ClassicTabStories.Playground} />
+
+---
+
+## States
+
+| State | Ink | Underline |
+|---|---|---|
+| Default | `text-tertiary` | none |
+| Hover | `text-primary` | none |
+| Active | `text-primary` | 2px `primary-action` |
+| Disabled | any of the above at 40% opacity (code-only) | — |
+
+The underline is a pseudo-element, so every state is the same height.
+
+<Canvas of={ClassicTabStories.States} />
+
+---
+
+## Sizes
+
+Vertical padding is the `density-md` token, so the bar breathes with `data-density`.
+
+| Size | Label | Icons | Height (normal density) |
+|---|---|---|---|
+| `sm` | `label-sm` · 16px | 16px | 56px |
+| `md` | `label-md` · 20px | 20px | 62px |
+| `lg` | `label-lg` · 24px | 24px | 68px |
+
+<Canvas of={ClassicTabStories.Sizes} />
+
+---
+
+## Icons
+
+<Canvas of={ClassicTabStories.Icons} />
+
+---
+
+## Focus
+
+<Canvas of={ClassicTabStories.Focused} />
+
+---
+
+## Matrix
+
+<Canvas of={ClassicTabStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={ClassicTabStories} />

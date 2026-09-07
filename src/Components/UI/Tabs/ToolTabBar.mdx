@@ -1,12 +1,77 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ToolTabBarStories from './ToolTabBar.stories';
 
-<Meta title="Components/Universal/Tabs/ToolTabBar" />
+<Meta of={ToolTabBarStories} />
 
 # ToolTabBar
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A floating pill tray of [`ToolTab`](?path=/docs/components-universal-tabs-tooltab--docs)s, mirroring the Figma
+**ToolTabBar** component: inverted 10% primary fill, mist shadow and backdrop blur, `xs` padding and gaps. It is a
+Base UI `Tabs.List`, so it comes with `role="tablist"`, arrow-key focus movement, Home / End, and Enter / Space
+activation.
 
-- **Figma:** Components → *Tabs*
-- **Variants:** Single component. Scrollable row of ToolTabs.
+```tsx
+import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
+import {ToolTabBar} from '@drydock/components/UI/Tabs/ToolTabBar'
+import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<Tabs defaultValue="buttons">
+  <ToolTabBar>
+    <ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
+    <ToolTab value="nav" icon={CompassRoseIcon}>Navigation</ToolTab>
+  </ToolTabBar>
+  <TabPanel value="buttons">…</TabPanel>
+  <TabPanel value="nav">…</TabPanel>
+</Tabs>
+```
+
+## Playground
+
+Figma shows the label on the active tab only, with the others collapsed to icons. That is the default,
+`labels="active"`; the hidden labels stay available to screen readers.
+
+<Canvas of={ToolTabBarStories.Playground} />
+<Controls of={ToolTabBarStories.Playground} />
+
+---
+
+## Labels
+
+<Canvas of={ToolTabBarStories.LabelsAlways} />
+
+---
+
+## Sizes
+
+The bar sizes every tab. Figma's bar uses Large.
+
+<Canvas of={ToolTabBarStories.Sizes} />
+
+---
+
+## With panels · controlled · disabled
+
+Inside `<Tabs>` the bar drives `TabPanel`s. On its own it is a value picker with `value` / `onValueChange`.
+A disabled tab stays focusable, so keyboard users can discover it, but it can't be activated.
+
+<Canvas of={ToolTabBarStories.WithPanels} />
+<Canvas of={ToolTabBarStories.Controlled} />
+<Canvas of={ToolTabBarStories.DisabledTab} />
+
+---
+
+## Over content
+
+<Canvas of={ToolTabBarStories.OverContent} />
+
+---
+
+## Matrix
+
+<Canvas of={ToolTabBarStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={ToolTabBarStories} />

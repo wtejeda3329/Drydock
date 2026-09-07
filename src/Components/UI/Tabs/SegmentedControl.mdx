@@ -1,12 +1,62 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SegmentedControlStories from './SegmentedControl.stories';
 
-<Meta title="Components/Universal/Tabs/SegmentedControl" />
+<Meta of={SegmentedControlStories} />
 
 # SegmentedControl
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A full-width pill whose [`ToolTab`](?path=/docs/components-universal-tabs-tooltab--docs)s share the width equally,
+mirroring the Figma **SegmentedControl** set (Size: Small · Medium · Large). Base surface, mist shadow, `pill`
+corners. Small has no inner padding, so the active pill fills the control; Medium and Large inset the segments by `xs`.
 
-- **Figma:** Components → *Tabs*
-- **Variants:** Size (Small · Medium · Large). Enclosed group of ToolTabs with a sliding selected fill.
+It is a Base UI `Tabs.List`. Because a segmented control is usually a value picker, arrow keys switch the value
+immediately (`activateOnFocus` defaults to true).
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {SegmentedControl} from '@drydock/components/UI/Tabs/SegmentedControl'
+import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
+
+<SegmentedControl size="sm" value={range} onValueChange={setRange}>
+  <ToolTab value="day">Day</ToolTab>
+  <ToolTab value="week">Week</ToolTab>
+  <ToolTab value="month">Month</ToolTab>
+</SegmentedControl>
+```
+
+## Playground
+
+<Canvas of={SegmentedControlStories.Playground} />
+<Controls of={SegmentedControlStories.Playground} />
+
+---
+
+## Sizes
+
+| Size | Padding | Segment | Height |
+|---|---|---|---|
+| `sm` | none | Small ToolTab | 48px |
+| `md` | `xs` | Medium ToolTab | 72px |
+| `lg` | `xs` | Large ToolTab | 88px |
+
+<Canvas of={SegmentedControlStories.Sizes} />
+<Canvas of={SegmentedControlStories.LabelsOnly} />
+
+---
+
+## With panels · controlled · disabled
+
+<Canvas of={SegmentedControlStories.WithPanels} />
+<Canvas of={SegmentedControlStories.Controlled} />
+<Canvas of={SegmentedControlStories.DisabledSegment} />
+
+---
+
+## Matrix
+
+<Canvas of={SegmentedControlStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={SegmentedControlStories} />

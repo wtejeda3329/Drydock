@@ -1,0 +1,171 @@
+import {useState} from 'react';
+import type {Meta, StoryObj} from '@storybook/react-vite';
+import {
+    AppWindowIcon, ClipboardTextIcon, CompassRoseIcon, CursorClickIcon, IdentificationCardIcon, InfoIcon,
+    ListDashesIcon, MusicNoteIcon, PokerChipIcon, ShrimpIcon, SpinnerGapIcon, TabsIcon,
+} from '@phosphor-icons/react';
+import {TabPanel, Tabs, type TabValue} from './Tabs';
+import {ToolTab} from './ToolTab';
+import {ToolTabBar} from './ToolTabBar';
+
+const TOOLS = [
+    ["buttons", "Buttons", CursorClickIcon],
+    ["navigation", "Navigation", CompassRoseIcon],
+    ["tabs", "Tabs", TabsIcon],
+    ["cards", "Cards", IdentificationCardIcon],
+    ["forms", "Forms", ClipboardTextIcon],
+    ["modals", "Modals", AppWindowIcon],
+    ["media", "Media", MusicNoteIcon],
+    ["lists", "Lists", ListDashesIcon],
+    ["chips", "Chips", PokerChipIcon],
+    ["brand", "Brand", ShrimpIcon],
+    ["loading", "Loading", SpinnerGapIcon],
+    ["info", "Info", InfoIcon],
+] as const;
+
+const meta: Meta<typeof ToolTabBar> = {
+    title: "Components/Universal/Tabs/ToolTabBar",
+    component: ToolTabBar,
+    args: {
+        size: "lg",
+        labels: "active",
+        defaultValue: "buttons",
+        activateOnFocus: false,
+    },
+    argTypes: {
+        size: {control: "select", options: ["lg", "md", "sm"]},
+        labels: {control: "select", options: ["active", "always"]},
+        activateOnFocus: {control: "boolean"},
+        value: {control: false},
+        onValueChange: {control: false},
+    },
+    render: (args) => (
+        <ToolTabBar {...args}>
+            {TOOLS.map(([value, label, Icon]) => (
+                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+            ))}
+        </ToolTabBar>
+    ),
+};
+
+export default meta;
+
+type Story = StoryObj<typeof ToolTabBar>;
+
+export const Playground: Story = {};
+
+/** `labels="always"` keeps every label visible. */
+export const LabelsAlways: Story = {
+    args: {labels: "always"},
+    render: (args) => (
+        <ToolTabBar {...args}>
+            {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
+                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+            ))}
+        </ToolTabBar>
+    ),
+};
+
+export const Sizes: Story = {
+    render: (args) => (
+        <div style={{display: "grid", gap: 24, justifyItems: "start"}}>
+            {(["lg", "md", "sm"] as const).map((size) => (
+                <ToolTabBar key={size} {...args} size={size}>
+                    {TOOLS.slice(0, 6).map(([value, label, Icon]) => (
+                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    ))}
+                </ToolTabBar>
+            ))}
+        </div>
+    ),
+};
+
+/** Inside `<Tabs>` the bar drives `TabPanel`s. */
+export const WithPanels: Story = {
+    render: (args) => (
+        <Tabs defaultValue="buttons" style={{display: "grid", gap: 24, justifyItems: "start"}}>
+            <ToolTabBar {...args} defaultValue={undefined}>
+                {TOOLS.slice(0, 4).map(([value, label, Icon]) => (
+                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                ))}
+            </ToolTabBar>
+            {TOOLS.slice(0, 4).map(([value, label]) => (
+                <TabPanel key={value} value={value} className="body-xl text-text-secondary">
+                    {label} panel — arrow keys move between tabs, Enter or Space activates.
+                </TabPanel>
+            ))}
+        </Tabs>
+    ),
+};
+
+function ControlledExample() {
+    const [value, setValue] = useState<TabValue>("tabs");
+    return (
+        <div style={{display: "grid", gap: 12, justifyItems: "start"}}>
+            <ToolTabBar value={value} onValueChange={setValue}>
+                {TOOLS.slice(0, 5).map(([v, label, Icon]) => (
+                    <ToolTab key={v} value={v} icon={Icon}>{label}</ToolTab>
+                ))}
+            </ToolTabBar>
+            <span className="body-lg text-text-secondary">value: {String(value)}</span>
+        </div>
+    );
+}
+
+export const Controlled: Story = {
+    render: () => <ControlledExample />,
+};
+
+export const DisabledTab: Story = {
+    render: (args) => (
+        <ToolTabBar {...args}>
+            {TOOLS.slice(0, 5).map(([value, label, Icon], i) => (
+                <ToolTab key={value} value={value} icon={Icon} disabled={i === 2}>{label}</ToolTab>
+            ))}
+        </ToolTabBar>
+    ),
+};
+
+/** The bar floats over content — the mist shadow and backdrop blur are for this. */
+export const OverContent: Story = {
+    parameters: {layout: "fullscreen"},
+    render: (args) => (
+        <div style={{position: "relative", padding: 24, height: 320, overflow: "hidden"}} className="bg-surface-elevation-0">
+            <div style={{position: "absolute", inset: 0, display: "grid", gridTemplateColumns: "repeat(6, 1fr)", gap: 16, padding: 24, paddingTop: 80}}>
+                {Array.from({length: 18}).map((_, i) => (
+                    <div key={i} className="rounded-md bg-primary-action" style={{height: 64, opacity: 0.15 + (i % 5) * 0.15}} />
+                ))}
+            </div>
+            <div style={{position: "relative"}}>
+                <ToolTabBar {...args}>
+                    {TOOLS.map(([value, label, Icon]) => (
+                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    ))}
+                </ToolTabBar>
+            </div>
+        </div>
+    ),
+};
+
+/** Figma's bar plus every size, in both label modes. */
+export const Matrix: Story = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "grid", gap: 40, padding: 24}}>
+            {(["active", "always"] as const).map((labels) => (
+                <section key={labels}>
+                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>labels = {labels}</h2>
+                    <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gap: 24, justifyItems: "start", overflowX: "auto"}}>
+                        {(["lg", "md", "sm"] as const).map((size) => (
+                            <ToolTabBar key={size} size={size} labels={labels} defaultValue="buttons">
+                                {(labels === "active" ? TOOLS : TOOLS.slice(0, 6)).map(([value, label, Icon]) => (
+                                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                                ))}
+                            </ToolTabBar>
+                        ))}
+                    </div>
+                </section>
+            ))}
+        </div>
+    ),
+};
