@@ -64,7 +64,6 @@ export const IsoNavItem = forwardRef<HTMLAnchorElement, IsoNavItemProps>(({item,
         </svg>
     )
     const shared = {
-        ref,
         "aria-label": label ?? titleCase(item),
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
@@ -72,7 +71,7 @@ export const IsoNavItem = forwardRef<HTMLAnchorElement, IsoNavItemProps>(({item,
         style: {marginTop: first ? 0 : -ISO_NAV_ITEM_OVERLAP, clipPath: ISO_NAV_ITEM_CLIP, ...style},
         ...props,
     }
-    return renderAs(render, "a", shared, content)
+    return renderAs(render, "a", ref, shared, content)
 })
 IsoNavItem.displayName = "IsoNavItem"
 

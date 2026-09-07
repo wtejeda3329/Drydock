@@ -126,7 +126,12 @@ export type DropdownProps = {
 /* ── Host items: the row inside each engine's list ─────────────────────── */
 
 type HostItemRest = Omit<MenuItemHostItemProps, "type" | "selected" | "defaultSelected" | "onSelectedChange" | "grouped" | "ref">
-const stripRowProps = ({type: _t, selected: _s, defaultSelected: _d, onSelectedChange: _o, grouped: _g, ref: _r, ...rest}: MenuItemHostItemProps): HostItemRest => rest
+const ROW_ONLY_KEYS = ["type", "selected", "defaultSelected", "onSelectedChange", "grouped", "ref"] as const
+const stripRowProps = (props: MenuItemHostItemProps): HostItemRest => {
+    const rest: Record<string, unknown> = {...props}
+    for (const key of ROW_ONLY_KEYS) delete rest[key]
+    return rest as HostItemRest
+}
 
 const ComboboxHostItem = forwardRef<HTMLElement, MenuItemHostItemProps>((props, ref) => {
     const {value, onSelect, disabled, className, children, ...rest} = stripRowProps(props)
@@ -172,7 +177,7 @@ type EngineProps = {
     size: DropdownSize
     options: readonly DropdownOption[]
     multiple: boolean
-    current: DropdownValue
+    value: DropdownValue
     setValue: (next: DropdownValue) => void
     labelOf: (value: string) => string
     display: (selected: DropdownValue) => ReactNode
@@ -184,7 +189,7 @@ type EngineProps = {
     required?: boolean
     name?: string
     container?: HTMLElement
-    triggerRef: (el: HTMLButtonElement | null) => void
+    attachTrigger: (el: HTMLButtonElement | null) => void
     triggerClassName: string
     triggerProps?: ComponentProps<"button">
     filled: boolean
@@ -201,7 +206,7 @@ function DropdownSelect(p: EngineProps) {
         <Select.Root
             items={items}
             multiple={p.multiple}
-            value={p.current as never}
+            value={p.value as never}
             onValueChange={(next) => p.setValue(next as DropdownValue)}
             open={p.open}
             defaultOpen={p.defaultOpen}
@@ -211,7 +216,7 @@ function DropdownSelect(p: EngineProps) {
             name={p.name}
             modal={false}
         >
-            <Select.Trigger ref={p.triggerRef} data-filled={p.filled || undefined} {...p.triggerProps} className={p.triggerClassName}>
+            <Select.Trigger ref={p.attachTrigger} data-filled={p.filled || undefined} {...p.triggerProps} className={p.triggerClassName}>
                 {p.leading}
                 <Select.Value className="min-w-0 flex-1 truncate">{(selected: DropdownValue) => p.display(selected)}</Select.Value>
                 {p.caret}
@@ -243,7 +248,7 @@ function DropdownCombobox(p: EngineProps) {
         <Combobox.Root
             items={items}
             multiple={p.multiple}
-            value={p.current as never}
+            value={p.value as never}
             onValueChange={(next) => p.setValue(next as DropdownValue)}
             itemToStringLabel={p.labelOf}
             open={p.open}
@@ -253,7 +258,7 @@ function DropdownCombobox(p: EngineProps) {
             required={p.required}
             name={p.name}
         >
-            <Combobox.Trigger ref={p.triggerRef} data-filled={p.filled || undefined} {...p.triggerProps} className={p.triggerClassName}>
+            <Combobox.Trigger ref={p.attachTrigger} data-filled={p.filled || undefined} {...p.triggerProps} className={p.triggerClassName}>
                 {p.leading}
                 <span className="min-w-0 flex-1 truncate">
                     <Combobox.Value>{(selected: DropdownValue) => p.display(selected)}</Combobox.Value>
@@ -359,7 +364,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             size,
             options,
             multiple,
-            current,
+            value: current,
             setValue,
             labelOf,
             display,
@@ -371,7 +376,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             required,
             name,
             container,
-            triggerRef,
+            attachTrigger: triggerRef,
             triggerClassName: cn(dropdownTriggerStyles({size}), className, triggerProps?.className),
             triggerProps,
             filled,

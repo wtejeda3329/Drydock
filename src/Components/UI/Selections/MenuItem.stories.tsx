@@ -45,7 +45,8 @@ export const Selected: Story = {
 
 /** Standalone, each type is a real control: a checkbox, a pressed toggle, or a radio inside a `MenuItemGroup`. */
 export const Types: Story = {
-    render: ({type: _type, ...args}) => (
+    render: ({type: ignoredType, ...args}) => (
+        void ignoredType,
         <div style={{display: "grid", gap: 24, gridTemplateColumns: "repeat(3, 245px)"}}>
             <div style={col}>
                 <span className="body-lg text-text-tertiary">checkbox</span>

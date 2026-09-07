@@ -25,13 +25,12 @@ export type TopNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 
 export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({active = false, render, className, children, ...props}, ref) => {
     const shared = {
-        ref,
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(classicTabStyles({size: "md"}), "no-underline", className),
         ...props,
     }
-    return renderAs(render, "a", shared, children)
+    return renderAs(render, "a", ref, shared, children)
 })
 TopNavItem.displayName = "TopNavItem"
 

@@ -32,14 +32,13 @@ export type NavSideDrawerItemProps = Omit<ComponentProps<"a">, "children"> & {
 
 export const NavSideDrawerItem = forwardRef<HTMLAnchorElement, NavSideDrawerItemProps>(({active = false, render, className, children, onClick, ...props}, ref) => {
     const shared = {
-        ref,
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(classicTabStyles({size: "sm"}), "w-full justify-start no-underline", className),
         ...props,
     }
     return (
-        <Dialog.Close render={render ?? <a />} {...({...shared, onClick} as ComponentProps<typeof Dialog.Close>)}>
+        <Dialog.Close ref={ref as never} render={render ?? <a />} {...({...shared, onClick} as ComponentProps<typeof Dialog.Close>)}>
             {children}
         </Dialog.Close>
     )

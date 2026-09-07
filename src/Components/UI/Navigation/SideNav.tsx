@@ -37,7 +37,6 @@ export type SideNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({icon: ItemIcon, active = false, render, className, children, ...props}, ref) => {
     const {expanded} = useContext(SideNavContext)
     const shared = {
-        ref,
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
@@ -57,7 +56,7 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
             </span>
         </>
     )
-    const element = renderAs(render, "a", shared, content)
+    const element = renderAs(render, "a", ref, shared, content)
     if (expanded) return element
     return (
         <Tooltip content={children} side="right">

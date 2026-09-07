@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, type ReactNode} from 'react'
+import {type ComponentProps, forwardRef} from 'react'
 import {Button as BaseButton} from '@base-ui/react/button'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
@@ -89,5 +89,3 @@ export function CardCaption({className, children, ...props}: ComponentProps<"spa
         </span>
     )
 }
-
-export type {ReactNode as CardChildren}

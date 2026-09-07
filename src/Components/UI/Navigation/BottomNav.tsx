@@ -31,7 +31,6 @@ export type BottomNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 
 export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>(({icon: ItemIcon, active = false, render, className, children, ...props}, ref) => {
     const shared = {
-        ref,
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
@@ -50,7 +49,7 @@ export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>((
             <span className="whitespace-nowrap">{children}</span>
         </>
     )
-    return renderAs(render, "a", shared, content)
+    return renderAs(render, "a", ref, shared, content)
 })
 BottomNavItem.displayName = "BottomNavItem"
 
