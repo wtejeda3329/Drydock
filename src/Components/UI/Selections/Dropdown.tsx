@@ -44,7 +44,8 @@ export const dropdownTriggerStyles = cva(
         "group flex w-full items-center rounded-pill border border-stroke-primary bg-surface-transparent-primary-10",
         "px-md py-density-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-all duration-300",
         "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
-        "data-popup-open:border-primary-action focus-visible:border-primary-action",
+        // Active beats hover: the pointer is still over the trigger after the click.
+        "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
         "data-filled:text-text-primary",
         "data-disabled:opacity-40 data-disabled:pointer-events-none disabled:opacity-40 disabled:pointer-events-none",
     ],

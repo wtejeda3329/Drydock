@@ -20,7 +20,9 @@ import {Tooltip} from '../Tooltip/Tooltip'
  *
  * The box is `surface-transparent-primary-10` with a `stroke-primary` outline
  * and `corner-sm`; hover lifts the fill to `-25` and the outline to
- * `surface-transparent-primary-action-50` (Tej 2026-09-07), focus turns the outline
+ * `surface-transparent-primary-action-50` (Tej 2026-09-07); while focused the hover
+ * treatment is suppressed so the active state reads even with the pointer still
+ * over the box, and focus turns the outline
  * `primary-action`, error turns it `status-error` (and the label, with a
  * warning icon). Sizes set the text style (body lg / xl / 2xl medium, display
  * sm medium) and icon sizes; Display also widens padding and corners.
@@ -30,7 +32,8 @@ export const textFieldBoxStyles = cva(
         "group/box flex items-center w-full rounded-sm border border-stroke-primary bg-surface-transparent-primary-10",
         "px-md py-density-md transition-all duration-300",
         "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
-        "group-data-focused:border-primary-action data-focused:border-primary-action",
+        // Active beats hover: the pointer is still over the box after the click, so the rest fill and the action outline must win.
+        "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-action! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-action!",
         "group-data-invalid:border-status-error",
     ],
     {
