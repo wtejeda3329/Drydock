@@ -18,13 +18,14 @@ import {cn} from '../../../lib/cn'
  * Primary Shadow xs; the placeholder "0" and the digit use the display face
  * (display md / lg / xl medium). Hover fills with `surface-transparent-10`;
  * focus and a filled slot draw a 2px `primary-action` ring (outline inside
- * the border, so the box never resizes) and primary ink. Six digits split
+ * the border, so the box never resizes) and primary ink; the "0" placeholder
+ * disappears while a slot is focused so the caret stands alone. Six digits split
  * 3 – 3 around a dash. The label and hint reuse the Text Field's styles.
  */
 export const verificationSlotStyles = cva(
     [
         "flex w-[84px] items-center justify-center text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
-        "text-text-disabled placeholder:text-text-disabled caret-primary-action outline-none transition-all duration-300",
+        "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
         "hover:bg-surface-transparent-10",
         "data-focused:border-primary-action data-focused:outline-solid data-focused:outline-1 data-focused:-outline-offset-2 data-focused:outline-primary-action data-focused:text-primary-action",
         "data-filled:border-primary-action data-filled:outline-solid data-filled:outline-1 data-filled:-outline-offset-2 data-filled:outline-primary-action data-filled:text-primary-action",
