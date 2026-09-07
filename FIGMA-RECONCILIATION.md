@@ -28,6 +28,14 @@ Related, built from other sources rather than the MCP:
 - **DrydockLogo `variant="mark"`** (`src/Components/Brand/DrydockLogo.tsx`, path in `logoPaths.ts`) — the cube D path came from the site's `IsoColumnSvg` tracing; the only Figma evidence is the 40 × 35 `DrydockLogo` instance in NavSideDrawer (ratio matches, 1.136). Confirm against the Figma `DrydockLogo` component's mark variant.
 - **IsoNav** (`src/Components/Brand/IsoNav`) — parallelogram + label paths traced from Figma for drydock.com earlier; state fills (Default / Hover / Active) mirror the site, not a fresh pull of `_IsoNavItem` 3228:1379.
 
+## Figma changes made since parity (re-pull these too)
+
+- **Button — Xs size** (Tej, 2026-09-07 afternoon): the Xs variant's size changed in Figma. Re-pull the Button set's
+  Xs variant and reconcile `size: xs` in `src/Components/UI/Button/Button.tsx` (currently `p-sm gap-2xs label-xs
+  rounded-button-3xs`, icon 14) plus IconButton's Xs circle; re-run the Button verification. If the change was to the
+  `button-xs` size / corner *variable* rather than the component, re-export variables instead (figma-export →
+  `normalize.mjs` → `build.mjs` → `generate-drydock-swift.mjs --verify`).
+
 ## When the MCP is back
 
 1. Run `scratchpad/pull-all.sh` (or let the quota watch do it) — it saves every design context + screenshot above to
