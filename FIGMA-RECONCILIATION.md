@@ -36,6 +36,13 @@ Related, built from other sources rather than the MCP:
   `button-xs` size / corner *variable* rather than the component, re-export variables instead (figma-export →
   `normalize.mjs` → `build.mjs` → `generate-drydock-swift.mjs --verify`).
 
+- **ToolTab — renamed + new Vertical variant** (Tej, 2026-09-07 afternoon): the Figma `ToolTab` component is now
+  `ToolTab/Horizontal`, and a new `ToolTab/Vertical` component was added that differs from it. Re-pull both. Today's
+  `ToolTab` / `ToolTabBar` (`src/Components/UI/Tabs/ToolTab.tsx`, `ToolTabBar.tsx`) mirror the horizontal one; the
+  vertical one needs a design context pull before deciding whether it is an `orientation="vertical"` prop on the
+  same component (Base UI Tabs supports `orientation`, keyboard becomes ↑ / ↓) or a separate component — depends on
+  how different its anatomy is. Update the Storybook tree (Tabs page) to the new names either way.
+
 ## When the MCP is back
 
 1. Run `scratchpad/pull-all.sh` (or let the quota watch do it) — it saves every design context + screenshot above to
