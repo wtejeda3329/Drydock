@@ -1,20 +1,22 @@
 import {type ComponentProps, forwardRef, type KeyboardEvent, useEffect, useImperativeHandle, useRef, useState} from 'react'
+import {Button as BaseButton} from '@base-ui/react/button'
 import {Input} from '@base-ui/react/input'
 import {MagnifyingGlassIcon, XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
-import {IconButton} from '../IconButton/IconButton'
+import {Tooltip} from '../Tooltip/Tooltip'
 
 /**
  * SearchBar — mirrors the Figma `Search Bar` set 1:1
  * (State: Default · Hover · Active · Filled × Size: Small · Medium · Large).
  *
- * A pill on `surface-primary-elevation-2` with a `stroke-subtle` outline that
- * turns `stroke-primary` on hover and `primary-action` while focused or
- * filled. A leading magnifying glass (Regular weight, as in Figma), the
- * query, and on the right either the keyboard-shortcut badge (Default /
- * Hover only) or, once there is a value, a clear button (an xs tertiary
- * IconButton with a Light ×, which also gets its tooltip).
+ * An unfilled pill with a `stroke-subtle` outline; hover adds a 10% primary
+ * fill and the `stroke-primary` outline, and the outline turns
+ * `primary-action` while focused or filled. A leading magnifying glass
+ * (Regular weight, as in Figma), the query, and on the right either the
+ * keyboard-shortcut badge (Default / Hover only) or, once there is a value,
+ * a clear control: a bare Light × in a small pill hit area (4px padding, 8px
+ * at Large) that takes the tertiary IconButton hover fill and a tooltip.
  *
  * Built on Base UI Input. Enter calls `onSubmit`, Escape clears (or blurs an
  * empty bar), and ⌘K / Ctrl+K focuses the bar while a shortcut is shown.
@@ -22,9 +24,9 @@ import {IconButton} from '../IconButton/IconButton'
  */
 export const searchBarStyles = cva(
     [
-        "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-surface-primary-elevation-2",
+        "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-transparent",
         "px-density-sm py-density-xs text-text-tertiary transition-all duration-300",
-        "hover:border-stroke-primary",
+        "hover:border-stroke-primary hover:bg-surface-transparent-primary-action-10",
         "focus-within:border-primary-action data-focused:border-primary-action",
         "data-filled:border-primary-action",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
@@ -47,6 +49,9 @@ export type SearchBarSize = NonNullable<SearchBarVariantProps["size"]>
 /** Magnifying-glass size per bar size (Figma: 14 / 16 / 18). */
 export const searchBarIconSize: Record<SearchBarSize, number> = {sm: 14, md: 16, lg: 18}
 const hintTextStyle: Record<SearchBarSize, string> = {sm: "body-md", md: "body-md", lg: "body-lg"}
+/** Clear control: × size and hit-area padding per bar size (Figma: 14 / 14 / 18 in 2xs / 2xs / xs). */
+const clearIconSize: Record<SearchBarSize, number> = {sm: 14, md: 14, lg: 18}
+const clearPadding: Record<SearchBarSize, string> = {sm: "p-2xs", md: "p-2xs", lg: "p-xs"}
 
 export type SearchBarProps = Omit<ComponentProps<"input">, "size" | "value" | "defaultValue" | "onChange" | "onSubmit"> & {
     /** Figma Size. */
@@ -159,9 +164,23 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                     {...inputProps}
                 />
                 {hasValue && clearable ? (
-                    // Zero-height wrapper: the 38px xs IconButton overflows the row instead of growing it (Figma clips it the same way).
+                    // Zero-height wrapper: trailing controls overlay the padding instead of growing the row (Figma clips them the same way).
                     <span className="flex h-0 shrink-0 items-center">
-                        <IconButton size="xs" hierarchy="tertiary" icon={XIcon} aria-label="Clear search" onClick={clear} tabIndex={-1} />
+                        <Tooltip content="Clear search" side="bottom">
+                            <BaseButton
+                                aria-label="Clear search"
+                                onClick={clear}
+                                tabIndex={-1}
+                                className={cn(
+                                    "flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-tertiary transition-all duration-300",
+                                    "hover:bg-surface-transparent-primary-action-10 hover:text-text-primary",
+                                    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+                                    clearPadding[size],
+                                )}
+                            >
+                                <XIcon size={clearIconSize[size]} weight="light" aria-hidden />
+                            </BaseButton>
+                        </Tooltip>
                     </span>
                 ) : (
                     shortcut && (

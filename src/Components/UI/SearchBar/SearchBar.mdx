@@ -23,16 +23,16 @@ import {SearchBar} from '@drydock/components/UI/SearchBar'
 
 ## States
 
-| State | Outline | Right side |
+| State | Pill | Right side |
 |---|---|---|
-| Default | `stroke-subtle` | shortcut badge |
-| Hover | `stroke-primary` | shortcut badge |
-| Active (focused) | `primary-action` | — |
-| Filled | `primary-action`, query in `text-primary` | clear button |
+| Default | no fill, `stroke-subtle` outline | shortcut badge |
+| Hover | `surface-transparent-primary-action-10` fill, `stroke-primary` outline | shortcut badge |
+| Active (focused) | `primary-action` outline | — |
+| Filled | `primary-action` outline, query in `text-primary` | clear control |
 
-The pill sits on `surface-primary-elevation-2`. The shortcut badge is `surface-elevation-3` with a
-`surface-transparent-neutral-10` outline and `corner-2xs`. The clear button is an xs tertiary
-[`IconButton`](?path=/docs/components-universal-button-iconbutton--docs), so it brings its own hover state and tooltip.
+The shortcut badge is `surface-elevation-3` with a `surface-transparent-neutral-10` outline and `corner-2xs`. The
+clear control is a bare Light × in a small pill hit area (4px padding, 8px at Large); it takes the tertiary
+IconButton hover fill (`surface-transparent-primary-action-10`) and shows a "Clear search" tooltip.
 
 <Canvas of={SearchBarStories.States} />
 <Canvas of={SearchBarStories.Filled} />
