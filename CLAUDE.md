@@ -184,7 +184,7 @@ Built so far (each mirrors its Figma set 1:1, with a full static `Matrix` story 
 
 ### Icons
 
-Phosphor Icons via `@phosphor-icons/react`. Import individual icons:
+Phosphor Icons via `@phosphor-icons/react`. **Default weight is `light`** — every component icon in the Figma file is Phosphor Light (checked by rasterizing the Figma exports against each weight, 2026-09-06); the only Regular icons are the Text Field label's warning / info glyphs. Components expose `iconWeight` to override. Import individual icons:
 ```tsx
 import { ArrowRightIcon, SpinnerGapIcon } from '@phosphor-icons/react'
 // Use: <ArrowRightIcon size={16} weight="regular" />

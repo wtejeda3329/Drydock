@@ -87,7 +87,7 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
 } & (Labelled | IconOnly)
 
 export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
-    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
+    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
         const bar = useTabBar()
         const activeValue = useActiveTabValue()
         const resolvedSize = size ?? bar?.size ?? "lg"

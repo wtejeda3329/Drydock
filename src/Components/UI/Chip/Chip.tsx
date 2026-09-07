@@ -98,7 +98,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(
             elevated,
             leadingIcon: LeadingIcon,
             trailingIcon: TrailingIcon,
-            iconWeight = "regular",
+            iconWeight = "light",
             className,
             children,
             ...props

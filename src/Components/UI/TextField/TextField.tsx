@@ -93,7 +93,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             invalid,
             icon: LeadingIcon,
             trailingIcon: TrailingIcon,
-            iconWeight = "regular",
+            iconWeight = "light",
             value,
             defaultValue,
             onValueChange,
@@ -118,12 +118,12 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             >
                 {label != null && (
                     <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary data-invalid:text-status-error">
-                        {isInvalid && <WarningCircleIcon size={14} weight={iconWeight} aria-hidden />}
+                        {isInvalid && <WarningCircleIcon size={14} weight="regular" aria-hidden />}
                         {label}
                         {tooltip != null && (
                             <Tooltip content={tooltip} side="bottom">
                                 <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
-                                    <InfoIcon size={14} weight={iconWeight} />
+                                    <InfoIcon size={14} weight="regular" />
                                 </span>
                             </Tooltip>
                         )}

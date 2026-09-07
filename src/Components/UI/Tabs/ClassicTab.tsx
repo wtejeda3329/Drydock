@@ -60,7 +60,7 @@ export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
 }
 
 export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
-    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", className, children, ...props}, ref) => {
+    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", className, children, ...props}, ref) => {
         const bar = useTabBar()
         const resolvedSize = size ?? bar?.size ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]

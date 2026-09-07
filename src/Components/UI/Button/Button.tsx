@@ -13,7 +13,8 @@ import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
  * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`.
  * Labels use the Brand Label Text styles (`label-lg` … `label-xs`): header
  * typeface, brand-tokenized weight (`--dd-weight-label-text-weight`), density
- * line height. Icon sizes: 32 / 24 / 20 / 14.
+ * line height. Icon sizes: 32 / 24 / 20 / 14, Phosphor Light by default (every
+ * component icon in Figma is Light; `iconWeight` overrides).
  *
  * Corner "contraction" on hover: primary and secondary buttons tighten their
  * radius on hover (button-sm/xs → button-3xs, xs → sharp). Tertiary has no box
@@ -122,7 +123,7 @@ export type ButtonProps = ComponentProps<"button"> & ButtonVariantProps & {
 } & (IconOnlyProps | DefaultProps)
 
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-    ({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly, loading, leadingIcon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", className, children, ...props}, ref) => {
+    ({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly, loading, leadingIcon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", className, children, ...props}, ref) => {
         const iconSize = buttonIconSize[size ?? "md"]
         return (
             <BaseButton
