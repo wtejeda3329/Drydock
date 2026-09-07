@@ -23,14 +23,14 @@ import {SearchBar} from '@drydock/components/UI/SearchBar'
 
 ## States
 
-| State | Pill | Right side |
+| State | Outline | Right side |
 |---|---|---|
-| Default | no fill, `stroke-subtle` outline | shortcut badge |
-| Hover | `surface-transparent-primary-action-10` fill, `stroke-primary` outline | shortcut badge |
-| Active (focused) | `primary-action` outline | — |
-| Filled | `primary-action` outline, query in `text-primary` | clear control |
+| Default | `stroke-subtle` | shortcut badge |
+| Hover | `primary-action` | shortcut badge |
+| Active (focused) | `primary-action` | — |
+| Filled | `primary-action`, query in `text-primary` | clear control |
 
-The shortcut badge is `surface-elevation-3` with a `surface-transparent-neutral-10` outline and `corner-2xs`. The
+The pill always sits on the 10% primary fill (`surface-transparent-primary-action-10`). The shortcut badge is `surface-elevation-3` with a `surface-transparent-neutral-10` outline and `corner-2xs`. The
 clear control is a bare Light × in a small pill hit area (4px padding, 8px at Large); it takes the tertiary
 IconButton hover fill (`surface-transparent-primary-action-10`) and shows a "Clear search" tooltip.
 

@@ -10,9 +10,9 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * SearchBar — mirrors the Figma `Search Bar` set 1:1
  * (State: Default · Hover · Active · Filled × Size: Small · Medium · Large).
  *
- * An unfilled pill with a `stroke-subtle` outline; hover adds a 10% primary
- * fill and the `stroke-primary` outline, and the outline turns
- * `primary-action` while focused or filled. A leading magnifying glass
+ * A pill on the 10% primary fill (`surface-transparent-primary-action-10`)
+ * with a `stroke-subtle` outline that turns `primary-action` on hover, while
+ * focused, and while filled. A leading magnifying glass
  * (Regular weight, as in Figma), the query, and on the right either the
  * keyboard-shortcut badge (Default / Hover only) or, once there is a value,
  * a clear control: a bare Light × in a small pill hit area (4px padding, 8px
@@ -24,9 +24,9 @@ import {Tooltip} from '../Tooltip/Tooltip'
  */
 export const searchBarStyles = cva(
     [
-        "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-transparent",
+        "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-surface-transparent-primary-action-10",
         "px-density-sm py-density-xs text-text-tertiary transition-all duration-300",
-        "hover:border-stroke-primary hover:bg-surface-transparent-primary-action-10",
+        "hover:border-primary-action",
         "focus-within:border-primary-action data-focused:border-primary-action",
         "data-filled:border-primary-action",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
