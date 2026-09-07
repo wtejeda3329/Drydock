@@ -1,4 +1,4 @@
-import {type ReactElement, type ReactNode, useCallback, useState} from 'react'
+import {type ComponentProps, type ReactElement, type ReactNode, useCallback, useState} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
 
@@ -6,8 +6,9 @@ import {cn} from '../../../lib/cn'
  * Tooltip — mirrors the Figma `Tooltip` set 1:1
  * (Supporting text × Arrow: None · Bottom center/left/right · Top center · Left · Right).
  *
- * Built on Base UI Tooltip: opens on hover (after `delay`) and on keyboard
- * focus and closes on Escape. Base UI treats the tooltip as a visual hint —
+ * Built on Base UI Tooltip: opens on hover after `delay` (300ms — Drydock
+ * doesn't make its users wait or guess; Base UI's own default is 600) and
+ * instantly on keyboard focus, and closes on Escape. Base UI treats the tooltip as a visual hint —
  * the trigger's own accessible name (`aria-label`, its text) carries the
  * label for assistive tech, so nothing is announced twice. The
  * popup is the inverted base surface with `corner-xs`, `sm` side padding and
@@ -43,7 +44,7 @@ export type TooltipProps = {
     align?: TooltipAlign
     /** Show the 16 × 6 arrow pointing at the target. */
     arrow?: boolean
-    /** Hover delay in ms before opening (Base UI default 600). Ignored inside a `TooltipProvider` that sets one. */
+    /** Hover delay in ms before opening. Drydock default 300. A `TooltipProvider` that sets `delay` wins. */
     delay?: number
     open?: boolean
     defaultOpen?: boolean
@@ -57,6 +58,9 @@ export type TooltipProps = {
 /** Spacing `xs` — the gap between target and tooltip (the arrow sits inside it). */
 const SIDE_OFFSET = 8
 
+/** Hover delay. Drydock doesn't make its users wait or guess (Tej, 2026-09-06). */
+export const TOOLTIP_DELAY = 300
+
 /** Nearest element that scopes Drydock tokens; portals must land inside it. */
 const findTokenScope = (el: HTMLElement | null) => (el?.closest("[data-brand]") as HTMLElement | null) ?? null
 
@@ -67,7 +71,7 @@ export function Tooltip({
     side = "top",
     align = "center",
     arrow = true,
-    delay,
+    delay = TOOLTIP_DELAY,
     open,
     defaultOpen,
     onOpenChange,
@@ -117,5 +121,7 @@ export function Tooltip({
     )
 }
 
-/** Shares hover delay across a group so the second tooltip opens instantly once the first has. */
-export const TooltipProvider = BaseTooltip.Provider
+/** Shares the hover delay across a group so the second tooltip opens instantly once the first has. */
+export function TooltipProvider({delay = TOOLTIP_DELAY, ...props}: ComponentProps<typeof BaseTooltip.Provider>) {
+    return <BaseTooltip.Provider delay={delay} {...props} />
+}

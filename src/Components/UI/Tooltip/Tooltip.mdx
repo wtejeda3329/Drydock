@@ -20,8 +20,8 @@ import {Tooltip, TooltipProvider} from '@drydock/components/UI/Tooltip'
 ```
 
 The child is the trigger. It must forward its ref and spread unknown props — every Drydock control does.
-Base UI opens after a short delay on hover, immediately on keyboard focus, closes on Escape, and connects the
-tooltip to the trigger for assistive tech.
+The tooltip opens 300ms into a hover (Drydock doesn't make its users wait or guess; Base UI's own default is
+600ms) and immediately on keyboard focus, and closes on Escape. Override per instance with `delay`.
 
 ## Playground
 
