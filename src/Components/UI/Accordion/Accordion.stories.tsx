@@ -4,7 +4,7 @@ import {Accordion} from './Accordion'
 import {WavesIcon, SparkleIcon, SlidersHorizontalIcon, BrowserIcon} from '@phosphor-icons/react'
 
 const meta: Meta<typeof Accordion> = {
-    title: 'Components/UI/Accordion',
+    title: 'Components/Universal/Accordion',
     component: Accordion,
     tags: ['autodocs'],
     parameters: {
@@ -15,22 +15,22 @@ The Accordion component features a unique "connect" interaction on hover.
 
 ## States
 - **Default**: A pill-shaped label with icon sits alongside a circular + button, separated by a gap.
-- **Hover**: An organic connector SVG scales in from center between the pill and circle, visually bridging them. A 10% primary action color overlays all three elements.
-- **Expanded**: The pill morphs into a rounded card with body content. The + rotates 45° to become ×. Clicking again collapses it.
+- **Hover**: An organic connector SVG scales in from center between the pill and circle, visually bridging them. Pill, connector and circle all step up one surface elevation.
+- **Expanded**: The pill morphs into a card (corner-sm / md / xl by size, 36px side padding) with body copy indented under the title. The + rotates 45° to become ×. Clicking again collapses it.
 
 ## Props
 - \`icon\` — Phosphor icon component displayed in the pill
 - \`title\` — Text label in the pill (truncated with ellipsis when closed, wraps when open)
 - \`children\` — Expandable body content
 - \`isOpen\` / \`onToggle\` — Controlled open state
-- \`elevation\` — Base surface elevation (2–5), controls the background shade. Each accordion in a group can use a different elevation for visual depth.
+- \`elevation\` — Base surface elevation (1–5), controls the background shade; hover uses the next one up. Each accordion in a group can use a different elevation for visual depth.
+- \`size\` — \`sm\` 48px · \`md\` 70px · \`lg\` 124px rows (Figma Small / Medium / Large)
 
 ## Tokens used
 - \`surface-primary-elevation-{n}\` — base background per elevation
-- \`surface-transparent-primary-action-10\` — hover overlay
-- \`corner-xl\` / \`corner-lg\` — expanded card and button corners
-- \`space-md\` — expanded content margin
-- All sizes use \`clamp()\` for responsive scaling
+- \`corner-sm\` / \`corner-md\` / \`corner-xl\` — expanded card and button corners per size
+- \`space-xs\` inner gap, \`space-xl\` pill-to-button gap, \`space-4xl\` expanded side padding
+- Titles \`header-sm/md/2xl-medium\`, body \`body-lg/xl/2xl\`
 
 ## Animation
 All transitions are 500ms ease-in-out. The connector uses a center-outward scale. The + icon rotates to × on open. Border radii, padding, and content height all animate simultaneously.
@@ -131,15 +131,15 @@ export const Elevation5: Story = {
 // Size variants
 export const Small: Story = {
     render: () => <AccordionDemo size="sm" />,
-    parameters: {docs: {description: {story: 'Small — compact, 40px height, 20px icon. Good for dense UIs and sidebars.'}}},
+    parameters: {docs: {description: {story: 'Small — 48px row, 20px icon, 16px title. Good for dense UIs and sidebars.'}}},
 }
 
 export const Medium: Story = {
     render: () => <AccordionDemo size="md" />,
-    parameters: {docs: {description: {story: 'Medium — 64px height, 28px icon. Standard size for most use cases.'}}},
+    parameters: {docs: {description: {story: 'Medium — 70px row, 28px icon, 20px title. Standard size for most use cases.'}}},
 }
 
 export const Large: Story = {
     render: () => <AccordionDemo size="lg" />,
-    parameters: {docs: {description: {story: 'Large — 124px height, 48px icon. Hero/feature sections. Responsive via clamp().'}}},
+    parameters: {docs: {description: {story: 'Large — 124px row, 48px icon, 32px title. Hero/feature sections.'}}},
 }
