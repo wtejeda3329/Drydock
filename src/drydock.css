@@ -1003,32 +1003,26 @@ html, body {
 @utility mist-shadow-xs {
     box-shadow: 2px 4px 4px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 1px 6px 12px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 1px 2px 4px 0px var(--dd-shadow-colors-mist-shadow-color-darkest), inset 0px 0px 8px 0px var(--dd-surface-transparent-10-inverted);
     backdrop-filter: blur(2px);
-    -webkit-backdrop-filter: blur(2px);
 }
 @utility mist-shadow-sm {
     box-shadow: 4px 6px 6px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 2px 8px 16px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 1px 2px 6px 0px var(--dd-shadow-colors-mist-shadow-color-darkest), inset 0px 0px 12px 0px var(--dd-surface-transparent-10-inverted);
     backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
 }
 @utility mist-shadow-md {
     box-shadow: 6px 8px 10px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 4px 11px 24px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 2px 3px 7px 0px var(--dd-shadow-colors-mist-shadow-color-darkest), inset 0px 0px 16px 0px var(--dd-surface-transparent-10-inverted);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 @utility mist-shadow-lg {
     box-shadow: 8px 10px 12px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 6px 14px 32px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 4px 4px 16px 0px var(--dd-shadow-colors-mist-shadow-color-darkest), inset 0px 0px 20px 0px var(--dd-surface-transparent-10-inverted);
     backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
 }
 @utility mist-shadow-tabbar {
     box-shadow: 8px 10px 12px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 6px 14px 32px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 4px 4px 16px 0px var(--dd-shadow-colors-mist-shadow-color-darkest);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
 }
 @utility mist-shadow-xl {
     box-shadow: 10px 12px 14px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 8px 17px 40px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 6px 5px 20px 0px var(--dd-shadow-colors-mist-shadow-color-darkest), inset 0px 0px 24px 0px var(--dd-surface-transparent-10-inverted);
     backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
 }
 @utility mist-shadow-heavy {
     box-shadow: 4px 4px 36px 0px var(--dd-surface-transparent-10), 12px 12px 100px 0px var(--dd-surface-transparent-50);
