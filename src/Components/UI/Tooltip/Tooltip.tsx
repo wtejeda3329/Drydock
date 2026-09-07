@@ -1,6 +1,7 @@
-import {type ComponentProps, type ReactElement, type ReactNode, useCallback, useState} from 'react'
+import {type ComponentProps, type ReactElement, type ReactNode} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
+import {useTokenScope} from '../../../lib/tokenScope'
 
 /**
  * Tooltip — mirrors the Figma `Tooltip` set 1:1
@@ -61,9 +62,6 @@ const SIDE_OFFSET = 8
 /** Hover delay. Drydock doesn't make its users wait or guess (Tej, 2026-09-06). */
 export const TOOLTIP_DELAY = 300
 
-/** Nearest element that scopes Drydock tokens; portals must land inside it. */
-const findTokenScope = (el: HTMLElement | null) => (el?.closest("[data-brand]") as HTMLElement | null) ?? null
-
 export function Tooltip({
     children,
     content,
@@ -78,12 +76,11 @@ export function Tooltip({
     disabled,
     className,
 }: TooltipProps) {
-    const [container, setContainer] = useState<HTMLElement | null>(null)
-    const triggerRef = useCallback((el: HTMLElement | null) => setContainer(findTokenScope(el)), [])
+    const [container, triggerRef] = useTokenScope()
     return (
         <BaseTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disabled={disabled}>
             <BaseTooltip.Trigger ref={triggerRef} render={children} delay={delay} />
-            <BaseTooltip.Portal container={container ?? undefined}>
+            <BaseTooltip.Portal container={container}>
                 <BaseTooltip.Positioner side={side} align={align} sideOffset={SIDE_OFFSET} className="z-50">
                     <BaseTooltip.Popup
                         role="tooltip"

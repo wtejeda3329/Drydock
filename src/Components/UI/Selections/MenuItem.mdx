@@ -1,12 +1,92 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as MenuItemStories from './MenuItem.stories';
 
-<Meta title="Components/Universal/Selections, Dropdown, & Menu/MenuItem" />
+<Meta of={MenuItemStories} />
 
 # MenuItem
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The one selection row, built with `cva` and `cn`, mirroring the Figma **MenuItem** set one-to-one:
+Size (Small · Medium · Large · Display) × Type (Checkbox · Single-Select · Radio) × State (Default · Hover · Disabled) ×
+Selected × Pill. It is used on its own (Figma's Pill variant), inside a
+[`MenuSurface`](?path=/docs/components-universal-selections-dropdown-menu-menu--docs), inside a `Menu` popup and
+inside a [`Dropdown`](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
 
-- **Figma:** Components → *Selections, Dropdown, & Menu*
-- **Variants:** Size (Small · Medium · Large · Display) × Type (Checkbox · Single-Select · Radio) × State (Default · Hover · Disabled) × Selected × Pill. The catch-all selection row; the Pill variant is for use outside menus.
+```tsx
+import {MenuItem, MenuItemGroup} from '@drydock/components/UI/Selections/MenuItem'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<MenuItem selected={open} onSelectedChange={setOpen}>Open Markets</MenuItem>
+
+<MenuItemGroup type="radio" value={league} onValueChange={setLeague} aria-label="League">
+  <MenuItem value="nfl">NFL</MenuItem>
+  <MenuItem value="nba">NBA</MenuItem>
+</MenuItemGroup>
+```
+
+## Playground
+
+<Canvas of={MenuItemStories.Playground} />
+<Controls of={MenuItemStories.Playground} />
+
+---
+
+## What it is depends on where it sits
+
+The row's look is fixed here; its semantics come from its host, all on Base UI:
+
+| Where | `checkbox` | `single` | `radio` |
+|---|---|---|---|
+| Standalone | `Checkbox` — `role="checkbox"` + hidden input | `Toggle` — `aria-pressed` | needs a `MenuItemGroup` |
+| In a `MenuItemGroup` | — | `Radio` in a `RadioGroup` (trailing check) | `Radio` in a `RadioGroup` |
+| In a `Menu` | `Menu.CheckboxItem` (stays open) | `Menu.Item` — fires `onSelect`, closes | `Menu.RadioItem` (in a group) |
+| In a `Dropdown` | `Combobox.Item` (`multiple`) | `Combobox.Item` | `Combobox.Item` (`type="radio"`) |
+
+Every host part reports its state through one `data-on` attribute, which is all the styles read. Hosts also set the
+size and drop the pill corners; standalone rows default to `pill`.
+
+<Canvas of={MenuItemStories.Types} />
+<Canvas of={MenuItemStories.Group} />
+
+---
+
+## States
+
+| State | Fill | Label | Glyph |
+|---|---|---|---|
+| Default | — | `text-tertiary` | Light box / circle in `text-secondary` |
+| Hover | `surface-transparent-primary-action-10` | `text-tertiary` | same |
+| Selected | `surface-transparent-primary-action-10` | `text-primary` | Fill check-square / radio; Single-Select adds a trailing Regular check |
+| Selected + Hover | `surface-transparent-primary-action-25` | `text-primary` | same |
+| Disabled | as above at 40 % opacity | | |
+
+Keyboard highlight inside a Menu or Dropdown uses the Hover fill.
+
+<Canvas of={MenuItemStories.Selected} />
+<Canvas of={MenuItemStories.Disabled} />
+
+---
+
+## Sizes
+
+Rows are `px-md py-density-sm gap-2xs`; Display widens to `px-xl gap-xs`.
+
+| Size | Text | Glyph | Trailing check | Height |
+|---|---|---|---|---|
+| `sm` | `body-lg-medium` · 14px | 16px | 18px | 45px (Figma draws a fixed 42) |
+| `md` | `body-xl-medium` · 16px | 18px | 20px | 48px |
+| `lg` | `body-2xl-medium` · 18px | 20px | 22px | 51px (Figma draws a fixed 52) |
+| `display` | `header-lg-medium` · 24px | 24px | 28px | 60px |
+
+<Canvas of={MenuItemStories.Sizes} />
+<Canvas of={MenuItemStories.Row} />
+
+---
+
+## Matrix
+
+<Canvas of={MenuItemStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={MenuItemStories} />

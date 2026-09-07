@@ -1,0 +1,412 @@
+import {type ComponentProps, forwardRef, type ReactNode, type Ref, useMemo, useState} from 'react'
+import {Combobox} from '@base-ui/react/combobox'
+import {Field} from '@base-ui/react/field'
+import {Select} from '@base-ui/react/select'
+import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
+import {CaretDownIcon, InfoIcon, MagnifyingGlassIcon} from '@phosphor-icons/react'
+import {cva, type VariantProps} from 'class-variance-authority'
+import {cn} from '../../../lib/cn'
+import {useTokenScope} from '../../../lib/tokenScope'
+import {searchBarStyles, searchBarIconSize} from '../SearchBar/SearchBar'
+import {Tooltip} from '../Tooltip/Tooltip'
+import {MENU_SIDE_OFFSET, menuPopupMotion, menuSearchSlot, menuSurfaceStyles} from './Menu'
+import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemProps, type MenuItemSize} from './MenuItem'
+
+/**
+ * Dropdown — mirrors the Figma `Dropdown` set 1:1
+ * (State: Default · Hover · Single-Value · Multi-Value · Active × Size:
+ * Small · Medium · Large · Display, with the optional label, label tooltip
+ * and leading icon). The trigger is a pill text field; open, it shows the
+ * `Menu` surface with MenuItem rows and, when `searchable`, the search bar.
+ *
+ * Two Base UI engines behind one API:
+ * - **Select** (default) — a `button` trigger with `aria-expanded`, a
+ *   `listbox` popup, arrow keys + typeahead, Enter picks, Escape closes;
+ *   `multiple` keeps the popup open while toggling checkbox rows.
+ * - **Combobox** (`searchable`) — the same trigger, but the popup opens with
+ *   the Search Bar focused; typing filters `options` (Base UI's own filter),
+ *   arrow keys move through the matches, Enter picks.
+ *
+ * `label` is wired to the trigger through Base UI Field; `helper` becomes
+ * its description.
+ *
+ * Trigger: `surface-transparent-primary-10` fill, `stroke-primary` outline,
+ * `px-md py-density-md` (Display `px-xl`), body medium lg / xl / 2xl or
+ * display sm; placeholder in `text-tertiary`, a value in `text-primary`;
+ * Hover lifts the fill to `-25`; Active (open) turns the outline
+ * `primary-action` and flips the caret. Caret / leading icon: 18·16 /
+ * 20·18 / 20·20 / 28·28, Light, in `text-secondary`. Multi-Value shows
+ * "N Selected". The popup matches the trigger's width and sits `xs` below.
+ */
+export const dropdownTriggerStyles = cva(
+    [
+        "group flex w-full items-center rounded-pill border border-stroke-primary bg-surface-transparent-primary-10",
+        "px-md py-density-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-all duration-300",
+        "hover:bg-surface-transparent-primary-25",
+        "data-popup-open:border-primary-action focus-visible:border-primary-action",
+        "data-filled:text-text-primary",
+        "data-disabled:opacity-40 data-disabled:pointer-events-none disabled:opacity-40 disabled:pointer-events-none",
+    ],
+    {
+        variants: {
+            size: {
+                sm: "gap-2xs body-lg-medium",
+                md: "gap-2xs body-xl-medium",
+                lg: "gap-2xs body-2xl-medium",
+                display: "gap-xs px-xl display-sm-medium",
+            },
+        },
+        defaultVariants: {size: "sm"},
+    },
+)
+
+export type DropdownVariantProps = VariantProps<typeof dropdownTriggerStyles>
+export type DropdownSize = MenuItemSize
+
+/** Icon sizes per size (Figma: leading 16 / 18 / 20 / 28, caret 18 / 20 / 20 / 28). */
+export const dropdownIconSize: Record<DropdownSize, {leading: number; caret: number}> = {
+    sm: {leading: 16, caret: 18},
+    md: {leading: 18, caret: 20},
+    lg: {leading: 20, caret: 20},
+    display: {leading: 28, caret: 28},
+}
+
+export type DropdownOption = {
+    value: string
+    label: string
+    disabled?: boolean
+}
+
+export type DropdownValue = string | string[] | null
+
+export type DropdownProps = {
+    /** Figma Size. */
+    size?: DropdownSize
+    options: readonly DropdownOption[]
+    /** Checkbox rows; the value is a `string[]` and the popup stays open while picking. */
+    multiple?: boolean
+    /** Glyph style for single selection: trailing check (Figma Single-Select, default) or leading radio. */
+    type?: "single" | "radio"
+    value?: DropdownValue
+    defaultValue?: DropdownValue
+    onValueChange?: (value: DropdownValue) => void
+    /** Shown while nothing is selected. */
+    placeholder?: ReactNode
+    /** Label above the trigger. */
+    label?: ReactNode
+    /** Info icon beside the label that shows this in a tooltip. */
+    tooltip?: ReactNode
+    /** Helper text under the trigger. */
+    helper?: ReactNode
+    /** Search bar at the top of the popup that filters the options (switches the engine to Base UI Combobox). */
+    searchable?: boolean
+    searchPlaceholder?: string
+    /** Message when the search matches nothing. */
+    emptyMessage?: ReactNode
+    /** Trigger text for `multiple` once something is selected. */
+    formatMultiple?: (count: number, values: string[]) => ReactNode
+    icon?: Icon
+    iconWeight?: IconWeight
+    disabled?: boolean
+    required?: boolean
+    name?: string
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+    /** Class for the trigger. */
+    className?: string
+    /** Class for the outer field (label + trigger + helper). */
+    fieldClassName?: string
+    /** Class for the popup surface. */
+    menuClassName?: string
+    /** Extra props for the trigger (e.g. `data-hover` / `data-popup-open` to render a state statically). */
+    triggerProps?: ComponentProps<"button">
+}
+
+/* ── Host items: the row inside each engine's list ─────────────────────── */
+
+type HostItemRest = Omit<MenuItemHostItemProps, "type" | "selected" | "defaultSelected" | "onSelectedChange" | "grouped" | "ref">
+const stripRowProps = ({type: _t, selected: _s, defaultSelected: _d, onSelectedChange: _o, grouped: _g, ref: _r, ...rest}: MenuItemHostItemProps): HostItemRest => rest
+
+const ComboboxHostItem = forwardRef<HTMLElement, MenuItemHostItemProps>((props, ref) => {
+    const {value, onSelect, disabled, className, children, ...rest} = stripRowProps(props)
+    return (
+        <Combobox.Item
+            ref={ref as Ref<HTMLDivElement>}
+            value={value}
+            disabled={disabled}
+            onClick={onSelect}
+            className={className}
+            render={(rowProps, state) => <div {...rowProps} data-on={state.selected || undefined} />}
+            {...rest}
+        >
+            {children}
+        </Combobox.Item>
+    )
+})
+ComboboxHostItem.displayName = "ComboboxHostItem"
+
+const SelectHostItem = forwardRef<HTMLElement, MenuItemHostItemProps>((props, ref) => {
+    const {value, onSelect, disabled, className, children, ...rest} = stripRowProps(props)
+    return (
+        <Select.Item
+            ref={ref as Ref<HTMLDivElement>}
+            value={value}
+            disabled={disabled}
+            onClick={onSelect}
+            className={className}
+            render={(rowProps, state) => <div {...rowProps} data-on={state.selected || undefined} />}
+            {...rest}
+        >
+            {children}
+        </Select.Item>
+    )
+})
+SelectHostItem.displayName = "SelectHostItem"
+
+const defaultFormatMultiple = (count: number) => `${count} Selected`
+
+/* ── Shared pieces ─────────────────────────────────────────────────────── */
+
+type EngineProps = {
+    size: DropdownSize
+    options: readonly DropdownOption[]
+    multiple: boolean
+    current: DropdownValue
+    setValue: (next: DropdownValue) => void
+    labelOf: (value: string) => string
+    display: (selected: DropdownValue) => ReactNode
+    host: MenuItemHost
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+    disabled?: boolean
+    required?: boolean
+    name?: string
+    container?: HTMLElement
+    triggerRef: (el: HTMLButtonElement | null) => void
+    triggerClassName: string
+    triggerProps?: ComponentProps<"button">
+    filled: boolean
+    leading: ReactNode
+    caret: ReactNode
+    popupClassName: string
+    searchPlaceholder: string
+    emptyMessage: ReactNode
+}
+
+function DropdownSelect(p: EngineProps) {
+    const items = useMemo(() => Object.fromEntries(p.options.map((o) => [o.value, o.label])), [p.options])
+    return (
+        <Select.Root
+            items={items}
+            multiple={p.multiple}
+            value={p.current as never}
+            onValueChange={(next) => p.setValue(next as DropdownValue)}
+            open={p.open}
+            defaultOpen={p.defaultOpen}
+            onOpenChange={p.onOpenChange ? (next) => p.onOpenChange?.(next) : undefined}
+            disabled={p.disabled}
+            required={p.required}
+            name={p.name}
+            modal={false}
+        >
+            <Select.Trigger ref={p.triggerRef} data-filled={p.filled || undefined} {...p.triggerProps} className={p.triggerClassName}>
+                {p.leading}
+                <Select.Value className="min-w-0 flex-1 truncate">{(selected: DropdownValue) => p.display(selected)}</Select.Value>
+                {p.caret}
+            </Select.Trigger>
+            <Select.Portal container={p.container}>
+                <Select.Positioner side="bottom" align="start" sideOffset={MENU_SIDE_OFFSET} alignItemWithTrigger={false} className="z-50 outline-none">
+                    <Select.Popup data-slot="dropdown" className={p.popupClassName}>
+                        <MenuItemHostContext.Provider value={p.host}>
+                            <Select.List className="flex flex-col gap-[inherit] outline-none">
+                                {p.options.map((o) => (
+                                    <MenuItem key={o.value} value={o.value} disabled={o.disabled}>
+                                        {o.label}
+                                    </MenuItem>
+                                ))}
+                            </Select.List>
+                        </MenuItemHostContext.Provider>
+                    </Select.Popup>
+                </Select.Positioner>
+            </Select.Portal>
+        </Select.Root>
+    )
+}
+
+function DropdownCombobox(p: EngineProps) {
+    const items = useMemo(() => p.options.map((o) => o.value), [p.options])
+    const disabledValues = useMemo(() => new Set(p.options.filter((o) => o.disabled).map((o) => o.value)), [p.options])
+    const slot = menuSearchSlot[p.size]
+    return (
+        <Combobox.Root
+            items={items}
+            multiple={p.multiple}
+            value={p.current as never}
+            onValueChange={(next) => p.setValue(next as DropdownValue)}
+            itemToStringLabel={p.labelOf}
+            open={p.open}
+            defaultOpen={p.defaultOpen}
+            onOpenChange={p.onOpenChange ? (next) => p.onOpenChange?.(next) : undefined}
+            disabled={p.disabled}
+            required={p.required}
+            name={p.name}
+        >
+            <Combobox.Trigger ref={p.triggerRef} data-filled={p.filled || undefined} {...p.triggerProps} className={p.triggerClassName}>
+                {p.leading}
+                <span className="min-w-0 flex-1 truncate">
+                    <Combobox.Value>{(selected: DropdownValue) => p.display(selected)}</Combobox.Value>
+                </span>
+                {p.caret}
+            </Combobox.Trigger>
+            <Combobox.Portal container={p.container}>
+                <Combobox.Positioner side="bottom" align="start" sideOffset={MENU_SIDE_OFFSET} className="z-50 outline-none">
+                    <Combobox.Popup data-slot="dropdown" className={p.popupClassName}>
+                        <div className={slot.className}>
+                            <div role="search" className={searchBarStyles({size: slot.size})}>
+                                <MagnifyingGlassIcon size={searchBarIconSize[slot.size]} weight="regular" className="shrink-0" aria-hidden />
+                                <Combobox.Input
+                                    placeholder={p.searchPlaceholder}
+                                    className="min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action"
+                                />
+                            </div>
+                        </div>
+                        <Combobox.Empty className={cn("px-md py-density-sm text-text-tertiary", p.size === "display" ? "px-xl header-lg-medium" : "body-lg-medium")}>
+                            {p.emptyMessage}
+                        </Combobox.Empty>
+                        <MenuItemHostContext.Provider value={p.host}>
+                            <Combobox.List className="flex flex-col gap-[inherit] outline-none">
+                                {(item: string) => (
+                                    <MenuItem key={item} value={item} disabled={disabledValues.has(item)}>
+                                        {p.labelOf(item)}
+                                    </MenuItem>
+                                )}
+                            </Combobox.List>
+                        </MenuItemHostContext.Provider>
+                    </Combobox.Popup>
+                </Combobox.Positioner>
+            </Combobox.Portal>
+        </Combobox.Root>
+    )
+}
+
+export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
+    (
+        {
+            size = "sm",
+            options,
+            multiple = false,
+            type = "single",
+            value,
+            defaultValue,
+            onValueChange,
+            placeholder = "Select",
+            label,
+            tooltip,
+            helper,
+            searchable = false,
+            searchPlaceholder = "Search",
+            emptyMessage = "No results",
+            formatMultiple = defaultFormatMultiple,
+            icon: LeadingIcon,
+            iconWeight = "light",
+            disabled,
+            required,
+            name,
+            open,
+            defaultOpen,
+            onOpenChange,
+            className,
+            fieldClassName,
+            menuClassName,
+            triggerProps,
+        },
+        ref,
+    ) => {
+        const [container, scopeRef] = useTokenScope()
+        const [internal, setInternal] = useState<DropdownValue>(defaultValue ?? (multiple ? [] : null))
+        const current = value === undefined ? internal : value
+        const filled = multiple ? Array.isArray(current) && current.length > 0 : current != null
+        const labelOf = useMemo(() => {
+            const map = new Map(options.map((o) => [o.value, o.label]))
+            return (v: string) => map.get(v) ?? v
+        }, [options])
+        const icons = dropdownIconSize[size]
+        const host = useMemo<MenuItemHost>(
+            () => ({size, type: multiple ? "checkbox" : type, Item: searchable ? ComboboxHostItem : SelectHostItem}),
+            [size, multiple, type, searchable],
+        )
+
+        const setValue = (next: DropdownValue) => {
+            if (value === undefined) setInternal(next)
+            onValueChange?.(next)
+        }
+        const display = (selected: DropdownValue): ReactNode => {
+            if (multiple) {
+                const list = Array.isArray(selected) ? selected : []
+                return list.length ? formatMultiple(list.length, list) : placeholder
+            }
+            return selected == null ? placeholder : labelOf(String(selected))
+        }
+        const triggerRef = (el: HTMLButtonElement | null) => {
+            scopeRef(el)
+            if (typeof ref === "function") ref(el)
+            else if (ref) ref.current = el
+        }
+
+        const engine: EngineProps = {
+            size,
+            options,
+            multiple,
+            current,
+            setValue,
+            labelOf,
+            display,
+            host,
+            open,
+            defaultOpen,
+            onOpenChange,
+            disabled,
+            required,
+            name,
+            container,
+            triggerRef,
+            triggerClassName: cn(dropdownTriggerStyles({size}), className, triggerProps?.className),
+            triggerProps,
+            filled,
+            leading: LeadingIcon ? <LeadingIcon size={icons.leading} weight={iconWeight} className="shrink-0 text-text-secondary" aria-hidden /> : null,
+            caret: (
+                <CaretDownIcon
+                    size={icons.caret}
+                    weight="light"
+                    className="shrink-0 text-text-secondary transition-transform duration-300 group-data-popup-open:rotate-180"
+                    aria-hidden
+                />
+            ),
+            popupClassName: cn(menuSurfaceStyles({size}), menuPopupMotion, "w-(--anchor-width) outline-none", menuClassName),
+            searchPlaceholder,
+            emptyMessage,
+        }
+
+        return (
+            <Field.Root disabled={disabled} name={name} className={cn("group flex w-full flex-col gap-xs data-disabled:opacity-40 data-disabled:pointer-events-none", fieldClassName)}>
+                {label != null && (
+                    <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary">
+                        {label}
+                        {tooltip != null && (
+                            <Tooltip content={tooltip} side="bottom">
+                                <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
+                                    <InfoIcon size={14} weight="regular" />
+                                </span>
+                            </Tooltip>
+                        )}
+                    </Field.Label>
+                )}
+                {searchable ? <DropdownCombobox {...engine} /> : <DropdownSelect {...engine} />}
+                {helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>}
+            </Field.Root>
+        )
+    },
+)
+Dropdown.displayName = "Dropdown"

@@ -1,12 +1,71 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ToggleStories from './Toggle.stories';
 
-<Meta title="Components/Universal/Selections, Dropdown, & Menu/Toggle" />
+<Meta of={ToggleStories} />
 
 # Toggle
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+An on / off switch built with `cva` and `cn` on Base UI `Switch`, mirroring the Figma **Toggle** set one-to-one:
+On × State (Default · Hover · Disabled) × Size (Medium · Large).
 
-- **Figma:** Components → *Selections, Dropdown, & Menu*
-- **Variants:** On (True · False) × State (Default · Hover · Disabled) × Size (Medium · Large). Base UI Switch.
+```tsx
+import {Toggle} from '@drydock/components/UI/Selections/Toggle'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<Toggle aria-label="Live odds" checked={live} onCheckedChange={setLive} />
+<Toggle label="Email me about new markets" />
+```
+
+Base UI gives it `role="switch"` with `aria-checked`, a hidden input for forms, and Space / Enter to flip. There is no
+label in Figma, so pass `aria-label` — or `label`, which renders a visible label wired to the track.
+
+## Playground
+
+<Canvas of={ToggleStories.Playground} />
+<Controls of={ToggleStories.Playground} />
+
+---
+
+## States
+
+| State | Track | Thumb |
+|---|---|---|
+| Off | `surface-transparent-neutral-50` | `text-on-primary`, at the start |
+| Off · Hover | `surface-transparent-neutral-75` | |
+| On | `primary-action` | `text-on-primary`, slid to the end |
+| On · Hover | `primary-action` + `surface-transparent-25` overlay | |
+| Disabled | as above at 40 % opacity | |
+
+<Canvas of={ToggleStories.On} />
+<Canvas of={ToggleStories.Disabled} />
+
+---
+
+## Sizes
+
+The track is a pill with `3xs` padding; the thumb keeps a 4px inset at both ends.
+
+| Size | Track | Thumb |
+|---|---|---|
+| `md` | 48 × 20 | 28 × 16 |
+| `lg` | 56 × 24 | 32 × 20 |
+
+<Canvas of={ToggleStories.Sizes} />
+
+---
+
+## Label
+
+<Canvas of={ToggleStories.WithLabel} />
+<Canvas of={ToggleStories.Controlled} />
+
+---
+
+## Matrix
+
+<Canvas of={ToggleStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={ToggleStories} />

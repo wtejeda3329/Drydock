@@ -1,12 +1,80 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as MenuStories from './Menu.stories';
 
-<Meta title="Components/Universal/Selections, Dropdown, & Menu/Menu" />
+<Meta of={MenuStories} />
 
 # Menu
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The floating surface that holds [`MenuItem`](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs)s,
+mirroring the Figma **Menu** set (Size: Small · Medium · Large · Display). Two components share it:
 
-- **Figma:** Components → *Selections, Dropdown, & Menu*
-- **Variants:** Size (Small · Medium · Large · Display). Floating list of MenuItems with optional search.
+- **`Menu`** — a popup on Base UI `Menu`. `trigger` opens it; plain items are actions (`onSelect`), `type="checkbox"`
+  items stay open while you toggle them, and a `MenuItemGroup` becomes a radio group. Arrow keys, typeahead, Escape,
+  click-outside and focus return are Base UI's.
+- **`MenuSurface`** — the same surface inline, no popup. Items inside are the real standalone controls, so a settings
+  panel or a filter card is a `MenuSurface` full of `MenuItem`s. `search` adds the Figma search bar and filters the rows
+  by label as you type.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {Menu, MenuSurface} from '@drydock/components/UI/Selections/Menu'
+import {MenuItem, MenuItemGroup} from '@drydock/components/UI/Selections/MenuItem'
+
+<Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Markets</Button>}>
+  <MenuItem onSelect={openMarkets}>Open Markets</MenuItem>
+  <MenuItem type="checkbox" selected={live} onSelectedChange={setLive}>Live only</MenuItem>
+  <MenuItemGroup type="radio" value={sort} onValueChange={setSort}>
+    <MenuItem value="volume">Volume</MenuItem>
+    <MenuItem value="newest">Newest</MenuItem>
+  </MenuItemGroup>
+</Menu>
+
+<MenuSurface search="Search markets...">
+  {markets.map((m) => <MenuItem key={m}>{m}</MenuItem>)}
+</MenuSurface>
+```
+
+A `menu` role can't contain a text input, so `Menu` has no `search`. A searchable list you pick from is a combobox —
+use [`Dropdown searchable`](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+
+## Playground
+
+<Canvas of={MenuStories.Playground} />
+<Controls of={MenuStories.Playground} />
+
+---
+
+## Item kinds
+
+<Canvas of={MenuStories.CheckboxItems} />
+<Canvas of={MenuStories.RadioGroup} />
+<Canvas of={MenuStories.IconTrigger} />
+
+---
+
+## Surface
+
+`corner-lg`, `stroke-subtle` outline, `surface-primary-elevation-1` fill with the Mist Shadow md (drop shadows,
+backdrop blur and the 16px inner glow). Items sit edge to edge with `density-3xs` between them (`density-xs` at Large
+and Display). Minimum width 247 (Display 300); a popup matches its trigger's width.
+
+| Size | Vertical padding | Item gap | Search bar | Search side padding |
+|---|---|---|---|---|
+| `sm` | `density-sm` | `density-3xs` | Search Bar `sm` | `xs` |
+| `md` | `density-md` | `density-3xs` | Search Bar `md` | `xs` |
+| `lg` | `density-md` | `density-xs` | Search Bar `lg` | `sm` |
+| `display` | `density-md` | `density-xs` | Search Bar `lg` | `md` |
+
+<Canvas of={MenuStories.Surface} />
+<Canvas of={MenuStories.Sizes} />
+
+---
+
+## Matrix
+
+<Canvas of={MenuStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={MenuStories} />

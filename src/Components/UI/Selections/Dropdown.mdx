@@ -1,12 +1,85 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as DropdownStories from './Dropdown.stories';
 
-<Meta title="Components/Universal/Selections, Dropdown, & Menu/Dropdown" />
+<Meta of={DropdownStories} />
 
 # Dropdown
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A pill select built with `cva` and `cn` on Base UI `Combobox`, mirroring the Figma **Dropdown** set one-to-one:
+State (Default · Hover · Single-Value · Multi-Value · Active) × Size (Small · Medium · Large · Display), with the
+optional label, label tooltip and leading icon. Open, it shows the
+[`Menu`](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) surface with
+[`MenuItem`](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) rows and an optional search bar.
 
-- **Figma:** Components → *Selections, Dropdown, & Menu*
-- **Variants:** State (Default · Hover · Single-Value · Multi-Value · Active) × Size (Small · Medium · Large · Display). Text-field-shaped trigger that opens a Menu.
+```tsx
+import {Dropdown} from '@drydock/components/UI/Selections/Dropdown'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<Dropdown label="Category" options={categories} value={category} onValueChange={setCategory} />
+<Dropdown label="Categories" options={categories} multiple searchable value={picked} onValueChange={setPicked} />
+```
+
+The trigger is a `button` with `aria-expanded` / `aria-haspopup`; the list is a `listbox`. Arrow keys move, typing
+in the search bar filters `options` (Base UI's own filter), Enter picks, Escape closes. `multiple` turns the rows into
+checkboxes and keeps the popup open while picking.
+
+## Playground
+
+<Canvas of={DropdownStories.Playground} />
+<Controls of={DropdownStories.Playground} />
+
+---
+
+## States
+
+| State | Trigger |
+|---|---|
+| Default | `surface-transparent-primary-10` fill, `stroke-primary` outline, placeholder in `text-tertiary` |
+| Hover | fill lifts to `surface-transparent-primary-25` |
+| Single-Value | the option's label in `text-primary` |
+| Multi-Value | "N Selected" in `text-primary` (`formatMultiple` to change it) |
+| Active (open) | `primary-action` outline, caret flipped, popup below with an `xs` gap |
+
+<Canvas of={DropdownStories.States} />
+
+---
+
+## Sizes
+
+`px-md py-density-md`; Display widens to `px-xl gap-xs`. The caret and leading icon are Light in `text-secondary`.
+
+| Size | Text | Leading icon | Caret | Popup rows |
+|---|---|---|---|---|
+| `sm` | `body-lg-medium` · 14px | 16px | 18px | MenuItem `sm` |
+| `md` | `body-xl-medium` · 16px | 18px | 20px | MenuItem `md` |
+| `lg` | `body-2xl-medium` · 18px | 20px | 20px | MenuItem `lg` |
+| `display` | `display-sm-medium` · 36px | 28px | 28px | MenuItem `display` |
+
+<Canvas of={DropdownStories.Sizes} />
+
+---
+
+## Selection modes
+
+<Canvas of={DropdownStories.Multiple} />
+<Canvas of={DropdownStories.Searchable} />
+<Canvas of={DropdownStories.Radio} />
+<Canvas of={DropdownStories.Controlled} />
+
+---
+
+## Label, tooltip, icon, helper
+
+<Canvas of={DropdownStories.LabelTooltipAndIcon} />
+<Canvas of={DropdownStories.Disabled} />
+
+---
+
+## Matrix
+
+<Canvas of={DropdownStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={DropdownStories} />

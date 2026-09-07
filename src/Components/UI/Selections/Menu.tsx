@@ -1,0 +1,228 @@
+import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, type Ref, useMemo, useState} from 'react'
+import {Menu as BaseMenu} from '@base-ui/react/menu'
+import {cva, type VariantProps} from 'class-variance-authority'
+import {cn} from '../../../lib/cn'
+import {useTokenScope} from '../../../lib/tokenScope'
+import {SearchBar, type SearchBarSize} from '../SearchBar/SearchBar'
+import {
+    MenuItemFilterContext,
+    MenuItemHostContext,
+    type MenuItemGroupHostProps,
+    type MenuItemHostItemProps,
+    type MenuItemSize,
+    type MenuItemType,
+} from './MenuItem'
+
+/**
+ * Menu — mirrors the Figma `Menu` set (Size: Small · Medium · Large ·
+ * Display): the floating surface that holds MenuItems, with an optional
+ * search bar on top.
+ *
+ * Two components share the surface:
+ *
+ * - `MenuSurface` — the surface inline, no popup. Items inside are the real
+ *   standalone controls (checkbox / radio / toggle rows), so a settings
+ *   panel or a filter card is a `MenuSurface` full of `MenuItem`s.
+ *   `search` adds the Figma search bar and filters the rows by label as you
+ *   type. Also what the Dropdown's popup is made of.
+ * - `Menu` — a popup on Base UI Menu: `trigger` opens it, items are
+ *   `Menu.Item` (actions), `Menu.CheckboxItem` (`type="checkbox"`) or
+ *   `Menu.RadioItem` (inside a `MenuItemGroup`); arrow keys, typeahead,
+ *   Escape, click-outside and focus return are Base UI's. A `menu` role
+ *   can't contain a text input, so `Menu` has no `search` — a searchable
+ *   list of options is a `Dropdown searchable` (a combobox).
+ *
+ * Surface: `corner-lg`, `stroke-subtle` outline, `surface-primary-elevation-1`
+ * fill with the Mist Shadow md (drop shadows + backdrop blur + the 16px
+ * inner glow); items sit edge to edge (`pill={false}`) with `density-3xs`
+ * between them (`density-xs` at Large / Display) inside `density-sm` /
+ * `density-md` vertical padding. The search bar is the Search Bar
+ * component at sm / md / lg / lg inside `xs` / `xs` / `sm` / `md` side
+ * padding. Figma's width is 247 (Display 300) — pass `className="w-full"`
+ * to fill a container; popups match their trigger instead.
+ */
+export const menuSurfaceStyles = cva(
+    [
+        "relative flex flex-col overflow-clip rounded-lg border border-stroke-subtle",
+        "bg-surface-primary-elevation-1 text-text-primary mist-shadow-md",
+    ],
+    {
+        variants: {
+            size: {
+                sm: "w-[247px] py-density-sm gap-density-3xs",
+                md: "w-[247px] py-density-md gap-density-3xs",
+                lg: "w-[247px] py-density-md gap-density-xs",
+                display: "w-[300px] py-density-md gap-density-xs",
+            },
+        },
+        defaultVariants: {size: "sm"},
+    },
+)
+
+export type MenuSurfaceVariantProps = VariantProps<typeof menuSurfaceStyles>
+
+/** Enter / exit motion for popups built on the surface (Base UI `data-starting-style` / `data-ending-style`). */
+export const menuPopupMotion =
+    "origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95"
+
+/** Search bar slot per size (Figma: side padding xs / xs / sm / md; bar sm / md / lg / lg). */
+export const menuSearchSlot: Record<MenuItemSize, {className: string; size: SearchBarSize}> = {
+    sm: {className: "px-xs", size: "sm"},
+    md: {className: "px-xs", size: "md"},
+    lg: {className: "px-sm", size: "lg"},
+    display: {className: "px-md", size: "lg"},
+}
+
+/** Gap between trigger and popup: spacing `xs`. */
+export const MENU_SIDE_OFFSET = 8
+
+export type MenuSurfaceProps = Omit<ComponentProps<"div">, "children"> & {
+    size?: MenuItemSize
+    /** Default type for the items inside (Figma: checkbox rows). */
+    type?: MenuItemType
+    /** Show the search bar; a string sets its placeholder. Rows whose label doesn't contain the query are hidden. */
+    search?: boolean | string
+    searchValue?: string
+    onSearchChange?: (query: string) => void
+    /** Custom filter. Default: case-insensitive "contains". */
+    filter?: (label: string, query: string) => boolean
+    children: ReactNode
+}
+
+const defaultFilter = (label: string, query: string) => label.toLowerCase().includes(query.trim().toLowerCase())
+
+export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
+    ({size = "sm", type = "checkbox", search, searchValue, onSearchChange, filter = defaultFilter, className, children, ...props}, ref) => {
+        const [internal, setInternal] = useState("")
+        const query = searchValue ?? internal
+        const setQuery = (next: string) => {
+            if (searchValue === undefined) setInternal(next)
+            onSearchChange?.(next)
+        }
+        const predicate = useMemo(() => (search && query.trim() ? (label: string) => filter(label, query) : null), [search, query, filter])
+        const host = useMemo(() => ({size, type}), [size, type])
+        const slot = menuSearchSlot[size]
+        return (
+            <div ref={ref} className={cn(menuSurfaceStyles({size}), className)} {...props}>
+                {search && (
+                    <div className={slot.className}>
+                        <SearchBar
+                            size={slot.size}
+                            shortcut={false}
+                            placeholder={typeof search === "string" ? search : "Search"}
+                            value={query}
+                            onValueChange={setQuery}
+                        />
+                    </div>
+                )}
+                <MenuItemHostContext.Provider value={host}>
+                    <MenuItemFilterContext.Provider value={predicate}>{children}</MenuItemFilterContext.Provider>
+                </MenuItemHostContext.Provider>
+            </div>
+        )
+    },
+)
+MenuSurface.displayName = "MenuSurface"
+
+/* ── Popup ─────────────────────────────────────────────────────────────── */
+
+const MenuHostItem = forwardRef<HTMLElement, MenuItemHostItemProps>(
+    ({type, value, selected, defaultSelected, onSelectedChange, onSelect, grouped, disabled, className, children, ...rest}, ref) => {
+        const divRef = ref as Ref<HTMLDivElement>
+        if (type === "checkbox") {
+            return (
+                <BaseMenu.CheckboxItem
+                    ref={divRef}
+                    checked={selected}
+                    defaultChecked={defaultSelected}
+                    onCheckedChange={(checked) => {
+                        onSelectedChange?.(checked)
+                        if (checked) onSelect?.()
+                    }}
+                    disabled={disabled}
+                    className={className}
+                    render={(rowProps, state) => <div {...rowProps} data-on={state.checked || undefined} />}
+                    {...rest}
+                >
+                    {children}
+                </BaseMenu.CheckboxItem>
+            )
+        }
+        if (grouped) {
+            return (
+                <BaseMenu.RadioItem
+                    ref={divRef}
+                    value={value}
+                    disabled={disabled}
+                    className={className}
+                    render={(rowProps, state) => <div {...rowProps} data-on={state.checked || undefined} />}
+                    {...rest}
+                >
+                    {children}
+                </BaseMenu.RadioItem>
+            )
+        }
+        return (
+            <BaseMenu.Item
+                ref={divRef}
+                onClick={onSelect}
+                disabled={disabled}
+                className={className}
+                render={(rowProps) => <div {...rowProps} data-on={selected || undefined} />}
+                {...rest}
+            >
+                {children}
+            </BaseMenu.Item>
+        )
+    },
+)
+MenuHostItem.displayName = "MenuHostItem"
+
+function MenuHostGroup({value, defaultValue, onValueChange, disabled, className, children}: MenuItemGroupHostProps) {
+    return (
+        <BaseMenu.RadioGroup
+            value={value}
+            defaultValue={defaultValue}
+            onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
+            disabled={disabled}
+            className={className}
+        >
+            {children}
+        </BaseMenu.RadioGroup>
+    )
+}
+
+export type MenuProps = {
+    /** The element that opens the menu. It must forward its ref and spread props (every Drydock control does). */
+    trigger: ReactElement
+    size?: MenuItemSize
+    /** Default type for the items inside. `single` = plain action items (a trailing check while `selected`). */
+    type?: MenuItemType
+    open?: boolean
+    defaultOpen?: boolean
+    onOpenChange?: (open: boolean) => void
+    side?: "top" | "bottom" | "left" | "right"
+    align?: "start" | "center" | "end"
+    /** Trap focus and block outside interaction while open. */
+    modal?: boolean
+    /** Extra classes for the popup surface. */
+    className?: string
+    children: ReactNode
+}
+
+export function Menu({trigger, size = "sm", type = "single", open, defaultOpen, onOpenChange, side = "bottom", align = "start", modal = false, className, children}: MenuProps) {
+    const [container, triggerRef] = useTokenScope()
+    const host = useMemo(() => ({size, type, Item: MenuHostItem, Group: MenuHostGroup}), [size, type])
+    return (
+        <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} modal={modal}>
+            <BaseMenu.Trigger ref={triggerRef} render={trigger} />
+            <BaseMenu.Portal container={container}>
+                <BaseMenu.Positioner side={side} align={align} sideOffset={MENU_SIDE_OFFSET} className="z-50 outline-none">
+                    <BaseMenu.Popup data-slot="menu" className={cn(menuSurfaceStyles({size}), menuPopupMotion, "outline-none", className)}>
+                        <MenuItemHostContext.Provider value={host}>{children}</MenuItemHostContext.Provider>
+                    </BaseMenu.Popup>
+                </BaseMenu.Positioner>
+            </BaseMenu.Portal>
+        </BaseMenu.Root>
+    )
+}
