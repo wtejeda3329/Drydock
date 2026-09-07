@@ -272,7 +272,7 @@ function DropdownCombobox(p: EngineProps) {
                                 />
                             </div>
                         </div>
-                        <Combobox.Empty className={cn("px-md py-density-sm text-text-tertiary", p.size === "display" ? "px-xl header-lg-medium" : "body-lg-medium")}>
+                        <Combobox.Empty className={cn("empty:hidden px-md py-density-sm text-text-tertiary", p.size === "display" ? "px-xl header-lg-medium" : "body-lg-medium")}>
                             {p.emptyMessage}
                         </Combobox.Empty>
                         <MenuItemHostContext.Provider value={p.host}>
