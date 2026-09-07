@@ -13,7 +13,8 @@ import {type TabSize, type TabValue, useTabBar} from './Tabs'
  * spaces tabs with its gap. Default is `text-tertiary`, hover and active are
  * `text-primary`, and the active tab draws a 2px `primary-action` underline
  * as a pseudo-element so every state is the same height (Figma 56 / 62 / 68).
- * Optional leading / trailing icons: 16 / 20 / 24.
+ * Inside a `ClassicTabBar` the bar's sliding indicator draws the underline
+ * instead. Optional leading / trailing icons: 16 / 20 / 24.
  */
 export const classicTabStyles = cva(
     [
@@ -21,7 +22,7 @@ export const classicTabStyles = cva(
         "py-density-md text-text-tertiary transition-colors duration-300",
         "after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:transition-colors after:duration-300",
         "hover:text-text-primary",
-        "data-active:text-text-primary data-active:after:border-primary-action",
+        "data-active:text-text-primary",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action focus-visible:rounded-xs",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -32,8 +33,13 @@ export const classicTabStyles = cva(
                 md: "gap-2xs label-md",
                 sm: "gap-2xs label-sm",
             },
+            /** False inside a bar whose sliding indicator draws the underline instead. */
+            ownUnderline: {
+                true: "data-active:after:border-primary-action",
+                false: "",
+            },
         },
-        defaultVariants: {size: "sm"},
+        defaultVariants: {size: "sm", ownUnderline: true},
     },
 )
 
@@ -59,7 +65,7 @@ export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
         const resolvedSize = size ?? bar?.size ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]
         return (
-            <BaseTabs.Tab ref={ref} value={value} className={cn(classicTabStyles({size: resolvedSize}), className)} {...props}>
+            <BaseTabs.Tab ref={ref} value={value} className={cn(classicTabStyles({size: resolvedSize, ownUnderline: !bar?.indicator}), className)} {...props}>
                 {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}
                 {children}
                 {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}

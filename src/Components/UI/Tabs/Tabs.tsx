@@ -24,6 +24,8 @@ export type TabBarContextValue = {
     stretch: boolean
     /** Show labels on every tab, or only on the active one (Figma Tool Tab Bar). */
     labels: "always" | "active"
+    /** The bar draws the active state with a sliding `Tabs.Indicator`, so tabs must not draw their own. */
+    indicator: boolean
 }
 export const TabBarContext = createContext<TabBarContextValue | null>(null)
 export const useTabBar = () => useContext(TabBarContext)

@@ -1,4 +1,5 @@
 import {type ComponentProps, forwardRef, useMemo} from 'react'
+import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cn} from '../../../lib/cn'
 import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
 
@@ -7,7 +8,8 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  * strip on `surface-primary-elevation-1` with a `stroke-neutral-subtle`
  * baseline, `3xl` side padding, and `ClassicTab`s spaced by `xl`. Figma
  * centres the tab group; `align="start"` left-aligns it. Content wider than
- * the bar is clipped, as in Figma.
+ * the bar is clipped, as in Figma. The active underline is a Base UI
+ * `Tabs.Indicator` that slides between tabs.
  *
  * Renders a Base UI `Tabs.List` inside the strip; use it in `<Tabs>` with
  * `TabPanel`s, or alone with `value` / `onValueChange`.
@@ -27,7 +29,7 @@ export type ClassicTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "o
 
 export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
     ({size = "sm", align = "center", value, defaultValue, onValueChange, activateOnFocus, loopFocus, listClassName, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: false, labels: "always" as const}), [size])
+        const context = useMemo(() => ({size, stretch: false, labels: "always" as const, indicator: true}), [size])
         return (
             <TabBarContext.Provider value={context}>
                 <div
@@ -46,8 +48,16 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                         onValueChange={onValueChange}
                         activateOnFocus={activateOnFocus}
                         loopFocus={loopFocus}
-                        className={cn("flex items-center gap-xl", listClassName)}
+                        className={cn("relative flex items-center gap-xl", listClassName)}
                     >
+                        <BaseTabs.Indicator
+                            aria-hidden
+                            className={cn(
+                                "absolute bottom-0 left-0 h-0 border-b-2 border-primary-action",
+                                "w-(--active-tab-width) translate-x-(--active-tab-left)",
+                                "transition-[translate,width] duration-300 ease-in-out",
+                            )}
+                        />
                         {children}
                     </TabList>
                 </div>

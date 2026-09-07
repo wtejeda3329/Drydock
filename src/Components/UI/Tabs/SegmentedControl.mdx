@@ -6,8 +6,10 @@ import * as SegmentedControlStories from './SegmentedControl.stories';
 # SegmentedControl
 
 A full-width pill whose [`ToolTab`](?path=/docs/components-universal-tabs-tooltab--docs)s share the width equally,
-mirroring the Figma **SegmentedControl** set (Size: Small · Medium · Large). Base surface, mist shadow, `pill`
-corners. Small has no inner padding, so the active pill fills the control; Medium and Large inset the segments by `xs`.
+mirroring the Figma **SegmentedControl** set (Size: Small · Medium · Large). Base surface, `pill` corners. Small has
+no inner padding, so the active pill fills the control; Medium and Large inset the segments by `xs`. The active pill
+is a Base UI `Tabs.Indicator` that slides between segments. There is no shadow by default — add `mist-shadow-md`
+at the instance when the control floats over content.
 
 It is a Base UI `Tabs.List`. Because a segmented control is usually a value picker, arrow keys switch the value
 immediately (`activateOnFocus` defaults to true).

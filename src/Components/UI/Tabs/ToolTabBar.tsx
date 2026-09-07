@@ -7,8 +7,9 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  * tray of `ToolTab`s (mist shadow, backdrop blur, inverted 10% primary fill).
  *
  * Figma shows the label on the active tab only, with the rest collapsed to
- * icons — that is `labels="active"` (the default). Use `labels="always"` for
- * a conventional labelled bar. Renders a Base UI `Tabs.List`; wrap it in
+ * icons — that is `labels="active"` (the default); the label unfolds and the
+ * bar re-flows over 300ms when the selection moves. Use `labels="always"`
+ * for a conventional labelled bar. Renders a Base UI `Tabs.List`; wrap it in
  * `<Tabs>` with `TabPanel`s, or use it alone with `value` / `onValueChange`.
  */
 export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
@@ -24,7 +25,7 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
     ({size = "lg", labels = "active", className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: false, labels}), [size, labels])
+        const context = useMemo(() => ({size, stretch: false, labels, indicator: false}), [size, labels])
         return (
             <TabBarContext.Provider value={context}>
                 <TabList

@@ -17,7 +17,10 @@ import {type TabSize, type TabValue, useTabBar} from './Tabs'
  * to stretch, and whether the label shows only while active. While no label is
  * visible the leading icon's box is at least one line of label text in both
  * directions, so icon-only tabs are circles the same height as labelled ones
- * (Small: 48, not 44).
+ * (Small: 48, not 44). An active-only label unfolds with a grid-column
+ * transition (0fr → 1fr) plus a fade, so the tab widens smoothly instead of
+ * the label popping in. In a bar with a sliding indicator the tab leaves its
+ * active fill to the indicator.
  */
 export const toolTabStyles = cva(
     [
@@ -25,7 +28,7 @@ export const toolTabStyles = cva(
         "rounded-pill text-surface-transparent-primary-action-50",
         "transition-all duration-300",
         "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
-        "data-active:bg-surface-primary-elevation-4 data-active:text-primary-contrast data-active:hover:bg-surface-primary-elevation-4",
+        "data-active:text-primary-contrast",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "data-disabled:opacity-40 data-disabled:text-text-disabled data-disabled:pointer-events-none",
     ],
@@ -40,10 +43,16 @@ export const toolTabStyles = cva(
                 true: "flex-1 min-w-0",
                 false: "shrink-0",
             },
+            /** False inside a bar whose sliding indicator paints the active pill instead. */
+            ownBackground: {
+                true: "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
+                false: "relative z-10 data-active:hover:bg-transparent",
+            },
         },
         defaultVariants: {
             size: "lg",
             stretch: false,
+            ownBackground: true,
         },
     },
 )
@@ -72,11 +81,12 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
         const bar = useTabBar()
         const resolvedSize = size ?? bar?.size ?? "lg"
         const labelOnlyWhenActive = bar?.labels === "active"
+        const gapClass = resolvedSize === "sm" ? "-ml-2xs" : "-ml-xs"
         return (
             <BaseTabs.Tab
                 ref={ref}
                 value={value}
-                className={cn(toolTabStyles({size: resolvedSize, stretch: bar?.stretch ?? false}), className)}
+                className={cn(toolTabStyles({size: resolvedSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator}), className)}
                 {...props}
             >
                 {LeadingIcon && (
@@ -85,15 +95,27 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                         weight={iconWeight}
                         className={cn(
                             // Never shorter than a line of label text, so icon-only tabs match labelled ones (Small: 48).
-                            "min-h-[1lh]",
+                            "min-h-[1lh] transition-[min-width] duration-300 ease-in-out",
                             // …and as wide as that line while no label is visible, so an icon-only tab is a circle.
                             children == null ? "min-w-[1lh]" : labelOnlyWhenActive ? "min-w-[1lh] group-data-active:min-w-auto" : undefined,
                         )}
                     />
                 )}
-                {children != null && (
-                    <span className={labelOnlyWhenActive ? "sr-only group-data-active:not-sr-only" : undefined}>{children}</span>
-                )}
+                {children != null &&
+                    (labelOnlyWhenActive ? (
+                        // Collapsed to a 0fr column (and pulled back over the gap) until active, then unfolds.
+                        <span
+                            className={cn(
+                                "grid grid-cols-[0fr] opacity-0 transition-[grid-template-columns,margin,opacity] duration-300 ease-in-out",
+                                "group-data-active:grid-cols-[1fr] group-data-active:opacity-100 group-data-active:ml-0",
+                                gapClass,
+                            )}
+                        >
+                            <span className="min-w-0 overflow-hidden">{children}</span>
+                        </span>
+                    ) : (
+                        <span>{children}</span>
+                    ))}
                 {TrailingIcon && <TrailingIcon size={toolTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
             </BaseTabs.Tab>
         )
