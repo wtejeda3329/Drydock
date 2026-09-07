@@ -5,8 +5,9 @@ import * as BottomNavStories from './BottomNav.stories';
 
 # BottomNav
 
-The mobile tab bar, mirroring the Figma **Navigation/BottomNav** (393 × 86) and **Navigation/BottomNavItem** (31 × 44,
-Active: True · False) components, with the iOS home indicator under it.
+The mobile tab bar, mirroring the Figma **Navigation/BottomNav** (393 × 52 tab row) and **Navigation/BottomNavItem**
+(31 × 44, Active: True · False) components. The iOS home indicator Figma draws under it is a design placeholder — the
+component leaves that to the OS and pads for the safe area instead (`safeArea`).
 
 > **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the design contexts
 > (719:6985 / 7537 / 7542) could be pulled (2026-09-07). Geometry comes from the node tree (instances with their
@@ -36,7 +37,6 @@ padding and spreads the items. An item stacks the icon (24, Light; Fill when act
 
 <Canvas of={BottomNavStories.Controlled} />
 <Canvas of={BottomNavStories.InPhone} />
-<Canvas of={BottomNavStories.NoHomeIndicator} />
 
 ---
 

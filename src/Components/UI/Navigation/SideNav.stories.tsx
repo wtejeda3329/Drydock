@@ -1,8 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {AnchorIcon, DiamondsFourIcon, GearIcon, HouseIcon, SlidersHorizontalIcon} from '@phosphor-icons/react';
-import {DrydockLogo} from '../../Brand/DrydockLogo';
-import {DockStack} from '../../DDWebsiteComponents/DockStack';
 import {SideNav, SideNavItem} from './SideNav';
 
 const ITEMS = [
@@ -13,7 +11,8 @@ const ITEMS = [
     {label: "Settings", icon: GearIcon},
 ];
 
-const frame = {height: 720, display: "flex"} as const;
+// The page area sits on elevation-1 so the elevation-0 rail reads as a rail.
+const frame = {height: 720, display: "flex", background: "var(--dd-surface-primary-elevation-1)"} as const;
 
 const meta: Meta<typeof SideNav> = {
     title: "Components/Universal/Navigation/SideNav",
@@ -27,14 +26,13 @@ const meta: Meta<typeof SideNav> = {
         expanded: {control: "boolean"},
         defaultExpanded: {control: "boolean"},
         collapsible: {control: "boolean"},
-        brand: {control: false},
         footer: {control: false},
         children: {control: false},
         onExpandedChange: {control: false},
     },
     render: (args) => (
         <div style={frame}>
-            <SideNav {...args} brand={<DrydockLogo className="h-[28px] w-auto text-text-primary" />} footer={<DockStack className="h-[120px] w-auto" fill="var(--dd-surface-primary-elevation-3)" />}>
+            <SideNav {...args}>
                 {ITEMS.map((item, i) => (
                     <SideNavItem key={item.label} icon={item.icon} href={`#${item.label.toLowerCase()}`} active={i === 1}>
                         {item.label}
@@ -49,7 +47,7 @@ export default meta;
 
 type Story = StoryObj<typeof SideNav>;
 
-/** Click the caret at the bottom to collapse the rail; collapsed items show their label as a tooltip. */
+/** The sidebar toggle at the bottom collapses the rail; collapsed items show their label as a tooltip. */
 export const Playground: Story = {};
 
 export const Collapsed: Story = {
@@ -61,7 +59,7 @@ function ControlledExample() {
     const [active, setActive] = useState("Home");
     return (
         <div style={frame}>
-            <SideNav expanded={expanded} onExpandedChange={setExpanded} brand={<DrydockLogo className="h-[28px] w-auto text-text-primary" />}>
+            <SideNav expanded={expanded} onExpandedChange={setExpanded}>
                 {ITEMS.map((item) => (
                     <SideNavItem key={item.label} icon={item.icon} href={`#${item.label.toLowerCase()}`} active={active === item.label} onClick={(e) => { e.preventDefault(); setActive(item.label); }}>
                         {item.label}
@@ -83,9 +81,9 @@ export const Controlled: Story = {
 /** Both Figma variants side by side. */
 export const Matrix: Story = {
     render: () => (
-        <div style={{display: "flex", gap: 40, height: 720, padding: 24}}>
+        <div style={{display: "flex", gap: 40, height: 720, padding: 24, background: "var(--dd-surface-primary-elevation-1)"}}>
             {[true, false].map((expanded) => (
-                <SideNav key={String(expanded)} defaultExpanded={expanded} brand={<DrydockLogo className="h-[28px] w-auto text-text-primary" />}>
+                <SideNav key={String(expanded)} defaultExpanded={expanded}>
                     {ITEMS.map((item, i) => (
                         <SideNavItem key={item.label} icon={item.icon} href="#" active={i === 1} {...(i === 2 ? ({"data-hover": ""} as object) : {})}>
                             {item.label}

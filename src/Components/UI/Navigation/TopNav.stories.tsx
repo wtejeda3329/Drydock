@@ -6,7 +6,7 @@ import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
 import {TopNav, TopNavItem} from './TopNav';
 
-const LINKS = ["Products", "Solutions", "Pricing", "Resources", "Company"];
+const LINKS = ["Trending", "Trending", "Trending", "Trending", "Trending"];
 
 const meta: Meta<typeof TopNav> = {
     title: "Components/Universal/Navigation/TopNav",
@@ -21,9 +21,9 @@ const meta: Meta<typeof TopNav> = {
         children: {control: false},
     },
     render: (args) => (
-        <TopNav {...args} brand={<a href="#" aria-label="Drydock home" className="flex"><DrydockLogo className="h-[32px] w-auto text-text-primary" /></a>} actions={<><IconButton hierarchy="tertiary" size="sm" icon={MoonIcon} aria-label="Toggle theme" /><Button hierarchy="secondary" size="sm">Sign in</Button><Button size="sm">Get started</Button></>}>
+        <TopNav {...args} actions={<Button hierarchy="secondary">Call to Action</Button>}>
             {LINKS.map((link, i) => (
-                <TopNavItem key={link} href={`#${link.toLowerCase()}`} active={i === 1}>
+                <TopNavItem key={i} href={`#${link.toLowerCase()}-${i}`} active={i === 1}>
                     {link}
                 </TopNavItem>
             ))}
@@ -35,15 +35,17 @@ export default meta;
 
 type Story = StoryObj<typeof TopNav>;
 
-/** Brand mark, section links (Classic Tabs as anchors), actions. */
+/** The Figma component: wordmark, five section links (Classic Tabs as anchors, no underline), a secondary call to action. */
 export const Playground: Story = {};
+
+const SECTIONS = ["Products", "Solutions", "Pricing", "Resources", "Company"];
 
 function ControlledExample() {
     const [active, setActive] = useState("Products");
     return (
         <div style={{display: "grid", gap: 16}}>
-            <TopNav brand={<DrydockLogo className="h-[32px] w-auto text-text-primary" />} actions={<IconButton hierarchy="tertiary" size="sm" circle icon={UserCircleIcon} aria-label="Account" />}>
-                {LINKS.map((link) => (
+            <TopNav actions={<><IconButton hierarchy="tertiary" size="sm" icon={MoonIcon} aria-label="Toggle theme" /><IconButton hierarchy="tertiary" size="sm" circle icon={UserCircleIcon} aria-label="Account" /></>}>
+                {SECTIONS.map((link) => (
                     <TopNavItem key={link} href={`#${link.toLowerCase()}`} active={active === link} onClick={(e) => { e.preventDefault(); setActive(link); }}>
                         {link}
                     </TopNavItem>
@@ -59,7 +61,7 @@ export const Controlled: Story = {
     render: () => <ControlledExample />,
 };
 
-/** Brand only, no links — a minimal app bar. */
+/** Brand only, no links — a minimal app bar. `brand` swaps the wordmark (here a link home). */
 export const Minimal: Story = {
-    render: () => <TopNav brand={<DrydockLogo className="h-[32px] w-auto text-text-primary" />} actions={<Button size="sm">Get started</Button>} />,
+    render: () => <TopNav brand={<a href="#" aria-label="Drydock home" className="flex"><DrydockLogo className="h-[40px] w-auto text-primary-action" /></a>} actions={<Button size="sm">Get started</Button>} />,
 };

@@ -5,10 +5,10 @@ import * as LoaderStories from './Loader.stories';
 
 # Loading
 
-The standard `Loader`, mirroring the Figma **Loading** page: a spinning Phosphor SpinnerGap in the current ink, and on
-the CombJelly brand the [CJ Lights strip](?path=/docs/components-brand-specific-cj-lights-loader--docs) in its
-place — the same swap `Button` makes while `loading`, driven by the brand rules in `drydock.css`, so a loader never
-needs to know the brand.
+The standard `Loader`, mirroring the Figma **Loading** page's `Loader` (292 × 77): a spinning Phosphor SpinnerGap
+with an optional `label` and `caption` stacked under it — and on the CombJelly brand the
+[CJ Lights strip](?path=/docs/components-brand-specific-cj-lights-loader--docs) in the spinner's place, the same swap
+`Button` makes while `loading`, driven by the brand rules in `drydock.css`, so a loader never needs to know the brand.
 
 > **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the `Loader` design context
 > (4531:19388) could be pulled (2026-09-07); the size ramp mirrors Button's icon sizes.
@@ -16,10 +16,12 @@ needs to know the brand.
 ```tsx
 import {Loader} from '@drydock/components/UI/Loader/Loader'
 
-<Loader size="lg" label="Loading markets" />
+<Loader label="Transaction in Progress" caption="Please don't close this window until it finishes." />
+<Loader size="sm" srLabel="Loading markets" />
 ```
 
-`role="status"` with a visually hidden `label` so assistive tech announces it once.
+`role="status"`; the visible `label` names it, or `srLabel` (default "Loading") when there is none. With a label the
+spinner takes `primary-action`; alone it takes the current ink.
 
 ## Playground
 
@@ -41,6 +43,7 @@ import {Loader} from '@drydock/components/UI/Loader/Loader'
 <Canvas of={LoaderStories.Sizes} />
 <Canvas of={LoaderStories.Colors} />
 <Canvas of={LoaderStories.SpinnerOnly} />
+<Canvas of={LoaderStories.ForcedSpinner} />
 
 ---
 

@@ -7,7 +7,7 @@ const meta: Meta<typeof DrydockLogo> = {
     parameters: {
         docs: {
             description: {
-                component: 'The Drydock wordmark as an inline SVG. It fills with `currentColor`, so color it with any text token (`text-text-primary`, `text-primary-action`, …) and size it with width or height.',
+                component: 'The Drydock logo as an inline SVG in two variants: the **wordmark** (default) and the **mark** — the isometric cube D (`variant="mark"`, Figma\'s 40 × 35 `DrydockLogo` instance, the same drawing the Iso Nav column carries). Both fill with `currentColor`, so color them with any text token (`text-text-primary`, `text-primary-action`, …) and size them with width or height; `preserveAspectRatio` keeps the art left-aligned in a wider box.',
             },
         },
     },
@@ -18,6 +18,17 @@ type Story = StoryObj<typeof DrydockLogo>;
 
 export const Default: Story = {
     render: () => <DrydockLogo className="text-text-primary" style={{width: 480}} />,
+};
+
+/** The D mark — the brand slot of `NavSideDrawer`, the art at the bottom of `SideNav`. */
+export const Mark: Story = {
+    render: () => (
+        <div style={{display: 'flex', gap: 40, alignItems: 'flex-end'}}>
+            <DrydockLogo variant="mark" className="text-primary-action" style={{width: 226}} />
+            <DrydockLogo variant="mark" className="text-primary-action" style={{width: 72}} />
+            <DrydockLogo variant="mark" className="text-text-primary" style={{width: 40}} />
+        </div>
+    ),
 };
 
 export const Colors: Story = {

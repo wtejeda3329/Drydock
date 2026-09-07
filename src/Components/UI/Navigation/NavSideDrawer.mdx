@@ -16,7 +16,7 @@ Paper Shadow lg. Built on Base UI `Dialog`.
 ```tsx
 import {NavSideDrawer, NavSideDrawerItem} from '@drydock/components/UI/Navigation/NavSideDrawer'
 
-<NavSideDrawer brand={<Logo />}>
+<NavSideDrawer brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}>
   <NavSideDrawerItem href="/" active>Home</NavSideDrawerItem>
   <NavSideDrawerItem render={<NavLink to="/anchors" />}>Anchors</NavSideDrawerItem>
 </NavSideDrawer>
@@ -24,6 +24,8 @@ import {NavSideDrawer, NavSideDrawerItem} from '@drydock/components/UI/Navigatio
 
 The default `trigger` is a hamburger IconButton (`trigger={false}` to control it yourself). The sheet is a
 `role="dialog"` labelled "Navigation" with a focus trap; Escape and the scrim close it, and so does picking a link.
+The links keep the Classic Tab type but drop its underline — the active one reads by ink alone. The brand slot takes
+the cube D (`<DrydockLogo variant="mark" />`, Figma's 40 × 35 mark).
 
 ## Playground
 

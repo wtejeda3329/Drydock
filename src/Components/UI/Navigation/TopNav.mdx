@@ -5,8 +5,8 @@ import * as TopNavStories from './TopNav.stories';
 
 # TopNav
 
-The app header, mirroring the Figma **Navigation/TopNav** component (1096 × 96): brand mark at the start, section
-links in the middle, actions at the end.
+The app header, mirroring the Figma **Navigation/TopNav** component (1096 × 96): the Drydock wordmark in
+`primary-action` at the start, section links in the middle, a call to action at the end — on `surface-elevation-0`.
 
 > **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the TopNav design context
 > (4531:24229) could be pulled (2026-09-07). The strip follows the Classic Tab Bar surface and the page screenshot.
@@ -14,15 +14,16 @@ links in the middle, actions at the end.
 ```tsx
 import {TopNav, TopNavItem} from '@drydock/components/UI/Navigation/TopNav'
 
-<TopNav brand={<Logo />} actions={<Button size="sm">Get started</Button>}>
+<TopNav actions={<Button hierarchy="secondary">Call to Action</Button>}>
   <TopNavItem href="/products" active>Products</TopNavItem>
   <TopNavItem render={<NavLink to="/pricing" />}>Pricing</TopNavItem>
 </TopNav>
 ```
 
 A `header` with a `nav` landmark (`navLabel`) of anchors. `TopNavItem` is a
-[Classic Tab](?path=/docs/components-universal-tabs-classictab--docs) rendered as a link: `label-md`, the underline
-and hover, `aria-current="page"` when `active`. `render` swaps the anchor for a router link.
+[Classic Tab](?path=/docs/components-universal-tabs-classictab--docs) rendered as a link without the underline:
+`label-md`, `text-tertiary` at rest, `text-primary` when `active` (`aria-current="page"`). `render` swaps the anchor
+for a router link; `brand` swaps the wordmark.
 
 ## Playground
 

@@ -6,7 +6,8 @@ import * as SideNavStories from './SideNav.stories';
 # SideNav
 
 The collapsible rail, mirroring the Figma **Navigation/SideNav** set (Expanded: True · False — 290 / 96 wide, full
-height): brand mark on top, icon + label items, a collapse toggle at the bottom.
+height): icon + label items on `surface-elevation-0`, a rule under them, the Drydock cube mark near the bottom and a
+sidebar toggle at the very bottom.
 
 > **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the SideNav design contexts
 > (4531:24230 / 24265) could be pulled (2026-09-07). Widths come from the node tree, item styling from the page
@@ -15,7 +16,7 @@ height): brand mark on top, icon + label items, a collapse toggle at the bottom.
 ```tsx
 import {SideNav, SideNavItem} from '@drydock/components/UI/Navigation/SideNav'
 
-<SideNav brand={<Logo />} footer={<DockStack />}>
+<SideNav>
   <SideNavItem icon={HouseIcon} href="/" active>Home</SideNavItem>
   <SideNavItem icon={AnchorIcon} render={<NavLink to="/anchors" />}>Anchors</SideNavItem>
 </SideNav>
@@ -30,17 +31,25 @@ import {SideNav, SideNavItem} from '@drydock/components/UI/Navigation/SideNav'
 
 ## Items
 
-Pill rows (`px-md py-density-sm gap-sm`) with a Light icon at 24 and a `label-md` label.
+72-tall pills with `xl` side padding, a Light icon at 24 and a `label-md` label; collapsed, each row is exactly the
+72 × 72 circle around its icon.
 
 | State | Fill | Ink |
 |---|---|---|
 | Rest | — | `text-tertiary` |
 | Hover | `surface-transparent-primary-action-10` | `text-primary` |
-| Active | `surface-transparent-primary-action-10-inverted` | `primary-contrast` |
+| Active | `surface-primary-elevation-3` | `primary-contrast` |
 
-Collapsed, the labels fold away (the Tool Tab Bar's `grid-template-columns` reveal) and every item shows its label as
-a tooltip on the right — the rule for unlabelled controls. The width animates over 300ms. The toggle is a button with
-`aria-expanded`; `expanded` / `onExpandedChange` control it.
+`footer` replaces the cube mark (`false` removes it). The art is left-aligned and takes all the width it can, capped
+by the height left above the toggle.
+
+## Motion
+
+**The icons never move.** Expanded or collapsed, every icon sits in the same column (x = 36 in the rail), and the
+toggle's icon shares it — only the rail width, the label (a `grid-template-columns` 0fr → 1fr reveal) and the gap
+before it animate, over 300ms. That is what makes the collapse read as one surface folding rather than things
+shifting. Collapsed, every item shows its label as a tooltip on the right — the rule for unlabelled controls. The
+toggle is a button with `aria-expanded`; `expanded` / `onExpandedChange` control it.
 
 <Canvas of={SideNavStories.Collapsed} />
 <Canvas of={SideNavStories.Controlled} />

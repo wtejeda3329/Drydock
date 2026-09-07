@@ -1,6 +1,6 @@
 import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
 import {cn} from '../../../lib/cn'
-import {renderAs} from '../../../lib/renderAs'
+import {RenderAs} from '../../../lib/renderAs'
 import {IsoColumnSvg} from '../IsoColumnSvg'
 import {ISO_NAV_BG, ISO_NAV_ITEM_CLIP, ISO_NAV_ITEM_OVERLAP, ISO_NAV_ITEM_VIEWBOX, ISO_NAV_LABELS, type IsoNavLabelKey} from './IsoNavPaths'
 
@@ -71,7 +71,7 @@ export const IsoNavItem = forwardRef<HTMLAnchorElement, IsoNavItemProps>(({item,
         style: {marginTop: first ? 0 : -ISO_NAV_ITEM_OVERLAP, clipPath: ISO_NAV_ITEM_CLIP, ...style},
         ...props,
     }
-    return renderAs(render, "a", ref, shared, content)
+    return <RenderAs render={render} as="a" ref={ref} {...shared}>{content}</RenderAs>
 })
 IsoNavItem.displayName = "IsoNavItem"
 

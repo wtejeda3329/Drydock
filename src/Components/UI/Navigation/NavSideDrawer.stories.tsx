@@ -17,7 +17,7 @@ const meta: Meta<typeof NavSideDrawer> = {
         onOpenChange: {control: false},
     },
     render: (args) => (
-        <NavSideDrawer {...args} brand={<DrydockLogo className="h-[35px] w-auto text-text-primary" />}>
+        <NavSideDrawer {...args} brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}>
             {LINKS.map((link, i) => (
                 <NavSideDrawerItem key={link} href={`#${link.toLowerCase()}`} active={i === 0}>
                     {link}
@@ -42,7 +42,7 @@ function ControlledExample() {
             <Button hierarchy="secondary" onClick={() => setOpen(true)}>
                 Menu
             </Button>
-            <NavSideDrawer open={open} onOpenChange={setOpen} trigger={false} brand={<DrydockLogo className="h-[35px] w-auto text-text-primary" />}>
+            <NavSideDrawer open={open} onOpenChange={setOpen} trigger={false} brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}>
                 {LINKS.map((link) => (
                     <NavSideDrawerItem key={link} href={`#${link.toLowerCase()}`} active={active === link} onClick={(e) => { e.preventDefault(); setActive(link); }}>
                         {link}

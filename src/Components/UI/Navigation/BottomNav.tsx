@@ -1,24 +1,25 @@
 import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cn} from '../../../lib/cn'
-import {renderAs} from '../../../lib/renderAs'
+import {RenderAs} from '../../../lib/renderAs'
 
 /**
- * BottomNav — mirrors the Figma `Navigation/BottomNav` (393 × 86) and
- * `Navigation/BottomNavItem` (31 × 44, Active: True · False) components:
- * the mobile tab bar with the iOS home indicator under it.
+ * BottomNav — mirrors the Figma `Navigation/BottomNav` (393 × 52 tab row)
+ * and `Navigation/BottomNavItem` (31 × 44, Active: True · False)
+ * components: the mobile tab bar. Figma draws an iOS home-indicator strip
+ * under it as a design placeholder; the component leaves that to the OS
+ * (Tej 2026-09-07) and pads for the safe area instead.
  *
  * The bar is `surface-primary-elevation-1` with a `stroke-neutral-subtle`
- * top rule; the row is 52 tall with `3xl` side padding and the items
+ * top rule; the bar is 52 tall (rule included) with `3xl` side padding and the items
  * spread across it (Figma: four items at 32 / 131 / 231 / 330). An item is a
  * column of the icon at 24 and a `body-md` label with `3xs` between them:
- * `text-tertiary` at rest, `primary-action` (icon Fill) when active. The
- * home indicator is the 134 × 5 pill in a 34px strip.
+ * `text-tertiary` at rest, `primary-action` (icon Fill) when active.
  *
  * Semantics: `nav` + links with `aria-current="page"`.
  *
- * ⚠ Figma reconciliation pending: the Figma MCP hit its daily limit before
- * the design contexts (719:6985 / 7537 / 7542) could be pulled; the
+ * ⚠ Figma reconciliation pending: the design contexts (719:6985 / 7537 /
+ * 7542) could not be pulled (Figma MCP daily limit, REST token rejected);
  * geometry comes from the node tree (instances with their children), the
  * colours from the page screenshot.
  */
@@ -49,30 +50,25 @@ export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>((
             <span className="whitespace-nowrap">{children}</span>
         </>
     )
-    return renderAs(render, "a", ref, shared, content)
+    return <RenderAs render={render} as="a" ref={ref} {...shared}>{content}</RenderAs>
 })
 BottomNavItem.displayName = "BottomNavItem"
 
 export type BottomNavProps = Omit<ComponentProps<"nav">, "children"> & {
     /** `BottomNavItem`s. */
     children?: ReactNode
-    /** Draw the iOS home indicator strip. Default true (Figma). */
-    homeIndicator?: boolean
+    /** Pad the bottom for the device safe area (`env(safe-area-inset-bottom)`). Default true. */
+    safeArea?: boolean
 }
 
-export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, homeIndicator = true, className, ...props}, ref) => (
+export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, safeArea = true, className, ...props}, ref) => (
     <nav
         ref={ref}
         aria-label="Primary"
-        className={cn("flex w-full flex-col border-t border-stroke-neutral-subtle bg-surface-primary-elevation-1 text-text-primary", className)}
+        className={cn("flex w-full flex-col border-t border-stroke-neutral-subtle bg-surface-primary-elevation-1 text-text-primary", safeArea && "pb-[env(safe-area-inset-bottom)]", className)}
         {...props}
     >
-        <div className="flex h-[52px] items-start justify-between px-3xl pt-xs">{children}</div>
-        {homeIndicator && (
-            <div className="flex h-[34px] items-center justify-center" aria-hidden>
-                <span className="h-[5px] w-[134px] rounded-pill bg-text-primary" />
-            </div>
-        )}
+        <div className="flex h-[51px] items-start justify-between px-3xl pt-xs">{children}</div>
     </nav>
 ))
 BottomNav.displayName = "BottomNav"

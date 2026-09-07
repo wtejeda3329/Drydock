@@ -14,10 +14,10 @@ const meta: Meta<typeof BottomNav> = {
     title: "Components/Universal/Navigation/BottomNav",
     component: BottomNav,
     args: {
-        homeIndicator: true,
+        safeArea: true,
     },
     argTypes: {
-        homeIndicator: {control: "boolean"},
+        safeArea: {control: "boolean"},
         children: {control: false},
     },
     render: (args) => (
@@ -37,12 +37,8 @@ export default meta;
 
 type Story = StoryObj<typeof BottomNav>;
 
-/** Four tabs at the Figma phone width (393) with the home indicator. */
+/** Four tabs at the Figma phone width (393). */
 export const Playground: Story = {};
-
-export const NoHomeIndicator: Story = {
-    args: {homeIndicator: false},
-};
 
 function ControlledExample() {
     const [active, setActive] = useState("Home");
