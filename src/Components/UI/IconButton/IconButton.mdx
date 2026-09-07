@@ -43,6 +43,20 @@ with 32 / 24 / 20 / 14px icons. `circle` is Figma's Circle variant: fully round,
 
 <Canvas of={IconButtonStories.Generic} />
 
+## Tooltip
+
+Every IconButton shows its `aria-label` in a [`Tooltip`](?path=/docs/components-universal-tooltip--docs) on hover
+and keyboard focus, so sighted users see the label the button would have had. Pass `tooltip` to show different
+copy, `tooltipSide` to move it, or `tooltip={false}` to opt out.
+
+```tsx
+<IconButton icon={PlusIcon} aria-label="Add item" />
+<IconButton icon={PlusIcon} aria-label="Add item" tooltip="Adds a row below" tooltipSide="bottom" />
+<IconButton icon={PlusIcon} aria-label="Add item" tooltip={false} />
+```
+
+---
+
 ## Disabled
 
 <Canvas of={IconButtonStories.Disabled} />

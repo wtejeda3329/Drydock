@@ -1,6 +1,7 @@
-import {type ComponentProps, forwardRef} from 'react'
+import {type ComponentProps, forwardRef, type ReactNode} from 'react'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {Button, type ButtonVariantProps} from '../Button/Button'
+import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
 
 /**
  * IconButton — the Figma `IconButton` component set
@@ -8,7 +9,10 @@ import {Button, type ButtonVariantProps} from '../Button/Button'
  *
  * A square Button with a single icon and no label: 64 / 48 / 44 / 38 px for
  * lg / md / sm / xs. `circle` is Figma's Circle variant (fully round, never
- * contracts on hover). `aria-label` is required — there is no visible text.
+ * contracts on hover). `aria-label` is required — there is no visible text —
+ * and doubles as a `Tooltip` on hover / focus, so sighted users see the label
+ * the button would have had. Pass `tooltip` to show something else, or
+ * `tooltip={false}` to opt out.
  */
 export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-label"> &
     Pick<ButtonVariantProps, "hierarchy" | "size" | "destructive" | "generic"> & {
@@ -17,12 +21,21 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
         loading?: boolean
         circle?: boolean
         'aria-label': string
+        /** Tooltip content. Defaults to `aria-label`; `false` disables the tooltip. */
+        tooltip?: ReactNode | false
+        tooltipSide?: TooltipSide
     }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({icon, circle = false, ...props}, ref) => (
-        <Button ref={ref} iconOnly leadingIcon={icon} pill={circle} {...props} />
-    )
+    ({icon, circle = false, tooltip, tooltipSide, ...props}, ref) => {
+        const button = <Button ref={ref} iconOnly leadingIcon={icon} pill={circle} {...props} />
+        if (tooltip === false) return button
+        return (
+            <Tooltip content={tooltip ?? props["aria-label"]} side={tooltipSide}>
+                {button}
+            </Tooltip>
+        )
+    }
 )
 
 IconButton.displayName = "IconButton"

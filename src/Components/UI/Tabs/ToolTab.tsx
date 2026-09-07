@@ -3,7 +3,8 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
-import {type TabSize, type TabValue, useTabBar} from './Tabs'
+import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
+import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
 
 /**
  * ToolTab — mirrors the Figma `ToolTab` set 1:1 (State × Size).
@@ -21,6 +22,11 @@ import {type TabSize, type TabValue, useTabBar} from './Tabs'
  * transition (0fr → 1fr) plus a fade, so the tab widens smoothly instead of
  * the label popping in. In a bar with a sliding indicator the tab leaves its
  * active fill to the indicator.
+ *
+ * Whenever the label is not visible — an icon-only tab, or a collapsed tab in
+ * a `labels="active"` bar — hovering or focusing shows a `Tooltip` with the
+ * label it would have had (`aria-label` for icon-only tabs). `tooltip={false}`
+ * opts out.
  */
 export const toolTabStyles = cva(
     [
@@ -74,15 +80,22 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     icon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
+    /** Tooltip shown while the label is hidden. Defaults to the label / `aria-label`; `false` disables. */
+    tooltip?: ReactNode | false
+    tooltipSide?: TooltipSide
 } & (Labelled | IconOnly)
 
 export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
-    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", className, children, ...props}, ref) => {
+    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", tooltip, tooltipSide, className, children, ...props}, ref) => {
         const bar = useTabBar()
+        const activeValue = useActiveTabValue()
         const resolvedSize = size ?? bar?.size ?? "lg"
         const labelOnlyWhenActive = bar?.labels === "active"
         const gapClass = resolvedSize === "sm" ? "-ml-2xs" : "-ml-xs"
-        return (
+        // The label is hidden for icon-only tabs, and for collapsed tabs in a labels="active" bar.
+        const hiddenLabel = children == null ? props["aria-label"] : labelOnlyWhenActive ? children : undefined
+        const tooltipContent = tooltip === false ? undefined : (tooltip ?? hiddenLabel)
+        const tab = (
             <BaseTabs.Tab
                 ref={ref}
                 value={value}
@@ -118,6 +131,12 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                     ))}
                 {TrailingIcon && <TrailingIcon size={toolTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
             </BaseTabs.Tab>
+        )
+        if (tooltipContent == null) return tab
+        return (
+            <Tooltip content={tooltipContent} side={tooltipSide} disabled={labelOnlyWhenActive && children != null && activeValue === value}>
+                {tab}
+            </Tooltip>
         )
     },
 )

@@ -1,4 +1,4 @@
-import {type ComponentProps, createContext, forwardRef, useContext} from 'react'
+import {type ComponentProps, createContext, forwardRef, useCallback, useContext, useState} from 'react'
 import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cn} from '../../../lib/cn'
 
@@ -16,6 +16,24 @@ export type TabSize = "lg" | "md" | "sm"
 
 /** True when a Base UI Tabs root is already above us. */
 const TabsScopeContext = createContext(false)
+
+/** The active value, mirrored from the root so a tab can tell whether it is active (e.g. to mute its tooltip). */
+const TabsValueContext = createContext<TabValue | null>(null)
+export const useActiveTabValue = () => useContext(TabsValueContext)
+
+/** Controlled/uncontrolled value plumbing shared by `Tabs` and a standalone `TabList`. */
+function useTrackedValue(value: TabValue | null | undefined, defaultValue: TabValue | null | undefined, onValueChange?: (value: TabValue) => void) {
+    const [uncontrolled, setUncontrolled] = useState<TabValue | null>(defaultValue ?? null)
+    const current = value !== undefined ? value : uncontrolled
+    const handleChange = useCallback(
+        (next: TabValue) => {
+            setUncontrolled(next)
+            onValueChange?.(next)
+        },
+        [onValueChange],
+    )
+    return [current, handleChange] as const
+}
 
 /** Settings a bar hands to the tabs it contains. */
 export type TabBarContextValue = {
@@ -40,20 +58,25 @@ export type TabsProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange">
 }
 
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
-    ({value, defaultValue, onValueChange, orientation, children, ...props}, ref) => (
-        <TabsScopeContext.Provider value={true}>
-            <BaseTabs.Root
-                ref={ref}
-                value={value}
-                defaultValue={defaultValue}
-                onValueChange={onValueChange ? (next) => onValueChange(next as TabValue) : undefined}
-                orientation={orientation}
-                {...props}
-            >
-                {children}
-            </BaseTabs.Root>
-        </TabsScopeContext.Provider>
-    ),
+    ({value, defaultValue, onValueChange, orientation, children, ...props}, ref) => {
+        const [current, handleChange] = useTrackedValue(value, defaultValue, onValueChange)
+        return (
+            <TabsScopeContext.Provider value={true}>
+                <TabsValueContext.Provider value={current}>
+                    <BaseTabs.Root
+                        ref={ref}
+                        value={value}
+                        defaultValue={defaultValue}
+                        onValueChange={(next) => handleChange(next as TabValue)}
+                        orientation={orientation}
+                        {...props}
+                    >
+                        {children}
+                    </BaseTabs.Root>
+                </TabsValueContext.Provider>
+            </TabsScopeContext.Provider>
+        )
+    },
 )
 Tabs.displayName = "Tabs"
 
@@ -88,18 +111,16 @@ export type TabListProps = Omit<ComponentProps<"div">, "defaultValue" | "onChang
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
     ({value, defaultValue, onValueChange, activateOnFocus, loopFocus, ...listProps}, ref) => {
         const inScope = useContext(TabsScopeContext)
+        const [current, handleChange] = useTrackedValue(value, defaultValue, onValueChange)
         const list = <BaseTabs.List ref={ref} activateOnFocus={activateOnFocus} loopFocus={loopFocus} {...listProps} />
         if (inScope) return list
         return (
             <TabsScopeContext.Provider value={true}>
-                <BaseTabs.Root
-                    className="contents"
-                    value={value}
-                    defaultValue={defaultValue}
-                    onValueChange={onValueChange ? (next) => onValueChange(next as TabValue) : undefined}
-                >
-                    {list}
-                </BaseTabs.Root>
+                <TabsValueContext.Provider value={current}>
+                    <BaseTabs.Root className="contents" value={value} defaultValue={defaultValue} onValueChange={(next) => handleChange(next as TabValue)}>
+                        {list}
+                    </BaseTabs.Root>
+                </TabsValueContext.Provider>
             </TabsScopeContext.Provider>
         )
     },

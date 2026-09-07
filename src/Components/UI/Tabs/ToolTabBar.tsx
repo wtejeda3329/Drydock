@@ -1,5 +1,6 @@
 import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {cn} from '../../../lib/cn'
+import {TooltipProvider} from '../Tooltip/Tooltip'
 import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
 
 /**
@@ -8,8 +9,9 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  *
  * Figma shows the label on the active tab only, with the rest collapsed to
  * icons — that is `labels="active"` (the default); the label unfolds and the
- * bar re-flows over 300ms when the selection moves. Use `labels="always"`
- * for a conventional labelled bar. Renders a Base UI `Tabs.List`; wrap it in
+ * bar re-flows over 300ms when the selection moves; collapsed tabs show their
+ * label in a tooltip, grouped so the second opens instantly. Use
+ * `labels="always"` for a conventional labelled bar. Renders a Base UI `Tabs.List`; wrap it in
  * `<Tabs>` with `TabPanel`s, or use it alone with `value` / `onValueChange`.
  */
 export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
@@ -37,7 +39,7 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
                     )}
                     {...props}
                 >
-                    {children}
+                    <TooltipProvider>{children}</TooltipProvider>
                 </TabList>
             </TabBarContext.Provider>
         )

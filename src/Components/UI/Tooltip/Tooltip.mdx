@@ -1,12 +1,100 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as TooltipStories from './Tooltip.stories';
 
-<Meta title="Components/Universal/Tooltip" />
+<Meta of={TooltipStories} />
 
 # Tooltip
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A small label that appears on hover or keyboard focus, built on Base UI `Tooltip` and mirroring the Figma
+**Tooltip** set one-to-one: Supporting text (True · False) × Arrow (None · Bottom center · Bottom left ·
+Bottom right · Top center · Left · Right). Inverted base surface, `corner-xs`, `sm` side padding and `density-xs`
+vertical padding; `body-md-semibold` title (12px — a sanctioned type-floor exception) with optional `body-md`
+supporting text in secondary inverted ink.
 
-- **Figma:** Components → *Tooltip*
-- **Variants:** Supporting text (True · False) × Inverted × Arrow (None · Top · Bottom left/center/right · Left · Right). Rebuild of the current tippy version on Base UI Tooltip.
+```tsx
+import {Tooltip, TooltipProvider} from '@drydock/components/UI/Tooltip'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<Tooltip content="Save">
+  <Button hierarchy="secondary">Hover me</Button>
+</Tooltip>
+```
+
+The child is the trigger. It must forward its ref and spread unknown props — every Drydock control does.
+Base UI opens after a short delay on hover, immediately on keyboard focus, closes on Escape, and connects the
+tooltip to the trigger for assistive tech.
+
+## Playground
+
+<Canvas of={TooltipStories.Playground} />
+<Controls of={TooltipStories.Playground} />
+
+---
+
+## Arrow · side · align
+
+Figma's arrow variants map to `side` × `align`. The default is Figma's "Bottom center": the tooltip sits above the
+target with the arrow pointing down. The side flips automatically when the tooltip would collide with the viewport.
+
+| Figma arrow | Props |
+|---|---|
+| None | `arrow={false}` |
+| Bottom center | `side="top"` (default) |
+| Bottom left / right | `side="top" align="start"` / `align="end"` |
+| Top center | `side="bottom"` |
+| Left / Right | `side="right"` / `side="left"` |
+
+<Canvas of={TooltipStories.Sides} />
+<Canvas of={TooltipStories.Alignment} />
+<Canvas of={TooltipStories.NoArrow} />
+
+---
+
+## Supporting text
+
+<Canvas of={TooltipStories.SupportingText} />
+
+```tsx
+<Tooltip content="This is a tooltip" supporting="Tooltips are used to describe or identify an element.">
+  …
+</Tooltip>
+```
+
+---
+
+## Built in: anything without a label
+
+Controls that have no visible label show one on hover automatically, so sighted users see the label the control
+would have had:
+
+- **IconButton** shows its `aria-label`. Override with `tooltip`, or pass `tooltip={false}`.
+- **ToolTab** shows its `aria-label` when icon-only, and its label while collapsed in a `labels="active"` bar. The
+  active tab, whose label is visible, shows nothing.
+
+<Canvas of={TooltipStories.OnIconButton} />
+<Canvas of={TooltipStories.OnToolTabBar} />
+
+---
+
+## Grouping
+
+Wrap a toolbar or bar in `TooltipProvider`: once one tooltip has opened, moving to the next opens it instantly.
+`ToolTabBar` does this for you.
+
+```tsx
+<TooltipProvider>
+  <IconButton … />
+  <IconButton … />
+</TooltipProvider>
+```
+
+---
+
+## Matrix
+
+<Canvas of={TooltipStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={TooltipStories} />

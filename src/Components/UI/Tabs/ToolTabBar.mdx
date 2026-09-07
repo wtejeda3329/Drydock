@@ -28,8 +28,9 @@ import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
 ## Playground
 
 Figma shows the label on the active tab only, with the others collapsed to icons. That is the default,
-`labels="active"`: the label unfolds and the bar re-flows over 300ms when the selection moves, and the collapsed
-labels stay available to screen readers.
+`labels="active"`: the label unfolds and the bar re-flows over 300ms when the selection moves, the collapsed
+labels stay available to screen readers, and hovering a collapsed tab shows its label in a tooltip (grouped, so the
+next one opens instantly).
 
 <Canvas of={ToolTabBarStories.Playground} />
 <Controls of={ToolTabBarStories.Playground} />

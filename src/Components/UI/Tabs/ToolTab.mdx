@@ -59,7 +59,9 @@ Corners are always `pill`.
 ## Icons
 
 `icon` is the leading Phosphor icon; `trailingIcon` adds one after the label. Without a label the tab is a circle,
-and `aria-label` becomes required (enforced by TypeScript).
+and `aria-label` becomes required (enforced by TypeScript). Whenever the label is not visible — icon-only, or
+collapsed in a `labels="active"` bar — the tab shows it in a
+[`Tooltip`](?path=/docs/components-universal-tooltip--docs) on hover and focus (`tooltip` overrides, `tooltip={false}` opts out).
 
 <Canvas of={ToolTabStories.IconOnly} />
 <Canvas of={ToolTabStories.TrailingIcon} />
