@@ -1,12 +1,41 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as DrawerStories from './Drawer.stories';
 
-<Meta title="Components/Universal/Modal & Drawer/Drawer" />
+<Meta of={DrawerStories} />
 
 # Drawer
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+The [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) card as a sheet anchored to an edge, built
+on Base UI `Dialog`, mirroring the Figma **Drawer** set (Size: Phone — 400 wide).
 
-- **Figma:** Components → *Modal/Drawer*
-- **Variants:** Size (Phone). Base UI Dialog as a slide-in sheet.
+> **Figma reconciliation pending.** See Modal — verify against `Drawer` 4602:34186.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {Drawer} from '@drydock/components/UI/Drawer/Drawer'
+
+<Drawer trigger={<Button>Sort</Button>} title="Sort by" confirm={{label: "Done"}} cancel={false}>
+  <MenuItemGroup type="single" value={sort} onValueChange={setSort}>…</MenuItemGroup>
+</Drawer>
+```
+
+`side="bottom"` (default) is the phone sheet: full width, top corners rounded, a 40 × 3 grab handle, slides up.
+`left` / `right` are 400px side panels that fill the height and slide in. The body scrolls; header and footer stay put.
+
+## Playground
+
+<Canvas of={DrawerStories.Playground} />
+<Controls of={DrawerStories.Playground} />
+
+---
+
+## Sides
+
+<Canvas of={DrawerStories.Sides} />
+<Canvas of={DrawerStories.Controlled} />
+<Canvas of={DrawerStories.Scrolling} />
+
+---
+
+## API Reference
+
+<ArgTypes of={DrawerStories} />

@@ -1,12 +1,70 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ModalStories from './Modal.stories';
 
-<Meta title="Components/Universal/Modal & Drawer/Modal" />
+<Meta of={ModalStories} />
 
 # Modal
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A centred dialog on the [Card](?path=/docs/components-universal-card--docs) glass, built with `cva` and `cn` on
+Base UI `Dialog`, mirroring the Figma **Modal** set: Width (Narrow · Normal · Wide — 400 / 600 / 800).
 
-- **Figma:** Components → *Modal/Drawer*
-- **Variants:** Size (Narrow · Normal · Wide). Base UI Dialog on the glass surface; actions use Brand Label buttons.
+> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the Modal and Drawer design
+> contexts could be pulled (2026-09-07). Widths, the 40px icon disc and the header / body / footer rhythm come from
+> the node tree and the page screenshot; verify against `Modal` 4602:34103 / 34116 / 34129.
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+```tsx
+import {Modal} from '@drydock/components/UI/Modal/Modal'
+
+<Modal
+  trigger={<Button>Rename</Button>}
+  title="Rename watchlist"
+  cancel={{label: "Cancel"}}
+  confirm={{label: "Save", onClick: save}}
+>
+  <TextField label="Name" />
+</Modal>
+```
+
+Base UI gives it `role="dialog"`, a modal focus trap, a title and description wired to the dialog, Escape / × /
+scrim click to close (`disablePointerDismissal` keeps the scrim inert), and focus return to the trigger. Controlled
+modals without a trigger find the token scope on their own.
+
+## Playground
+
+<Canvas of={ModalStories.Playground} />
+<Controls of={ModalStories.Playground} />
+
+---
+
+## Anatomy
+
+`p-xl` on the glass surface with `corner-md`, a `gap-density-md` column:
+
+- **Header** — optional 40px icon disc (`surface-transparent-primary-action-10-inverted`, Light icon at 20), the
+  title (`header-md-semibold`), and a generic tertiary circle × (`dismissible`).
+- **Body** — `description` (read to assistive tech) and `children`, `body-lg` in `text-secondary`.
+- **Footer** — generic Small buttons `gap-md` apart: secondary `cancel`, primary `confirm`; or your own `footer`.
+
+<Canvas of={ModalStories.Widths} />
+<Canvas of={ModalStories.Controlled} />
+<Canvas of={ModalStories.NoScrimDismiss} />
+
+---
+
+## Card
+
+`ModalCard` is the same panel without the dialog behaviour.
+
+<Canvas of={ModalStories.Card} />
+
+---
+
+## Matrix
+
+<Canvas of={ModalStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={ModalStories} />
