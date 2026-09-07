@@ -44,8 +44,8 @@ export const alertDialogueStyles = cva(
 
 export type AlertDialogueVariantProps = VariantProps<typeof alertDialogueStyles>
 
-/** Figma: the 48px × sits 9px from the right edge and 11px from the top. */
-const CLOSE_POSITION = "absolute top-sm right-xs"
+/** The 48px × sits `sm` from the top and right edges (Tej 2026-09-07: equal insets; Figma drew 11 / 9). */
+const CLOSE_POSITION = "absolute top-sm right-sm"
 
 export type AlertDialogueCardProps = Omit<ComponentProps<"div">, "title"> & {
     /** Figma Reason. */

@@ -19,7 +19,8 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * box styles read (Figma Active = focused, Error = invalid).
  *
  * The box is `surface-transparent-primary-10` with a `stroke-primary` outline
- * and `corner-sm`; hover lifts the fill to `-25`, focus turns the outline
+ * and `corner-sm`; hover lifts the fill to `-25` and the outline to
+ * `surface-transparent-primary-action-50` (Tej 2026-09-07), focus turns the outline
  * `primary-action`, error turns it `status-error` (and the label, with a
  * warning icon). Sizes set the text style (body lg / xl / 2xl medium, display
  * sm medium) and icon sizes; Display also widens padding and corners.
@@ -28,7 +29,7 @@ export const textFieldBoxStyles = cva(
     [
         "group/box flex items-center w-full rounded-sm border border-stroke-primary bg-surface-transparent-primary-10",
         "px-md py-density-md transition-all duration-300",
-        "hover:bg-surface-transparent-primary-25",
+        "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
         "group-data-focused:border-primary-action data-focused:border-primary-action",
         "group-data-invalid:border-status-error",
     ],

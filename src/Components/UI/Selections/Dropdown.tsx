@@ -33,7 +33,8 @@ import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemP
  * Trigger: `surface-transparent-primary-10` fill, `stroke-primary` outline,
  * `px-md py-density-md` (Display `px-xl`), body medium lg / xl / 2xl or
  * display sm; placeholder in `text-tertiary`, a value in `text-primary`;
- * Hover lifts the fill to `-25`; Active (open) turns the outline
+ * Hover lifts the fill to `-25` and the outline to
+ * `surface-transparent-primary-action-50` (Tej 2026-09-07); Active (open) turns the outline
  * `primary-action` and flips the caret. Caret / leading icon: 18·16 /
  * 20·18 / 20·20 / 28·28, Light, in `text-secondary`. Multi-Value shows
  * "N Selected". The popup matches the trigger's width and sits `xs` below.
@@ -42,7 +43,7 @@ export const dropdownTriggerStyles = cva(
     [
         "group flex w-full items-center rounded-pill border border-stroke-primary bg-surface-transparent-primary-10",
         "px-md py-density-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-all duration-300",
-        "hover:bg-surface-transparent-primary-25",
+        "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
         "data-popup-open:border-primary-action focus-visible:border-primary-action",
         "data-filled:text-text-primary",
         "data-disabled:opacity-40 data-disabled:pointer-events-none disabled:opacity-40 disabled:pointer-events-none",
