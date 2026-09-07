@@ -57,12 +57,12 @@ use [`Dropdown searchable`](?path=/docs/components-universal-selections-dropdown
 backdrop blur and the 16px inner glow). Items sit edge to edge with `density-3xs` between them (`density-xs` at Large
 and Display). Minimum width 247 (Display 300); a popup matches its trigger's width.
 
-| Size | Vertical padding | Item gap | Search bar | Search side padding |
-|---|---|---|---|---|
-| `sm` | `density-sm` | `density-3xs` | Search Bar `sm` | `xs` |
-| `md` | `density-md` | `density-3xs` | Search Bar `md` | `xs` |
-| `lg` | `density-md` | `density-xs` | Search Bar `lg` | `sm` |
-| `display` | `density-md` | `density-xs` | Search Bar `lg` | `md` |
+| Size | Vertical padding | Item gap | Search bar | Search side padding | Under the search bar |
+|---|---|---|---|---|---|
+| `sm` | `density-sm` | `density-3xs` | Search Bar `sm` | `xs` | `density-2xs` + gap = 6px |
+| `md` | `density-md` | `density-3xs` | Search Bar `md` | `xs` | `density-2xs` + gap = 6px |
+| `lg` | `density-md` | `density-xs` | Search Bar `lg` | `sm` | `density-2xs` + gap = 12px |
+| `display` | `density-md` | `density-xs` | Search Bar `lg` | `md` | `density-xs` + gap = 16px |
 
 <Canvas of={MenuStories.Surface} />
 <Canvas of={MenuStories.Sizes} />

@@ -38,7 +38,7 @@ import {
  * between them (`density-xs` at Large / Display) inside `density-sm` /
  * `density-md` vertical padding. The search bar is the Search Bar
  * component at sm / md / lg / lg inside `xs` / `xs` / `sm` / `md` side
- * padding. Figma's width is 247 (Display 300) — pass `className="w-full"`
+ * padding with `density-2xs` (Display `density-xs`) under it. Figma's width is 247 (Display 300) — pass `className="w-full"`
  * to fill a container; popups match their trigger instead.
  */
 export const menuSurfaceStyles = cva(
@@ -65,12 +65,15 @@ export type MenuSurfaceVariantProps = VariantProps<typeof menuSurfaceStyles>
 export const menuPopupMotion =
     "origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95"
 
-/** Search bar slot per size (Figma: side padding xs / xs / sm / md; bar sm / md / lg / lg). */
+/**
+ * Search bar slot per size (Figma: side padding xs / xs / sm / md; bar sm / md / lg / lg;
+ * bottom padding density-2xs, density-xs at Display — plus the surface gap before the first row).
+ */
 export const menuSearchSlot: Record<MenuItemSize, {className: string; size: SearchBarSize}> = {
-    sm: {className: "px-xs", size: "sm"},
-    md: {className: "px-xs", size: "md"},
-    lg: {className: "px-sm", size: "lg"},
-    display: {className: "px-md", size: "lg"},
+    sm: {className: "px-xs pb-density-2xs", size: "sm"},
+    md: {className: "px-xs pb-density-2xs", size: "md"},
+    lg: {className: "px-sm pb-density-2xs", size: "lg"},
+    display: {className: "px-md pb-density-xs", size: "lg"},
 }
 
 /** Gap between trigger and popup: spacing `xs`. */
