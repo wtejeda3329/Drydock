@@ -70,6 +70,9 @@ would have had:
 - **ToolTab** shows its `aria-label` when icon-only, and its label while collapsed in a `labels="active"` bar. The
   active tab, whose label is visible, shows nothing.
 
+These built-in tooltips prefer the **bottom** side (a tooltip above an icon hides whatever the icon sits under),
+and flip when that would collide with the viewport.
+
 <Canvas of={TooltipStories.OnIconButton} />
 <Canvas of={TooltipStories.OnToolTabBar} />
 

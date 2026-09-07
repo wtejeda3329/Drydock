@@ -46,8 +46,8 @@ with 32 / 24 / 20 / 14px icons. `circle` is Figma's Circle variant: fully round,
 ## Tooltip
 
 Every IconButton shows its `aria-label` in a [`Tooltip`](?path=/docs/components-universal-tooltip--docs) on hover
-and keyboard focus, so sighted users see the label the button would have had. Pass `tooltip` to show different
-copy, `tooltipSide` to move it, or `tooltip={false}` to opt out.
+and keyboard focus, so sighted users see the label the button would have had. It prefers the bottom side and flips
+when that would collide. Pass `tooltip` to show different copy, `tooltipSide` to move it, or `tooltip={false}` to opt out.
 
 ```tsx
 <IconButton icon={PlusIcon} aria-label="Add item" />

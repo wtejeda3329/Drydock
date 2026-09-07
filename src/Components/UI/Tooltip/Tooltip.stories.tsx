@@ -83,7 +83,7 @@ export const OnIconButton: Story = {
             <div style={row}>
                 <IconButton icon={PlusIcon} aria-label="Add item" />
                 <IconButton icon={TrashIcon} aria-label="Delete" destructive hierarchy="secondary" />
-                <IconButton icon={CursorClickIcon} aria-label="Select" hierarchy="tertiary" circle tooltipSide="bottom" />
+                <IconButton icon={CursorClickIcon} aria-label="Select" hierarchy="tertiary" circle tooltipSide="top" />
                 <IconButton icon={PlusIcon} aria-label="Custom copy" tooltip="Adds a row below the current one" />
                 <IconButton icon={PlusIcon} aria-label="No tooltip" tooltip={false} hierarchy="secondary" />
             </div>

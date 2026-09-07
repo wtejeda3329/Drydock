@@ -11,8 +11,9 @@ import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
  * lg / md / sm / xs. `circle` is Figma's Circle variant (fully round, never
  * contracts on hover). `aria-label` is required — there is no visible text —
  * and doubles as a `Tooltip` on hover / focus, so sighted users see the label
- * the button would have had. Pass `tooltip` to show something else, or
- * `tooltip={false}` to opt out.
+ * the button would have had. It prefers the bottom side (Tej's ruling for
+ * unlabelled controls) and flips when that collides. Pass `tooltip` to show
+ * something else, `tooltipSide` to move it, or `tooltip={false}` to opt out.
  */
 export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-label"> &
     Pick<ButtonVariantProps, "hierarchy" | "size" | "destructive" | "generic"> & {
@@ -23,11 +24,12 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
         'aria-label': string
         /** Tooltip content. Defaults to `aria-label`; `false` disables the tooltip. */
         tooltip?: ReactNode | false
+        /** Preferred side. Defaults to `bottom` for unlabelled controls. */
         tooltipSide?: TooltipSide
     }
 
 export const IconButton = forwardRef<HTMLButtonElement, IconButtonProps>(
-    ({icon, circle = false, tooltip, tooltipSide, ...props}, ref) => {
+    ({icon, circle = false, tooltip, tooltipSide = "bottom", ...props}, ref) => {
         const button = <Button ref={ref} iconOnly leadingIcon={icon} pill={circle} {...props} />
         if (tooltip === false) return button
         return (

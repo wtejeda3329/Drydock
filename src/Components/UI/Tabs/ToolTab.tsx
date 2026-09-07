@@ -25,8 +25,8 @@ import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
  *
  * Whenever the label is not visible — an icon-only tab, or a collapsed tab in
  * a `labels="active"` bar — hovering or focusing shows a `Tooltip` with the
- * label it would have had (`aria-label` for icon-only tabs). `tooltip={false}`
- * opts out.
+ * label it would have had (`aria-label` for icon-only tabs), preferring the
+ * bottom side (Tej's ruling for unlabelled controls). `tooltip={false}` opts out.
  */
 export const toolTabStyles = cva(
     [
@@ -82,11 +82,12 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     iconWeight?: IconWeight
     /** Tooltip shown while the label is hidden. Defaults to the label / `aria-label`; `false` disables. */
     tooltip?: ReactNode | false
+    /** Preferred side. Defaults to `bottom` for unlabelled controls. */
     tooltipSide?: TooltipSide
 } & (Labelled | IconOnly)
 
 export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
-    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", tooltip, tooltipSide, className, children, ...props}, ref) => {
+    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
         const bar = useTabBar()
         const activeValue = useActiveTabValue()
         const resolvedSize = size ?? bar?.size ?? "lg"
