@@ -17,7 +17,9 @@ import {AccordionConnector} from './AccordionConnector'
  * last few pixels, so the corners would only appear to change once the panel
  * had finished expanding. Measuring keeps corners and height in lockstep.
  *
- * Sizes (Figma Small / Medium / Large): 48 / 70 / 124px rows.
+ * Sizes (Figma Small / Medium / Large): 48 / 70 / 124px minimum rows. The circle
+ * always matches the pill's closed height, so when the title's line box makes
+ * the pill taller (Large at normal density is 128) the circle grows with it.
  *
  * Semantics come from Base UI Accordion: the icon + title is an `<h3>` heading
  * wrapping a `<button aria-expanded aria-controls>`, the body is a labelled
@@ -86,10 +88,11 @@ export function Accordion({
     const itemRef = useRef<HTMLDivElement>(null)
     const headerRef = useRef<HTMLHeadingElement>(null)
     const s = sizeConfig[size]
-    // Half the closed height = the pill's rendered corner radius (see note above).
-    // Derived from the title row + padding rather than the card's live height, so
-    // it stays put while the card animates and the close transition has one target.
-    const [closedRadius, setClosedRadius] = useState(s.buttonSize / 2)
+    // The pill's closed height: it sizes the circle and gives the pill's rendered
+    // corner radius (see note above). Derived from the title row + padding rather
+    // than the card's live height, so it stays put while the card animates and
+    // the close transition has one target.
+    const [closedHeight, setClosedHeight] = useState<number>(s.buttonSize)
 
     useLayoutEffect(() => {
         const item = itemRef.current
@@ -98,8 +101,7 @@ export function Accordion({
         const measure = () => {
             if (isOpen) return
             const cs = getComputedStyle(item)
-            const closedHeight = Math.max(s.buttonSize, header.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom))
-            setClosedRadius(closedHeight / 2)
+            setClosedHeight(Math.max(s.buttonSize, header.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)))
         }
         measure()
         const observer = new ResizeObserver(measure)
@@ -116,9 +118,9 @@ export function Accordion({
         ? `var(--dd-surface-primary-elevation-${elevation + 1})`
         : `color-mix(in srgb, var(--dd-surface-transparent-primary-action-10), ${bg})`
     const fill = hovered && !isOpen ? hoverBg : bg
-    const btn = `${s.buttonSize}px`
-    const pillRadius = `${closedRadius}px`
-    const circleRadius = `calc(${btn} / 2)`
+    const btn = `${closedHeight}px`
+    const pillRadius = `${closedHeight / 2}px`
+    const circleRadius = pillRadius
 
     // The whole row toggles, as it always has. Clicks that land on the trigger
     // are already handled by Base UI, so skip them to avoid a double toggle.

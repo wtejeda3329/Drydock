@@ -24,7 +24,7 @@ The Accordion component features a unique "connect" interaction on hover.
 - \`children\` — Expandable body content
 - \`isOpen\` / \`onToggle\` — Controlled open state
 - \`elevation\` — Base surface elevation (1–5), controls the background shade; hover uses the next one up. Each accordion in a group can use a different elevation for visual depth.
-- \`size\` — \`sm\` 48px · \`md\` 70px · \`lg\` 124px rows (Figma Small / Medium / Large)
+- \`size\` — \`sm\` 48px · \`md\` 70px · \`lg\` 124px minimum rows (Figma Small / Medium / Large). The circle always matches the pill's closed height, so Large renders 128px at normal density.
 
 ## Tokens used
 - \`surface-primary-elevation-{n}\` — base background per elevation
@@ -144,5 +144,5 @@ export const Medium: Story = {
 
 export const Large: Story = {
     render: () => <AccordionDemo size="lg" />,
-    parameters: {docs: {description: {story: 'Large — 124px row, 48px icon, 32px title. Hero/feature sections.'}}},
+    parameters: {docs: {description: {story: 'Large — 128px row at normal density (124px minimum), 48px icon, 32px title. Hero/feature sections.'}}},
 }
