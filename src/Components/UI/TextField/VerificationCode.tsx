@@ -34,6 +34,8 @@ export const verificationSlotStyles = cva(
         "data-filled:border-primary-action data-filled:outline-solid data-filled:outline-1 data-filled:-outline-offset-2 data-filled:outline-primary-action data-filled:text-primary-action",
         // Native :focus — Base UI's data-focused is group-level (every slot carries it while any slot has focus).
         "focus:border-primary-action focus:outline-solid focus:outline-3 focus:-outline-offset-4 focus:outline-primary-action focus:text-primary-action",
+        // Tailwind emits data-* variants after focus:, so a filled slot needs the compound to keep the 4px ring while focused.
+        "data-filled:focus:outline-3 data-filled:focus:-outline-offset-4",
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
     ],
