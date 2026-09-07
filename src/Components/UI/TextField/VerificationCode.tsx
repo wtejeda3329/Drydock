@@ -1,0 +1,125 @@
+import {type ComponentProps, forwardRef, Fragment, type ReactNode} from 'react'
+import {Field} from '@base-ui/react/field'
+import {OTPField} from '@base-ui/react/otp-field'
+import {cva, type VariantProps} from 'class-variance-authority'
+import {cn} from '../../../lib/cn'
+
+/**
+ * VerificationCode — mirrors the Figma `Verification code input field` set
+ * (Size: sm · md · lg × Digits: 4 · 6) built from the `_Mega input field base`
+ * slot (Placeholder · Hover · Focused · Filled · Disabled).
+ *
+ * Built on Base UI OTP Field: one input per digit, typing advances, Backspace
+ * retreats, arrow keys move, pasting fills every slot, `autocomplete` is
+ * `one-time-code`, and the group is labelled by the label. Slots expose
+ * `data-focused` / `data-filled` / `data-disabled`, which the styles read.
+ *
+ * Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the
+ * Primary Shadow xs; the placeholder "0" and the digit use the display face
+ * (display md / lg / xl medium). Hover fills with `surface-transparent-10`;
+ * focus and a filled slot draw a 2px `primary-action` ring (outline inside
+ * the border, so the box never resizes) and primary ink. Six digits split
+ * 3 – 3 around a dash. The label and hint reuse the Text Field's styles.
+ */
+export const verificationSlotStyles = cva(
+    [
+        "flex w-[84px] items-center justify-center text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
+        "text-text-disabled placeholder:text-text-disabled caret-primary-action outline-none transition-all duration-300",
+        "hover:bg-surface-transparent-10",
+        "data-focused:border-primary-action data-focused:outline-solid data-focused:outline-1 data-focused:-outline-offset-2 data-focused:outline-primary-action data-focused:text-primary-action",
+        "data-filled:border-primary-action data-filled:outline-solid data-filled:outline-1 data-filled:-outline-offset-2 data-filled:outline-primary-action data-filled:text-primary-action",
+        "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
+        "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
+    ],
+    {
+        variants: {
+            size: {
+                sm: "min-h-[84px] px-xs py-2xs display-md-medium",
+                md: "px-xs py-xs display-lg-medium",
+                lg: "px-xs py-sm display-xl-medium",
+            },
+        },
+        defaultVariants: {size: "md"},
+    },
+)
+
+export type VerificationCodeVariantProps = VariantProps<typeof verificationSlotStyles>
+export type VerificationCodeSize = NonNullable<VerificationCodeVariantProps["size"]>
+
+export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> & {
+    /** Figma Size. */
+    size?: VerificationCodeSize
+    /** Figma Digits. Six digits are split 3 – 3 around a dash. */
+    digits?: 4 | 6
+    label?: ReactNode
+    /** Hint text under the slots. */
+    helper?: ReactNode
+    /** Error message under the slots; also puts the slots in their error state. */
+    error?: ReactNode
+    value?: string
+    defaultValue?: string
+    onValueChange?: (value: string) => void
+    /** Called once every slot is filled. */
+    onComplete?: (value: string) => void
+    /** Hide the digits (like a password). */
+    mask?: boolean
+    disabled?: boolean
+    required?: boolean
+    name?: string
+    /** Sent to the form on completion when inside a `<form>`. */
+    autoSubmit?: boolean
+}
+
+export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps>(
+    (
+        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, mask, disabled, required, name, autoSubmit, className, ...props},
+        ref,
+    ) => {
+        const gap = size === "sm" ? "gap-xs" : "gap-sm"
+        const dashStyle = {sm: "display-md-medium", md: "display-lg-medium", lg: "display-xl-medium"}[size]
+        return (
+            <Field.Root
+                ref={ref}
+                disabled={disabled}
+                invalid={Boolean(error)}
+                name={name}
+                className={cn("group inline-flex flex-col gap-xs", className)}
+                {...props}
+            >
+                {label != null && <Field.Label className="header-sm-medium text-text-tertiary data-invalid:text-status-error">{label}</Field.Label>}
+                <OTPField.Root
+                    length={digits}
+                    value={value}
+                    defaultValue={defaultValue}
+                    onValueChange={(next) => {
+                        onValueChange?.(next)
+                        if (next.length === digits) onComplete?.(next)
+                    }}
+                    mask={mask}
+                    required={required}
+                    autoSubmit={autoSubmit}
+                    className={cn("flex items-center", gap)}
+                >
+                    {Array.from({length: digits}, (_, i) => (
+                        <Fragment key={i}>
+                            {digits === 6 && i === 3 && (
+                                <span aria-hidden className={cn("text-text-disabled select-none", dashStyle)}>
+                                    –
+                                </span>
+                            )}
+                            <OTPField.Input placeholder="0" className={verificationSlotStyles({size})} />
+                        </Fragment>
+                    ))}
+                </OTPField.Root>
+                {error != null ? (
+                    <Field.Error match className="body-lg-medium text-status-error">
+                        {error}
+                    </Field.Error>
+                ) : (
+                    helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>
+                )}
+            </Field.Root>
+        )
+    },
+)
+VerificationCode.displayName = "VerificationCode"

@@ -377,37 +377,37 @@ html, body {
 /* Display md — 36/44 */
 @utility display-md-light {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-default);
+    font-size: var(--dd-text-display-2xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-md {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-default);
+    font-size: var(--dd-text-display-2xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-md-medium {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-default);
+    font-size: var(--dd-text-display-2xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-md-semibold {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-default);
+    font-size: var(--dd-text-display-2xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-md-bold {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-default);
+    font-size: var(--dd-text-display-2xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-md-extrabold {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-default);
+    font-size: var(--dd-text-display-2xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }
@@ -415,37 +415,37 @@ html, body {
 /* Display sm — 28/38 */
 @utility display-sm-light {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-xs);
+    font-size: var(--dd-text-display-3xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-light);
 }
 @utility display-sm {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-xs);
+    font-size: var(--dd-text-display-3xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-regular);
 }
 @utility display-sm-medium {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-xs);
+    font-size: var(--dd-text-display-3xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-medium);
 }
 @utility display-sm-semibold {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-xs);
+    font-size: var(--dd-text-display-3xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-semibold);
 }
 @utility display-sm-bold {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-xs);
+    font-size: var(--dd-text-display-3xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-bold);
 }
 @utility display-sm-extrabold {
     font-family: var(--dd-font-display);
-    font-size: var(--dd-text-header-xs);
+    font-size: var(--dd-text-display-3xs);
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-display-extra-bold);
 }

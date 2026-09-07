@@ -1,12 +1,69 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as VerificationCodeStories from './VerificationCode.stories';
 
-<Meta title="Components/Universal/Text Fields/Verification Code" />
+<Meta of={VerificationCodeStories} />
 
 # Verification Code
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+One box per digit, built on Base UI `OTP Field` and mirroring the Figma **Verification code input field** set
+(Size: sm · md · lg × Digits: 4 · 6) and its `_Mega input field base` slot states (Placeholder · Hover · Focused ·
+Filled · Disabled).
 
-- **Figma:** Components → *Text Fields*
-- **Variants:** Size (sm · md · lg) × Digits (4 · 6). One box per digit.
+```tsx
+import {VerificationCode} from '@drydock/components/UI/TextField/VerificationCode'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<VerificationCode label="Secure code" digits={6} onComplete={verify} />
+```
+
+Typing advances to the next slot, Backspace retreats, arrow keys move, pasting a whole code fills every slot, and
+the browser's one-time-code autofill is wired up. The group is labelled by `label` and described by `helper`.
+
+## Playground
+
+<Canvas of={VerificationCodeStories.Playground} />
+<Controls of={VerificationCodeStories.Playground} />
+
+---
+
+## Sizes · digits
+
+Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the Primary Shadow xs. The placeholder "0"
+and the digit use the display face.
+
+| Size | Digit | Slot | Gap |
+|---|---|---|---|
+| `sm` | `display-md-medium` · 48px | 84 × 84 | `xs` |
+| `md` | `display-lg-medium` · 60px | 84 × 106 | `sm` |
+| `lg` | `display-xl-medium` · 72px | 84 × 132 | `sm` |
+
+<Canvas of={VerificationCodeStories.Sizes} />
+<Canvas of={VerificationCodeStories.SixDigits} />
+
+---
+
+## States
+
+Hover fills a slot with `surface-transparent-10`. Focus and a filled slot draw a 2px `primary-action` ring (an
+outline inside the border, so nothing resizes) and switch the digit to primary ink. Disabled is 40% opacity.
+`error` turns the ring `status-error` and shows the message.
+
+<Canvas of={VerificationCodeStories.States} />
+<Canvas of={VerificationCodeStories.Masked} />
+
+---
+
+## Controlled
+
+<Canvas of={VerificationCodeStories.Controlled} />
+
+---
+
+## Matrix
+
+<Canvas of={VerificationCodeStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={VerificationCodeStories} />

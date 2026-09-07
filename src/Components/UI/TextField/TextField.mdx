@@ -1,12 +1,91 @@
-import {Meta} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as TextFieldStories from './TextField.stories';
 
-<Meta title="Components/Universal/Text Fields/Text Field" />
+<Meta of={TextFieldStories} />
 
 # Text Field
 
-**Status: planned.** This page reserves the slot; the component is not built yet.
+A labelled single-line input, built with `cva` and `cn` on Base UI `Field` + `Input` and mirroring the Figma
+**Text Field** set one-to-one: Size (Small · Medium · Large · Display) × State (Rest · Hover · Active · Error ·
+Disabled) × Value, with the optional label, label tooltip, leading / trailing icons and helper / error text.
 
-- **Figma:** Components → *Text Fields*
-- **Variants:** Size (Small · Medium · Large · Display) × State (Rest · Hover · Active · Error · Disabled) × Value. Label, input, helper / error text.
+```tsx
+import {TextField} from '@drydock/components/UI/TextField'
 
-When built, this page becomes the component docs (Playground, states, Matrix, token table), following the Button pattern.
+<TextField label="Email" type="email" placeholder="you@example.com" helper="We'll never share it." />
+```
+
+Base UI wires the label to the input, turns `helper` into its description and announces `error`. The field root
+exposes `data-focused` / `data-invalid` / `data-disabled` / `data-filled`, which the box styles read.
+
+## Playground
+
+<Canvas of={TextFieldStories.Playground} />
+<Controls of={TextFieldStories.Playground} />
+
+---
+
+## States
+
+| State | Box | Label |
+|---|---|---|
+| Rest | `surface-transparent-primary-10` fill, `stroke-primary` outline | `text-tertiary` |
+| Hover | fill lifts to `surface-transparent-primary-25` | — |
+| Active (focused) | outline `primary-action` | — |
+| Error | outline `status-error`, error text under the box | `status-error` with a warning icon |
+| Disabled | whole field at 40% opacity | — |
+
+Placeholder text is `text-tertiary`; a value is `text-primary`.
+
+<Canvas of={TextFieldStories.States} />
+<Canvas of={TextFieldStories.WithValue} />
+
+---
+
+## Sizes
+
+Box padding is `md` × `density-md` with `corner-sm`; Display widens to `xl` padding and `corner-md`.
+
+| Size | Text | Leading / trailing icon |
+|---|---|---|
+| `sm` | `body-lg-medium` · 14px | 16 / 18 |
+| `md` | `body-xl-medium` · 16px | 18 / 20 |
+| `lg` | `body-2xl-medium` · 18px | 20 / 20 |
+| `display` | `display-sm-medium` · 36px, display face | 28 / 28 |
+
+<Canvas of={TextFieldStories.Sizes} />
+
+---
+
+## Icons · tooltip · helper and error
+
+<Canvas of={TextFieldStories.Icons} />
+<Canvas of={TextFieldStories.LabelTooltip} />
+<Canvas of={TextFieldStories.HelperAndError} />
+
+```tsx
+<TextField label="Search" icon={MagnifyingGlassIcon} />
+<TextField label="Card number" tooltip="16 digits, no spaces" />
+<TextField label="Name" error="This field must be filled out" />
+```
+
+---
+
+## Controlled
+
+`value` / `onValueChange` (a plain string), or `defaultValue` for uncontrolled. Every native input prop
+(`type`, `name`, `required`, `autoComplete`, `maxLength`, …) passes through to the input.
+
+<Canvas of={TextFieldStories.Controlled} />
+
+---
+
+## Matrix
+
+<Canvas of={TextFieldStories.Matrix} />
+
+---
+
+## API Reference
+
+<ArgTypes of={TextFieldStories} />

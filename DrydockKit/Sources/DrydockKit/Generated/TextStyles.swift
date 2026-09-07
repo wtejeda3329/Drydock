@@ -252,18 +252,18 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .displayLgSemibold: return .displayXs
         case .displayLgBold: return .displayXs
         case .displayLgExtrabold: return .displayXs
-        case .displayMdLight: return .headerDefault
-        case .displayMd: return .headerDefault
-        case .displayMdMedium: return .headerDefault
-        case .displayMdSemibold: return .headerDefault
-        case .displayMdBold: return .headerDefault
-        case .displayMdExtrabold: return .headerDefault
-        case .displaySmLight: return .headerXs
-        case .displaySm: return .headerXs
-        case .displaySmMedium: return .headerXs
-        case .displaySmSemibold: return .headerXs
-        case .displaySmBold: return .headerXs
-        case .displaySmExtrabold: return .headerXs
+        case .displayMdLight: return .display2xs
+        case .displayMd: return .display2xs
+        case .displayMdMedium: return .display2xs
+        case .displayMdSemibold: return .display2xs
+        case .displayMdBold: return .display2xs
+        case .displayMdExtrabold: return .display2xs
+        case .displaySmLight: return .display3xs
+        case .displaySm: return .display3xs
+        case .displaySmMedium: return .display3xs
+        case .displaySmSemibold: return .display3xs
+        case .displaySmBold: return .display3xs
+        case .displaySmExtrabold: return .display3xs
         case .header4xl: return .headerLg
         case .header4xlMedium: return .headerLg
         case .header4xlSemibold: return .headerLg
