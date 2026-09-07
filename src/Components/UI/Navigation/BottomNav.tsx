@@ -8,7 +8,8 @@ import {RenderAs} from '../../../lib/renderAs'
  * and `Navigation/BottomNavItem` (31 × 44, Active: True · False)
  * components: the mobile tab bar. Figma draws an iOS home-indicator strip
  * under it as a design placeholder; the component leaves that to the OS
- * (Tej 2026-09-07) and pads for the safe area instead.
+ * (Tej 2026-09-07) and pads for the safe area instead — `env()` on a device,
+ * `--dd-safe-area-inset-bottom` for previews that have none.
  *
  * The bar is `surface-primary-elevation-1` with a `stroke-neutral-subtle`
  * top rule; the bar is 52 tall (rule included) with `3xl` side padding and the items
@@ -57,7 +58,12 @@ BottomNavItem.displayName = "BottomNavItem"
 export type BottomNavProps = Omit<ComponentProps<"nav">, "children"> & {
     /** `BottomNavItem`s. */
     children?: ReactNode
-    /** Pad the bottom for the device safe area (`env(safe-area-inset-bottom)`). Default true. */
+    /**
+     * Pad the bottom for the device safe area: `env(safe-area-inset-bottom)`, or the
+     * `--dd-safe-area-inset-bottom` custom property when that is larger — a preview
+     * that has no real inset (Storybook on a desktop) sets the property to simulate
+     * one. Needs `viewport-fit=cover` in the page's viewport meta on iOS. Default true.
+     */
     safeArea?: boolean
 }
 
@@ -65,7 +71,7 @@ export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, saf
     <nav
         ref={ref}
         aria-label="Primary"
-        className={cn("flex w-full flex-col border-t border-stroke-neutral-subtle bg-surface-primary-elevation-1 text-text-primary", safeArea && "pb-[env(safe-area-inset-bottom)]", className)}
+        className={cn("flex w-full flex-col border-t border-stroke-neutral-subtle bg-surface-primary-elevation-1 text-text-primary", safeArea && "pb-[max(env(safe-area-inset-bottom),var(--dd-safe-area-inset-bottom,0px))]", className)}
         {...props}
     >
         <div className="flex h-[51px] items-start justify-between px-3xl pt-xs">{children}</div>

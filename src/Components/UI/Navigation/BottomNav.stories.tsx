@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {type CSSProperties, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {ChartLineUpIcon, HouseIcon, MagnifyingGlassIcon, UserCircleIcon} from '@phosphor-icons/react';
 import {BottomNav, BottomNavItem} from './BottomNav';
@@ -60,10 +60,13 @@ export const Controlled: Story = {
     render: () => <ControlledExample />,
 };
 
-/** In place: pinned to the bottom of a phone-sized screen. */
+/**
+ * In place: pinned to the bottom of a phone-sized screen. A desktop has no safe-area inset, so the frame sets
+ * `--dd-safe-area-inset-bottom: 34px` (the iPhone home-indicator inset) to show how the bar pads on a device.
+ */
 export const InPhone: Story = {
     render: () => (
-        <div className="relative overflow-hidden rounded-lg border border-stroke-subtle bg-surface-elevation-0" style={{width: 393, height: 600}}>
+        <div className="relative overflow-hidden rounded-lg border border-stroke-subtle bg-surface-elevation-0" style={{width: 393, height: 600, "--dd-safe-area-inset-bottom": "34px"} as CSSProperties}>
             <div className="p-md body-lg text-text-secondary">Content scrolls behind the bar.</div>
             <BottomNav className="absolute inset-x-0 bottom-0">
                 {ITEMS.map((item, i) => (

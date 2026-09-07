@@ -26,6 +26,16 @@ The bar is `surface-primary-elevation-1` with a `stroke-neutral-subtle` top rule
 padding and spreads the items. An item stacks the icon (24, Light; Fill when active) over a `body-md` label with
 `3xs` between: `text-tertiary` at rest, `primary-action` when active. A `nav` of links with `aria-current="page"`.
 
+## Safe area
+
+With `safeArea` (default) the bar pads its bottom by `env(safe-area-inset-bottom)` — the surface keeps running under
+the home indicator on a phone, the row stays where it is. Two things to know:
+
+- On iOS the inset is only non-zero when the page opts in: `<meta name="viewport" content="width=device-width, viewport-fit=cover">`.
+- A desktop browser (and this Storybook) reports 0, so nothing shows. Set `--dd-safe-area-inset-bottom` on any
+  ancestor to simulate one in a preview — the phone story below uses 34px, the iPhone home-indicator inset. On a
+  device the larger of the two wins, so leaving the property set does no harm.
+
 ## Playground
 
 <Canvas of={BottomNavStories.Playground} />
