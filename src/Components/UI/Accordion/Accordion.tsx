@@ -1,4 +1,4 @@
-import {type MouseEvent, type ReactNode, useRef, useState} from 'react'
+import {type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState} from 'react'
 import {Accordion as BaseAccordion} from '@base-ui/react/accordion'
 import {PlusIcon} from '@phosphor-icons/react'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
@@ -10,7 +10,12 @@ import {AccordionConnector} from './AccordionConnector'
  * Closed: a pill (label + icon) beside a circle button, separated by a 24px gap.
  * Hover:  both step up one surface elevation and the organic connector bridges the gap.
  * Open:   the pill becomes a card (corner-sm / md / xl per size) with body copy
- *         indented under the title; the + rotates into ×.
+ *         indented under the title; the + rotates into ×. Padding never changes.
+ *
+ * The pill radius at rest is the rendered radius (half the closed height), not
+ * the 500px `corner-pill` token: a transition from 500px is invisible until the
+ * last few pixels, so the corners would only appear to change once the panel
+ * had finished expanding. Measuring keeps corners and height in lockstep.
  *
  * Sizes (Figma Small / Medium / Large): 48 / 70 / 124px rows.
  *
@@ -65,7 +70,6 @@ const sizeConfig = {
 
 const ROW_GAP = 'var(--dd-space-xl)'        // 24 between pill and button
 const INNER_GAP = 'var(--dd-space-xs)'      // 8 between icon and title / body
-const EXPANDED_PADDING_X = 'var(--dd-space-4xl)' // 36 on every size once open
 const ITEM = 'panel'
 
 export function Accordion({
@@ -79,7 +83,30 @@ export function Accordion({
                           }: AccordionProps) {
     const [hovered, setHovered] = useState(false)
     const triggerRef = useRef<HTMLButtonElement>(null)
+    const itemRef = useRef<HTMLDivElement>(null)
+    const headerRef = useRef<HTMLHeadingElement>(null)
     const s = sizeConfig[size]
+    // Half the closed height = the pill's rendered corner radius (see note above).
+    // Derived from the title row + padding rather than the card's live height, so
+    // it stays put while the card animates and the close transition has one target.
+    const [closedRadius, setClosedRadius] = useState(s.buttonSize / 2)
+
+    useLayoutEffect(() => {
+        const item = itemRef.current
+        const header = headerRef.current
+        if (!item || !header) return
+        const measure = () => {
+            if (isOpen) return
+            const cs = getComputedStyle(item)
+            const closedHeight = Math.max(s.buttonSize, header.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom))
+            setClosedRadius(closedHeight / 2)
+        }
+        measure()
+        const observer = new ResizeObserver(measure)
+        observer.observe(item)
+        observer.observe(header)
+        return () => observer.disconnect()
+    }, [isOpen, s.buttonSize])
     const showConnector = hovered && !isOpen
 
     // Hover steps up one elevation (Figma). Elevation 5 has nowhere to go, so it
@@ -90,6 +117,8 @@ export function Accordion({
         : `color-mix(in srgb, var(--dd-surface-transparent-primary-action-10), ${bg})`
     const fill = hovered && !isOpen ? hoverBg : bg
     const btn = `${s.buttonSize}px`
+    const pillRadius = `${closedRadius}px`
+    const circleRadius = `calc(${btn} / 2)`
 
     // The whole row toggles, as it always has. Clicks that land on the trigger
     // are already handled by Base UI, so skip them to avoid a double toggle.
@@ -110,18 +139,19 @@ export function Accordion({
         >
             {/* Left: pill when closed, card when open */}
             <BaseAccordion.Item
+                ref={itemRef}
                 value={ITEM}
                 className="flex-1 min-w-0 overflow-hidden transition-all duration-500 ease-in-out relative z-10 flex flex-col"
                 style={{
                     background: fill,
-                    borderRadius: isOpen ? s.cardRadius : 'var(--dd-corner-pill)',
-                    padding: `${s.paddingY} ${isOpen ? EXPANDED_PADDING_X : s.paddingX}`,
+                    borderRadius: isOpen ? s.cardRadius : pillRadius,
+                    padding: `${s.paddingY} ${s.paddingX}`,
                     minHeight: s.buttonSize,
                     justifyContent: 'center',
                     gap: isOpen ? INNER_GAP : 0,
                 }}
             >
-                <BaseAccordion.Header className="flex items-center shrink-0 relative min-w-0">
+                <BaseAccordion.Header ref={headerRef} className="flex items-center shrink-0 relative min-w-0">
                     <BaseAccordion.Trigger
                         ref={triggerRef}
                         className="flex items-center min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action"
@@ -181,7 +211,7 @@ export function Accordion({
                     background: fill,
                     width: btn,
                     height: btn,
-                    borderRadius: isOpen ? s.cardRadius : 'var(--dd-corner-pill)',
+                    borderRadius: isOpen ? s.cardRadius : circleRadius,
                 }}
             >
                 <PlusIcon
