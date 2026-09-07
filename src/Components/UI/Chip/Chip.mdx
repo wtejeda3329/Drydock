@@ -5,7 +5,7 @@ import * as ChipStories from './Chip.stories';
 
 # Chip
 
-A toggleable pill built with `cva` and `cn` on top of Radix `Toggle`, mirroring the Figma **Chip** component set
+A toggleable pill built with `cva` and `cn` on top of Base UI `Toggle`, mirroring the Figma **Chip** component set
 one-to-one: State (Default · Hover · Selected · SelectedHover) × Size (Large · Medium · Small) × Disabled.
 Every color, radius, and font comes from `--dd-*` tokens.
 
@@ -24,7 +24,7 @@ For a group of chips that share selection, use [`FilterRow`](?path=/docs/compone
 
 ## States
 
-A chip is a toggle. Selection is exposed as Radix `data-state="off" | "on"` (and `aria-pressed`), so every Figma
+A chip is a toggle. Selection is exposed as Base UI's `data-pressed` attribute (and `aria-pressed`), so every Figma
 state is reachable with just `selected` and the pointer:
 
 | State | Box | Label |
@@ -110,7 +110,8 @@ float over scrolling content. Standalone chips are flat by default; `FilterRow` 
 ## Controlled
 
 Standalone chips are controlled with `selected` / `onSelectedChange`, or uncontrolled with `defaultSelected`.
-Inside a `FilterRow` the row owns selection and these props are ignored — give each chip a `value` instead.
+Inside a `FilterRow` the row owns selection and these props are ignored — give each chip a `value` instead
+(it falls back to the label when the label is a plain string).
 
 <Canvas of={ChipStories.Controlled} />
 

@@ -12,6 +12,9 @@ Hierarchy × State × Size × Destructive × Generic × Pill. Every color, radiu
 import {Button} from '@drydock/components/UI/Button'
 ```
 
+Renders a Base UI `Button`: pass `render={<a href="…" />}` to get a link with button styling, and
+`focusableWhenDisabled` to keep a disabled button in the tab order.
+
 For a square, icon-only button use [`IconButton`](?path=/docs/components-universal-button-iconbutton--docs).
 
 ## Playground
@@ -189,6 +192,7 @@ The complete Figma set: 3 families × 2 shapes × 3 hierarchies × 4 states × 4
 
 ```tsx
 <Button className="mt-lg shadow-lg">Custom</Button>
+<Button hierarchy="tertiary" render={<a href="/docs" />}>Read the docs</Button>
 ```
 
 ---

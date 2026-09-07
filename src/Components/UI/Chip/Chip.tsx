@@ -1,6 +1,5 @@
 import {type ComponentProps, createContext, forwardRef, useContext} from 'react'
-import * as Toggle from '@radix-ui/react-toggle'
-import * as ToggleGroup from '@radix-ui/react-toggle-group'
+import {Toggle} from '@base-ui/react/toggle'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
@@ -10,17 +9,18 @@ import {cn} from '../../../lib/cn'
  * Chip — mirrors the Figma `Chip` component set 1:1
  * (State × Size × Disabled).
  *
- * A chip is a toggle: Default ⇄ Selected. Figma states map to
- * `data-state="off" | "on"` (Radix Toggle) plus `:hover`, so
- * Hover / SelectedHover need no extra props.
+ * A chip is a toggle: Default ⇄ Selected. Figma states map to Base UI's
+ * `data-pressed` attribute plus `:hover`, so Hover / SelectedHover need no
+ * extra props.
  *
  * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`.
  * Labels use the Header Medium text styles (`header-lg-medium` …), on
  * purpose — chips read as headings, not as button labels. Corners are
  * always pill. Icon sizes: 28 / 24 / 16.
  *
- * Inside a `FilterRow` the chip becomes a `ToggleGroup.Item` (roving
- * focus, single or multiple selection) and inherits the row's size.
+ * Inside a `FilterRow` (a Base UI ToggleGroup) the same Toggle reads its
+ * pressed state from the group by `value`, gains roving focus, and inherits
+ * the row's size.
  */
 export const chipStyles = cva(
     [
@@ -28,8 +28,8 @@ export const chipStyles = cva(
         "rounded-pill border border-stroke-primary bg-transparent text-primary-action",
         "transition-all duration-300",
         "hover:bg-surface-transparent-primary-action-10-inverted",
-        "data-[state=on]:border-transparent data-[state=on]:bg-primary-action data-[state=on]:text-text-on-primary",
-        "data-[state=on]:hover:bg-primary-action data-[state=on]:hover:overlay-surface-transparent-10",
+        "data-pressed:border-transparent data-pressed:bg-primary-action data-pressed:text-text-on-primary",
+        "data-pressed:hover:bg-primary-action data-pressed:hover:overlay-surface-transparent-10",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "disabled:opacity-40 disabled:pointer-events-none",
     ],
@@ -75,7 +75,7 @@ export type ChipProps = Omit<ComponentProps<"button">, "value"> & {
     /** Initial selection for uncontrolled standalone chips. */
     defaultSelected?: boolean
     onSelectedChange?: (selected: boolean) => void
-    /** Identity inside a `FilterRow`. Falls back to the text content. */
+    /** Identity inside a `FilterRow`. Falls back to the label when it is a plain string. */
     value?: string
     /** Show a trailing × while selected (replaces `trailingIcon`). `FilterRow` turns this on. */
     dismissible?: boolean
@@ -117,31 +117,24 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(
                 {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}
                 {children}
                 {TrailingIcon && (
-                    <TrailingIcon size={iconSize} weight={iconWeight} className={canDismiss ? "group-data-[state=on]:hidden" : undefined} />
+                    <TrailingIcon size={iconSize} weight={iconWeight} className={canDismiss ? "group-data-pressed:hidden" : undefined} />
                 )}
-                {canDismiss && <XIcon size={iconSize} weight={iconWeight} className="hidden group-data-[state=on]:block" aria-hidden />}
+                {canDismiss && <XIcon size={iconSize} weight={iconWeight} className="hidden group-data-pressed:block" aria-hidden />}
             </>
         )
 
-        if (row) {
-            return (
-                <ToggleGroup.Item ref={ref} value={value ?? String(children)} className={classes} {...props}>
-                    {content}
-                </ToggleGroup.Item>
-            )
-        }
-
         return (
-            <Toggle.Root
+            <Toggle
                 ref={ref}
+                value={value ?? (typeof children === "string" ? children : undefined)}
                 pressed={selected}
                 defaultPressed={defaultSelected}
-                onPressedChange={onSelectedChange}
+                onPressedChange={onSelectedChange ? (pressed) => onSelectedChange(pressed) : undefined}
                 className={classes}
                 {...props}
             >
                 {content}
-            </Toggle.Root>
+            </Toggle>
         )
     },
 )

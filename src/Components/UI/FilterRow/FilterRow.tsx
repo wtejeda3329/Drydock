@@ -1,5 +1,5 @@
 import {type ComponentProps, forwardRef, useMemo} from 'react'
-import * as ToggleGroup from '@radix-ui/react-toggle-group'
+import {ToggleGroup} from '@base-ui/react/toggle-group'
 import {cn} from '../../../lib/cn'
 import {type ChipSize, FilterRowContext} from '../Chip/Chip'
 
@@ -8,7 +8,7 @@ import {type ChipSize, FilterRowContext} from '../Chip/Chip'
  *
  * A horizontal toggle group of `Chip`s. The row owns selection (single or
  * multiple), sizes every chip, and — as in Figma — shows a trailing × on the
- * selected chips. Built on Radix ToggleGroup: arrow keys move between chips,
+ * selected chips. Built on Base UI ToggleGroup: arrow keys move between chips,
  * Space/Enter toggles, and `disabled` disables the whole row.
  *
  * Figma applies the Mist Shadow md effect to the row frame. A CSS box-shadow on
@@ -39,31 +39,21 @@ export const FilterRow = forwardRef<HTMLDivElement, FilterRowProps>(
         ref,
     ) => {
         const context = useMemo(() => ({size, dismissible, elevated}), [size, dismissible, elevated])
-        const shared = {
-            ref,
-            disabled,
-            orientation: "horizontal" as const,
-            className: cn("flex flex-nowrap items-center gap-xs", className),
-            ...props,
-        }
-
         return (
             <FilterRowContext.Provider value={context}>
-                {selection === "single" ? (
-                    <ToggleGroup.Root
-                        type="single"
-                        value={value === undefined ? undefined : (value[0] ?? "")}
-                        defaultValue={defaultValue?.[0]}
-                        onValueChange={(next) => onValueChange?.(next ? [next] : [])}
-                        {...shared}
-                    >
-                        {children}
-                    </ToggleGroup.Root>
-                ) : (
-                    <ToggleGroup.Root type="multiple" value={value} defaultValue={defaultValue} onValueChange={onValueChange} {...shared}>
-                        {children}
-                    </ToggleGroup.Root>
-                )}
+                <ToggleGroup
+                    ref={ref}
+                    multiple={selection === "multiple"}
+                    value={value}
+                    defaultValue={defaultValue}
+                    onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
+                    disabled={disabled}
+                    orientation="horizontal"
+                    className={cn("flex flex-nowrap items-center gap-xs", className)}
+                    {...props}
+                >
+                    {children}
+                </ToggleGroup>
             </FilterRowContext.Provider>
         )
     },

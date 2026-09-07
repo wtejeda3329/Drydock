@@ -6,7 +6,7 @@ import * as FilterRowStories from './FilterRow.stories';
 # Filter Row
 
 A horizontal group of [`Chip`](?path=/docs/components-universal-chip-filter-row-chip--docs)s that share one selection,
-mirroring the Figma **Filter Row** component (Size: Small · Medium · Large). Built on Radix `ToggleGroup`:
+mirroring the Figma **Filter Row** component (Size: Small · Medium · Large). Built on Base UI `ToggleGroup`:
 arrow keys move between chips, Space / Enter toggles, and `disabled` disables the whole row.
 
 ```tsx
@@ -21,7 +21,7 @@ import {Chip} from '@drydock/components/UI/Chip'
 ```
 
 The row owns everything the chips share: the size, the trailing × on selected chips (`dismissible`), and the
-mist shadow (`elevated`). Give each chip a `value`; it falls back to the chip's text.
+mist shadow (`elevated`). Give each chip a `value`; it falls back to the label when the label is a plain string.
 
 ## Playground
 

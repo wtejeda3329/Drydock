@@ -4,7 +4,7 @@
 
 Multi-brand token-driven design system supporting three public brands: **CombJelly**, **Lyfeboat**, **Swaytide** (plus internal brands: Drydock, DeadByte, DD-Mono-Sharp — 6 total). Roo was retired from the Figma file in September 2026.
 
-**Stack (web):** React 19, TypeScript, Tailwind CSS v4, Vite, Storybook, CVA (class-variance-authority), Phosphor Icons
+**Stack (web):** React 19, TypeScript, Tailwind CSS v4, Vite, Storybook, CVA (class-variance-authority), Phosphor Icons, Base UI (`@base-ui/react`) for interactive primitives
 
 **Native consumer:** The same tokens are ported to SwiftUI via **DrydockKit** (in this repo — see the DrydockKit section below). When building iOS/macOS UI, use DrydockKit, not the CSS.
 
@@ -161,11 +161,14 @@ export const Component = forwardRef<HTMLElement, Props>(({ ...variants, classNam
 ```
 
 Built so far (each mirrors its Figma set 1:1, with a full static `Matrix` story that renders hover via `data-hover`):
-- `Button` / `IconButton` — see above.
-- `Chip` (`src/Components/UI/Chip`) — Radix `Toggle`; State via `data-state="off|on"` + `:hover`, sizes lg/md/sm = Figma Large/Medium/Small (Header Medium labels, pill, icons 28/24/16), `dismissible` (trailing × while selected), `elevated` (mist-shadow-md).
-- `FilterRow` (`src/Components/UI/FilterRow`) — Radix `ToggleGroup` of Chips; `size`, `selection="multiple|single"`, `value`/`defaultValue`/`onValueChange` (always `string[]`), `dismissible` + `elevated` default on (Figma). The row hands the Mist Shadow to each chip because a box-shadow on a transparent row would draw a rectangle.
+- `Button` / `IconButton` — see above; renders Base UI `Button` (`render` prop for link-as-button, `focusableWhenDisabled`).
+- `Accordion` — code-first design (custom connector, clamp sizes — Tej's ruling, don't re-align to Figma); Base UI `Accordion` underneath for the heading / `aria-expanded` button / `region` semantics, keyboard, and the panel height transition.
+- `Chip` (`src/Components/UI/Chip`) — Base UI `Toggle`; State via `data-pressed` + `:hover`, sizes lg/md/sm = Figma Large/Medium/Small (Header Medium labels, pill, icons 28/24/16), `dismissible` (trailing × while selected), `elevated` (mist-shadow-md).
+- `FilterRow` (`src/Components/UI/FilterRow`) — Base UI `ToggleGroup` of Chips; `size`, `selection="multiple|single"`, `value`/`defaultValue`/`onValueChange` (always `string[]`), `dismissible` + `elevated` default on (Figma). The row hands the Mist Shadow to each chip because a box-shadow on a transparent row would draw a rectangle.
 
-Interactive components use Radix primitives (`@radix-ui/react-*`) for keyboard/ARIA behavior and are styled through their `data-state` attributes.
+### Accessibility — Base UI (Tej's ruling 2026-09-06)
+
+**Base UI (`@base-ui/react`) is the base for every interactive component.** Import per part (`@base-ui/react/toggle`, `@base-ui/react/accordion`, …), style through the boolean data attributes each part exposes (`data-pressed`, `data-open`, `data-disabled`, `data-starting-style` / `data-ending-style` for enter/exit transitions — in Tailwind: `data-pressed:bg-…`, `group-data-open:…`), and use the `render` prop (not `asChild`) to swap the rendered element. Popup parts (Popover, Menu, Tooltip, Dialog, Select) need `isolation: isolate` on the app root so their portals stack above the page. If Base UI has no primitive for a component, the component must implement the WAI-ARIA APG pattern itself — roles, states, keyboard, focus management — and prove it with a Playwright keyboard pass against the Storybook build. Never ship a `div` with an `onClick`. Radix is not used here.
 
 
 ### Component Locations

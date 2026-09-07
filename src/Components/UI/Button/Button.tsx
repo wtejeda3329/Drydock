@@ -1,4 +1,5 @@
 import {type ComponentProps, forwardRef} from 'react'
+import {Button as BaseButton} from '@base-ui/react/button'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {SpinnerGapIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
@@ -19,6 +20,9 @@ import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
  * at rest, so its hover box simply uses the size's rest radius. Pill never
  * contracts. Destructive and generic are mutually exclusive in Figma —
  * destructive wins if both are passed.
+ *
+ * Renders a Base UI `Button`: a native `<button>` by default, or whatever
+ * `render` provides (e.g. `render={<a href="…" />}` for a link styled as a button).
  */
 export const buttonStyles = cva(
     [
@@ -107,6 +111,10 @@ type DefaultProps = {
 }
 
 export type ButtonProps = ComponentProps<"button"> & ButtonVariantProps & {
+    /** Base UI render prop — swap the underlying element, e.g. `render={<a href="/docs" />}`. */
+    render?: ComponentProps<typeof BaseButton>["render"]
+    /** Keep a disabled button in the tab order (announced as disabled) instead of removing it. */
+    focusableWhenDisabled?: boolean
     leadingIcon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
@@ -117,11 +125,11 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly, loading, leadingIcon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "regular", className, children, ...props}, ref) => {
         const iconSize = buttonIconSize[size ?? "md"]
         return (
-            <button
+            <BaseButton
                 ref={ref}
-                disabled={loading || props.disabled}
                 className={cn(buttonStyles({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly}), className)}
                 {...props}
+                disabled={loading || props.disabled}
             >
                 {loading ? (
                     iconOnly ? (
@@ -146,7 +154,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                         {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}
                     </>
                 )}
-            </button>
+            </BaseButton>
         )
     }
 )

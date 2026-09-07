@@ -1,4 +1,5 @@
-import {type ReactNode, useRef, useState} from 'react'
+import {type MouseEvent, type ReactNode, useRef, useState} from 'react'
+import {Accordion as BaseAccordion} from '@base-ui/react/accordion'
 import {PlusIcon} from '@phosphor-icons/react'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {AccordionConnector} from './AccordionConnector'
@@ -12,6 +13,11 @@ import {AccordionConnector} from './AccordionConnector'
  *         indented under the title; the + rotates into ×.
  *
  * Sizes (Figma Small / Medium / Large): 48 / 70 / 124px rows.
+ *
+ * Semantics come from Base UI Accordion: the icon + title is an `<h3>` heading
+ * wrapping a `<button aria-expanded aria-controls>`, the body is a labelled
+ * `region`, and Enter / Space toggle it from the keyboard. The whole row stays
+ * clickable and the circle is a purely visual echo of the trigger.
  */
 interface AccordionProps {
     icon: Icon
@@ -60,6 +66,7 @@ const sizeConfig = {
 const ROW_GAP = 'var(--dd-space-xl)'        // 24 between pill and button
 const INNER_GAP = 'var(--dd-space-xs)'      // 8 between icon and title / body
 const EXPANDED_PADDING_X = 'var(--dd-space-4xl)' // 36 on every size once open
+const ITEM = 'panel'
 
 export function Accordion({
                               icon: IconComponent,
@@ -71,7 +78,7 @@ export function Accordion({
                               size = 'lg',
                           }: AccordionProps) {
     const [hovered, setHovered] = useState(false)
-    const contentRef = useRef<HTMLDivElement>(null)
+    const triggerRef = useRef<HTMLButtonElement>(null)
     const s = sizeConfig[size]
     const showConnector = hovered && !isOpen
 
@@ -84,16 +91,26 @@ export function Accordion({
     const fill = hovered && !isOpen ? hoverBg : bg
     const btn = `${s.buttonSize}px`
 
+    // The whole row toggles, as it always has. Clicks that land on the trigger
+    // are already handled by Base UI, so skip them to avoid a double toggle.
+    const handleRowClick = (event: MouseEvent<HTMLDivElement>) => {
+        if (triggerRef.current?.contains(event.target as Node)) return
+        onToggle()
+    }
+
     return (
-        <div
+        <BaseAccordion.Root
+            value={isOpen ? [ITEM] : []}
+            onValueChange={onToggle}
             className="relative flex items-start cursor-pointer select-auto"
             style={{gap: ROW_GAP}}
             onMouseEnter={() => setHovered(true)}
             onMouseLeave={() => setHovered(false)}
-            onClick={onToggle}
+            onClick={handleRowClick}
         >
             {/* Left: pill when closed, card when open */}
-            <div
+            <BaseAccordion.Item
+                value={ITEM}
                 className="flex-1 min-w-0 overflow-hidden transition-all duration-500 ease-in-out relative z-10 flex flex-col"
                 style={{
                     background: fill,
@@ -104,36 +121,40 @@ export function Accordion({
                     gap: isOpen ? INNER_GAP : 0,
                 }}
             >
-                <div className="flex items-center shrink-0 relative" style={{gap: INNER_GAP}}>
-                    <IconComponent
-                        className="text-text-primary shrink-0"
-                        weight="light"
-                        style={{width: s.iconSize, height: s.iconSize}}
-                    />
-                    <span
-                        className={`${s.titleClass} text-text-primary ${isOpen ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis'}`}
+                <BaseAccordion.Header className="flex items-center shrink-0 relative min-w-0">
+                    <BaseAccordion.Trigger
+                        ref={triggerRef}
+                        className="flex items-center min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action"
+                        style={{gap: INNER_GAP}}
                     >
-                        {title}
-                    </span>
-                </div>
+                        <IconComponent
+                            className="text-text-primary shrink-0"
+                            weight="light"
+                            style={{width: s.iconSize, height: s.iconSize}}
+                        />
+                        <span
+                            className={`${s.titleClass} text-text-primary text-left ${isOpen ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis'}`}
+                        >
+                            {title}
+                        </span>
+                    </BaseAccordion.Trigger>
+                </BaseAccordion.Header>
 
-                <div
-                    className="overflow-hidden transition-all duration-500 ease-in-out relative"
-                    style={{
-                        maxHeight: isOpen ? contentRef.current?.scrollHeight ?? 0 : 0,
-                        opacity: isOpen ? 1 : 0,
-                    }}
+                {/* Base UI measures the panel into --accordion-panel-height; the
+                    starting/ending styles animate it from and to 0. */}
+                <BaseAccordion.Panel
+                    keepMounted
+                    className="overflow-hidden relative h-(--accordion-panel-height) transition-[height,opacity] duration-500 ease-in-out data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0"
                 >
                     {/* Body sits under the title, indented by the icon width + gap */}
                     <div
-                        ref={contentRef}
                         className={`${s.bodyClass} text-text-secondary`}
                         style={{paddingLeft: `calc(${s.iconSize}px + ${INNER_GAP})`}}
                     >
                         {children}
                     </div>
-                </div>
-            </div>
+                </BaseAccordion.Panel>
+            </BaseAccordion.Item>
 
             {/* Connector — centred in the gap, as tall as the button, only on hover while closed */}
             <AccordionConnector
@@ -152,8 +173,9 @@ export function Accordion({
                 }}
             />
 
-            {/* Right: circle when closed, rounded square when open */}
+            {/* Right: circle when closed, rounded square when open — visual echo of the trigger */}
             <div
+                aria-hidden
                 className="shrink-0 flex items-center justify-center transition-all duration-500 ease-in-out relative z-10 overflow-hidden"
                 style={{
                     background: fill,
@@ -171,6 +193,6 @@ export function Accordion({
                     }}
                 />
             </div>
-        </div>
+        </BaseAccordion.Root>
     )
 }
