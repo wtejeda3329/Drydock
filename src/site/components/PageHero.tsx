@@ -47,7 +47,9 @@ function HeroText({eyebrow, title, description}: Pick<PageHeroProps, "eyebrow" |
         <div className="flex min-w-0 flex-1 flex-col justify-center gap-density-xl">
             {eyebrow != null && <span className="accent-lg text-primary-action">{eyebrow}</span>}
             <h1 className="display-2xl-bold text-text-primary">{title}</h1>
-            <div className="header-xl text-text-secondary">{description}</div>
+            <div className="flex flex-col gap-density-md header-xl text-text-secondary">
+                {typeof description === 'string' ? description.split('\n\n').map((para, i) => <p key={i}>{para}</p>) : description}
+            </div>
         </div>
     )
 }
