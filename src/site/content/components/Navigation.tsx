@@ -213,7 +213,7 @@ export default function NavigationContent() {
                             </Phone>
                         }
                     >
-                        <p>The bottom nav is used on native mobile apps. It will feature a maximum of 5 navigation items. If more items are needed, the fifth item will become a hamburger icon and the rest of the items will open like the drawer example above.</p>
+                        <p>The bottom nav is the mobile counterpart to the top nav — for native apps and for sites and web apps on a phone, where the primary destinations belong under the thumb. It features a maximum of 5 navigation items. If more are needed, the fifth item becomes a hamburger icon that opens the navigation drawer with the remaining items.</p>
                         <p>On a device the bar pads itself for the home-indicator safe area; the phone below simulates that inset.</p>
                     </SectionCard>
                 </TabPanel>
