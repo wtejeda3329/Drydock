@@ -69,6 +69,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
     case headerSmMedium = "header-sm-medium"
     case headerSmSemibold = "header-sm-semibold"
     case headerSmBold = "header-sm-bold"
+    case headerXs = "header-xs"
+    case headerXsMedium = "header-xs-medium"
+    case headerXsSemibold = "header-xs-semibold"
+    case headerXsBold = "header-xs-bold"
     case bodyXl = "body-xl"
     case bodyXlMedium = "body-xl-medium"
     case bodyXlSemibold = "body-xl-semibold"
@@ -184,6 +188,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .headerSmMedium: return .header
         case .headerSmSemibold: return .header
         case .headerSmBold: return .header
+        case .headerXs: return .header
+        case .headerXsMedium: return .header
+        case .headerXsSemibold: return .header
+        case .headerXsBold: return .header
         case .bodyXl: return .body
         case .bodyXlMedium: return .body
         case .bodyXlSemibold: return .body
@@ -292,6 +300,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .headerSmMedium: return .header4xs
         case .headerSmSemibold: return .header4xs
         case .headerSmBold: return .header4xs
+        case .headerXs: return .header5xs
+        case .headerXsMedium: return .header5xs
+        case .headerXsSemibold: return .header5xs
+        case .headerXsBold: return .header5xs
         case .bodyXl: return .bodyDefault
         case .bodyXlMedium: return .bodyDefault
         case .bodyXlSemibold: return .bodyDefault
@@ -400,6 +412,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .headerSmMedium: return .density
         case .headerSmSemibold: return .density
         case .headerSmBold: return .density
+        case .headerXs: return .density
+        case .headerXsMedium: return .density
+        case .headerXsSemibold: return .density
+        case .headerXsBold: return .density
         case .bodyXl: return .density
         case .bodyXlMedium: return .density
         case .bodyXlSemibold: return .density
@@ -508,6 +524,10 @@ public enum DrydockTextStyle: String, CaseIterable, Sendable {
         case .headerSmMedium: return .headerMedium
         case .headerSmSemibold: return .headerSemibold
         case .headerSmBold: return .headerBold
+        case .headerXs: return .headerRegular
+        case .headerXsMedium: return .headerMedium
+        case .headerXsSemibold: return .headerSemibold
+        case .headerXsBold: return .headerBold
         case .bodyXl: return .bodyRegular
         case .bodyXlMedium: return .bodyMedium
         case .bodyXlSemibold: return .bodySemibold
