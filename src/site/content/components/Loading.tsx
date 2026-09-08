@@ -17,7 +17,7 @@ export default function LoadingContent() {
             </PageSection>
 
             <PageSection title="Standard Loader">
-                <p>A spinning gap in the brand's action colour. Five sizes match the icon sizes of the buttons it stands in for, and it can carry a label and a caption when the wait needs explaining. On CombJelly, every standard loader becomes the Light Loader automatically — switch the brand in the header to see it.</p>
+                <p>A spinning gap in the brand's action colour. Five sizes match the icon sizes of the buttons it stands in for, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically.</p>
                 <DemoCard contentClassName="items-end gap-xl">
                     {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((s) => <Example key={s} label={s}><Loader size={s} /></Example>)}
                 </DemoCard>
@@ -30,7 +30,7 @@ export default function LoadingContent() {
             </PageSection>
 
             <PageSection title="Light Loader">
-                <p>Inspired by the natural lights of comb jellies, the Light Loader runs a wave of light along a strip of bars. It is CombJelly's loader wherever a spinner would be — buttons included — and the light loader can also be used as a divider or a progress indicator.</p>
+                <p>Inspired by the natural lights of comb jellies, the Light Loader runs a wave of light along a strip of bars. A brand can adopt it wherever a spinner would be — buttons included — and it can also be used as a divider or a progress indicator.</p>
                 <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-lg">
                     <Example label="strip"><CJLightsInline style={{height: 24}} /></Example>
                     <Example label="as a divider"><CJLightsInline className="w-full" style={{height: 12}} /></Example>

@@ -38,6 +38,7 @@ export const toolTabStyles = cva(
         "text-surface-transparent-primary-action-50",
         "transition-all duration-300",
         "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
+        "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
         "data-active:text-primary-contrast",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "data-disabled:opacity-40 data-disabled:text-text-disabled data-disabled:pointer-events-none",

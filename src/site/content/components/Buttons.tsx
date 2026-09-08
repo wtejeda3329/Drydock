@@ -69,7 +69,7 @@ export default function ButtonsContent() {
                     <Button hierarchy="tertiary" pill leadingIcon={PlusIcon}>Tertiary pill</Button>
                 </SectionCard>
 
-                <SectionCard title="States" description="Hover and focus are built in. Loading swaps the icon for a spinner (on CombJelly, the Lights strip) and locks the button — click the first one to try it; disabled dims a button and keeps it focusable so keyboard users still find it.">
+                <SectionCard title="States" description="Hover and focus are built in. Loading swaps the icon for a spinner and locks the button — click the first one to try it; disabled dims a button and keeps it focusable so keyboard users still find it.">
                     <Button loading={loading} leadingIcon={DownloadSimpleIcon} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1800) }}>
                         {loading ? 'Saving…' : 'Save changes'}
                     </Button>
