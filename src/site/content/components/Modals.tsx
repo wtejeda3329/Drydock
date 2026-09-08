@@ -3,7 +3,7 @@ import {Button} from '../../../Components/UI/Button/Button'
 import {Drawer} from '../../../Components/UI/Drawer/Drawer'
 import {Modal} from '../../../Components/UI/Modal/Modal'
 import {AlertDialogue} from '../../../Components/UI/Notifications/AlertDialogue'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example, Principles} from '../shared'
 
 /** Components → Modals. Copy from Figma (3341:5489, one sentence completed); Drawer and Alert Dialogue are the Storybook siblings. */
@@ -77,7 +77,6 @@ export default function ModalsContent() {
                     />
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

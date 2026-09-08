@@ -6,7 +6,7 @@ import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example, Principles} from '../shared'
 
 const ITEMS = [['buttons', 'Buttons', CursorClickIcon], ['navigation', 'Navigation', HouseIcon], ['tabs', 'Tab Item', ListIcon]] as const
@@ -106,7 +106,6 @@ export default function TabsContent() {
                     ]}
                 />
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

@@ -1,7 +1,7 @@
 import {TargetIcon} from '@phosphor-icons/react'
 import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 /** Components → Chips. Figma (3341:7214) lists the states; the Filter Row is the Storybook grouping. */
@@ -49,7 +49,6 @@ export default function ChipsContent() {
                     </Example>
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

@@ -1,116 +1,203 @@
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import crumpled from '../../../Assets/images/jpegs and pngs/Crumpled.png'
+import {Button} from '../../../Components/UI/Button/Button'
 import {cn} from '../../../lib/cn'
-import {DemoCard, Principles, Token} from '../shared'
-
-const SURFACE_SETS = [
-    'Surface-Elevation-[0-5] (neutral colors)',
-    'Surface-Elevation-0-[Alpha 10, 25, 50, 75, 90]',
-    'Surface-Primary-Elevation-[1-5]',
-    'Surface-Secondary-Elevation-[1-5]',
-    'Surface-Tertiary-Elevation-[1-5]',
-    'Surface-[Success/Warning/Error]',
-    'Surface-Splash-[1-4]',
-    'Scrim-[Light, Medium, Heavy]',
-]
 
 // Literal class names — Tailwind only emits classes it can see in the source.
-const SHADOWS: {family: string; note?: string; sizes: {label: string; className: string}[]}[] = [
-    {family: 'Primary Shadow', sizes: [
-        {label: 'xs', className: 'primary-shadow-xs'}, {label: 'sm', className: 'primary-shadow-sm'}, {label: 'md', className: 'primary-shadow-md'},
-        {label: 'lg', className: 'primary-shadow-lg'}, {label: 'xl', className: 'primary-shadow-xl'}, {label: '2xl', className: 'primary-shadow-2xl'},
-    ]},
-    {family: 'Paper Shadow', sizes: [
-        {label: 'xs', className: 'paper-shadow-xs'}, {label: 'sm', className: 'paper-shadow-sm'}, {label: 'md', className: 'paper-shadow-md'},
-        {label: 'lg', className: 'paper-shadow-lg'}, {label: 'xl', className: 'paper-shadow-xl'},
-    ]},
-    {family: 'Mist Shadow', note: 'style includes background blur and inner shadow', sizes: [
-        {label: 'xs', className: 'mist-shadow-xs'}, {label: 'sm', className: 'mist-shadow-sm'}, {label: 'md', className: 'mist-shadow-md'},
-        {label: 'lg', className: 'mist-shadow-lg'}, {label: 'xl', className: 'mist-shadow-xl'}, {label: 'heavy', className: 'mist-shadow-heavy'}, {label: 'glow', className: 'mist-shadow-glow'},
-    ]},
-    {family: 'Neu Shadow', note: 'regular · always black · action color', sizes: [
-        {label: 'sm', className: 'neu-shadow-sm'}, {label: 'lg', className: 'neu-shadow-lg'},
-        {label: 'sm · always black', className: 'neu-shadow-sm-always-black'}, {label: 'lg · always black', className: 'neu-shadow-lg-always-black'},
-        {label: 'sm · action', className: 'neu-shadow-sm-action'}, {label: 'lg · action', className: 'neu-shadow-lg-action'},
-    ]},
+/** The six neutral/primary surfaces, in elevation order (grid rows, and the cards on each row). */
+const SURFACES = [
+    'bg-surface-elevation-0',
+    'bg-surface-primary-elevation-1',
+    'bg-surface-primary-elevation-2',
+    'bg-surface-primary-elevation-3',
+    'bg-surface-primary-elevation-4',
+    'bg-surface-primary-elevation-5',
+]
+/** Every surface except the row's own — each row shows its shadows on the five other surfaces. */
+const others = (row: number) => SURFACES.filter((_, i) => i !== row)
+
+const PRIMARY = [
+    {label: 'xs', className: 'primary-shadow-xs'}, {label: 'sm', className: 'primary-shadow-sm'}, {label: 'md', className: 'primary-shadow-md'},
+    {label: 'lg', className: 'primary-shadow-lg'}, {label: 'xl', className: 'primary-shadow-xl'},
+]
+const PAPER = [
+    {label: 'xs', className: 'paper-shadow-xs'}, {label: 'sm', className: 'paper-shadow-sm'}, {label: 'md', className: 'paper-shadow-md'},
+    {label: 'lg', className: 'paper-shadow-lg'}, {label: 'xl', className: 'paper-shadow-xl'},
+]
+const MIST = [
+    {label: 'xs', className: 'mist-shadow-xs'}, {label: 'sm', className: 'mist-shadow-sm'}, {label: 'md', className: 'mist-shadow-md'},
+    {label: 'lg', className: 'mist-shadow-lg'}, {label: 'xl', className: 'mist-shadow-xl'},
 ]
 
-/** Anchors → Elevation. Copy from Figma (3235:4689); the shadow list is the set that ships in code today. */
+/** Figma "ShadowTestDark": a 162-tall cell holding one corner-lg card that carries the shadow under test. */
+function Cell({surface, shadow, label, className}: {surface: string; shadow: string; label: string; className?: string}) {
+    return (
+        <div className={cn('flex h-[162px] min-w-0 flex-1 items-start px-xl py-5xl', className)}>
+            <div className={cn('flex min-w-0 flex-1 items-center justify-center self-stretch rounded-lg px-2xs py-density-3xl', surface, shadow)}>
+                <p className="min-w-0 flex-1 text-center body-md text-text-primary">{label}</p>
+            </div>
+        </div>
+    )
+}
+
+/** One grid row: a surface with a card per shadow size on top of it. */
+function Row({surface, cards}: {surface: string; cards: {surface: string; shadow: string; label: string}[]}) {
+    return (
+        <div className={cn('flex w-full items-center', surface)}>
+            {cards.map((c, i) => <Cell key={i} {...c} />)}
+        </div>
+    )
+}
+
+/** Six rows (one per surface) × the five sizes of a shadow family, on the five other surfaces. */
+function SizeGrid({sizes}: {sizes: {label: string; className: string}[]}) {
+    return SURFACES.map((rowSurface, r) => (
+        <Row key={rowSurface} surface={rowSurface} cards={others(r).map((surface, i) => ({surface, shadow: sizes[i].className, label: sizes[i].label}))} />
+    ))
+}
+
+function Group({label, children}: {label: string; children: React.ReactNode}) {
+    return (
+        <div className="flex w-full flex-col gap-density-xl">
+            <p className="header-lg text-text-primary">{label}</p>
+            {children}
+        </div>
+    )
+}
+
+const GRID = 'relative isolate flex w-full flex-col overflow-clip rounded-2xl primary-shadow-lg'
+
+/** Anchors → Elevation. Figma screen 4778:28615, section for section (one bracket typo fixed; Primary shadows ship xs–2xl). */
 export default function ElevationContent() {
     return (
         <>
-            <PageSection>
-                <p>Drydock determines elevation in two distinct manners; shadow styles & surface color, or a combination of both.</p>
-                <Principles
-                    items={[
-                        {
-                            title: 'Surface Color:',
-                            body: (
-                                <>
-                                    Drydock has 35 semantic tokens for surface color + the same amount for each inverted color for dark mode. These colors are completely customizable for each brand, but the general rule of thumb is to have the colors progress consistently in lightness/darkness throughout the surface tokens.
-                                    <br />
-                                    <br />
-                                    These are the sets of surface tokens currently in Drydock (all of these also have matching inversions for dark mode)
-                                    <ul className="list-[lower-alpha] pl-2xl pt-density-xs">
-                                        {SURFACE_SETS.map((s) => <li key={s}>{s}</li>)}
-                                    </ul>
-                                </>
-                            ),
-                        },
-                    ]}
-                />
-                <DemoCard title="Surface Color Usage Example" caption="(for brand secondary color)" contentClassName="flex-col items-stretch">
-                    <div className="rounded-lg bg-surface-secondary-elevation-2 px-lg py-density-md">
-                        <span className="body-lg text-text-secondary">Surface-Secondary-Elevation-2</span>
-                        <div className="mt-density-sm rounded-lg bg-surface-secondary-elevation-3 px-lg py-density-md">
-                            <span className="body-lg text-text-secondary">Surface-Secondary-Elevation-3</span>
-                            <div className="mt-density-sm rounded-lg bg-surface-secondary-elevation-4 px-lg py-density-md">
-                                <span className="body-lg text-text-secondary">Surface-Secondary-Elevation-4</span>
-                                <div className="mt-density-sm rounded-lg bg-surface-secondary-elevation-5 px-lg py-density-md">
-                                    <span className="body-lg text-text-primary">Surface-Secondary-Elevation-5</span>
+            {/* 1 · Surface color — reading block, then the nested secondary-surface example (Frame 56556). */}
+            <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-5xl">
+                <div className="flex w-full flex-col gap-density-xl header-lg text-text-secondary">
+                    <h2>Drydock determines elevation in two distinct manners; shadow styles &amp; surface color, or a combination of both.</h2>
+                    <ol className="list-decimal pl-4xl" start={1}>
+                        <li className="whitespace-pre-wrap">
+                            Surface Color: Drydock has 35 semantic tokens for surface color + the same amount for each inverted color for dark mode.  These colors are completely customizable for each brand, but the general rule of thumb is to have the colors progress consistently in lightness/darkness throughout the surface tokens.
+                            <br />
+                            <br />
+                            These are the sets of surface tokens currently in Drydock
+                            <br />
+                            (all of these also have matching inversions for dark mode)
+                            <ol className="list-[lower-alpha] pl-4xl">
+                                <li>Surface-Elevation-[0-5] (neutral colors)</li>
+                                <li>Surface-Elevation-0-[Alpha 10, 25, 50, 75, 90]</li>
+                                <li>Surface-Primary-Elevation-[1-5]</li>
+                                <li>Surface-Secondary-Elevation-[1-5]</li>
+                                <li>Surface-Tertiary-Elevation-[1-5]</li>
+                                <li>Surface-[Success/Warning/Error]</li>
+                                <li>Surface-Splash-[1-4]</li>
+                                <li>Scrim-[Light, Medium, Heavy]</li>
+                            </ol>
+                        </li>
+                    </ol>
+                </div>
+
+                <div className="flex w-full items-center gap-density-md rounded-lg bg-surface-secondary-elevation-2 px-5xl pt-density-5xl pb-density-xl">
+                    <div className="flex min-w-0 flex-1 flex-col gap-density-3xl">
+                        <p className="text-text-primary">
+                            <span className="display-md-bold">Surface Color Usage Example </span>
+                            <span className="header-md">(for brand secondary color)</span>
+                        </p>
+                        <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-2</p>
+                        <div className="flex w-full items-center gap-density-md rounded-md bg-surface-secondary-elevation-3 px-5xl py-density-xl">
+                            <div className="flex min-w-0 flex-1 flex-col gap-density-lg">
+                                <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-3</p>
+                                <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-4 px-5xl py-density-xl">
+                                    <div className="flex min-w-0 flex-1 flex-col gap-density-xl">
+                                        <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-4</p>
+                                        <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-5 px-5xl py-density-xl">
+                                            <div className="flex min-w-0 flex-1 flex-col gap-density-xs">
+                                                <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-5</p>
+                                            </div>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </DemoCard>
-                <Principles
-                    items={[
-                        {
-                            title: 'Drop Shadow Styles:',
-                            body: (
-                                <>
-                                    The themed drop shadow styles and “paper shadow” style are configured with branded color tokens that serve two purposes; first, to ensure the color of the shadow has a slight tint of a brand’s primary color, and second, to handle the color’s transparency in such a way that the shadow shows up subtly in light mode, but is still visible in dark mode (except on Surface-Primary-Elevation-0).
-                                    <br />
-                                    <br />
-                                    These are the shadow styles currently in Drydock:
-                                    <ul className="list-[lower-alpha] pl-2xl pt-density-xs">
-                                        <li>Primary-Shadow-[xs–2xl]</li>
-                                        <li>Paper-Shadow-[xs–xl]</li>
-                                        <li>Mist-Shadow-[xs–xl, heavy, glow]</li>
-                                        <li>Neu-Shadow-[sm & lg] — regular, always black, or in the action color</li>
-                                    </ul>
-                                    See usage of these shadows below.
-                                </>
-                            ),
-                        },
-                    ]}
-                />
-            </PageSection>
-
-            <PageSection title="Shadow Usage Example Grid">
-                <p>Each box is a plain <Token>surface-elevation-1</Token> card wearing one shadow class. Switch the theme to see the tint hold in dark mode.</p>
-                <div className="flex flex-col gap-density-xl">
-                    {SHADOWS.map((f) => (
-                        <DemoCard key={f.family} title={f.family} caption={f.note} contentClassName="gap-xl">
-                            {f.sizes.map((s) => (
-                                <div key={s.className} className={cn('flex h-[96px] w-[150px] items-end rounded-sm bg-surface-elevation-1 px-md py-density-sm', s.className)}>
-                                    <span className="body-lg text-text-secondary">{s.label}</span>
-                                </div>
-                            ))}
-                        </DemoCard>
-                    ))}
                 </div>
-            </PageSection>
-            <GraphicBlock />
+            </section>
+
+            {/* 2 · Drop shadow styles — reading block, then the full-width shadow usage grid (Frame 56622). */}
+            <section className="flex w-full flex-col gap-density-15xl">
+                <div className="mx-auto flex w-full max-w-[968px] flex-col header-lg text-text-secondary">
+                    <ol className="list-decimal pl-4xl" start={2}>
+                        <li className="whitespace-pre-wrap">
+                            Drop Shadow Styles: Drydock has 15 preset styles for drop shadows. The themed drop shadow styles and “paper shadow” style are configured with branded color tokens that serve two purposes; first, to ensure the color of the shadow has a slight tint of a brand’s primary color, and second, to handle the color’s transparency in such a way that the shadow shows up subtly in light mode, but is still visible in dark mode (except on Surface-Primary-Elevation-0)
+                            <br />
+                            <br />
+                            These are the shadow styles currently in Drydock:
+                            <ol className="list-[lower-alpha] pl-4xl">
+                                <li>Primary-Shadow-[xs-2xl]</li>
+                                <li>Paper-Shadow-[xs-xl]</li>
+                                <li>Mist-Shadow-[xs-xl]</li>
+                                <li>Neu-Shadow-[sm &amp; lg]</li>
+                            </ol>
+                        </li>
+                    </ol>
+                    <p className="mt-lg whitespace-pre-wrap">See usage of these shadows below</p>
+                </div>
+
+                <div className="flex w-full flex-col gap-density-10xl">
+                    <h2 className="display-md-semibold text-text-primary">Shadow Usage Example Grid</h2>
+
+                    <Group label="Primary Shadow">
+                        <div className={GRID}><SizeGrid sizes={PRIMARY} /></div>
+                    </Group>
+
+                    <Group label="Paper Shadow">
+                        <div className={GRID}>
+                            {/* Figma: the crumpled-paper texture, rotated, multiplied over the whole grid. */}
+                            <div aria-hidden className="pointer-events-none absolute top-[-134px] left-[-166px] z-[7] h-[1216px] w-[1824px] rotate-180 bg-cover bg-center opacity-75 mix-blend-multiply" style={{backgroundImage: `url(${crumpled})`}} />
+                            <SizeGrid sizes={PAPER} />
+                        </div>
+                    </Group>
+
+                    <Group label="Mist Shadow (style includes background blur and inner shadow)">
+                        <div className="w-full rounded-2xl bg-surface-transparent-10 p-xl">
+                            <div className="flex w-full items-center rounded-2xl bg-surface-transparent-10 mist-shadow-xl">
+                                {MIST.map((s) => <Cell key={s.label} surface="bg-surface-transparent-10" shadow={s.className} label={s.label} className="h-[158px]" />)}
+                            </div>
+                        </div>
+                        <div className="w-full rounded-2xl bg-surface-transparent-10 p-20xl">
+                            <div className="flex h-[78px] w-full items-center justify-center rounded-lg border border-surface-transparent-10-inverted bg-surface-transparent-10 px-2xs py-density-3xl mist-shadow-heavy">
+                                <p className="min-w-0 flex-1 text-center body-md text-text-primary">heavy</p>
+                            </div>
+                        </div>
+                    </Group>
+
+                    <Group label="Neu Shadow - Regular">
+                        <div className={GRID}>
+                            <Row surface={SURFACES[4]} cards={others(4).map((surface) => ({surface, shadow: 'neu-shadow-sm', label: 'sm'}))} />
+                            <Row surface={SURFACES[5]} cards={others(5).map((surface) => ({surface, shadow: 'neu-shadow-lg', label: 'lg'}))} />
+                        </div>
+                    </Group>
+
+                    <Group label="Neu Shadow - Always Black">
+                        <div className={GRID}>
+                            <Row surface={SURFACES[4]} cards={others(4).map((surface) => ({surface, shadow: 'neu-shadow-sm-always-black', label: 'sm'}))} />
+                            <Row surface={SURFACES[5]} cards={others(5).map((surface) => ({surface, shadow: 'neu-shadow-lg-always-black', label: 'lg'}))} />
+                        </div>
+                    </Group>
+
+                    <Group label="Neu Shadow - Action Color">
+                        <div className={GRID}>
+                            <div className={cn('flex w-full items-center', SURFACES[4])}>
+                                <div className="flex min-w-0 flex-1 items-start px-xl py-5xl">
+                                    <Button hierarchy="secondary" size="lg" className="w-full bg-surface-primary-elevation-1 neu-shadow-sm-action">sm</Button>
+                                </div>
+                                <div className="flex min-w-0 flex-1 items-start px-xl py-5xl">
+                                    <Button hierarchy="secondary" size="lg" className="w-full bg-surface-primary-elevation-1 neu-shadow-lg-action">lg</Button>
+                                </div>
+                            </div>
+                        </div>
+                    </Group>
+                </div>
+            </section>
         </>
     )
 }

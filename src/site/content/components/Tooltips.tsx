@@ -2,7 +2,7 @@ import {InfoIcon, QuestionIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
 import {IconButton} from '../../../Components/UI/IconButton/IconButton'
 import {Tooltip, TooltipProvider} from '../../../Components/UI/Tooltip/Tooltip'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 /** Components → Tooltips. Copy from Figma (3341:8906); the timing rule is Drydock's own. */
@@ -38,7 +38,6 @@ export default function TooltipsContent() {
                     </DemoCard>
                 </TooltipProvider>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

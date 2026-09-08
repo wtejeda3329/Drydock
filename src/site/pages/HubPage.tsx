@@ -1,5 +1,5 @@
 import {Navigate, useParams} from 'react-router-dom'
-import {GraphicBlock, PageSection} from '../components/PageSection'
+import {PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
 import {CONTENT} from '../content'
@@ -43,7 +43,6 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
             <PageSection title="Second section">
                 <p>Sections repeat `density-22xl` apart; lists, tables and live component demos all live in this column.</p>
             </PageSection>
-            <GraphicBlock />
             </>
             )}
         </SitePage>

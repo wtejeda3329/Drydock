@@ -9,7 +9,7 @@ import {TopNav, TopNavItem} from '../../../Components/UI/Navigation/TopNav'
 import {ClassicTab} from '../../../Components/UI/Tabs/ClassicTab'
 import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {TabPanel, Tabs} from '../../../Components/UI/Tabs/Tabs'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Token} from '../shared'
 
 const LINKS = ['Home', 'Anchors', 'Components', 'Playground']
@@ -95,7 +95,6 @@ export default function NavigationContent() {
                     </TabPanel>
                 </div>
             </Tabs>
-            <GraphicBlock />
         </>
     )
 }

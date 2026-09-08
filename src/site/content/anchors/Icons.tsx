@@ -1,7 +1,7 @@
 import {AnchorIcon, ArrowSquareOutIcon, CompassIcon, LifebuoyIcon, SailboatIcon, WavesIcon} from '@phosphor-icons/react'
 import type {IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {Button} from '../../../Components/UI/Button/Button'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example, Token} from '../shared'
 
 const WEIGHTS: IconWeight[] = ['thin', 'light', 'regular', 'bold', 'fill']
@@ -32,7 +32,6 @@ export default function IconsContent() {
                     ))}
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

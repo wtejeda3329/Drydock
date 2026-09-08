@@ -1,7 +1,7 @@
 import {Button} from '../../../Components/UI/Button/Button'
 import {AlertBanner} from '../../../Components/UI/Notifications/AlertBanner'
 import {Snackbar, SnackbarProvider, useSnackbar} from '../../../Components/UI/Notifications/Snackbar'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard} from '../shared'
 
 function ToastButtons() {
@@ -48,7 +48,6 @@ export default function NotificationsContent() {
                     <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

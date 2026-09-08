@@ -2,7 +2,7 @@ import {EnvelopeSimpleIcon, LockIcon, UserIcon} from '@phosphor-icons/react'
 import {SearchBar} from '../../../Components/UI/SearchBar/SearchBar'
 import {TextField} from '../../../Components/UI/TextField/TextField'
 import {VerificationCode} from '../../../Components/UI/TextField/VerificationCode'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 /** Components → Text Fields (Figma "Forms", 3341:4914). Search folds in here (Tej 2026-09-08); Figma's Text Area has no Storybook component yet. */
@@ -44,7 +44,6 @@ export default function TextFieldsContent() {
                     <SearchBar size="lg" placeholder="Large search" defaultValue="anchors" aria-label="Large search" />
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

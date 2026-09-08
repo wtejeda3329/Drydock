@@ -1,5 +1,5 @@
 import desktop from '../../../../tokens/breakpoints/desktop.json'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {Callout, DemoCard, Principles, Token, useTokenValue} from '../shared'
 
 const SPACING_KEYS = Object.keys((desktop as {spacing: Record<string, unknown>}).spacing).filter((k) => k !== 'none')
@@ -78,7 +78,6 @@ export default function SpacingContent() {
                     {CORNER_KEYS.map((k) => <CornerBox key={k} token={k} />)}
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

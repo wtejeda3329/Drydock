@@ -5,7 +5,7 @@ import {Card, CardBody, CardCaption, CardTitle} from '../../../Components/UI/Car
 import {IconButton} from '../../../Components/UI/IconButton/IconButton'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example, Principles} from '../shared'
 
 /** Components → Cards. Copy from Figma (3341:4236); the examples are the Storybook Card in the six shapes the design shows. */
@@ -104,7 +104,6 @@ export default function CardsContent() {
                     </Example>
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

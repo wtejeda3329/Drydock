@@ -2,7 +2,7 @@ import {useState} from 'react'
 import {ArrowRightIcon, DownloadSimpleIcon, HeartIcon, PlusIcon, ShareNetworkIcon, TrashIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
 import {IconButton} from '../../../Components/UI/IconButton/IconButton'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 const HIERARCHIES = ['primary', 'secondary', 'tertiary'] as const
@@ -97,7 +97,6 @@ export default function ButtonsContent() {
                     <Example label="generic secondary"><Button generic hierarchy="secondary" size="sm">Cancel</Button></Example>
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

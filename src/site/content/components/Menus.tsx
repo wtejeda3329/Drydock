@@ -5,7 +5,7 @@ import {Dropdown} from '../../../Components/UI/Selections/Dropdown'
 import {Menu} from '../../../Components/UI/Selections/Menu'
 import {MenuItem} from '../../../Components/UI/Selections/MenuItem'
 import {Toggle} from '../../../Components/UI/Selections/Toggle'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 const OPTIONS = ['Abyssal grey', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
@@ -51,7 +51,6 @@ export default function MenusContent() {
                     <Example label="large"><Toggle size="lg" defaultChecked label="Dark mode" /></Example>
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

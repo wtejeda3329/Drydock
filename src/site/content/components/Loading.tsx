@@ -3,7 +3,7 @@ import {DownloadSimpleIcon} from '@phosphor-icons/react'
 import {CJLightsInline} from '../../../Components/Brand/CJLights/CJLightsInline'
 import {Button} from '../../../Components/UI/Button/Button'
 import {Loader} from '../../../Components/UI/Loader/Loader'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 /** Components → Loading. Copy from Figma (3341:8342), the two unfinished sentences completed. */
@@ -36,7 +36,6 @@ export default function LoadingContent() {
                     <Example label="as a divider"><CJLightsInline className="w-full" style={{height: 12}} /></Example>
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }

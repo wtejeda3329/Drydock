@@ -1,6 +1,6 @@
 import {HandHeartIcon} from '@phosphor-icons/react'
 import {Accordion} from '../../../Components/UI/Accordion/Accordion'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
+import {PageSection} from '../../components/PageSection'
 import {DemoCard, Example} from '../shared'
 
 /** Components → Accordions. Copy from Figma (3341:6069); the states are the live component. */
@@ -31,7 +31,6 @@ export default function AccordionsContent() {
                     </Example>
                 </DemoCard>
             </PageSection>
-            <GraphicBlock />
         </>
     )
 }
