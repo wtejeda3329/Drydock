@@ -23,11 +23,13 @@ const pills: {d: string; fill: string}[] = [
 ]
 
 type CJLightsStaticProps = {
+    /** Override the 18 pill colours (any CSS colour, tokens included). Default: the CombJelly spectrum. */
+    fills?: readonly string[]
     className?: string
     style?: CSSProperties
 }
 
-export const CJLightsStatic = ({className, style}: CJLightsStaticProps) => (
+export const CJLightsStatic = ({className, style, fills}: CJLightsStaticProps) => (
     <div className={cn(className)} style={style}>
         <svg
             viewBox="0 0 349 17"
@@ -36,7 +38,7 @@ export const CJLightsStatic = ({className, style}: CJLightsStaticProps) => (
             style={{width: '100%', height: 'auto'}}
         >
             {pills.map((pill, i) => (
-                <path key={i} d={pill.d} fill={pill.fill} />
+                <path key={i} d={pill.d} fill={pill.fill} style={fills ? {fill: fills[i]} : undefined} />
             ))}
         </svg>
     </div>

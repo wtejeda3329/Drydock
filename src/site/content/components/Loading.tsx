@@ -6,6 +6,7 @@ import {CJLightsInteractive} from '../../../Components/Brand/CJLights/CJLightsIn
 import {CJLightsStatic} from '../../../Components/Brand/CJLights/CJLightsStatic'
 import {CJLightsWave} from '../../../Components/Brand/CJLights/CJLightsWave'
 import {Button} from '../../../Components/UI/Button/Button'
+import {LightLoader, LightLoaderInteractive, LightLoaderStatic, LightLoaderWave} from '../../../Components/UI/Loader/LightLoader'
 import {Loader} from '../../../Components/UI/Loader/Loader'
 import {Labelled, SectionCard, Well} from '../shared'
 
@@ -26,7 +27,7 @@ function LoadingButton() {
     )
 }
 
-/** Components → Loading. Copy from Figma (3341:8342, the two unfinished sentences completed); the Light Loader variants follow the Storybook CJ Lights page. */
+/** Components → Loading. Copy from Figma (3341:8342, the two unfinished sentences completed). The Light Loader shows the token strip; the brand rules in drydock.css swap in CombJelly's own spectrum under that brand. */
 export default function LoadingContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
@@ -66,23 +67,23 @@ export default function LoadingContent() {
                     elevation={3}
                     intro={
                         <div className="flex flex-col gap-density-md body-3xl">
-                            <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen coloured pills — the brand's spectrum — animated the way a ctenophore's cilia scatter light. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
+                            <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen coloured pills animated the way a ctenophore's cilia scatter light. The strip takes the brand's colours — the three action colours in three shades each, then the first three splash colours — so any brand can adopt it; switch the brand in the header to see it retint. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
                             <p>Every variant scales to its container's width and accepts a class name and style for sizing, so the same strip works as a page loader, a divider or a brand moment.</p>
                         </div>
                     }
                 >
                     <Well>
                         <Labelled label="Cascade — page loaders, splash screens and transitions" align="start">
-                            <CJLights className="w-full max-w-[520px]" />
+                            <div className="w-full"><LightLoader className="dd-loader-default w-full max-w-[520px]" /><CJLights className="dd-loader-cj hidden w-full max-w-[520px]" /></div>
                         </Labelled>
                         <Labelled label="Wave — an ambient divider between sections" align="start">
-                            <CJLightsWave className="w-full" />
+                            <div className="w-full"><LightLoaderWave className="dd-loader-default w-full" /><CJLightsWave className="dd-loader-cj hidden w-full" /></div>
                         </Labelled>
                         <Labelled label="Interactive — hover a pill; it lifts with its neighbours like pulling up a string" align="start">
-                            <CJLightsInteractive className="w-full" />
+                            <div className="w-full"><LightLoaderInteractive className="dd-loader-default w-full" /><CJLightsInteractive className="dd-loader-cj hidden w-full" /></div>
                         </Labelled>
                         <Labelled label="Static — no motion, for print and reduced-motion contexts" align="start">
-                            <CJLightsStatic className="w-full" />
+                            <div className="w-full"><LightLoaderStatic className="dd-loader-default w-full" /><CJLightsStatic className="dd-loader-cj hidden w-full" /></div>
                         </Labelled>
                         <Labelled label="Inline — six pills in the current ink, the loading state of a button on a brand that adopts it" align="start">
                             <div className="flex items-center gap-xl text-primary-action">

@@ -62,11 +62,13 @@ function getLift(i: number, hovered: number | null): number {
 /* ── component ───────────────────────────────────────────────────── */
 
 type CJLightsInteractiveProps = {
+    /** Override the 18 pill colours (any CSS colour, tokens included). Default: the CombJelly spectrum. */
+    fills?: readonly string[]
     className?: string
     style?: CSSProperties
 }
 
-export const CJLightsInteractive = ({className, style}: CJLightsInteractiveProps) => {
+export const CJLightsInteractive = ({className, style, fills}: CJLightsInteractiveProps) => {
     const [hovered, setHovered] = useState<number | null>(null)
 
     return (
@@ -94,6 +96,7 @@ export const CJLightsInteractive = ({className, style}: CJLightsInteractiveProps
                                 d={pill.d}
                                 fill={pill.fill}
                                 style={{
+                                    fill: fills?.[i],
                                     ...getGlowStyle(i, hovered),
                                     transition: 'all 250ms cubic-bezier(0.33, 1, 0.68, 1)',
                                 }}
@@ -102,6 +105,7 @@ export const CJLightsInteractive = ({className, style}: CJLightsInteractiveProps
                                 d={pill.d}
                                 fill={pill.fill}
                                 style={{
+                                    fill: fills?.[i],
                                     opacity: getPillOpacity(i, hovered),
                                     transition: 'opacity 250ms cubic-bezier(0.33, 1, 0.68, 1)',
                                 }}

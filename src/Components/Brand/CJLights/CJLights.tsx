@@ -79,11 +79,13 @@ const keyframes = pills.map((_, i) => {
 /* ── component ───────────────────────────────────────────────────── */
 
 type CJLightsProps = {
+    /** Override the 18 pill colours (any CSS colour, tokens included). Default: the CombJelly spectrum. */
+    fills?: readonly string[]
     className?: string
     style?: CSSProperties
 }
 
-export const CJLights = ({className, style}: CJLightsProps) => (
+export const CJLights = ({className, style, fills}: CJLightsProps) => (
     <div className={cn("overflow-hidden", className)} style={style}>
         <style>{keyframes}</style>
         <svg
@@ -105,12 +107,13 @@ export const CJLights = ({className, style}: CJLightsProps) => (
                         d={pill.d}
                         fill={pill.fill}
                         style={{
+                            fill: fills?.[i],
                             animation: 'cj-glow-pulse 2.5s ease-in-out infinite',
                             animationDelay: `${i * 80}ms`,
                         }}
                     />
                     {/* sharp foreground pill */}
-                    <path d={pill.d} fill={pill.fill} />
+                    <path d={pill.d} fill={pill.fill} style={fills ? {fill: fills[i]} : undefined} />
                 </g>
             ))}
         </svg>

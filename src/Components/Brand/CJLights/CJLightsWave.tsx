@@ -48,11 +48,13 @@ const keyframes = `
 /* ── component ───────────────────────────────────────────────────── */
 
 type CJLightsWaveProps = {
+    /** Override the 18 pill colours (any CSS colour, tokens included). Default: the CombJelly spectrum. */
+    fills?: readonly string[]
     className?: string
     style?: CSSProperties
 }
 
-export const CJLightsWave = ({className, style}: CJLightsWaveProps) => (
+export const CJLightsWave = ({className, style, fills}: CJLightsWaveProps) => (
     <div className={cn(className)} style={style}>
         <style>{keyframes}</style>
         <svg
@@ -75,11 +77,12 @@ export const CJLightsWave = ({className, style}: CJLightsWaveProps) => (
                         d={pill.d}
                         fill={pill.fill}
                         style={{
+                            fill: fills?.[i],
                             animation: 'cj-wave-glow 2.5s ease-in-out infinite',
                             animationDelay: `${i * 80}ms`,
                         }}
                     />
-                    <path d={pill.d} fill={pill.fill} />
+                    <path d={pill.d} fill={pill.fill} style={fills ? {fill: fills[i]} : undefined} />
                 </g>
             ))}
         </svg>
