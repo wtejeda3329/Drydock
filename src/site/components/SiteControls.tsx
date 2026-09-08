@@ -6,15 +6,17 @@ import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
 import {cn} from '../../lib/cn'
+import {getBuilderState, useBuilder} from '../builder/store'
 
 export const BRANDS = ['combjelly', 'lyfeboat', 'swaytide', 'drydock', 'deadbyte', 'dd-mono-sharp'] as const
 export const DENSITIES = ['tight', 'normal', 'loose'] as const
-export type Brand = (typeof BRANDS)[number]
+/** `custom` is the Builder's brand, offered while it is added to the site. */
+export type Brand = (typeof BRANDS)[number] | 'custom'
 export type Theme = 'light' | 'dark'
 export type Density = (typeof DENSITIES)[number]
 export type SitePrefs = {brand: Brand; theme: Theme; density: Density}
 
-const BRAND_NAMES: Record<Brand, string> = {
+const BRAND_NAMES: Record<(typeof BRANDS)[number], string> = {
     combjelly: 'CombJelly',
     lyfeboat: 'Lyfeboat',
     swaytide: 'Swaytide',
@@ -32,7 +34,7 @@ function readPrefs(): SitePrefs {
         if (!raw) return DEFAULTS
         const p = JSON.parse(raw) as Partial<SitePrefs>
         return {
-            brand: BRANDS.includes(p.brand as Brand) ? (p.brand as Brand) : DEFAULTS.brand,
+            brand: BRANDS.includes(p.brand as (typeof BRANDS)[number]) || (p.brand === 'custom' && getBuilderState().addedToSite) ? (p.brand as Brand) : DEFAULTS.brand,
             theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : DEFAULTS.theme,
             density: DENSITIES.includes(p.density as Density) ? (p.density as Density) : DEFAULTS.density,
         }
@@ -83,6 +85,8 @@ export function SiteControls({value, onChange, layout = 'row', className}: {
     layout?: 'row' | 'stack'
     className?: string
 }) {
+    const [builder] = useBuilder()
+    const brands: Brand[] = builder.addedToSite ? [...BRANDS, 'custom'] : [...BRANDS]
     const stack = layout === 'stack'
     return (
         <div className={cn(stack ? 'flex flex-col gap-density-lg' : 'flex items-center gap-md', className)}>
@@ -101,13 +105,13 @@ export function SiteControls({value, onChange, layout = 'row', className}: {
                     }}
                     className={cn(stack && 'flex-wrap')}
                 >
-                    {BRANDS.map((brand) => (
+                    {brands.map((brand) => (
                         // Each chip lives in its own brand (and the current theme) so its tokens preview that brand.
                         <span key={brand} data-brand={brand} data-theme={value.theme} className="contents">
                             <Chip value={brand}>
                                 <span className="flex items-center gap-2xs">
                                     <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
-                                    {BRAND_NAMES[brand]}
+                                    {brand === 'custom' ? builder.name.trim() || 'Your brand' : BRAND_NAMES[brand]}
                                 </span>
                             </Chip>
                         </span>

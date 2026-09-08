@@ -6,6 +6,7 @@ import {IsoNavItems} from '../Components/DDWebsiteComponents/IsoNavItems.tsx'
 import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavSideDrawer'
 import {TopNav} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
+import {CustomBrandStyle} from './builder/CustomBrandStyle'
 
 const NAV_ITEMS = [
     {to: '/', label: 'Home', icon: HouseIcon},
@@ -28,6 +29,8 @@ export default function Layout() {
     const [prefs, update] = useSitePrefs()
     const {pathname} = useLocation()
     const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+    // The Builder takes the whole width under the header (Figma: no iso column on those screens).
+    const builder = pathname.startsWith('/playground')
 
     return (
         <div
@@ -36,9 +39,10 @@ export default function Layout() {
             data-density={prefs.density}
             className="min-h-screen bg-surface-primary-elevation-1 text-text-primary transition-colors duration-300"
         >
+            <CustomBrandStyle />
             <TopNav
                 rule="neutral-subtle"
-                className="fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"
+                className={builder ? "fixed inset-x-0 top-0 z-40 px-lg" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}
                 brand={
                     <div className="lg:hidden">
                         <NavSideDrawer
@@ -57,7 +61,7 @@ export default function Layout() {
             />
 
             {/* ── isometric column + Iso Nav (desktop) ─────────────── */}
-            <aside className="pointer-events-none fixed top-0 bottom-0 left-0 z-50 hidden w-[400px] overflow-visible lg:block">
+            <aside className={builder ? "hidden" : "pointer-events-none fixed top-0 bottom-0 left-0 z-50 hidden w-[400px] overflow-visible lg:block"}>
                 <div className="relative h-full w-full">
                     {/* Shadow beneath the column */}
                     <svg
@@ -76,7 +80,7 @@ export default function Layout() {
                 </div>
             </aside>
 
-            <main className="min-h-screen lg:pl-[312px]" style={{paddingTop: HEADER_HEIGHT}}>
+            <main className={builder ? "min-h-screen" : "min-h-screen lg:pl-[312px]"} style={{paddingTop: HEADER_HEIGHT}}>
                 <Outlet context={prefs} />
             </main>
         </div>

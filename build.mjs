@@ -26,11 +26,10 @@
 import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
 import { loadTokens, createResolver, num, pct } from "./drydock-tokens.mjs";
+import { MOBILE_QUERY, DENSITY_ORDER, indent, brandThemeVars, breakpointVars, brandScaleVars, densityVars } from "./drydock-css.mjs";
 
 const TOKENS_DIR = "./tokens";
 const DIST_DIR = "./generated";
-const MOBILE_QUERY = "@media (max-width: 768px)";
-const DENSITY_ORDER = ["tight", "normal", "loose"];
 
 const tokens = loadTokens(TOKENS_DIR);
 const R = createResolver(tokens);
@@ -43,75 +42,9 @@ const densityKeys = [
   ...Object.keys(densities).filter((k) => !DENSITY_ORDER.includes(k)),
 ];
 
-const px = (v) => `${v}px`;
 const cssKey = (k) => k.replace(/\s+/g, "-").toLowerCase();
-const indent = (lines, n = 2) => lines.map((l) => " ".repeat(n) + l);
 
-// ---------------------------------------------------------------------------
-// Brand × theme block
-// ---------------------------------------------------------------------------
-function brandThemeVars(b, t) {
-  const brandData = brands[b];
-  const vars = [];
-  for (const [vn, val] of Object.entries(R.colorVars(b, t))) vars.push(`--dd-${vn}: ${val};`);
-  for (const [k, v] of Object.entries(brandData.typography || {})) vars.push(`--dd-font-${k}: '${v}', sans-serif;`);
-  vars.push(...brandScaleVars(b, "desktop"));
-  for (const [k, v] of Object.entries(R.brandOpacities(b))) vars.push(`--dd-opacity-${k}: ${v};`);
-  return vars;
-}
 
-// ---------------------------------------------------------------------------
-// Breakpoint vars (desktop = :root defaults, mobile = overrides)
-// ---------------------------------------------------------------------------
-function breakpointVars(bpKey, { corners = true, spacing = true } = {}) {
-  const vars = [];
-  if (corners) for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "corners"))) vars.push(`--dd-corner-${k}: ${px(v)};`);
-  if (spacing) for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "spacing"))) vars.push(`--dd-space-${k}: ${px(v)};`);
-  for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "font-size"))) vars.push(`--dd-text-${cssKey(k)}: ${px(v)};`);
-  for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "font-weight"))) vars.push(`--dd-weight-${k}: ${v};`);
-  for (const [k, v] of Object.entries(R.breakpointScale(bpKey, "line-height"))) vars.push(`--dd-lh-${k}: ${pct(v)};`);
-  return vars;
-}
-
-const BRAND_SCALE_GROUPS = [
-  ["corners", (k) => `--dd-corner-${k}`, px],
-  ["spacing", (k) => `--dd-space-${k}`, px],
-  ["font-size", (k) => `--dd-text-${cssKey(k)}`, px],
-  ["line-height", (k) => `--dd-lh-${k}`, pct],
-  ["font-weight", (k) => `--dd-weight-${k}`, String],
-];
-
-/**
- * A brand's size vars resolved for one breakpoint mode (follows each token's
- * breakpointRef). With `onlyIfChangedFrom`, emit just the tokens whose value
- * differs from that mode — the mobile brand block only needs to re-declare
- * what actually changes; everything else keeps the desktop brand value.
- */
-function brandScaleVars(b, bpKey, onlyIfChangedFrom = null) {
-  const vars = [];
-  for (const [group, name, fmt] of BRAND_SCALE_GROUPS) {
-    const scale = R.brandScale(b, group, bpKey);
-    const base = onlyIfChangedFrom ? R.brandScale(b, group, onlyIfChangedFrom) : null;
-    for (const [k, v] of Object.entries(scale)) {
-      if (base && base[k] === v) continue;
-      vars.push(`${name(k)}: ${fmt(v)};`);
-    }
-  }
-  return vars;
-}
-
-// ---------------------------------------------------------------------------
-// Density — live references into the brand's spacing / line-height tokens
-// ---------------------------------------------------------------------------
-function densityVars(d) {
-  const vars = [];
-  for (const [k, def] of Object.entries(R.densitySpacing(d))) {
-    vars.push(def.spaceRef ? `--dd-density-${k}: var(--dd-space-${def.spaceRef});` : `--dd-density-${k}: ${px(num(def))};`);
-  }
-  const lh = R.densityLineHeight(d);
-  if (lh) vars.push(lh.lineHeightRef ? `--dd-density-line-height: var(--dd-lh-${lh.lineHeightRef});` : `--dd-density-line-height: ${lh.value};`);
-  return vars;
-}
 
 // ---------------------------------------------------------------------------
 // drydock.css
@@ -127,13 +60,13 @@ function buildCSS() {
   for (const b of brandKeys) {
     for (const t of themeKeys) {
       out.push(`[data-brand="${b}"][data-theme="${t}"] {`);
-      out.push(...indent(brandThemeVars(b, t)));
+      out.push(...indent(brandThemeVars(tokens, R, b, t)));
       out.push("}\n");
     }
   }
 
   // Breakpoints — desktop is the default
-  const desktopVars = breakpointVars("desktop");
+  const desktopVars = breakpointVars(R, "desktop");
   if (desktopVars.length) {
     out.push(":root {");
     out.push(...indent(desktopVars));
@@ -143,7 +76,7 @@ function buildCSS() {
   if (breakpoints.mobile) {
     out.push(`${MOBILE_QUERY} {`);
     out.push("  :root {");
-    out.push(...indent(breakpointVars("mobile"), 4));
+    out.push(...indent(breakpointVars(R, "mobile"), 4));
     out.push("  }");
 
     // [data-brand][data-theme] outranks :root, so mobile values must be
@@ -152,7 +85,7 @@ function buildCSS() {
     // (Drydock display-default → display-lg → 56px), never the generic key.
     for (const b of brandKeys) {
       for (const t of themeKeys) {
-        const vars = brandScaleVars(b, "mobile", "desktop");
+        const vars = brandScaleVars(R, b, "mobile", "desktop");
         if (!vars.length) continue;
         out.push(`  [data-brand="${b}"][data-theme="${t}"] {`);
         out.push(...indent(vars, 4));
@@ -165,7 +98,7 @@ function buildCSS() {
   // Density modes (references resolve through the active brand, incl. mobile)
   for (const d of densityKeys) {
     out.push(`[data-density="${d}"] {`);
-    out.push(...indent(densityVars(d)));
+    out.push(...indent(densityVars(R, d)));
     out.push("}\n");
   }
 

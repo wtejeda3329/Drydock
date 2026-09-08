@@ -1,0 +1,86 @@
+import {useSyncExternalStore} from 'react'
+
+/** The Builder's state — what a user picked. Persisted in localStorage; never touches the real brands. */
+export type Role = 'primary' | 'secondary' | 'tertiary'
+export type Accent = 'accent1' | 'accent2' | 'accent3' | 'accent4'
+export type CornerPreset = 'sharp' | 'subtle' | 'normal' | 'round'
+export type ShadowPreset = 'soft' | 'paper' | 'mist' | 'neu'
+export type Density = 'tight' | 'normal' | 'loose'
+export type Category = 'drydock' | 'combjelly' | 'lyfeboat' | 'swaytide' | 'deadbyte' | 'dd-mono-sharp'
+
+export type BuilderState = {
+    name: string
+    category: Category
+    /** Uploaded brand mark as a data URL (SVG only). */
+    logo: string | null
+    colors: Record<Role | Accent, string>
+    type: {display: string; header: string; body: string; accent: string; displayCaps: boolean; headerCaps: boolean}
+    styles: {density: Density; corners: CornerPreset; shadow: ShadowPreset}
+    /** "Add Brand to Site": the custom brand is offered in the site's brand switcher. */
+    addedToSite: boolean
+    welcomed: boolean
+}
+
+export const DEFAULT_STATE: BuilderState = {
+    name: '',
+    category: 'drydock',
+    logo: null,
+    colors: {primary: 'arctic cyan', secondary: 'phthalo green', tertiary: 'rescue orange', accent1: 'mermaid magenta', accent2: 'kraken purple', accent3: 'horizon yellow', accent4: 'oasis yellow'},
+    type: {display: 'Refrigerator Deluxe', header: 'Helvetica', body: 'IBM Plex Sans', accent: 'Paris Script', displayCaps: false, headerCaps: false},
+    styles: {density: 'normal', corners: 'normal', shadow: 'mist'},
+    addedToSite: false,
+    welcomed: false,
+}
+
+const KEY = 'drydock-builder'
+
+function load(): BuilderState {
+    try {
+        const raw = localStorage.getItem(KEY)
+        if (!raw) return DEFAULT_STATE
+        const p = JSON.parse(raw) as Partial<BuilderState>
+        return {
+            ...DEFAULT_STATE,
+            ...p,
+            colors: {...DEFAULT_STATE.colors, ...(p.colors ?? {})},
+            type: {...DEFAULT_STATE.type, ...(p.type ?? {})},
+            styles: {...DEFAULT_STATE.styles, ...(p.styles ?? {})},
+        }
+    } catch {
+        return DEFAULT_STATE
+    }
+}
+
+let state: BuilderState = load()
+const listeners = new Set<() => void>()
+
+export function getBuilderState() {
+    return state
+}
+
+export function setBuilderState(patch: Partial<BuilderState> | ((s: BuilderState) => BuilderState)) {
+    state = typeof patch === 'function' ? patch(state) : {...state, ...patch}
+    try {
+        localStorage.setItem(KEY, JSON.stringify(state))
+    } catch {
+        /* private mode — the draft just doesn't persist */
+    }
+    listeners.forEach((l) => l())
+}
+
+function subscribe(l: () => void) {
+    listeners.add(l)
+    return () => listeners.delete(l)
+}
+
+/** Read + write the Builder draft from anywhere (the page, the site header). */
+export function useBuilder() {
+    const s = useSyncExternalStore(subscribe, getBuilderState, getBuilderState)
+    return [s, setBuilderState] as const
+}
+
+/** `slug` for file names and the data-brand key of an exported brand. */
+export function brandSlug(name: string) {
+    const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+    return slug || 'my-brand'
+}
