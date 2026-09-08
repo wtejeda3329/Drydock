@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react'
-import {CaretRightIcon, CompassRoseIcon, CubeTransparentIcon, CursorClickIcon, InfoIcon, SwapIcon, TabsIcon, TrashIcon} from '@phosphor-icons/react'
-import sailBlur from '../../../Assets/images/jpegs and pngs/SailBlur.png'
+import {CaretRightIcon, CubeTransparentIcon, InfoIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, SwapIcon, TrashIcon} from '@phosphor-icons/react'
+import mistIllustration from '../../../Assets/images/jpegs and pngs/MistCardIllustration.png'
+import sunsetBlur from '../../../Assets/images/jpegs and pngs/SunsetBlur.jpg'
 import {Button} from '../../../Components/UI/Button/Button'
 import {Card} from '../../../Components/UI/Card/Card'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
@@ -14,10 +15,36 @@ const PRINCIPLES = [
 ]
 
 const PIE = [
-    {label: 'Chart Item 1', value: '$11,107', swatch: 'bg-primary-action'},
-    {label: 'Chart Item 2', value: '$2,927', swatch: 'bg-secondary-action'},
-    {label: 'Chart Item 3', value: '$1,149', swatch: 'bg-tertiary-action'},
+    {label: 'Chart Item 1', value: '$11,107', color: 'var(--dd-splash-1)', share: 0.64},
+    {label: 'Chart Item 2', value: '$2,927', color: 'var(--dd-splash-2)', share: 0.21},
+    {label: 'Chart Item 3', value: '$1,149', color: 'var(--dd-splash-3)', share: 0.15},
 ]
+
+/** The corner-lit stroke of the mist card: cyan at the top-left, red at the top-right and the bottom-left, dark elsewhere. */
+const CORNER_LIGHT = 'conic-gradient(from 0deg, transparent 5deg, var(--dd-tertiary-action) 45deg, transparent 105deg, transparent 165deg, var(--dd-tertiary-action) 225deg, transparent 268deg, var(--dd-primary-action) 300deg, var(--dd-primary-action) 335deg, transparent 358deg)'
+
+/** The thick three-segment ring (Figma "Chart", 258 square): round caps with a gap between segments, the total in the middle. */
+function Donut() {
+    const r = 40
+    const c = 2 * Math.PI * r
+    const gap = 9
+    // Each segment starts where the previous ones end.
+    const starts = PIE.map((_, i) => PIE.slice(0, i).reduce((sum, seg) => sum + seg.share * c, 0))
+    return (
+        <div className="relative size-[258px] max-w-full">
+            <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
+                {PIE.map((seg, i) => {
+                    const len = Math.max(seg.share * c - gap, 2)
+                    return <circle key={seg.label} cx="50" cy="50" r={r} fill="none" strokeWidth="12" strokeLinecap="round" style={{stroke: seg.color}} strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-starts[i]! - gap / 2} />
+                })}
+            </svg>
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+                <span className="display-md-bold text-primary-action">$15,212</span>
+                <span className="header-md-semibold text-text-secondary">Total</span>
+            </div>
+        </div>
+    )
+}
 
 /** Figma: each example is its Body xl/Medium label over the card, 24 apart. */
 function Labelled({label, children}: {label: string; children: ReactNode}) {
@@ -49,80 +76,56 @@ export default function CardsContent() {
             <div className="flex w-full flex-col gap-density-3xl rounded-lg bg-surface-primary-elevation-2 px-xl py-density-5xl md:px-15xl">
                 <h3 className="display-lg-semibold text-text-secondary">Example Cards</h3>
                 <div className="flex w-full max-w-[524px] flex-col gap-density-8xl">
-                    {/* Figma "Card": a primary-accent frame around an elevation-0 content card — image, then the text block. */}
+                    {/* Full-bleed image on an elevation-0 card, the accent line over the picture, centred headline, bulleted copy. */}
                     <Labelled label="Image Card">
-                        <div className="w-full rounded-lg bg-primary-accent p-md">
-                            <div className="flex flex-col overflow-hidden rounded-md border border-stroke-subtle bg-surface-elevation-0 p-lg">
-                                <img src={sailBlur} alt="A sail against a blurred sky" className="h-[479px] w-full rounded-sm object-cover" />
-                                <div className="flex flex-col gap-density-xl px-xl pt-density-7xl pb-density-xl">
-                                    <div className="flex flex-col gap-density-xl">
-                                        <h4 className="header-lg text-text-primary">This is Indeed a Headline</h4>
-                                        <div className="flex flex-col gap-density-sm body-xl text-text-secondary">
-                                            <p>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.</p>
-                                            <p>It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages.</p>
-                                            <p>Contrary to popular belief, Lorem Ipsum is not simply random text.</p>
-                                        </div>
-                                    </div>
-                                    <span className="accent-md text-primary-action">Accent Text</span>
-                                </div>
+                        <div className="relative flex w-full flex-col overflow-hidden rounded-lg bg-surface-elevation-0 primary-shadow-lg">
+                            <img src={sunsetBlur} alt="A figure against a blurred sunset" className="h-[400px] w-full object-cover" />
+                            <span className="absolute top-md right-xl accent-sm text-text-secondary">Accent Text</span>
+                            <div className="flex flex-col gap-density-lg px-xl pt-density-xl pb-density-3xl">
+                                <h4 className="header-lg text-center text-text-primary">This is Indeed a Headline</h4>
+                                <ul className="flex list-disc flex-col gap-density-sm pl-xl body-xl text-text-secondary">
+                                    <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.</li>
+                                    <li>It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages.</li>
+                                    <li>Contrary to popular belief, Lorem Ipsum is not simply random text.</li>
+                                </ul>
                             </div>
                         </div>
                     </Labelled>
 
-                    {/* Figma "Pie Card" on surface-primary-elevation-1 with the Neu lg shadow. */}
+                    {/* Figma "Pie Card": the Neu lg shadow, the thick three-segment ring in the splash colours, legend in the same inks. */}
                     <Labelled label="Neu Style Card">
-                        <div className="flex w-full flex-col gap-lg rounded-lg bg-surface-primary-elevation-1 p-xl neu-shadow-lg">
-                            <div className="flex items-start justify-between gap-md">
-                                <div className="flex flex-col">
-                                    <h4 className="header-lg text-text-primary">This is also a Headline</h4>
-                                    <span className="body-lg text-text-tertiary">(with interest earned included)</span>
-                                </div>
-                                <InfoIcon size={12} aria-hidden className="mt-2xs shrink-0 text-text-tertiary" />
+                        <div className="flex w-full flex-col items-center gap-lg rounded-lg bg-surface-elevation-1 p-xl neu-shadow-lg-always-black">
+                            <div className="flex flex-col items-center text-center">
+                                <h4 className="header-lg-bold text-text-primary">This is also a Headline</h4>
+                                <span className="flex items-center gap-2xs body-lg text-text-secondary">(with interest earned included) <InfoIcon size={12} aria-hidden /></span>
                             </div>
-                            <div className="relative mx-auto size-[258px] max-w-full">
-                                <div
-                                    aria-hidden
-                                    className="size-full rounded-pill"
-                                    style={{
-                                        background: 'conic-gradient(var(--dd-primary-action) 0 73%, var(--dd-secondary-action) 73% 92%, var(--dd-tertiary-action) 92% 100%)',
-                                        WebkitMask: 'radial-gradient(circle, transparent 60%, black 61%)',
-                                        mask: 'radial-gradient(circle, transparent 60%, black 61%)',
-                                    }}
-                                />
-                                <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                    <span className="display-md-bold text-text-primary">$15,212</span>
-                                    <span className="header-md text-text-secondary">Total</span>
-                                </div>
-                            </div>
-                            <ul className="flex flex-col gap-xs body-lg-medium text-text-secondary">
+                            <Donut />
+                            <ul className="flex w-full flex-col gap-sm body-xl-medium">
                                 {PIE.map((row) => (
-                                    <li key={row.label} className="flex items-center gap-xs">
-                                        <span aria-hidden className={`size-[16px] shrink-0 rounded-xs ${row.swatch}`} />
+                                    <li key={row.label} className="flex items-center gap-sm" style={{color: row.color}}>
+                                        <span aria-hidden className="size-[16px] shrink-0 rounded-pill" style={{background: row.color}} />
                                         <span className="flex-1">{row.label}</span>
-                                        <span className="text-text-primary">{row.value}</span>
+                                        <span>{row.value}</span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
                     </Labelled>
 
-                    {/* Figma "Pie Card" (mist): the glass card over colour, with a mist tab bar, headline, illustration and pill actions. */}
+                    {/* The mist card with its corner lighting: a gradient stroke lit cyan at the top-left, red at the top-right and bottom-left. */}
                     <Labelled label="Drydock Mist Style Card">
-                        <div className="relative w-full overflow-hidden rounded-2xl bg-surface-transparent-50 p-xs">
-                            <div aria-hidden className="pointer-events-none absolute -top-[60px] -left-[40px] size-[300px] rounded-pill bg-splash-2 opacity-70 blur-3xl" />
-                            <div aria-hidden className="pointer-events-none absolute -right-[30px] bottom-[40px] size-[221px] rounded-pill bg-splash-3 opacity-70 blur-3xl" />
-                            <Card className="relative gap-lg rounded-xl border border-stroke-subtle p-xl">
-                                <ToolTabBar aria-label="Card tabs" size="sm" labels="always" defaultValue="card">
-                                    <ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
-                                    <ToolTab value="card" icon={CompassRoseIcon}>Card Tab</ToolTab>
-                                    <ToolTab value="tab" icon={TabsIcon}>Tab Item</ToolTab>
+                        <div className="w-full rounded-xl p-[2px]" style={{background: CORNER_LIGHT}}>
+                            <Card className="gap-lg rounded-xl bg-surface-elevation-0 p-xl">
+                                <ToolTabBar aria-label="Card tabs" size="sm" labels="always" stretch defaultValue="card">
+                                    <ToolTab value="buttons" icon={NumberSquareOneIcon}>Buttons</ToolTab>
+                                    <ToolTab value="card" icon={NumberSquareTwoIcon}>Card Tab</ToolTab>
+                                    <ToolTab value="tab" icon={NumberSquareThreeIcon}>Tab Item</ToolTab>
                                 </ToolTabBar>
-                                <h4 className="header-xl text-text-primary">Headline</h4>
-                                {/* Stand-in for the D&S illustration in the design. */}
-                                <img src={sailBlur} alt="" className="h-[365px] w-full rounded-md object-cover" />
-                                <div className="flex justify-end gap-sm">
-                                    <Button hierarchy="tertiary" pill size="lg">Cancel</Button>
-                                    <Button hierarchy="secondary" pill size="lg" className="bg-surface-transparent-10 backdrop-blur-[12px]">Buy</Button>
+                                <h4 className="header-xl-bold text-text-primary">Headline</h4>
+                                <img src={mistIllustration} alt="" className="w-full rounded-md" />
+                                <div className="flex items-center justify-end gap-md">
+                                    <Button hierarchy="tertiary" size="lg" className="text-text-secondary">Cancel</Button>
+                                    <Button hierarchy="secondary" pill size="lg" className="border-stroke-subtle bg-surface-transparent-10-inverted text-text-primary backdrop-blur-[12px]">Buy</Button>
                                 </div>
                             </Card>
                         </div>

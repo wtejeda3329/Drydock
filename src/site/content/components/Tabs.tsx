@@ -1,16 +1,16 @@
 import type {ReactNode} from 'react'
-import {ChartBarIcon, CompassRoseIcon, CursorClickIcon, FunnelIcon, GearIcon, HouseIcon, MagnifyingGlassIcon, TabsIcon, UserIcon} from '@phosphor-icons/react'
+import {CursorClickIcon, GearIcon, HouseIcon, LinkIcon, LockIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, ShuffleIcon, TabsIcon, UserIcon} from '@phosphor-icons/react'
 import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {ClassicTab} from '../../../Components/UI/Tabs/ClassicTab'
 import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
-import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
 import {cn} from '../../../lib/cn'
 
-const ITEMS = [['buttons', 'Buttons', CursorClickIcon], ['navigation', 'Navigation', CompassRoseIcon], ['tabs', 'Tab Item', TabsIcon]] as const
-const TOOLBAR = [['home', 'Home', HouseIcon], ['search', 'Search', MagnifyingGlassIcon], ['charts', 'Charts', ChartBarIcon], ['filters', 'Filters', FunnelIcon], ['account', 'Account', UserIcon], ['settings', 'Settings', GearIcon]] as const
+// Figma numbers the sample tabs with the NumberSquare glyphs.
+const ITEMS = [['buttons', 'Buttons', NumberSquareOneIcon], ['navigation', 'Navigation', NumberSquareTwoIcon], ['tabs', 'Tab Item', NumberSquareThreeIcon]] as const
+const TOOLBAR = [['lock', 'Lock', LockIcon], ['settings', 'Settings', GearIcon], ['tabs', 'Tabs', TabsIcon], ['link', 'Link', LinkIcon], ['account', 'Account', UserIcon], ['shuffle', 'Shuffle', ShuffleIcon]] as const
 
 /** Figma Frame 56541 in the 968 column: corner-lg card stepping elevation 2 → 3 → 4 — display title, body copy, then the demos. */
 function SectionCard({title, intro, elevation, gap = '3xl', children}: {title: string; intro: ReactNode; elevation: 2 | 3 | 4; gap?: '3xl' | '5xl'; children: ReactNode}) {
@@ -27,15 +27,15 @@ function SectionCard({title, intro, elevation, gap = '3xl', children}: {title: s
 
 /** Figma: the elevation-3 corner-md well that holds labelled demos, 40 apart. */
 function Well({children, className}: {children: ReactNode; className?: string}) {
-    return <div className={cn('flex w-full flex-col gap-density-5xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl', className)}>{children}</div>
+    return <div className={cn('flex w-full flex-col items-center gap-density-5xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl', className)}>{children}</div>
 }
 
 /** A demo with its Body xl/Medium label above it (Figma: "Text Label Tab Bar", "Small (no padding)", …). */
 function Labelled({label, children, className}: {label: string; children: ReactNode; className?: string}) {
     return (
-        <div className={cn('flex w-full flex-col items-start gap-density-xl', className)}>
-            <p className="body-xl-medium text-text-secondary">{label}</p>
-            <div className="w-full overflow-x-auto scrollbar-none">{children}</div>
+        <div className={cn('flex w-full flex-col items-center gap-density-xl', className)}>
+            <p className="body-xl-medium text-center text-text-secondary">{label}</p>
+            <div className="flex w-full justify-center overflow-x-auto scrollbar-none">{children}</div>
         </div>
     )
 }
@@ -44,10 +44,10 @@ const LAYERS = [
     ['Layer 0:', 'Navigation Bar (documented separately)', 'Top level. For switching entire pages and workflows.'],
     ['Layer 1:', 'Primary Tab Component', 'Whether it’s the Tab Bar or Classic Tabs, the purpose of the primary tab component is to change major sections within a page. The content between tabs should be related but fundamentally distinct in one way or another.'],
     ['Layer 2:', 'Secondary Tab Component', 'Whichever tab component was not selected as your primary, should become your secondary. This layer is meant to switch subsections within the greater context, continuing to narrow down the information.'],
-    ['Layer 3:', 'Segmented Control / Simple Filters', 'The purpose of this layer is to narrow down your view to a specific set of information within the subsection. If the use case calls for it, layers 1 and/or 2 can be skipped and these can be used for the described purpose.'],
+    ['Layer 3:', 'Simple Filters', 'A row of filter chips. The purpose of this layer is to narrow down your view to a specific set of information within the subsection. If the use case calls for it, layers 1 and/or 2 can be skipped and filters can be used for the described purpose.'],
 ]
 
-/** Components → Tabs & Toolbars. Figma 3341:3569 (section 3341:3939) verbatim; copy updated where the components moved on; additions flagged inline. */
+/** Components → Tabs & Toolbars. Figma 3341:3569 (section 3341:3939); copy updated where the components moved on (no segmented control in Drydock); additions flagged inline. */
 export default function TabsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
@@ -74,10 +74,17 @@ export default function TabsContent() {
                                 <ToolTab value="three">Tab Item 3</ToolTab>
                             </ToolTabBar>
                         </Labelled>
+                        <Labelled label="Text Label Tab Bar, extended to fill the width">
+                            <ToolTabBar aria-label="Stretched tab bar" labels="always" stretch defaultValue="three">
+                                <ToolTab value="one">Tab Item 1</ToolTab>
+                                <ToolTab value="two">Tab Item 2</ToolTab>
+                                <ToolTab value="three">Tab Item 3</ToolTab>
+                            </ToolTabBar>
+                        </Labelled>
                     </Well>
                     <Well>
                         <Labelled label="Icon Only Tab Bar AKA Toolbar">
-                            <ToolTabBar aria-label="Toolbar" defaultValue="charts">
+                            <ToolTabBar aria-label="Toolbar" defaultValue="tabs">
                                 {TOOLBAR.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon} aria-label={l} />)}
                             </ToolTabBar>
                         </Labelled>
@@ -178,16 +185,6 @@ export default function TabsContent() {
                                     <Chip value="c">Filter Item</Chip>
                                 </FilterRow>
                             </div>
-                        </Well>
-                        {/* Storybook addition: the other Layer 3 control. */}
-                        <Well>
-                            <Labelled label="Segmented control — Layer 3’s other form: equal-width segments with a sliding pill">
-                                <SegmentedControl aria-label="Range" defaultValue="week" size="sm" elevated={false}>
-                                    <ToolTab value="day">Day</ToolTab>
-                                    <ToolTab value="week">Week</ToolTab>
-                                    <ToolTab value="month">Month</ToolTab>
-                                </SegmentedControl>
-                            </Labelled>
                         </Well>
                     </div>
 

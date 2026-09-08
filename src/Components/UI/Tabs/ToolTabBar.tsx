@@ -25,18 +25,21 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         loopFocus?: boolean
         /** `vertical` stacks Vertical tiles in a column (↑ / ↓ move focus; labels always show). */
         orientation?: "horizontal" | "vertical"
+        /** Labelled tabs grow to fill the bar's width (Figma: "the tab items can be extended to fill the width"). */
+        stretch?: boolean
     }
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
-    ({size = "lg", labels = "active", orientation = "horizontal", className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: false, labels, indicator: false, orientation}), [size, labels, orientation])
+    ({size = "lg", labels = "active", orientation = "horizontal", stretch = false, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation}), [size, stretch, labels, orientation])
         return (
             <TabBarContext.Provider value={context}>
                 <TabList
                     ref={ref}
                     orientation={orientation}
                     className={cn(
-                        "inline-flex w-max items-center gap-xs p-xs",
+                        "inline-flex items-center gap-xs p-xs",
+                        stretch ? "flex w-full" : "w-max",
                         orientation === "vertical" ? "flex-col rounded-md" : "rounded-pill",
                         "bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
                         className,
