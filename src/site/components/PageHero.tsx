@@ -72,10 +72,11 @@ export function PageHero({layout = "single", graphicSide = "right", eyebrow, tit
             </section>
         )
     }
+    // Tej 2026-09-08: the single-card hero carries no hub label — only the split layout does.
     return (
         <section className={cn("relative rounded-lg bg-surface-primary-elevation-2 px-7xl py-density-7xl", className)}>
             <div className={cn("flex flex-col gap-xl", order)}>
-                <HeroText eyebrow={eyebrow} title={title} description={description} />
+                <HeroText title={title} description={description} />
                 <div className="flex min-w-0 flex-1 items-stretch">{art}</div>
             </div>
         </section>
