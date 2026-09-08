@@ -1143,6 +1143,34 @@ html, body {
 }
 
 /* ========== OTHER UTILITIES ========== */
+/* Native scrollbars follow the theme (a dark page never gets a white scrollbar). */
+[data-theme="dark"] {
+    color-scheme: dark;
+}
+[data-theme="light"] {
+    color-scheme: light;
+}
+
+/* A thin, token-coloured scrollbar for panels that scroll on their own. */
+@utility scrollbar-subtle {
+    scrollbar-width: thin;
+    scrollbar-color: var(--dd-surface-transparent-25-inverted) transparent;
+    &::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    &::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+        background: var(--dd-surface-transparent-25-inverted);
+        border-radius: var(--dd-corner-pill);
+    }
+    &::-webkit-scrollbar-thumb:hover {
+        background: var(--dd-surface-transparent-50-inverted);
+    }
+}
+
 /* Hide the scrollbar of a sideways-scrolling row (tab pills, filter rows) while keeping it scrollable. */
 @utility scrollbar-none {
     scrollbar-width: none;

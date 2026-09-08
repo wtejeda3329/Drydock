@@ -117,7 +117,7 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
     // Figma "Input": the display text field's glass box, reused for the logo drop zone.
     const dropZone = 'flex min-h-[220px] flex-col items-center justify-center gap-md rounded-sm border border-stroke-subtle bg-surface-transparent-50 px-xl py-density-xl backdrop-blur-[6px] mist-shadow-xs'
     return (
-        <aside aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto rounded-lg bg-surface-elevation-0 px-xl pt-density-5xl pb-density-xl lg:sticky lg:top-[calc(96px+var(--dd-density-xl))] lg:max-h-[calc(100vh-96px-var(--dd-density-xl)*2)] lg:w-[550px]">
+        <aside aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl pt-density-5xl pb-density-xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-76px-var(--dd-density-xl)*2)] lg:w-[550px]">
             <Tabs defaultValue="brand" className="flex flex-col gap-density-5xl">
                 <div className="w-full overflow-x-auto scrollbar-none">
                     <ToolTabBar aria-label="Customize" size="sm" labels="always">

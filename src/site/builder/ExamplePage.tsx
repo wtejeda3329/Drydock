@@ -18,9 +18,9 @@ export function ExamplePage({state}: {state: BuilderState}) {
     const pie = cn('flex min-w-0 flex-1 flex-col gap-density-md rounded-lg bg-surface-primary-elevation-1 p-xl', shadow.lg)
     const tile = cn('flex items-center justify-center rounded-sm px-sm py-density-7xl header-md-bold', shadow.sm)
     return (
-        <div data-density={state.styles.density} className="flex min-w-0 flex-1 flex-col gap-density-5xl">
+        <div className="flex min-w-0 flex-1 flex-col gap-density-5xl">
             <div className="flex flex-col gap-density-md">
-                {state.logo ? <img src={state.logo} alt={`${name} logo`} className="h-[40px] w-auto max-w-[240px] self-start" /> : <DrydockLogo variant="mark" className="h-[40px] w-auto text-primary-action" />}
+                {state.logo ? <img src={state.logo} alt={`${name} logo`} className="h-[40px] w-auto max-w-[240px] self-start" /> : <DrydockLogo variant="mark" className="h-[40px] w-auto self-start text-primary-action" />}
                 <h2 className="display-lg-bold text-text-primary">{name}</h2>
                 <div className="flex flex-col gap-density-xs">
                     <p className="header-xl-medium text-text-primary">Checkout your new design system at a glance</p>

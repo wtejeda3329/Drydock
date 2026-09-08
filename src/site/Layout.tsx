@@ -7,6 +7,7 @@ import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavS
 import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
+import {useBuilder} from './builder/store'
 import './builder/fonts.css'
 
 const NAV_ITEMS = [
@@ -32,19 +33,27 @@ export default function Layout() {
     const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
     // The Builder takes the whole width under the header (Figma: no iso column on those screens).
     const builder = pathname.startsWith('/playground')
+    // On the Playground the user's own default density drives the page (no density switcher there).
+    const [draft] = useBuilder()
 
     return (
         <div
             data-brand={builder ? 'custom' : prefs.brand}
             data-theme={prefs.theme}
-            data-density={prefs.density}
+            data-density={builder ? draft.styles.density : prefs.density}
             className="min-h-screen bg-surface-primary-elevation-1 text-text-primary transition-colors duration-300"
         >
             <CustomBrandStyle />
             <TopNav
                 rule="neutral-subtle"
-                className={builder ? "fixed inset-x-0 top-0 z-40 px-lg" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}
+                className={builder ? "fixed inset-x-0 top-0 z-40 h-[76px] px-lg py-density-xs md:px-10xl" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}
                 brand={
+                    <>
+                        {builder && (
+                            <NavLink to="/" aria-label="Drydock home" className="hidden shrink-0 lg:flex">
+                                <DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action transition-colors hover:text-primary-action-hover" />
+                            </NavLink>
+                        )}
                     <div className="lg:hidden">
                         <NavSideDrawer
                             brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}
@@ -57,8 +66,9 @@ export default function Layout() {
                             ))}
                         </NavSideDrawer>
                     </div>
+                    </>
                 }
-                actions={<SiteControls value={prefs} onChange={update} showBrand={!builder} className="hidden md:flex" />}
+                actions={<SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} className="hidden md:flex" />}
             >
                 {builder &&
                     NAV_ITEMS.map(({to, label}) => (
@@ -88,7 +98,7 @@ export default function Layout() {
                 </div>
             </aside>
 
-            <main className={builder ? "min-h-screen" : "min-h-screen lg:pl-[312px]"} style={{paddingTop: HEADER_HEIGHT}}>
+            <main className={builder ? "min-h-screen" : "min-h-screen lg:pl-[312px]"} style={{paddingTop: builder ? 76 : HEADER_HEIGHT}}>
                 <Outlet context={prefs} />
             </main>
         </div>

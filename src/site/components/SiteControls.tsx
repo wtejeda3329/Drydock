@@ -78,13 +78,15 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  *   normal / loose), which is itself the clearest demo of density: the
  *   control tightens and loosens with the choice.
  */
-export function SiteControls({value, onChange, layout = 'row', showBrand = true, className}: {
+export function SiteControls({value, onChange, layout = 'row', showBrand = true, showDensity = true, className}: {
     value: SitePrefs
     onChange: (patch: Partial<SitePrefs>) => void
     /** `row` for the header, `stack` (labelled) for the mobile drawer. */
     layout?: 'row' | 'stack'
     /** Hide the brand chips (the Playground pins the page to the user's own brand). */
     showBrand?: boolean
+    /** Hide the density control (the Playground follows the brand's default density). */
+    showDensity?: boolean
     className?: string
 }) {
     const [builder] = useBuilder()
@@ -123,6 +125,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
             </div>
             )}
             <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center gap-md')}>
+                {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
                     <SegmentedControl aria-label="Density" size="sm" elevated={false} value={value.density} onValueChange={(d) => onChange({density: d as Density})}>
@@ -131,6 +134,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
                         <ToolTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
                     </SegmentedControl>
                 </div>
+                )}
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Theme</ControlLabel>
                     <IconButton
