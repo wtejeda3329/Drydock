@@ -69,7 +69,7 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
                     aria-label="Navigation"
                     className={cn(
                         "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-density-xl pb-sm text-text-primary paper-shadow-lg outline-none",
-                        "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:-translate-x-[24px] data-ending-style:opacity-0 data-ending-style:-translate-x-[24px]",
+                        "transition-[translate] duration-300 ease-out data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
                         className,
                     )}
                 >

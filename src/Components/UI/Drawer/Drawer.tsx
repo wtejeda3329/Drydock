@@ -19,12 +19,12 @@ import type {NotificationAction} from '../Notifications/Notification'
  */
 export type DrawerSide = "bottom" | "left" | "right"
 
-export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-density-md text-left outline-none", glassSurface, "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0"], {
+export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-density-md text-left outline-none", glassSurface, "transition-[translate] duration-300 ease-out"], {
     variants: {
         side: {
-            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl))] rounded-t-md border-b-0 data-starting-style:translate-y-[24px] data-ending-style:translate-y-[24px]",
-            left: "inset-y-0 left-0 w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-l-0 data-starting-style:-translate-x-[24px] data-ending-style:-translate-x-[24px]",
-            right: "inset-y-0 right-0 w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-r-0 data-starting-style:translate-x-[24px] data-ending-style:translate-x-[24px]",
+            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl))] rounded-t-md border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
+            left: "inset-y-0 left-0 w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
+            right: "inset-y-0 right-0 w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
         },
     },
     defaultVariants: {side: "bottom"},

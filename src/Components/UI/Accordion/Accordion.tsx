@@ -35,6 +35,8 @@ interface AccordionProps {
     /** Base surface elevation (1–5). Hover uses the next elevation up. */
     elevation?: number
     size?: 'sm' | 'md' | 'lg'
+    /** Hold the hover state (for static exhibits of the three states). */
+    forceHover?: boolean
 }
 
 const sizeConfig = {
@@ -82,8 +84,10 @@ export function Accordion({
                               onToggle,
                               elevation = 2,
                               size = 'lg',
+                              forceHover = false,
                           }: AccordionProps) {
-    const [hovered, setHovered] = useState(false)
+    const [pointerHovered, setHovered] = useState(false)
+    const hovered = forceHover || pointerHovered
     const triggerRef = useRef<HTMLButtonElement>(null)
     const itemRef = useRef<HTMLDivElement>(null)
     const headerRef = useRef<HTMLHeadingElement>(null)

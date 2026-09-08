@@ -78,7 +78,7 @@ export function DialogFooter({cancel, confirm, closeRender, children}: {cancel?:
                 )}
             {confirm &&
                 wrap(
-                    <Button hierarchy="primary" size="sm" generic onClick={closeRender ? undefined : confirm.onClick}>
+                    <Button hierarchy="primary" size="sm" generic={!confirm.destructive} destructive={confirm.destructive ?? false} onClick={closeRender ? undefined : confirm.onClick}>
                         {confirm.label}
                     </Button>,
                     confirm.onClick,

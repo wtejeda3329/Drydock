@@ -49,6 +49,8 @@ export const alertDialogueIcon: Record<NotificationReason, Icon> = {...notificat
 export type NotificationAction = {
     label: ReactNode
     onClick?: () => void
+    /** Render the action as a destructive primary button (delete, remove). Alert dialogues default to it for `reason="error"`. */
+    destructive?: boolean
 }
 
 export type NotificationCopyProps = {

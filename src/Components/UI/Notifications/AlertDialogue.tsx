@@ -19,7 +19,8 @@ import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificati
  * `stroke-neutral-subtle` otherwise). Inside, stacked and centred with
  * `gap-xs`: the reason icon at 48 (Info · Bug · Warning · Trophy, Light),
  * the title + caption block (`pt-density-xs pb-density-md`), and two generic
- * Small buttons `gap-md` apart — secondary (cancel) and primary (confirm).
+ * Small buttons `gap-md` apart — secondary (cancel) and primary (confirm; destructive primary for
+ * `reason="error"` or `confirm.destructive`, Tej 2026-09-08).
  * A 48px circle × sits in the top-right corner.
  *
  * Built on Base UI AlertDialog: `role="alertdialog"`, modal focus trap,
@@ -81,7 +82,7 @@ export const AlertDialogueCard = forwardRef<HTMLDivElement, AlertDialogueCardPro
                             </Button>
                         )}
                         {confirm && (
-                            <Button hierarchy="primary" size="sm" generic onClick={confirm.onClick}>
+                            <Button hierarchy="primary" size="sm" generic={!(confirm?.destructive ?? reason === "error")} destructive={confirm?.destructive ?? reason === "error"} onClick={confirm.onClick}>
                                 {confirm.label}
                             </Button>
                         )}
@@ -172,7 +173,7 @@ export function AlertDialogue({
                                 <AlertDialog.Close
                                     onClick={confirm.onClick}
                                     render={
-                                        <Button hierarchy="primary" size="sm" generic>
+                                        <Button hierarchy="primary" size="sm" generic={!(confirm?.destructive ?? reason === "error")} destructive={confirm?.destructive ?? reason === "error"}>
                                             {confirm.label}
                                         </Button>
                                     }

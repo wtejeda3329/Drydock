@@ -149,8 +149,9 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 <Input
                     ref={inputRef}
                     type="search"
-                    value={value}
-                    defaultValue={value === undefined ? defaultValue : undefined}
+                    // Always controlled by `current` (internal state seeded from defaultValue): an uncontrolled input kept
+                    // its text when the × cleared the state (Tej 2026-09-08).
+                    value={current}
                     onValueChange={(next) => setValue(next)}
                     onKeyDown={handleKeyDown}
                     disabled={disabled}

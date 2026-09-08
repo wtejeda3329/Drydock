@@ -73,7 +73,7 @@ export default function ModalsContent() {
                         title="Delete this workspace?"
                         description="Everything in it goes with it. This can't be undone."
                         cancel={{label: 'Keep it'}}
-                        confirm={{label: 'Delete'}}
+                        confirm={{label: 'Delete', destructive: true}}
                     />
                 </DemoCard>
             </PageSection>

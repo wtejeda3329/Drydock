@@ -1,18 +1,10 @@
-import {useState} from 'react'
-import {FadersIcon, HandHeartIcon, PersonSimpleSkiIcon} from '@phosphor-icons/react'
+import {HandHeartIcon} from '@phosphor-icons/react'
 import {Accordion} from '../../../Components/UI/Accordion/Accordion'
 import {GraphicBlock, PageSection} from '../../components/PageSection'
-import {DemoCard} from '../shared'
-
-const ITEMS = [
-    {icon: HandHeartIcon, title: 'Depth & Character', body: 'As user experience matured and interfaces became simpler, something was lost along the way: character. Drydock aims to break the mold and encourages expression and playfulness within the UI.', elevation: 2},
-    {icon: PersonSimpleSkiIcon, title: 'Heightened Interactivity & Motion', body: 'Interactions should feel alive. From micro-animations to transitions between states, motion is a first-class design consideration that reinforces brand personality and guides the user.', elevation: 3},
-    {icon: FadersIcon, title: 'Brand Flexibility & Customization', body: 'Drydock is a robust token system, allowing brands to customize nearly anything they need just by adding a new brand to the existing token structure.', elevation: 4},
-] as const
+import {DemoCard, Example} from '../shared'
 
 /** Components → Accordions. Copy from Figma (3341:6069); the states are the live component. */
 export default function AccordionsContent() {
-    const [open, setOpen] = useState<number | null>(0)
     return (
         <>
             <PageSection>
@@ -21,13 +13,22 @@ export default function AccordionsContent() {
             </PageSection>
 
             <PageSection title="Accordion States">
-                <p>Default (collapsed), hover, and expanded. Hover the closed rows to see the connector bridge the gap; open one and the others stay put. Each row here sits one elevation step up from the last.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-md">
-                    {ITEMS.map((item, i) => (
-                        <Accordion key={item.title} icon={item.icon} title={item.title} isOpen={open === i} onToggle={() => setOpen(open === i ? null : i)} elevation={item.elevation}>
-                            <p>{item.body}</p>
+                <DemoCard contentClassName="flex-col items-stretch gap-density-lg">
+                    <Example label="Default (collapsed)" className="items-stretch">
+                        <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen={false} onToggle={() => undefined} elevation={3}>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
                         </Accordion>
-                    ))}
+                    </Example>
+                    <Example label="Hover" className="items-stretch">
+                        <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen={false} onToggle={() => undefined} elevation={3} forceHover>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                        </Accordion>
+                    </Example>
+                    <Example label="Expanded" className="items-stretch">
+                        <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen onToggle={() => undefined} elevation={3}>
+                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
+                        </Accordion>
+                    </Example>
                 </DemoCard>
             </PageSection>
             <GraphicBlock />
