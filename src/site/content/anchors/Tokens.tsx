@@ -40,7 +40,7 @@ export default function TokensContent() {
                     <p className="header-md text-text-secondary">(or shrinking your screen width to see the breakpoint tokens take effect).</p>
                 </div>
             </PageSection>
-            <LayeredDBlock />
+            <LayeredDBlock defaultExpanded />
         </>
     )
 }
