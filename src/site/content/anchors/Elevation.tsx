@@ -190,10 +190,10 @@ export default function ElevationContent() {
                         <div className={GRID}>
                             <div className={cn('flex w-full items-center', SURFACES[4])}>
                                 <div className="flex min-w-0 flex-1 items-start px-xl py-5xl">
-                                    <Button hierarchy="secondary" size="lg" className="w-full bg-surface-primary-elevation-1 neu-shadow-sm-action">sm</Button>
+                                    <Button hierarchy="secondary" size="lg" className="w-full border-0 bg-surface-primary-elevation-1 neu-shadow-sm-action">sm</Button>
                                 </div>
                                 <div className="flex min-w-0 flex-1 items-start px-xl py-5xl">
-                                    <Button hierarchy="secondary" size="lg" className="w-full bg-surface-primary-elevation-1 neu-shadow-lg-action">lg</Button>
+                                    <Button hierarchy="secondary" size="lg" className="w-full border-0 bg-surface-primary-elevation-1 neu-shadow-lg-action">lg</Button>
                                 </div>
                             </div>
                         </div>
