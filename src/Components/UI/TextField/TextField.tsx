@@ -125,7 +125,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                         {isInvalid && <WarningCircleIcon size={14} weight="regular" aria-hidden />}
                         {label}
                         {tooltip != null && (
-                            <Tooltip content={tooltip} side="bottom">
+                            <Tooltip content={tooltip} side="bottom" openOnClick>
                                 <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
                                     <InfoIcon size={14} weight="regular" />
                                 </span>

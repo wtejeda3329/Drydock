@@ -4,7 +4,7 @@ import {DrydockLogo} from '../Components/Brand/DrydockLogo'
 import {IsoColumnSvg} from '../Components/Brand/IsoColumnSvg'
 import {IsoNavItems} from '../Components/DDWebsiteComponents/IsoNavItems.tsx'
 import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavSideDrawer'
-import {TopNav} from '../Components/UI/Navigation/TopNav'
+import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
 
@@ -34,7 +34,7 @@ export default function Layout() {
 
     return (
         <div
-            data-brand={prefs.brand}
+            data-brand={builder ? 'custom' : prefs.brand}
             data-theme={prefs.theme}
             data-density={prefs.density}
             className="min-h-screen bg-surface-primary-elevation-1 text-text-primary transition-colors duration-300"
@@ -57,8 +57,15 @@ export default function Layout() {
                         </NavSideDrawer>
                     </div>
                 }
-                actions={<SiteControls value={prefs} onChange={update} className="hidden md:flex" />}
-            />
+                actions={<SiteControls value={prefs} onChange={update} showBrand={!builder} className="hidden md:flex" />}
+            >
+                {builder &&
+                    NAV_ITEMS.map(({to, label}) => (
+                        <TopNavItem key={to} active={isActive(to)} render={<NavLink to={to} end={to === '/'} />} className="hidden md:inline-flex">
+                            {label}
+                        </TopNavItem>
+                    ))}
+            </TopNav>
 
             {/* ── isometric column + Iso Nav (desktop) ─────────────── */}
             <aside className={builder ? "hidden" : "pointer-events-none fixed top-0 bottom-0 left-0 z-50 hidden w-[400px] overflow-visible lg:block"}>

@@ -1,4 +1,4 @@
-import {type ComponentProps, type ReactElement, type ReactNode} from 'react'
+import {type ComponentProps, type ReactElement, type ReactNode, useState} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
@@ -52,6 +52,8 @@ export type TooltipProps = {
     onOpenChange?: (open: boolean) => void
     /** Never open. */
     disabled?: boolean
+    /** Clicking (or tapping) the target toggles the tooltip as well — for info glyphs, which have no other action. */
+    openOnClick?: boolean
     /** Extra classes for the popup. */
     className?: string
 }
@@ -74,12 +76,36 @@ export function Tooltip({
     defaultOpen,
     onOpenChange,
     disabled,
+    openOnClick = false,
     className,
 }: TooltipProps) {
     const [container, triggerRef] = useTokenScope()
+    // Click-to-open needs the open state in hand: hover / focus / Escape still flow through Base UI, a click toggles.
+    const [internal, setInternal] = useState(defaultOpen ?? false)
+    // Whether the current opening came from a click: a click always opens; a second click closes only what a click opened,
+    // so clicking a glyph the pointer already hovered open never snaps it shut.
+    const [clickOpened, setClickOpened] = useState(false)
+    const isOpen = open ?? internal
+    const change = (next: boolean, details?: {reason?: string}) => {
+        // Base UI closes a tooltip when its trigger is pressed; with click-to-open the press is the opening gesture, so ignore that close.
+        if (!next && openOnClick && details?.reason === 'trigger-press') return
+        setInternal(next)
+        if (!next) setClickOpened(false)
+        onOpenChange?.(next)
+    }
+    const onClick = (e: React.MouseEvent) => {
+        // An info glyph inside a <label> would otherwise activate the label and move focus to its control.
+        e.preventDefault()
+        e.stopPropagation()
+        if (isOpen && clickOpened) change(false)
+        else {
+            change(true)
+            setClickOpened(true)
+        }
+    }
     return (
-        <BaseTooltip.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disabled={disabled}>
-            <BaseTooltip.Trigger ref={triggerRef} render={children} delay={delay} />
+        <BaseTooltip.Root open={isOpen} onOpenChange={(next, details) => change(next, details)} disabled={disabled}>
+            <BaseTooltip.Trigger ref={triggerRef} render={children} delay={delay} onClick={openOnClick ? onClick : undefined} />
             <BaseTooltip.Portal container={container}>
                 <BaseTooltip.Positioner side={side} align={align} sideOffset={SIDE_OFFSET} className="z-50">
                     <BaseTooltip.Popup
@@ -88,8 +114,8 @@ export function Tooltip({
                         className={cn(
                             "relative flex flex-col gap-xs px-sm py-density-xs rounded-xs",
                             "bg-surface-elevation-0-inverted text-text-primary-inverted body-md-semibold",
-                            // Figma's supporting-text frame is 326 wide; there is no width token for this.
-                            supporting ? "max-w-[326px]" : "whitespace-nowrap",
+                            // Figma's supporting-text frame is 326 wide; there is no width token for this. Every tooltip wraps at it (Tej 2026-09-08).
+                            "max-w-[326px]",
                             "origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out",
                             "data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95 data-instant:transition-none",
                             className,

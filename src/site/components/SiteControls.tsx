@@ -78,11 +78,13 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  *   normal / loose), which is itself the clearest demo of density: the
  *   control tightens and loosens with the choice.
  */
-export function SiteControls({value, onChange, layout = 'row', className}: {
+export function SiteControls({value, onChange, layout = 'row', showBrand = true, className}: {
     value: SitePrefs
     onChange: (patch: Partial<SitePrefs>) => void
     /** `row` for the header, `stack` (labelled) for the mobile drawer. */
     layout?: 'row' | 'stack'
+    /** Hide the brand chips (the Playground pins the page to the user's own brand). */
+    showBrand?: boolean
     className?: string
 }) {
     const [builder] = useBuilder()
@@ -90,6 +92,7 @@ export function SiteControls({value, onChange, layout = 'row', className}: {
     const stack = layout === 'stack'
     return (
         <div className={cn(stack ? 'flex flex-col gap-density-lg' : 'flex items-center gap-md', className)}>
+            {showBrand && (
             <div className={cn('flex min-w-0', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                 <ControlLabel show={stack}>Brand</ControlLabel>
                 <FilterRow
@@ -118,6 +121,7 @@ export function SiteControls({value, onChange, layout = 'row', className}: {
                     ))}
                 </FilterRow>
             </div>
+            )}
             <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center gap-md')}>
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>

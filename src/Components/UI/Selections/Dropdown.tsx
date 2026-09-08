@@ -403,7 +403,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                     <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary">
                         {label}
                         {tooltip != null && (
-                            <Tooltip content={tooltip} side="bottom">
+                            <Tooltip content={tooltip} side="bottom" openOnClick>
                                 <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
                                     <InfoIcon size={14} weight="regular" />
                                 </span>

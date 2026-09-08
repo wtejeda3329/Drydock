@@ -27,7 +27,7 @@ export const DEFAULT_STATE: BuilderState = {
     logo: null,
     colors: {primary: 'arctic cyan', secondary: 'phthalo green', tertiary: 'rescue orange', accent1: 'mermaid magenta', accent2: 'kraken purple', accent3: 'horizon yellow', accent4: 'oasis yellow'},
     type: {display: 'Refrigerator Deluxe', header: 'Helvetica', body: 'IBM Plex Sans', accent: 'Paris Script', displayCaps: false, headerCaps: false},
-    styles: {density: 'normal', corners: 'normal', shadow: 'mist'},
+    styles: {density: 'normal', corners: 'normal', shadow: 'neu'},
     addedToSite: false,
     welcomed: false,
 }
