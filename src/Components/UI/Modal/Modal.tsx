@@ -20,17 +20,11 @@ import type {NotificationAction} from '../Notifications/Notification'
  * the title and described by `description`, Escape / × / scrim click close
  * it (pass `disablePointerDismissal` to keep it open), focus returns to the
  * trigger. `ModalCard` is the same panel without the dialog behaviour.
- *
- * ⚠ Figma reconciliation pending: the Figma MCP hit its daily limit before
- * the Modal / Drawer design contexts could be pulled. Widths, the 40px icon
- * disc and the header / body / footer rhythm come from the node tree and
- * the page screenshot; surface tokens follow the Card glass. Verify
- * against `Modal` 4602:34103 / 34116 / 34129 and `Drawer` 4602:34186.
  */
 export const modalWidths = {narrow: 400, normal: 600, wide: 800} as const
 export type ModalWidth = keyof typeof modalWidths
 
-export const modalStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md p-xl text-left", glassSurface], {
+export const modalStyles = cva(["relative flex w-full flex-col gap-xs rounded-md px-xl py-density-md text-left", glassSurface], {
     variants: {
         width: {
             narrow: "max-w-[400px]",
@@ -46,10 +40,13 @@ export type ModalVariantProps = VariantProps<typeof modalStyles>
 /** Shared frame pieces — Modal and Drawer are the same card in different places. */
 export function DialogHeader({icon: HeaderIcon, title, close}: {icon?: Icon; title: ReactNode; close?: ReactNode}) {
     return (
-        <div className="flex items-center gap-sm">
+        <div className="flex items-center gap-xs">
             {HeaderIcon && (
-                <span className="flex size-[40px] shrink-0 items-center justify-center rounded-pill bg-surface-transparent-primary-action-10-inverted" aria-hidden>
-                    <HeaderIcon size={20} weight="light" />
+                <span
+                    className="relative flex size-[32px] shrink-0 items-center justify-center rounded-pill border border-surface-transparent-primary-10-inverted bg-surface-transparent-primary-10-inverted backdrop-blur-[6px] mist-shadow-xs after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_8px_var(--dd-surface-transparent-10-inverted)]"
+                    aria-hidden
+                >
+                    <HeaderIcon size={18} weight="light" />
                 </span>
             )}
             <div className="min-w-0 flex-1 header-md-semibold">{title}</div>
@@ -60,7 +57,7 @@ export function DialogHeader({icon: HeaderIcon, title, close}: {icon?: Icon; tit
 
 export function DialogBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex flex-col gap-density-xs body-lg text-text-secondary", className)} {...props}>
+        <div className={cn("flex flex-col gap-density-xs py-density-md body-md text-text-primary", className)} {...props}>
             {children}
         </div>
     )

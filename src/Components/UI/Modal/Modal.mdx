@@ -8,10 +8,6 @@ import * as ModalStories from './Modal.stories';
 A centred dialog on the [Card](?path=/docs/components-universal-card--docs) glass, built with `cva` and `cn` on
 Base UI `Dialog`, mirroring the Figma **Modal** set: Width (Narrow · Normal · Wide — 400 / 600 / 800).
 
-> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the Modal and Drawer design
-> contexts could be pulled (2026-09-07). Widths, the 40px icon disc and the header / body / footer rhythm come from
-> the node tree and the page screenshot; verify against `Modal` 4602:34103 / 34116 / 34129.
-
 ```tsx
 import {Modal} from '@drydock/components/UI/Modal/Modal'
 
@@ -38,11 +34,13 @@ modals without a trigger find the token scope on their own.
 
 ## Anatomy
 
-`p-xl` on the glass surface with `corner-md`, a `gap-density-md` column:
+`px-xl py-density-md` on the glass surface (the Card's: 10 % primary tint over a 16px blur, `stroke-subtle`,
+`corner-md`, Mist Shadow lg, inner glow) — Figma `Modal` 4602:34103 / 34116 / 34129 — as an `xs` column:
 
-- **Header** — optional 40px icon disc (`surface-transparent-primary-action-10-inverted`, Light icon at 20), the
-  title (`header-md-semibold`), and a generic tertiary circle × (`dismissible`).
-- **Body** — `description` (read to assistive tech) and `children`, `body-lg` in `text-secondary`.
+- **Header** — optional 32px icon disc (`surface-transparent-primary-10-inverted` fill + stroke over a 6px blur, Mist
+  Shadow xs, 8px inner glow, Light icon at 18), the title (`header-md-semibold`), and a generic tertiary Small circle ×
+  (`dismissible`).
+- **Body** — `description` (read to assistive tech) and `children`, `body-md` in `text-primary`, `py-density-md`.
 - **Footer** — generic Small buttons `gap-md` apart: secondary `cancel`, primary `confirm`; or your own `footer`.
 
 <Canvas of={ModalStories.Widths} />

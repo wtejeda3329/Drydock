@@ -21,7 +21,7 @@ const meta: Meta<typeof TopNav> = {
         children: {control: false},
     },
     render: (args) => (
-        <TopNav {...args} actions={<Button hierarchy="secondary">Call to Action</Button>}>
+        <TopNav {...args} actions={<Button hierarchy="secondary" size="sm">Call to Action</Button>}>
             {LINKS.map((link, i) => (
                 <TopNavItem key={i} href={`#${link.toLowerCase()}-${i}`} active={i === 1}>
                     {link}

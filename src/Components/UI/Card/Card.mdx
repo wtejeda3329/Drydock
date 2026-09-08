@@ -8,10 +8,6 @@ import * as CardStories from './Card.stories';
 The generic glass container built with `cva` and `cn`, mirroring the Figma **CardBase** — "create bespoke cards with
 relevant states from this base".
 
-> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the CardBase design context
-> could be pulled (2026-09-07). The surface follows the system's glass pattern and the outer geometry comes from the
-> node tree; the exact tokens still need checking against `CardBase` (4602:33165).
-
 ```tsx
 import {Card, CardTitle, CardBody, CardCaption} from '@drydock/components/UI/Card/Card'
 
@@ -35,13 +31,14 @@ import {Card, CardTitle, CardBody, CardCaption} from '@drydock/components/UI/Car
 
 ## Surface
 
-`surface-transparent-primary-action-10-inverted` with a `stroke-subtle` hairline, `corner-md`, `p-xl`, and the
-Mist Shadow lg (drop shadows, backdrop blur, inner glow). Content is a `gap-density-md` column.
+`surface-transparent-primary-action-10-inverted` over a 16px backdrop blur, a `stroke-subtle` hairline, `corner-md`,
+`px-xl py-density-md`, the Mist Shadow lg and a 20px inner glow (`surface-transparent-10-inverted`) — Figma's
+`CardBase` (4602:33165). Content is a `gap-density-md` column.
 
 | Part | Style |
 |---|---|
-| `CardTitle` | `header-md-semibold` |
-| `CardBody` | `body-lg` in `text-secondary`, `gap-density-xs` between lines |
+| `CardTitle` | `header-lg-semibold` |
+| `CardBody` | `body-md` in `text-primary`, `gap-density-xs` between lines |
 | `CardCaption` | `body-lg` in `text-tertiary`, top-right corner |
 
 ---

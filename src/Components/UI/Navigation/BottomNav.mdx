@@ -9,10 +9,6 @@ The mobile tab bar, mirroring the Figma **Navigation/BottomNav** (393 × 52 tab 
 (31 × 44, Active: True · False) components. The iOS home indicator Figma draws under it is a design placeholder — the
 component leaves that to the OS and pads for the safe area instead (`safeArea`).
 
-> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the design contexts
-> (719:6985 / 7537 / 7542) could be pulled (2026-09-07). Geometry comes from the node tree (instances with their
-> children), the colours from the page screenshot.
-
 ```tsx
 import {BottomNav, BottomNavItem} from '@drydock/components/UI/Navigation/BottomNav'
 
@@ -22,9 +18,10 @@ import {BottomNav, BottomNavItem} from '@drydock/components/UI/Navigation/Bottom
 </BottomNav>
 ```
 
-The bar is `surface-primary-elevation-1` with a `stroke-neutral-subtle` top rule; the 52px row has `3xl` side
-padding and spreads the items. An item stacks the icon (24, Light; Fill when active) over a `body-md` label with
-`3xs` between: `text-tertiary` at rest, `primary-action` when active. A `nav` of links with `aria-current="page"`.
+The bar is `surface-elevation-0` behind a 10px backdrop blur with a `stroke-subtle` top rule; the 52px row has `3xl`
+side padding and spreads the items. An item stacks the icon (24, Light; Fill when active) over a `body-md-semibold`
+label with `density-3xs` between: `text-disabled` at rest, `text-primary` on hover, `primary-action` when active. A
+`nav` of links with `aria-current="page"`.
 
 ## Safe area
 

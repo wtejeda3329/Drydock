@@ -6,12 +6,8 @@ import * as NavSideDrawerStories from './NavSideDrawer.stories';
 # NavSideDrawer
 
 The mobile navigation sheet, mirroring the Figma **Navigation/NavSideDrawer** component (300 × 445): the brand mark on
-top and a stack of Classic Tabs as section links, sliding in from the left on `surface-primary-elevation-1` with the
-Paper Shadow lg. Built on Base UI `Dialog`.
-
-> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the design context
-> (4531:25218) could be pulled (2026-09-07). Geometry comes from the node tree (an instance with its children: logo
-> 40 × 35 at 12 / 16, links 276 × 42); the surface from the notes taken when the Storybook tree was built.
+top (`pt-density-xl px-md`) and, `xs` below it, a stack of Small Classic Tabs as section links, sliding in from the left
+on `surface-elevation-0` with the Paper Shadow lg. Built on Base UI `Dialog`.
 
 ```tsx
 import {NavSideDrawer, NavSideDrawerItem} from '@drydock/components/UI/Navigation/NavSideDrawer'

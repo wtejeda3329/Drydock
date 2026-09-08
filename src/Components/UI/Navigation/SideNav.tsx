@@ -5,38 +5,36 @@ import {cn} from '../../../lib/cn'
 import {RenderAs} from '../../../lib/renderAs'
 import {DrydockLogo} from '../../Brand/DrydockLogo'
 import {IconButton} from '../IconButton/IconButton'
+import {toolTabIconSize, toolTabStyles} from '../Tabs/ToolTab'
 import {Tooltip, TooltipProvider} from '../Tooltip/Tooltip'
 
 /**
  * SideNav — mirrors the Figma `Navigation/SideNav` set (Expanded: True ·
- * False — 290 / 96 wide, full height): a collapsible rail on
- * `surface-elevation-0` with icon + label items, a rule under them, the
- * Drydock cube mark near the bottom and a sidebar toggle at the very
- * bottom. No brand mark on top — the cube is the brand.
+ * False — 290 / 96 wide, full height; nodes 4531:24265 / 24230): a
+ * collapsible rail on `surface-elevation-0` (`px-sm py-density-md`) whose
+ * items are **Large Tool Tabs** stacked `xs` apart — `p-md`, a Light icon at
+ * 40, `label-lg` — with a 32px-tall divider under them, the Drydock cube
+ * mark filling the width above the toggle, and a 72 × 72 sidebar toggle
+ * (icon 32) at the very bottom. No brand mark on top — the cube is the
+ * brand.
  *
- * Geometry (Tej 2026-09-07): **the icons never move.** Every row is a
- * 72-tall pill with `xl` (24) side padding, so a Light icon at 24 sits at
- * x = 36 in the rail whether the rail is 290 or 96 wide — collapsed, the
- * row is exactly the 72 × 72 circle around it. The toggle is a Medium
- * IconButton (48, icon 24) inset `sm`, so its icon shares that column.
- * Only the label (a `grid-template-columns` 0fr → 1fr reveal), the gap
- * before it and the rail width animate (300ms) — that is what keeps the
- * collapse reading as one surface folding rather than things shifting.
- * The brand art stays left-aligned and takes all the width it can, capped
- * by the height left above the toggle.
+ * Item states are the Tool Tab's: rest = icon `primary-action` + label at
+ * the 50 % primary tint, hover = 10 % primary fill + `primary-contrast`,
+ * active = `surface-primary-elevation-4` + `primary-contrast`.
  *
- * Rows: rest `text-tertiary`, hover the 10 % primary fill, active
- * `surface-primary-elevation-3` in `primary-contrast`, `label-md`. Collapsed,
- * every item shows its label as a tooltip on the right — Tej's rule for
- * unlabelled controls.
+ * Motion (Tej 2026-09-07): **the icons never move.** Every row is `p-md`
+ * around a 40 icon, so an icon sits at x = 28 in the rail whether it is 290
+ * or 96 wide — collapsed, the row is exactly the 72 × 72 circle around it,
+ * and the toggle's 32 icon shares the column. Only the label (a
+ * `grid-template-columns` 0fr → 1fr reveal), the gap before it and the rail
+ * width animate (300ms). The cube stays left-aligned and takes all the
+ * width it can, capped by the height left above the toggle.
+ *
+ * Collapsed, every item shows its label as a tooltip on the right — Tej's
+ * rule for unlabelled controls.
  *
  * Semantics: `nav` + links with `aria-current="page"`; the toggle is a
  * button with `aria-expanded`. `expanded` can be controlled.
- *
- * ⚠ Figma reconciliation pending: the design contexts (4531:24230 /
- * 24265) could not be pulled (Figma MCP daily limit, REST token rejected);
- * widths come from the node tree, the structure and colours from Tej's
- * screenshot of the Figma component.
  */
 const SideNavContext = createContext<{expanded: boolean}>({expanded: true})
 
@@ -53,19 +51,22 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
-            "group flex h-[72px] w-full items-center overflow-hidden rounded-pill px-xl label-md text-text-tertiary no-underline cursor-pointer select-none outline-none transition-[background-color,color,gap] duration-300",
-            expanded ? "gap-sm" : "gap-0",
-            "hover:bg-surface-transparent-primary-action-10 hover:text-text-primary",
-            "data-active:bg-surface-primary-elevation-3 data-active:text-primary-contrast",
-            "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+            toolTabStyles({size: "lg", ownBackground: true}),
+            "flex w-full justify-start overflow-hidden no-underline",
             className,
         ),
         ...props,
     }
     const content = (
         <>
-            <ItemIcon size={24} weight="light" className="shrink-0" aria-hidden />
-            <span className={cn("grid overflow-hidden transition-[grid-template-columns,opacity] duration-300", expanded ? "grid-cols-[1fr] opacity-100" : "grid-cols-[0fr] opacity-0")}>
+            <ItemIcon
+                size={toolTabIconSize.lg}
+                weight="light"
+                className="shrink-0 text-primary-action transition-colors duration-300 group-hover:text-primary-contrast group-data-active:text-primary-contrast"
+                aria-hidden
+            />
+            {/* Collapsed: a 0fr column pulled back over the tab's gap (as ToolTab does), so the row is exactly the 72 circle. */}
+            <span className={cn("grid overflow-hidden transition-[grid-template-columns,opacity,margin] duration-300", expanded ? "ml-0 grid-cols-[1fr] opacity-100" : "-ml-xs grid-cols-[0fr] opacity-0")}>
                 <span className="min-w-0 overflow-hidden whitespace-nowrap">{children}</span>
             </span>
         </>
@@ -110,29 +111,37 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                         aria-label="Primary"
                         data-expanded={isExpanded || undefined}
                         className={cn(
-                            "flex h-full flex-col gap-lg overflow-hidden bg-surface-elevation-0 px-sm py-lg text-text-primary transition-[width] duration-300",
+                            "flex h-full flex-col items-center gap-density-xs overflow-hidden bg-surface-elevation-0 px-sm py-density-md text-text-primary transition-[width] duration-300",
                             isExpanded ? "w-[290px]" : "w-[96px]",
                             className,
                         )}
                         {...props}
                     >
-                        <div className="flex shrink-0 flex-col gap-xs">{children}</div>
-                        <hr className="mx-md shrink-0 border-0 border-t border-stroke-neutral-subtle" />
-                        {art && <div className="mt-auto flex min-h-0 shrink items-end justify-start overflow-hidden pb-lg">{art}</div>}
-                        {collapsible && (
-                            <div className={cn("flex shrink-0 pl-sm", !art && "mt-auto")}>
+                        <div className="flex min-h-0 w-full flex-1 flex-col items-start gap-xs">
+                            {children}
+                            {/* Figma "Dicier": a 1px primary-contrast rule centred in a 32px box */}
+                            <div role="separator" aria-orientation="horizontal" className="flex h-[32px] w-full shrink-0 items-center">
+                                <span className="block w-full border-t border-primary-contrast" />
+                            </div>
+                            {art && (
+                                <div className={cn("flex min-h-0 w-full flex-1 flex-col items-start justify-end overflow-hidden py-density-xl transition-[padding] duration-300", isExpanded ? "px-lg" : "px-0")}>
+                                    {art}
+                                </div>
+                            )}
+                            {collapsible && (
                                 <IconButton
                                     hierarchy="tertiary"
-                                    size="md"
+                                    size="lg"
                                     circle
                                     icon={SidebarSimpleIcon}
                                     aria-label={isExpanded ? "Collapse navigation" : "Expand navigation"}
                                     aria-expanded={isExpanded}
                                     tooltipSide="right"
                                     onClick={toggle}
+                                    className={cn("size-[72px] shrink-0 px-0! py-0!", !art && "mt-auto")}
                                 />
-                            </div>
-                        )}
+                            )}
+                        </div>
                     </nav>
                 </TooltipProvider>
             </SideNavContext.Provider>

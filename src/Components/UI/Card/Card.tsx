@@ -10,21 +10,22 @@ import {cn} from '../../../lib/cn'
  * The glass surface is `surface-transparent-primary-action-10-inverted` with
  * a `stroke-subtle` hairline, `corner-md`, `p-xl` and the Mist Shadow lg
  * (drop shadows + backdrop blur + inner glow). Content is a `gap-density-md`
- * column; `CardTitle` (`header-md-semibold`) and `CardBody` (`body-lg` in
+ * column; `CardTitle` (`header-lg-semibold`) and `CardBody` (`body-md` in
  * `text-secondary`) are the two Figma text roles.
  *
  * `interactive` turns the card into a Base UI `Button` (or a link via
  * `render`) with the mandatory hover state: the hairline brightens to
  * `primary-action` and the surface lifts to the 25 % tint.
- *
- * ⚠ Figma reconciliation pending: the Figma MCP hit its daily limit before
- * the CardBase design context could be pulled; surface tokens follow the
- * system's glass pattern (Menu / Info notification) and the outer geometry
- * (400 × 306, p-xl) from the node tree. Verify against `CardBase` 4602:33165.
  */
-export const glassSurface = "border border-stroke-subtle bg-surface-transparent-primary-action-10-inverted text-text-primary mist-shadow-lg"
+/**
+ * The Figma glass: a 10 % primary tint over a 16px backdrop blur, the subtle
+ * stroke, Mist Shadow lg, and a faint 20px inner glow (`::after`, so it
+ * stacks on top of the drop shadow the utility already paints).
+ */
+export const glassSurface =
+    "border border-stroke-subtle bg-surface-transparent-primary-action-10-inverted text-text-primary mist-shadow-lg backdrop-blur-[16px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_20px_var(--dd-surface-transparent-10-inverted)]"
 
-export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md p-xl text-left", glassSurface], {
+export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassSurface], {
     variants: {
         interactive: {
             true: "cursor-pointer select-none transition-all duration-300 hover:border-primary-action hover:bg-surface-transparent-primary-action-25-inverted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
@@ -67,7 +68,7 @@ Card.displayName = "Card"
 
 export function CardTitle({className, children, ...props}: ComponentProps<"h3">) {
     return (
-        <h3 className={cn("header-md-semibold", className)} {...props}>
+        <h3 className={cn("header-lg-semibold", className)} {...props}>
             {children}
         </h3>
     )
@@ -75,7 +76,7 @@ export function CardTitle({className, children, ...props}: ComponentProps<"h3">)
 
 export function CardBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex flex-col gap-density-xs body-lg text-text-secondary", className)} {...props}>
+        <div className={cn("flex flex-col gap-density-xs body-md text-text-primary", className)} {...props}>
             {children}
         </div>
     )

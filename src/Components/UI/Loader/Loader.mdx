@@ -5,13 +5,10 @@ import * as LoaderStories from './Loader.stories';
 
 # Loading
 
-The standard `Loader`, mirroring the Figma **Loading** page's `Loader` (292 × 77): a spinning Phosphor SpinnerGap
-with an optional `label` and `caption` stacked under it — and on the CombJelly brand the
+The standard `Loader`, mirroring the Figma **Loading** page's `Loader` (292 × 77): a spinning Phosphor SpinnerGap at
+32 with an optional `label` (`header-sm-medium`) and `caption` (`body-lg`) stacked flush under it — and on the CombJelly brand the
 [CJ Lights strip](?path=/docs/components-brand-specific-cj-lights-loader--docs) in the spinner's place, the same swap
 `Button` makes while `loading`, driven by the brand rules in `drydock.css`, so a loader never needs to know the brand.
-
-> **Figma reconciliation pending.** The Figma MCP reached its daily request limit before the `Loader` design context
-> (4531:19388) could be pulled (2026-09-07); the size ramp mirrors Button's icon sizes.
 
 ```tsx
 import {Loader} from '@drydock/components/UI/Loader/Loader'
@@ -21,7 +18,7 @@ import {Loader} from '@drydock/components/UI/Loader/Loader'
 ```
 
 `role="status"`; the visible `label` names it, or `srLabel` (default "Loading") when there is none. With a label the
-spinner takes `primary-action`; alone it takes the current ink.
+spinner takes `primary-action` and defaults to `lg` (Figma's 32); alone it takes the current ink at `md`.
 
 ## Playground
 

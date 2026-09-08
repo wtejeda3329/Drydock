@@ -16,13 +16,10 @@ import type {NotificationAction} from '../Notifications/Notification'
  *
  * Built on Base UI Dialog like `Modal`: focus trap, labelled / described,
  * Escape / × / scrim close, focus return.
- *
- * ⚠ Figma reconciliation pending — see `Modal`. Verify against `Drawer`
- * 4602:34186.
  */
 export type DrawerSide = "bottom" | "left" | "right"
 
-export const drawerStyles = cva(["fixed z-50 flex flex-col gap-density-md p-xl text-left outline-none", glassSurface, "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0"], {
+export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-density-md text-left outline-none", glassSurface, "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0"], {
     variants: {
         side: {
             bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl))] rounded-t-md border-b-0 data-starting-style:translate-y-[24px] data-ending-style:translate-y-[24px]",
@@ -53,7 +50,7 @@ export type DrawerProps = {
     /** Show the ×. Default true. */
     dismissible?: boolean
     dismissLabel?: string
-    /** The 40 × 3 grab handle on a bottom sheet. Default true. */
+    /** A 40 × 3 grab handle on a bottom sheet. Off by default — Figma's Drawer has none. */
     handle?: boolean
     disablePointerDismissal?: boolean
     className?: string
@@ -74,7 +71,7 @@ export function Drawer({
     footer,
     dismissible = true,
     dismissLabel = "Close",
-    handle = true,
+    handle = false,
     disablePointerDismissal,
     className,
 }: DrawerProps) {

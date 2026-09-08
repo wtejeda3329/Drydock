@@ -11,18 +11,14 @@ import {RenderAs} from '../../../lib/renderAs'
  * (Tej 2026-09-07) and pads for the safe area instead — `env()` on a device,
  * `--dd-safe-area-inset-bottom` for previews that have none.
  *
- * The bar is `surface-primary-elevation-1` with a `stroke-neutral-subtle`
- * top rule; the bar is 52 tall (rule included) with `3xl` side padding and the items
- * spread across it (Figma: four items at 32 / 131 / 231 / 330). An item is a
- * column of the icon at 24 and a `body-md` label with `3xs` between them:
- * `text-tertiary` at rest, `primary-action` (icon Fill) when active.
+ * The bar is `surface-elevation-0` behind a 10px backdrop blur with a
+ * `stroke-subtle` top rule (nodes 719:6985 / 7537 / 7542); it is 52 tall
+ * (rule included) with `3xl` side padding and the items spread across it
+ * (Figma: four items at 32 / 131 / 231 / 330). An item is a column of the
+ * icon at 24 and a `body-md-semibold` label with `density-3xs` between
+ * them: `text-disabled` at rest, `primary-action` (icon Fill) when active.
  *
  * Semantics: `nav` + links with `aria-current="page"`.
- *
- * ⚠ Figma reconciliation pending: the design contexts (719:6985 / 7537 /
- * 7542) could not be pulled (Figma MCP daily limit, REST token rejected);
- * geometry comes from the node tree (instances with their children), the
- * colours from the page screenshot.
  */
 export type BottomNavItemProps = Omit<ComponentProps<"a">, "children"> & {
     icon: Icon
@@ -36,7 +32,7 @@ export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>((
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
-            "group flex flex-col items-center gap-3xs body-md text-text-tertiary no-underline cursor-pointer select-none outline-none transition-colors duration-300",
+            "group flex flex-col items-center gap-density-3xs body-md-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
             "hover:text-text-primary",
             "data-active:text-primary-action",
             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action focus-visible:rounded-xs",
@@ -71,7 +67,7 @@ export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, saf
     <nav
         ref={ref}
         aria-label="Primary"
-        className={cn("flex w-full flex-col border-t border-stroke-neutral-subtle bg-surface-primary-elevation-1 text-text-primary", safeArea && "pb-[max(env(safe-area-inset-bottom),var(--dd-safe-area-inset-bottom,0px))]", className)}
+        className={cn("flex w-full flex-col border-t border-stroke-subtle bg-surface-elevation-0 text-text-primary backdrop-blur-[10px]", safeArea && "pb-[max(env(safe-area-inset-bottom),var(--dd-safe-area-inset-bottom,0px))]", className)}
         {...props}
     >
         <div className="flex h-[51px] items-start justify-between px-3xl pt-xs">{children}</div>

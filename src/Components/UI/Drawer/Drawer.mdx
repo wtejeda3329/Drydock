@@ -8,8 +8,6 @@ import * as DrawerStories from './Drawer.stories';
 The [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) card as a sheet anchored to an edge, built
 on Base UI `Dialog`, mirroring the Figma **Drawer** set (Size: Phone — 400 wide).
 
-> **Figma reconciliation pending.** See Modal — verify against `Drawer` 4602:34186.
-
 ```tsx
 import {Drawer} from '@drydock/components/UI/Drawer/Drawer'
 
@@ -18,7 +16,8 @@ import {Drawer} from '@drydock/components/UI/Drawer/Drawer'
 </Drawer>
 ```
 
-`side="bottom"` (default) is the phone sheet: full width, top corners rounded, a 40 × 3 grab handle, slides up.
+`side="bottom"` (default) is the phone sheet — Figma `Drawer` 4602:34186: full width, top corners rounded, the Modal's
+glass and rhythm, slides up (`handle` adds a 40 × 3 grab handle; Figma has none).
 `left` / `right` are 400px side panels that fill the height and slide in. The body scrolls; header and footer stay put.
 
 ## Playground

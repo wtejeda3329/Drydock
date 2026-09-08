@@ -9,7 +9,6 @@ const meta: Meta<typeof Loader> = {
     title: "Components/Universal/Loading",
     component: Loader,
     args: {
-        size: "md",
         label: "Transaction in Progress",
         caption: "Please don't close this window until it finishes.",
         spinnerOnly: false,

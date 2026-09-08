@@ -18,11 +18,6 @@ import {classicTabStyles} from '../Tabs/ClassicTab'
  * scrim close, focus return. `NavSideDrawerItem`s are anchors with the
  * Classic Tab type and underline (`aria-current="page"` when `active`);
  * picking one closes the drawer.
- *
- * ⚠ Figma reconciliation pending: the Figma MCP hit its daily limit before
- * the design context (4531:25218) could be pulled; the geometry comes from
- * the node tree (an instance with its children), the surface from the
- * placeholder notes taken when the Storybook tree was built.
  */
 export type NavSideDrawerItemProps = Omit<ComponentProps<"a">, "children"> & {
     active?: boolean
@@ -73,13 +68,13 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
                     data-slot="nav-side-drawer"
                     aria-label="Navigation"
                     className={cn(
-                        "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col gap-xs bg-surface-primary-elevation-1 px-sm pt-md pb-sm text-text-primary paper-shadow-lg outline-none",
+                        "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-density-xl pb-sm text-text-primary paper-shadow-lg outline-none",
                         "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:-translate-x-[24px] data-ending-style:opacity-0 data-ending-style:-translate-x-[24px]",
                         className,
                     )}
                 >
                     {brand != null && <div className="flex h-[35px] items-center">{brand}</div>}
-                    <nav aria-label="Primary" className="flex flex-col">
+                    <nav aria-label="Primary" className="flex w-full flex-col">
                         {children}
                     </nav>
                     {footer != null && <div className="mt-auto">{footer}</div>}

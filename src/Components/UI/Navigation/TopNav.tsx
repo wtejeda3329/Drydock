@@ -5,18 +5,17 @@ import {DrydockLogo} from '../../Brand/DrydockLogo'
 import {classicTabStyles} from '../Tabs/ClassicTab'
 
 /**
- * TopNav — mirrors the Figma `Navigation/TopNav` component (1096 × 96): a
- * `header` strip on `surface-elevation-0` with the Drydock wordmark in
- * `primary-action` at the start, the section links in the middle and a
- * call-to-action at the end.
+ * TopNav — mirrors the Figma `Navigation/TopNav` component (1096 × 96,
+ * node 4531:24229): a `header` strip on `surface-elevation-0` behind a 6px
+ * backdrop blur, `9xl` side padding, a `secondary-accent` bottom rule; the
+ * Drydock wordmark (170 × 40, `primary-action`) then `7xl` to the section
+ * links (`xl` apart), and the call to action at the far end (Figma: a
+ * secondary Small Button).
  *
- * Links are Classic Tabs rendered as anchors without the underline —
- * `TopNavItem` takes the tab's `label-md` type and hover, `text-tertiary`
- * at rest and `text-primary` when active (`aria-current="page"`).
- *
- * ⚠ Figma reconciliation pending: the design context (4531:24229) could
- * not be pulled (Figma MCP daily limit, REST token rejected); structure and
- * colours follow Tej's screenshot of the Figma component.
+ * Links are Small Classic Tabs rendered as anchors without the underline —
+ * `TopNavItem` takes the tab's `label-sm` type, `py-density-md` and hover,
+ * `text-tertiary` at rest and `text-primary` when active
+ * (`aria-current="page"`).
  */
 export type TopNavItemProps = Omit<ComponentProps<"a">, "children"> & {
     active?: boolean
@@ -28,7 +27,7 @@ export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({activ
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
-        className: cn(classicTabStyles({size: "md", ownUnderline: false}), "no-underline", className),
+        className: cn(classicTabStyles({size: "sm", ownUnderline: false}), "no-underline", className),
         ...props,
     }
     return <RenderAs render={render} as="a" ref={ref} {...shared}>{children}</RenderAs>
@@ -51,12 +50,12 @@ export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, ac
     return (
         <header
             ref={ref}
-            className={cn("flex h-[96px] w-full items-center gap-3xl border-b border-stroke-neutral-subtle bg-surface-elevation-0 px-3xl text-text-primary", className)}
+            className={cn("flex h-[96px] w-full items-center gap-7xl border-b border-secondary-accent bg-surface-elevation-0 px-9xl text-text-primary backdrop-blur-[6px]", className)}
             {...props}
         >
             {mark && <div className="flex shrink-0 items-center">{mark}</div>}
             {children != null && (
-                <nav aria-label={navLabel} className="flex min-w-0 flex-1 items-center gap-xl self-stretch">
+                <nav aria-label={navLabel} className="flex min-w-0 items-center gap-xl self-stretch">
                     {children}
                 </nav>
             )}
