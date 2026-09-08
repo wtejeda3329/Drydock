@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- false positive: `p` is the engine's plain props object (EngineProps), not a ref */
-import {type ComponentProps, forwardRef, type ReactNode, type Ref, useMemo, useState} from 'react'
+import {type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useMemo, useState} from 'react'
 import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'
 import {Select} from '@base-ui/react/select'
@@ -78,6 +78,8 @@ export type DropdownOption = {
     value: string
     label: string
     disabled?: boolean
+    /** Inline style for the row — e.g. render a typeface option in its own face. */
+    style?: CSSProperties
 }
 
 export type DropdownValue = string | string[] | null
@@ -103,6 +105,8 @@ export type DropdownProps = {
     helper?: ReactNode
     /** Search bar at the top of the popup that filters the options (switches the engine to Base UI Combobox). */
     searchable?: boolean
+    /** Content pinned at the top of the popup, above the search bar (a filter row, a hint). */
+    popupHeader?: ReactNode
     searchPlaceholder?: string
     /** Message when the search matches nothing. */
     emptyMessage?: ReactNode
@@ -179,6 +183,7 @@ const defaultFormatMultiple = (count: number) => `${count} Selected`
 type EngineProps = {
     size: DropdownSize
     options: readonly DropdownOption[]
+    popupHeader?: ReactNode
     multiple: boolean
     value: DropdownValue
     setValue: (next: DropdownValue) => void
@@ -227,10 +232,11 @@ function DropdownSelect(p: EngineProps) {
             <Select.Portal container={p.container}>
                 <Select.Positioner side="bottom" align="start" sideOffset={MENU_SIDE_OFFSET} alignItemWithTrigger={false} className="z-50 outline-none">
                     <Select.Popup data-slot="dropdown" className={p.popupClassName}>
+                        {p.popupHeader != null && <div className={menuSearchSlot[p.size].className}>{p.popupHeader}</div>}
                         <MenuItemHostContext.Provider value={p.host}>
                             <Select.List className="flex flex-col gap-[inherit] outline-none">
                                 {p.options.map((o) => (
-                                    <MenuItem key={o.value} value={o.value} disabled={o.disabled}>
+                                    <MenuItem key={o.value} value={o.value} disabled={o.disabled} style={o.style}>
                                         {o.label}
                                     </MenuItem>
                                 ))}
@@ -246,6 +252,7 @@ function DropdownSelect(p: EngineProps) {
 function DropdownCombobox(p: EngineProps) {
     const items = useMemo(() => p.options.map((o) => o.value), [p.options])
     const disabledValues = useMemo(() => new Set(p.options.filter((o) => o.disabled).map((o) => o.value)), [p.options])
+    const styleOf = useMemo(() => new Map(p.options.filter((o) => o.style).map((o) => [o.value, o.style])), [p.options])
     const slot = menuSearchSlot[p.size]
     return (
         <Combobox.Root
@@ -271,6 +278,7 @@ function DropdownCombobox(p: EngineProps) {
             <Combobox.Portal container={p.container}>
                 <Combobox.Positioner side="bottom" align="start" sideOffset={MENU_SIDE_OFFSET} className="z-50 outline-none">
                     <Combobox.Popup data-slot="dropdown" className={p.popupClassName}>
+                        {p.popupHeader != null && <div className={slot.className}>{p.popupHeader}</div>}
                         <div className={slot.className}>
                             <div role="search" className={searchBarStyles({size: slot.size})}>
                                 <MagnifyingGlassIcon size={searchBarIconSize[slot.size]} weight="regular" className="shrink-0" aria-hidden />
@@ -286,7 +294,7 @@ function DropdownCombobox(p: EngineProps) {
                         <MenuItemHostContext.Provider value={p.host}>
                             <Combobox.List className="flex flex-col gap-[inherit] outline-none">
                                 {(item: string) => (
-                                    <MenuItem key={item} value={item} disabled={disabledValues.has(item)}>
+                                    <MenuItem key={item} value={item} disabled={disabledValues.has(item)} style={styleOf.get(item)}>
                                         {p.labelOf(item)}
                                     </MenuItem>
                                 )}
@@ -314,6 +322,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             tooltip,
             helper,
             searchable = false,
+            popupHeader,
             searchPlaceholder = "Search",
             emptyMessage = "No results",
             formatMultiple = defaultFormatMultiple,
@@ -366,6 +375,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         const engine: EngineProps = {
             size,
             options,
+            popupHeader,
             multiple,
             value: current,
             setValue,

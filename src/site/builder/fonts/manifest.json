@@ -1,0 +1,207 @@
+{
+  "Inter": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Manrope": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "DM Sans": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Plus Jakarta Sans": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Outfit": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Sora": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Work Sans": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Figtree": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Playfair Display": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Lora": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Fraunces": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Cormorant Garamond": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Newsreader": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Roboto Slab": {
+    "category": "slab",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Zilla Slab": {
+    "category": "slab",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Bitter": {
+    "category": "slab",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Pacifico": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Dancing Script": {
+    "category": "script",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Caveat": {
+    "category": "script",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Great Vibes": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Bebas Neue": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Space Mono": {
+    "category": "other",
+    "weights": [
+      "400",
+      "700"
+    ]
+  },
+  "Syne": {
+    "category": "other",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Unbounded": {
+    "category": "other",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  }
+}

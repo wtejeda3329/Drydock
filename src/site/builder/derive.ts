@@ -49,8 +49,6 @@ export const CATEGORY_LABEL: Record<Category, string> = {
     'dd-mono-sharp': 'Mono Sharp',
 }
 
-/** Every typeface a Drydock brand uses today — the Builder's font menu. */
-export const FONTS = Array.from(new Set(Object.values(BASES).flatMap((b) => Object.values(b.typography)))).sort()
 
 export const humanize = (palette: string) => palette.replace(/\b\w/g, (c) => c.toUpperCase())
 /** "arctic cyan.600" → "Arctic Cyan/600" (the Figma variable name). */

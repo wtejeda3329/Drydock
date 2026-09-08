@@ -7,6 +7,7 @@ import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavS
 import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
+import './builder/fonts.css'
 
 const NAV_ITEMS = [
     {to: '/', label: 'Home', icon: HouseIcon},

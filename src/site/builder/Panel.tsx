@@ -1,6 +1,8 @@
-import {useRef, type ReactNode} from 'react'
+import {useRef, useState, type ReactNode} from 'react'
 import {UploadSimpleIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
+import {Chip} from '../../Components/UI/Chip/Chip'
+import {FilterRow} from '../../Components/UI/FilterRow/FilterRow'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {Toggle} from '../../Components/UI/Selections/Toggle'
 import {TextField} from '../../Components/UI/TextField/TextField'
@@ -9,7 +11,9 @@ import {ToolTabBar} from '../../Components/UI/Tabs/ToolTabBar'
 import {TabPanel, Tabs} from '../../Components/UI/Tabs/Tabs'
 import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
 import {cn} from '../../lib/cn'
-import {CATEGORY_LABEL, FONTS, PALETTES, humanize, paletteSteps} from './derive'
+import {AnimatedHeight} from './AnimatedHeight'
+import {CATEGORY_LABEL, PALETTES, humanize, paletteSteps} from './derive'
+import {CATEGORY_LABEL as TYPE_CATEGORY, TYPEFACES, type TypefaceCategory} from './typefaces'
 import type {BuilderState, Category} from './store'
 
 type Set = (patch: Partial<BuilderState> | ((s: BuilderState) => BuilderState)) => void
@@ -64,9 +68,40 @@ function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (
     )
 }
 
+
+/**
+ * A typeface dropdown: every option set in its own face, a quick category filter (All · Serif · Sans Serif · Slab Serif ·
+ * Script · Other) pinned above the search, and the trigger showing the pick in that face.
+ */
+function TypefaceField({label, tooltip, value, onChange}: {label: string; tooltip: ReactNode; value: string; onChange: (name: string) => void}) {
+    const [category, setCategory] = useState<'all' | TypefaceCategory>('all')
+    const options = TYPEFACES.filter((t) => category === 'all' || t.category === category).map((t) => ({value: t.name, label: t.name, style: {fontFamily: `'${t.name}', sans-serif`}}))
+    return (
+        <Dropdown
+            size="display"
+            label={label}
+            tooltip={tooltip}
+            searchable
+            searchPlaceholder="Search typefaces"
+            emptyMessage="No typeface matches."
+            options={options}
+            value={options.some((o) => o.value === value) ? value : null}
+            onValueChange={(v) => { const next = Array.isArray(v) ? v[0] : v; if (next) onChange(next) }}
+            placeholder={value}
+            triggerProps={{style: {fontFamily: `'${value}', sans-serif`}}}
+            popupHeader={
+                <FilterRow aria-label="Typeface category" size="xs" selection="single" dismissible={false} elevated={false} value={[category]} onValueChange={(next) => setCategory((next[0] as 'all' | TypefaceCategory) ?? 'all')} className="flex-wrap">
+                    {(['all', 'sans', 'serif', 'slab', 'script', 'other'] as const).map((c) => (
+                        <Chip key={c} value={c}>{TYPE_CATEGORY[c]}</Chip>
+                    ))}
+                </FilterRow>
+            }
+        />
+    )
+}
+
 export function Panel({state, set}: {state: BuilderState; set: Set}) {
     const fileInput = useRef<HTMLInputElement>(null)
-    const fonts = FONTS.map((f) => ({value: f, label: f}))
     const pick = (v: string | string[] | null) => (Array.isArray(v) ? v[0] : v) ?? ''
     const onLogo = (file: File | undefined) => {
         if (!file) return
@@ -93,6 +128,7 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                     </ToolTabBar>
                 </div>
 
+                <AnimatedHeight>
                 <TabPanel value="brand" className="flex flex-col gap-density-5xl">
                     <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set({name})} />
                     <Dropdown
@@ -150,19 +186,19 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                 <TabPanel value="type" className="flex flex-col gap-density-5xl">
                     <div className="flex flex-col gap-density-2xl">
                         <div className="flex flex-col gap-density-sm">
-                            <Dropdown size="display" label="Display Typeface" tooltip="Your biggest, boldest headlines. A face with character works here." options={fonts} value={state.type.display} onValueChange={(v) => set((s) => ({...s, type: {...s.type, display: pick(v)}}))} />
+                            <TypefaceField label="Display Typeface" tooltip="Your biggest, boldest headlines. A face with character works here." value={state.type.display} onChange={(display) => set((s) => ({...s, type: {...s.type, display}}))} />
                             <Toggle label="All Caps" checked={state.type.displayCaps} onCheckedChange={(displayCaps) => set((s) => ({...s, type: {...s.type, displayCaps}}))} />
                         </div>
                         <div className="flex flex-col gap-density-sm">
-                            <Dropdown size="display" label="Header Typeface" tooltip="Headlines and sub-headlines across the UI; also the label face for buttons, chips and tabs. Keep it highly readable." options={fonts} value={state.type.header} onValueChange={(v) => set((s) => ({...s, type: {...s.type, header: pick(v)}}))} />
+                            <TypefaceField label="Header Typeface" tooltip="Headlines and sub-headlines across the UI; also the label face for buttons, chips and tabs. Keep it highly readable." value={state.type.header} onChange={(header) => set((s) => ({...s, type: {...s.type, header}}))} />
                             <Toggle label="All Caps" checked={state.type.headerCaps} onCheckedChange={(headerCaps) => set((s) => ({...s, type: {...s.type, headerCaps}}))} />
                         </div>
-                        <Dropdown size="display" label="Body Typeface" tooltip="Paragraphs and dense text. Must read well at small sizes." options={fonts} value={state.type.body} onValueChange={(v) => set((s) => ({...s, type: {...s.type, body: pick(v)}}))} />
-                        <Dropdown size="display" label="Accent Typeface" tooltip="Brand moments only — one weight, used sparingly. A script or slab that contrasts your header face works best." options={fonts} value={state.type.accent} onValueChange={(v) => set((s) => ({...s, type: {...s.type, accent: pick(v)}}))} />
+                        <TypefaceField label="Body Typeface" tooltip="Paragraphs and dense text. Must read well at small sizes." value={state.type.body} onChange={(body) => set((s) => ({...s, type: {...s.type, body}}))} />
+                        <TypefaceField label="Accent Typeface" tooltip="Brand moments only — one weight, used sparingly. A script or slab that contrasts your header face works best." value={state.type.accent} onChange={(accent) => set((s) => ({...s, type: {...s.type, accent}}))} />
                     </div>
                     <div className="flex flex-col gap-density-md">
                         <p className="header-sm text-text-secondary">Don’t see a font you like?</p>
-                        <Tooltip content="Coming soon — for now the menu lists every typeface Drydock ships. Your export's instructions tell your agent how to add a self-hosted face.">
+                        <Tooltip content="Coming soon — the menu already carries Drydock's faces plus an open-licence library. Your export's instructions tell your agent how to host the ones you picked.">
                             <span className="inline-flex"><Button hierarchy="secondary" size="md" leadingIcon={UploadSimpleIcon} disabled className="pointer-events-none">Upload Fonts</Button></span>
                         </Tooltip>
                     </div>
@@ -173,6 +209,7 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                     <Dropdown size="display" label="Rounded Corners" tooltip="The corner scale for cards, fields and buttons. Sharp is square everywhere; Subtle, Normal and Round step the whole scale together so proportions hold." options={[{value: 'sharp', label: 'Sharp'}, {value: 'subtle', label: 'Rounded - Subtle'}, {value: 'normal', label: 'Rounded - Normal'}, {value: 'round', label: 'Rounded - Round'}]} value={state.styles.corners} onValueChange={(v) => set((s) => ({...s, styles: {...s.styles, corners: pick(v) as BuilderState['styles']['corners']}}))} />
                     <Dropdown size="display" label="Shadow Style" tooltip="The shadow family your cards and floating surfaces prefer: Soft (tinted drop shadow), Paper (lifted sheet), Mist (glass with blur) or Neu (hard offset). Recorded in the export for your agent." options={[{value: 'soft', label: 'Soft'}, {value: 'paper', label: 'Paper'}, {value: 'mist', label: 'Mist'}, {value: 'neu', label: 'Neu'}]} value={state.styles.shadow} onValueChange={(v) => set((s) => ({...s, styles: {...s.styles, shadow: pick(v) as BuilderState['styles']['shadow']}}))} />
                 </TabPanel>
+                </AnimatedHeight>
             </Tabs>
         </aside>
     )
