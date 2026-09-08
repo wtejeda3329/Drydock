@@ -1,10 +1,10 @@
 import "./drydock.css"
-import {BrowserRouter, Route, Routes} from 'react-router-dom'
+import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom'
 import Layout from './site/Layout'
 import HomePage from './site/pages/HomePage'
-import AnchorsPage from './site/pages/AnchorsPage'
-import ComponentsPage from './site/pages/ComponentsPage'
+import HubPage from './site/pages/HubPage'
 import PlaygroundPage from './site/pages/PlaygroundPage'
+import {ANCHOR_PAGES, COMPONENT_PAGES} from './site/pages/hubs'
 
 export default function App() {
     return (
@@ -12,8 +12,10 @@ export default function App() {
             <Routes>
                 <Route element={<Layout/>}>
                     <Route index element={<HomePage/>}/>
-                    <Route path="anchors" element={<AnchorsPage/>}/>
-                    <Route path="components" element={<ComponentsPage/>}/>
+                    <Route path="anchors" element={<Navigate to={`/anchors/${ANCHOR_PAGES[0]!.value}`} replace/>}/>
+                    <Route path="anchors/:tab" element={<HubPage hub="anchors"/>}/>
+                    <Route path="components" element={<Navigate to={`/components/${COMPONENT_PAGES[0]!.value}`} replace/>}/>
+                    <Route path="components/:tab" element={<HubPage hub="components"/>}/>
                     <Route path="playground" element={<PlaygroundPage/>}/>
                 </Route>
             </Routes>

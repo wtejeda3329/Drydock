@@ -1,0 +1,76 @@
+import type {ReactNode} from 'react'
+import {cn} from '../../lib/cn'
+
+/**
+ * The hero at the top of every hub page (Figma DD Site). Two shapes, picked
+ * per page — not by Anchors / Components ancestry (Tej 2026-09-08):
+ *
+ * - `single`: one 1256-wide `surface-primary-elevation-2` card, `7xl` padding,
+ *   text column and graphic column side by side with an `xl` gap
+ *   (Figma Anchors screens, e.g. Design Tokens).
+ * - `split`: two cards with an `md` gap — the text card (`7xl` padding, an
+ *   optional script `eyebrow` above the title) and the graphic card
+ *   (Figma Components screens, e.g. Buttons).
+ *
+ * `graphicSide` flips which side the graphic sits on. The graphic itself is
+ * a slot: the animated SVGs come later, so the default is a labelled
+ * placeholder.
+ */
+export type PageHeroProps = {
+    layout?: "single" | "split"
+    graphicSide?: "left" | "right"
+    /** Script label above the title (Figma Components hero: "Components"). */
+    eyebrow?: ReactNode
+    title: ReactNode
+    description: ReactNode
+    /** The (eventually animated) graphic. Default: a placeholder. */
+    graphic?: ReactNode
+    className?: string
+}
+
+export function GraphicPlaceholder({label = "Animated graphic — added after the content pass", className}: {label?: string; className?: string}) {
+    return (
+        <div
+            aria-hidden
+            className={cn(
+                "flex min-h-[280px] w-full flex-1 items-center justify-center rounded-lg border border-dashed border-stroke-neutral-primary bg-surface-transparent-primary-action-10 px-xl py-density-xl text-center body-xl text-text-tertiary",
+                className,
+            )}
+        >
+            {label}
+        </div>
+    )
+}
+
+function HeroText({eyebrow, title, description}: Pick<PageHeroProps, "eyebrow" | "title" | "description">) {
+    return (
+        <div className="flex min-w-0 flex-1 flex-col justify-center gap-density-xl">
+            {eyebrow != null && <span className="accent-lg text-primary-action">{eyebrow}</span>}
+            <h1 className="display-2xl-bold text-text-primary">{title}</h1>
+            <div className="header-xl text-text-secondary">{description}</div>
+        </div>
+    )
+}
+
+export function PageHero({layout = "single", graphicSide = "right", eyebrow, title, description, graphic, className}: PageHeroProps) {
+    const art = graphic ?? <GraphicPlaceholder />
+    const order = graphicSide === "left" ? "md:flex-row-reverse" : "md:flex-row"
+    if (layout === "split") {
+        return (
+            <section className={cn("flex flex-col gap-md", order, className)}>
+                <div className="flex flex-1 flex-col rounded-xl bg-surface-primary-elevation-2 px-7xl py-density-7xl">
+                    <HeroText eyebrow={eyebrow} title={title} description={description} />
+                </div>
+                <div className="flex flex-1 items-stretch overflow-hidden rounded-xl bg-surface-primary-elevation-2">{art}</div>
+            </section>
+        )
+    }
+    return (
+        <section className={cn("rounded-xl bg-surface-primary-elevation-2 px-7xl py-density-7xl", className)}>
+            <div className={cn("flex flex-col gap-xl", order)}>
+                <HeroText eyebrow={eyebrow} title={title} description={description} />
+                <div className="flex min-w-0 flex-1 items-stretch">{art}</div>
+            </div>
+        </section>
+    )
+}

@@ -246,6 +246,33 @@ The Figma MCP (`get_variable_defs`) is read-only and only returns variables boun
 - Stories use `@storybook/addon-themes` for brand/theme switching
 - Each component has both `.stories.tsx` (controls) and `.mdx` (docs)
 
+## Drydock.com site (`src/site`, local only for now)
+
+The site is the design system's own showcase, built from Storybook's components and tokens (Storybook is the source
+of truth; the site reflects it). Figma: page "🚢 Drydock Site & Brand Testing" → section "DD Site" (canvas `3091:2`,
+section `3113:5027`; ignore "Exploration"). Structure: homepage with the Iso Nav (Home / Anchors / Components /
+Playground) → `/anchors/:tab` (Tokens · Colors · Typography · Elevation · Icons) and `/components/:tab` (Figma's
+order: Buttons · Navigation · Tabs & Toolbars · Cards · Forms · Modals · Accordions · Menus · Chips · Snackbars ·
+Loading · Tooltips) share one template; Playground (the Builder) comes last.
+
+- `src/site/components/SitePage.tsx` = the hub template: `PageTabs` (Large Tool Tab Bar as routes; inactive tabs
+  icon-only, active tab labelled, overflow scrolls — Tej's rule) → `PageHero` (`layout="single"` one card, or
+  `"split"` two cards with the script `eyebrow`; `graphicSide` flips; chosen PER PAGE, not by hub) → `WaveDivider` →
+  `PageSection`s in the 968 reading column → `GraphicBlock`. Rhythm from the Figma frames (hero 36 under the tabs,
+  `density-22xl` around the divider). The hero / feature graphics are slots with placeholders: the animated SVGs come
+  after each page's content pass.
+- `src/site/pages/hubs.ts` holds both tab lists (label, icon, hero variant, placeholder copy); `HubPage.tsx` renders
+  them. Old per-page files (`ColorsPage`, `TypographyPage`, `ButtonPage`, `CJLightsPage`) are unrouted content sources
+  for the page-by-page pass — they still use raw px spacing, hex palettes and non-token classes (audit 2026-09-08).
+- `Layout.tsx` = `TopNav` (no wordmark / links — the Iso Nav has them; `rule="neutral-subtle"`, 96 tall) holding
+  `SiteControls`: brand = single-select `FilterRow` of Chips, each chip rendered inside its own `data-brand` scope so it
+  previews that brand's typeface + primary colour; density = a `SegmentedControl` of three icon-only Tool Tabs; theme =
+  a tertiary circle IconButton that flips 180°. Prefs persist in localStorage (`drydock-site-prefs`) and mirror onto
+  `<html>`. Under `lg` the header's leading slot holds a `NavSideDrawer` with the four links and the stacked controls.
+- Landing page (`HomePage.tsx`) is Tej's; audit findings to fix in its pass: two unclosed `var(--dd-primary-contrast`
+  fills, dead classes `flextext-left` / `justify-items-starti` / `md:gap-[-36px]`, CTA copy vs Figma, bento tiles could
+  be `Card interactive` + `render={<NavLink/>}`.
+
 ## Verify
 
 `npm run lint` is clean (the fast-refresh export rule is off on purpose: component files export their cva styles for

@@ -1,0 +1,45 @@
+import {Navigate, useParams} from 'react-router-dom'
+import {GraphicBlock, PageSection} from '../components/PageSection'
+import {SitePage} from '../components/SitePage'
+import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
+
+const HUBS = {
+    anchors: {label: "Anchors", pages: ANCHOR_PAGES},
+    components: {label: "Components", pages: COMPONENT_PAGES},
+} as const
+
+/**
+ * `/anchors/:tab` and `/components/:tab` — the same template, a different tab
+ * list. Structure only for now: each page has placeholder sections and a
+ * placeholder feature graphic until the content pass goes page by page.
+ */
+export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
+    const {tab} = useParams()
+    const {label, pages} = HUBS[hub]
+    const page: HubPageDef | undefined = pages.find((p) => p.value === tab)
+    if (page === undefined) return <Navigate to={`/${hub}/${pages[0]!.value}`} replace />
+    return (
+        <SitePage
+            base={hub}
+            tabs={pages}
+            current={page.value}
+            tabsLabel={label}
+            hero={{...page.hero, title: page.title, description: page.description}}
+        >
+            <PageSection title={`${page.title} overview`}>
+                <p>
+                    Placeholder copy. This column mirrors the Figma reading column: 968 wide, inset from the content edge, with the
+                    section heading above the prose.
+                </p>
+                <p>
+                    Each hub page will get its real content in the page-by-page pass, pulling the live components and tokens from
+                    Storybook — the source of truth — rather than describing them.
+                </p>
+            </PageSection>
+            <PageSection title="Second section">
+                <p>Sections repeat `density-22xl` apart; lists, tables and live component demos all live in this column.</p>
+            </PageSection>
+            <GraphicBlock />
+        </SitePage>
+    )
+}
