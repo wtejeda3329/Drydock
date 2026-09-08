@@ -1,25 +1,30 @@
 import primitivesJson from '../../../../tokens/primitives/colors.json'
-import {GraphicBlock, PageSection} from '../../components/PageSection'
-import {DemoCard} from '../shared'
+import {PageSection} from '../../components/PageSection'
 
 const primitives = primitivesJson as Record<string, Record<string, string>>
 const PALETTES = Object.keys(primitives).filter((k) => k !== 'bw')
 const humanize = (key: string) => key.replace(/\b\w/g, (c) => c.toUpperCase())
 
-const THEMED: {name: string; className: string; ink: string}[] = [
-    {name: 'Primary', className: 'bg-primary-action', ink: 'text-text-on-primary'},
-    {name: 'Secondary', className: 'bg-secondary-action', ink: 'text-text-on-secondary'},
-    {name: 'Tertiary', className: 'bg-tertiary-action', ink: 'text-text-on-tertiary'},
-]
-// Literal class names — Tailwind only emits classes it can see in the source.
-const SPLASH = [['Splash 1', 'bg-splash-1'], ['Splash 2', 'bg-splash-2'], ['Splash 3', 'bg-splash-3'], ['Splash 4', 'bg-splash-4']] as const
-const STATUS: {name: string; className: string}[] = [
-    {name: 'Success', className: 'bg-surface-success'},
-    {name: 'Warning', className: 'bg-surface-warning'},
-    {name: 'Error', className: 'bg-surface-error'},
-]
+/** Figma "Why CJ?" container: the brand's action colours and splashes, each on its own surface tint. */
+const ACTIONS = [
+    {name: 'Primary', panel: 'bg-surface-primary-elevation-1', chip: 'bg-surface-primary-elevation-5', well: 'bg-surface-primary-elevation-3', swatch: 'bg-primary-action', ink: 'text-text-on-primary', label: 'This is the Primary Action Color'},
+    {name: 'Secondary', panel: 'bg-surface-secondary-elevation-1', chip: 'bg-surface-secondary-elevation-5', well: 'bg-surface-secondary-elevation-3', swatch: 'bg-secondary-action', ink: 'text-text-on-secondary', label: 'This is the Secondary Action Color'},
+    {name: 'Tertiary', panel: 'bg-surface-tertiary-elevation-1', chip: 'bg-surface-tertiary-elevation-5', well: 'bg-surface-tertiary-elevation-3', swatch: 'bg-tertiary-action', ink: 'text-text-on-tertiary', label: 'This is the Tertiary Action Color'},
+] as const
+const SPLASHES = [
+    {name: 'Splash 1', panel: 'bg-surface-splash-1', swatch: 'bg-splash-1', ink: 'text-text-on-splash-1'},
+    {name: 'Splash 2', panel: 'bg-surface-splash-2', swatch: 'bg-splash-2', ink: 'text-text-on-splash-2'},
+    {name: 'Splash 3', panel: 'bg-surface-splash-3', swatch: 'bg-splash-3', ink: 'text-text-on-splash-3'},
+    {name: 'Splash 4', panel: 'bg-surface-splash-4', swatch: 'bg-splash-4', ink: 'text-text-on-splash-4'},
+] as const
 
-/** Anchors → Colors. Copy from Figma (3235:3971); every swatch is a live token, so it follows the brand and theme switchers. */
+/**
+ * Anchors → Colors. Figma screen 3235:3971, matched section for section:
+ * intro copy, the "Brand Themed Colors" container (three action panels + the
+ * four splashes), and the "Nautical Primitives" container (a row per
+ * palette, fifteen steps, read straight from tokens/). The decorative wave
+ * art in the panels is part of the graphics pass.
+ */
 export default function ColorsContent() {
     return (
         <>
@@ -28,51 +33,60 @@ export default function ColorsContent() {
                 <p>This page will simply display what a final set of brand colors looks like as well as show the complete palette of primitive colors that each brand can choose from to achieve their desired look and feel.</p>
             </PageSection>
 
-            <PageSection title="Brand Themed Colors">
-                <p>The semantic colors every component reads. Switch the brand or theme in the header and watch them change — nothing on this page is hard-coded.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-lg">
-                    <div className="grid grid-cols-1 gap-md md:grid-cols-3">
-                        {THEMED.map((t) => (
-                            <div key={t.name} className={`flex min-h-[120px] flex-col justify-end rounded-lg px-lg py-density-md ${t.className}`}>
-                                <span className={`header-sm-semibold ${t.ink}`}>{t.name} Action</span>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="grid grid-cols-2 gap-md md:grid-cols-4">
-                        {SPLASH.map(([name, className]) => (
-                            <div key={name} className={`flex min-h-[88px] flex-col justify-end rounded-lg px-lg py-density-md ${className}`}>
-                                <span className="body-xl-semibold text-text-primary">{name}</span>
-                            </div>
-                        ))}
-                    </div>
-                    <div className="grid grid-cols-3 gap-md">
-                        {STATUS.map((s) => (
-                            <div key={s.name} className={`flex min-h-[72px] flex-col justify-end rounded-lg px-lg py-density-md ${s.className}`}>
-                                <span className="body-xl-semibold text-text-primary">{s.name}</span>
-                            </div>
-                        ))}
-                    </div>
-                </DemoCard>
-            </PageSection>
-
-            <PageSection title="Nautical Primitives">
-                <p>Fourteen named palettes, fifteen steps each, from almost white to almost black. Brands pick from these; nothing else enters the system.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-md">
-                    {PALETTES.map((name) => (
-                        <div key={name} className="flex flex-col gap-density-3xs">
-                            <span className="body-lg-medium text-text-secondary">{humanize(name)}</span>
-                            <div className="flex overflow-hidden rounded-sm">
-                                {Object.entries(primitives[name]!).map(([step, hex]) => (
-                                    <div key={step} title={`${humanize(name)} ${step} · ${hex}`} className="flex h-[40px] min-w-0 flex-1 items-end justify-center" style={{background: hex}}>
-                                        <span className="body-xs" style={{color: Number(step) >= 500 ? '#FFFFFF' : '#0B0C0E'}}>{step}</span>
+            {/* Brand Themed Colors */}
+            <section className="flex w-full flex-col gap-xl">
+                <div className="flex h-[90px] items-end justify-between text-text-secondary">
+                    <h2 className="display-lg-semibold">Brand Themed Colors</h2>
+                    <span className="accent-md">Colors</span>
+                </div>
+                <div className="flex w-full flex-col overflow-hidden rounded-md border border-surface-primary-elevation-3 primary-shadow-lg">
+                    <div className="flex flex-col md:flex-row">
+                        {ACTIONS.map((a) => (
+                            <div key={a.name} className={`flex min-w-0 flex-1 flex-col items-start justify-center gap-sm px-5xl py-10xl ${a.panel}`}>
+                                <span className={`rounded-sm px-xs py-2xs header-sm-medium text-text-primary ${a.chip}`}>{a.name}</span>
+                                <div className={`flex w-full items-center justify-center gap-md rounded-2xl px-5xl py-7xl ${a.well}`}>
+                                    <div className={`flex w-full max-w-[322px] flex-col items-center justify-center rounded-xl p-3xl ${a.swatch}`}>
+                                        <p className={`w-full text-center body-lg-medium ${a.ink}`}>{a.label}</p>
                                     </div>
-                                ))}
+                                </div>
                             </div>
-                        </div>
-                    ))}
-                </DemoCard>
-            </PageSection>
-            <GraphicBlock />
+                        ))}
+                    </div>
+                    <div className="flex flex-col md:flex-row">
+                        {SPLASHES.map((s) => (
+                            <div key={s.name} className={`flex min-w-0 flex-1 items-center justify-center gap-md px-2xl py-xl ${s.panel}`}>
+                                <div className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl p-3xl ${s.swatch}`}>
+                                    <p className={`w-full text-center body-lg-medium ${s.ink}`}>{s.name}</p>
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            </section>
+
+            {/* Nautical Primitives */}
+            <section className="flex w-full flex-col overflow-hidden rounded-md border border-surface-primary-elevation-3 bg-surface-primary-elevation-2 pt-13xl primary-shadow-lg">
+                <div className="flex h-[90px] items-center px-15xl">
+                    <h2 className="display-lg-semibold text-text-primary">Nautical Primitives</h2>
+                </div>
+                <div className="flex flex-col">
+                    {PALETTES.map((name) => {
+                        const steps = primitives[name]!
+                        return (
+                            <div key={name} className="flex flex-col items-start justify-center gap-density-xs px-15xl py-density-xl" style={{background: steps['975']}}>
+                                <span className="rounded-sm px-xs py-2xs header-sm-medium text-unchanging-white" style={{background: steps['925']}}>{humanize(name)}</span>
+                                <div className="flex w-full items-start gap-sm rounded-sm p-md" style={{background: steps['900']}}>
+                                    {Object.entries(steps).map(([step, hex]) => (
+                                        <div key={step} title={`${humanize(name)} ${step} · ${hex}`} className="flex h-[50px] min-w-0 flex-1 items-center justify-center rounded-xs border px-xs py-density-xs" style={{background: hex, borderColor: steps['25']}}>
+                                            <span className={`w-full text-center body-lg-medium ${Number(step) >= 500 ? 'text-unchanging-white' : 'text-unchanging-black'}`}>{step}</span>
+                                        </div>
+                                    ))}
+                                </div>
+                            </div>
+                        )
+                    })}
+                </div>
+            </section>
         </>
     )
 }

@@ -5,7 +5,7 @@ import {cn} from '../../lib/cn'
  * The hero at the top of every hub page (Figma DD Site). Two shapes, picked
  * per page — not by Anchors / Components ancestry (Tej 2026-09-08):
  *
- * - `single`: one 1256-wide `surface-primary-elevation-2` card, `7xl` padding,
+ * - `single`: one 1256-wide `surface-primary-elevation-2` card (`corner-lg`), `7xl` padding,
  *   text column and graphic column side by side with an `xl` gap
  *   (Figma Anchors screens, e.g. Design Tokens).
  * - `split`: two cards with an `md` gap — the text card (`7xl` padding, an
@@ -19,7 +19,7 @@ import {cn} from '../../lib/cn'
 export type PageHeroProps = {
     layout?: "single" | "split"
     graphicSide?: "left" | "right"
-    /** Script label above the title (Figma Components hero: "Components"). */
+    /** The hub name in the accent face, pinned small to the text card's top-right corner (Figma: Accent/sm, primary-contrast). */
     eyebrow?: ReactNode
     title: ReactNode
     description: ReactNode
@@ -44,9 +44,14 @@ export function GraphicPlaceholder({label = "Animated graphic — added after th
 
 function HeroText({eyebrow, title, description}: Pick<PageHeroProps, "eyebrow" | "title" | "description">) {
     return (
-        <div className="flex min-w-0 flex-1 flex-col justify-center gap-density-xl">
-            {eyebrow != null && <span className="accent-lg text-primary-action">{eyebrow}</span>}
-            <h1 className="display-2xl-bold text-text-primary">{title}</h1>
+        <div className="relative flex min-w-0 flex-1 flex-col justify-center gap-density-xl">
+            {/* Figma: the hub name in the accent face, small, pinned to the card's top-right corner (px-xl py-density-md). */}
+            {eyebrow != null && (
+                <span aria-hidden className="pointer-events-none absolute -top-density-7xl -right-7xl px-xl py-density-md accent-sm text-primary-contrast">
+                    {eyebrow}
+                </span>
+            )}
+            <h1 className="display-2xl-bold text-text-secondary">{title}</h1>
             <div className="flex flex-col gap-density-md header-xl text-text-secondary">
                 {typeof description === 'string' ? description.split('\n\n').map((para, i) => <p key={i}>{para}</p>) : description}
             </div>
@@ -60,15 +65,15 @@ export function PageHero({layout = "single", graphicSide = "right", eyebrow, tit
     if (layout === "split") {
         return (
             <section className={cn("flex flex-col gap-md", order, className)}>
-                <div className="flex flex-1 flex-col rounded-xl bg-surface-primary-elevation-2 px-7xl py-density-7xl">
+                <div className="relative flex flex-1 flex-col rounded-lg bg-surface-primary-elevation-2 px-7xl py-density-7xl">
                     <HeroText eyebrow={eyebrow} title={title} description={description} />
                 </div>
-                <div className="flex flex-1 items-stretch overflow-hidden rounded-xl bg-surface-primary-elevation-2">{art}</div>
+                <div className="flex flex-1 items-stretch overflow-hidden rounded-lg bg-surface-primary-elevation-2">{art}</div>
             </section>
         )
     }
     return (
-        <section className={cn("rounded-xl bg-surface-primary-elevation-2 px-7xl py-density-7xl", className)}>
+        <section className={cn("relative rounded-lg bg-surface-primary-elevation-2 px-7xl py-density-7xl", className)}>
             <div className={cn("flex flex-col gap-xl", order)}>
                 <HeroText eyebrow={eyebrow} title={title} description={description} />
                 <div className="flex min-w-0 flex-1 items-stretch">{art}</div>
