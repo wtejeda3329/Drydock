@@ -1,6 +1,7 @@
 import type {ReactNode} from 'react'
 import {CaretRightIcon, CubeTransparentIcon, InfoIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, SwapIcon, TrashIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
+import {NeuChart} from './NeuChart'
 import mistIllustration from '../../../Assets/images/jpegs and pngs/MistCardIllustration.png'
 import cardImage from '../../../Assets/images/jpegs and pngs/CardImage.jpg'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
@@ -14,30 +15,20 @@ const PRINCIPLES = [
 ]
 
 const PIE = [
-    {label: 'Chart Item 1', value: '$11,107', color: 'var(--dd-splash-1)', share: 0.64},
-    {label: 'Chart Item 2', value: '$2,927', color: 'var(--dd-splash-2)', share: 0.21},
-    {label: 'Chart Item 3', value: '$1,149', color: 'var(--dd-splash-3)', share: 0.15},
+    {label: 'Chart Item 1', value: '$11,107', color: 'var(--dd-splash-1)'},
+    {label: 'Chart Item 2', value: '$2,927', color: 'var(--dd-splash-2)'},
+    {label: 'Chart Item 3', value: '$1,149', color: 'var(--dd-splash-3)'},
 ]
 
 
-/** The thick three-segment ring (Figma "Chart", 258 square): round caps with a gap between segments, the total in the middle. */
+/** Figma "Chart container" (258 square): the exported ring with the metric centred over it. */
 function Donut() {
-    const r = 40
-    const c = 2 * Math.PI * r
-    const gap = 9
-    // Each segment starts where the previous ones end.
-    const starts = PIE.map((_, i) => PIE.slice(0, i).reduce((sum, seg) => sum + seg.share * c, 0))
     return (
         <div className="relative size-[258px] max-w-full">
-            <svg viewBox="0 0 100 100" className="size-full -rotate-90" aria-hidden>
-                {PIE.map((seg, i) => {
-                    const len = Math.max(seg.share * c - gap, 2)
-                    return <circle key={seg.label} cx="50" cy="50" r={r} fill="none" strokeWidth="12" strokeLinecap="round" style={{stroke: seg.color}} strokeDasharray={`${len} ${c - len}`} strokeDashoffset={-starts[i]! - gap / 2} />
-                })}
-            </svg>
+            <NeuChart className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <span className="display-md-bold text-primary-action">$15,212</span>
-                <span className="header-md-semibold text-text-secondary">Total</span>
+                <span className="header-md-bold text-text-secondary">Total</span>
             </div>
         </div>
     )
@@ -91,7 +82,7 @@ export default function CardsContent() {
 
                     {/* Figma "Pie Card": the Neu lg shadow, the thick three-segment ring in the splash colours, legend in the same inks. */}
                     <Labelled label="Neu Style Card">
-                        <div className="flex w-full flex-col items-center gap-lg rounded-lg bg-surface-elevation-1 p-xl neu-shadow-lg-always-black">
+                        <div className="flex w-full flex-col items-center gap-lg rounded-lg bg-surface-primary-elevation-1 p-xl neu-shadow-lg-always-black">
                             <div className="flex flex-col items-center text-center">
                                 <h4 className="header-lg-bold text-text-primary">This is also a Headline</h4>
                                 <span className="flex items-center gap-2xs body-lg text-text-secondary">(with interest earned included) <InfoIcon size={12} aria-hidden /></span>
