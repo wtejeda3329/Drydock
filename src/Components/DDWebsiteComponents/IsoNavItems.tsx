@@ -63,7 +63,8 @@ interface IsoNavItemsProps {
     onNavigate?: () => void
 }
 
-export function IsoNavItems({ onNavigate: _onNavigate }: IsoNavItemsProps) {
+export function IsoNavItems({ onNavigate }: IsoNavItemsProps) {
+    void onNavigate // reserved for the mobile drawer; the desktop column has nothing to close
     const location = useLocation()
 
     return (

@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs -- false positive: `p` is the engine's plain props object (EngineProps), not a ref */
 import {type ComponentProps, forwardRef, type ReactNode, type Ref, useMemo, useState} from 'react'
 import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'

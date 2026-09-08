@@ -1,5 +1,7 @@
 import {WaviderSmall} from "../../Components/DDWebsiteComponents/Wavider-Small.tsx";
-import TabBar from "../../Components/UI/TabBar/TabBar.tsx"
+import {AnchorIcon, PaletteIcon, StackIcon, TextAaIcon, SmileyIcon} from "@phosphor-icons/react"
+import {ToolTabBar} from "../../Components/UI/Tabs/ToolTabBar"
+import {ToolTab} from "../../Components/UI/Tabs/ToolTab"
 
 export default function AnchorsPage() {
     return (
@@ -8,7 +10,14 @@ export default function AnchorsPage() {
 
             <div
                 className="md:self-start sticky bg-surface-primary-elevation-1 md:bg-surface-transparent-10/0 py-density-md top-[100px]">
-                <TabBar/>
+                {/* Placeholder until the Anchors page template lands — the old TabBar component is gone. */}
+                <ToolTabBar defaultValue="tokens" labels="always" size="md" aria-label="Anchors">
+                    <ToolTab value="tokens" icon={AnchorIcon}>Tokens</ToolTab>
+                    <ToolTab value="colors" icon={PaletteIcon}>Colors</ToolTab>
+                    <ToolTab value="typography" icon={TextAaIcon}>Typography</ToolTab>
+                    <ToolTab value="elevation" icon={StackIcon}>Elevation</ToolTab>
+                    <ToolTab value="icons" icon={SmileyIcon}>Icons</ToolTab>
+                </ToolTabBar>
             </div>
 
             <div

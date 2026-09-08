@@ -246,6 +246,18 @@ The Figma MCP (`get_variable_defs`) is read-only and only returns variables boun
 - Stories use `@storybook/addon-themes` for brand/theme switching
 - Each component has both `.stories.tsx` (controls) and `.mdx` (docs)
 
+## Verify
+
+`npm run lint` is clean (the fast-refresh export rule is off on purpose: component files export their cva styles for
+reuse). `npm run verify` builds Storybook, serves `storybook-static` on :8123 and runs the Playwright sweeps in
+`scripts/verify/` — every story × two brand/theme pairs for page/console errors and a11y slips, plus every docs page.
+Add per-page checks by name (`npm run verify -- --no-build verify-navigation.mjs`); they print measured geometry and
+tokens next to the Figma values rather than asserting. See `scripts/verify/README.md`. Run it after any component
+change; it is what proved Figma parity on 2026-09-07.
+
+The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force adoption of the Tabs page — `ClassicTabBar`,
+`ToolTabBar`, `SegmentedControl`). The site's Anchors page carries a placeholder `ToolTabBar` until its template lands.
+
 ---
 
 ## Key Files

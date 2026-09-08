@@ -34,3 +34,4 @@ storybook-static
 # Secrets / local env
 .env
 .env.*
+scripts/verify/out
