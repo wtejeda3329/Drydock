@@ -14,7 +14,7 @@ const meta: Meta<typeof Chip> = {
     argTypes: {
         size: {
             control: "select",
-            options: ["lg", "md", "sm"],
+            options: ["lg", "md", "sm", "xs"],
         },
         selected: {control: "boolean"},
         dismissible: {control: "boolean"},
@@ -41,6 +41,7 @@ export const Sizes: Story = {
             <Chip {...args} size="lg">Large</Chip>
             <Chip {...args} size="md">Medium</Chip>
             <Chip {...args} size="sm">Small</Chip>
+            <Chip {...args} size="xs">Xs</Chip>
         </div>
     ),
 };
@@ -115,7 +116,7 @@ export const Focused: Story = {
  * Every Figma variant: State (Default / Hover / Selected / SelectedHover)
  * × Size × Disabled. Hover is rendered statically via `data-hover`.
  */
-const SIZES = ["lg", "md", "sm"] as const;
+const SIZES = ["lg", "md", "sm", "xs"] as const;
 const STATES = [
     {label: "Default", props: {}},
     {label: "Hover", props: {"data-hover": ""}},
@@ -167,7 +168,7 @@ function MatrixTable({icons}: { icons: boolean }) {
     );
 }
 
-/** The complete Figma set — 4 states (+ 2 disabled) × 3 sizes, with and without icons. */
+/** The complete Figma set — 4 states (+ 2 disabled) × 4 sizes, with and without icons. */
 export const Matrix: Story = {
     parameters: {layout: "fullscreen"},
     render: () => (

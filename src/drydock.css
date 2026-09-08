@@ -632,6 +632,30 @@ html, body {
     line-height: var(--dd-density-line-height, var(--dd-lh-normal));
     font-weight: var(--dd-weight-header-bold);
 }
+@utility header-xs {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-5xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-header-regular);
+}
+@utility header-xs-medium {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-5xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-header-medium);
+}
+@utility header-xs-semibold {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-5xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-header-semibold);
+}
+@utility header-xs-bold {
+    font-family: var(--dd-font-header);
+    font-size: var(--dd-text-header-5xs);
+    line-height: var(--dd-density-line-height, var(--dd-lh-normal));
+    font-weight: var(--dd-weight-header-bold);
+}
 
 /* ========== BODY TEXT STYLES ========== */
 /* Body xl — 16/20 */

@@ -13,10 +13,12 @@ import {cn} from '../../../lib/cn'
  * `data-pressed` attribute plus `:hover`, so Hover / SelectedHover need no
  * extra props.
  *
- * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`.
+ * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`.
  * Labels use the Header Medium text styles (`header-lg-medium` …), on
  * purpose — chips read as headings, not as button labels. Corners are
- * always pill. Icon sizes: 28 / 24 / 16.
+ * always pill. Leading and trailing icons share one size per chip size:
+ * 28 / 24 / 18 / 14 (Figma 2026-09-08: Xs added, Small's vertical padding
+ * tightened to `xs`).
  *
  * Inside a `FilterRow` (a Base UI ToggleGroup) the same Toggle reads its
  * pressed state from the group by `value`, gains roving focus, and inherits
@@ -38,7 +40,8 @@ export const chipStyles = cva(
             size: {
                 lg: "p-md gap-xs header-lg-medium",
                 md: "p-sm gap-2xs header-md-medium",
-                sm: "p-sm gap-2xs header-sm-medium",
+                sm: "px-sm py-xs gap-2xs header-sm-medium",
+                xs: "px-sm py-2xs gap-2xs header-xs-medium",
             },
             elevated: {
                 true: "mist-shadow-md",
@@ -55,8 +58,8 @@ export const chipStyles = cva(
 export type ChipVariantProps = VariantProps<typeof chipStyles>
 export type ChipSize = NonNullable<ChipVariantProps["size"]>
 
-/** Phosphor icon size per chip size (Figma: 28 / 24 / 16). */
-export const chipIconSize: Record<ChipSize, number> = {lg: 28, md: 24, sm: 16}
+/** Phosphor icon size per chip size — leading and trailing alike (Figma: 28 / 24 / 18 / 14). */
+export const chipIconSize: Record<ChipSize, number> = {lg: 28, md: 24, sm: 18, xs: 14}
 
 /** Settings a `FilterRow` hands to the chips it contains. */
 export type FilterRowContextValue = {
@@ -68,7 +71,7 @@ export type FilterRowContextValue = {
 export const FilterRowContext = createContext<FilterRowContextValue | null>(null)
 
 export type ChipProps = Omit<ComponentProps<"button">, "value"> & {
-    /** Figma Size — Large / Medium / Small. Inside a `FilterRow` defaults to the row's size. */
+    /** Figma Size — Large / Medium / Small / Xs. Inside a `FilterRow` defaults to the row's size. */
     size?: ChipSize | null
     /** Controlled selection (standalone chips). */
     selected?: boolean

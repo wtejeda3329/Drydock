@@ -19,7 +19,7 @@ const meta: Meta<typeof FilterRow> = {
     argTypes: {
         size: {
             control: "select",
-            options: ["lg", "md", "sm"],
+            options: ["lg", "md", "sm", "xs"],
         },
         selection: {
             control: "select",
@@ -49,7 +49,7 @@ export const Playground: Story = {};
 export const Sizes: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 24, justifyItems: "start"}}>
-            {(["lg", "md", "sm"] as const).map((size) => (
+            {(["lg", "md", "sm", "xs"] as const).map((size) => (
                 <FilterRow key={size} {...args} size={size}>
                     {FILTERS.map((f) => (
                         <Chip key={f} value={f}>{f}</Chip>
@@ -119,12 +119,12 @@ export const OverContent: Story = {
     ),
 };
 
-/** The complete Figma set — Small / Medium / Large rows, selected chip first, as in the Figma frames. */
+/** The complete Figma set — Xs / Small / Medium / Large rows, selected chip first, as in the Figma frames. */
 export const Matrix: Story = {
     parameters: {layout: "fullscreen"},
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["xs", "sm", "md", "lg"] as const).map((size) => (
                 <section key={size}>
                     <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
