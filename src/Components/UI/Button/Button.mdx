@@ -54,6 +54,8 @@ Sizes map to Figma Large / Medium / Small / Xs. Each size sets padding, the **Br
 | `sm` | `label-sm` · 16px | 20px | `button-xs` | `button-3xs` |
 | `xs` | `label-xs` · 12px | 14px | `button-3xs` | `button-sharp` |
 
+`xs` is a fixed 30px tall (`px-xs`), per Figma; the other sizes take their height from padding + label.
+
 Hover radius applies to primary and secondary only. Tertiary keeps the rest radius; pill never contracts.
 
 <Canvas of={ButtonStories.Sizes} />

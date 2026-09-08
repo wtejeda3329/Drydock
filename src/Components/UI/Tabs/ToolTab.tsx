@@ -109,9 +109,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                         weight={iconWeight}
                         className={cn(
                             // Never shorter than a line of label text, so icon-only tabs match labelled ones (Small: 48).
-                            "min-h-[1lh] transition-[min-width,color] duration-300 ease-in-out",
-                            // Figma: the leading icon is full primary-action at rest while the label is the 50 % tint; both go primary-contrast on hover / active.
-                            "text-primary-action group-hover:text-primary-contrast group-data-active:text-primary-contrast group-data-disabled:text-text-disabled",
+                            "min-h-[1lh] transition-[min-width] duration-300 ease-in-out",
                             // …and as wide as that line while no label is visible, so an icon-only tab is a circle.
                             children == null ? "min-w-[1lh]" : labelOnlyWhenActive ? "min-w-[1lh] group-data-active:min-w-auto" : undefined,
                         )}

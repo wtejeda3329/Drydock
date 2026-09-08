@@ -7,9 +7,9 @@ import * as ToolTabStories from './ToolTab.stories';
 
 The pill tab with a big leading icon — the tool-palette flavour of a tab. Built with `cva` and `cn` on Base UI
 `Tabs.Tab`, mirroring the Figma **ToolTab/Horizontal** set one-to-one: State (Default · Hover · Selected · Disabled) ×
-Size (Large · Medium · Small). The leading icon is full `primary-action` at rest while the label sits at the 50 % tint;
-both turn `primary-contrast` on hover and when selected. Figma also has a **ToolTab/Vertical** set (a square tile,
-icon over label) — not built yet.
+Size (Large · Medium · Small). Icon and label share one ink: `surface-transparent-primary-action-50` at rest,
+`primary-contrast` on hover and when selected. Figma also has a **ToolTab/Vertical** set (a square tile, icon over
+label) — not built yet.
 
 ```tsx
 import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'

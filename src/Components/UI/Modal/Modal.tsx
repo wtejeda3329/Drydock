@@ -46,7 +46,7 @@ export function DialogHeader({icon: HeaderIcon, title, close}: {icon?: Icon; tit
                     className="relative flex size-[32px] shrink-0 items-center justify-center rounded-pill border border-surface-transparent-primary-10-inverted bg-surface-transparent-primary-10-inverted backdrop-blur-[6px] mist-shadow-xs after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_8px_var(--dd-surface-transparent-10-inverted)]"
                     aria-hidden
                 >
-                    <HeaderIcon size={18} weight="light" />
+                    <HeaderIcon size={18} weight="light" className="text-primary-contrast" />
                 </span>
             )}
             <div className="min-w-0 flex-1 header-md-semibold">{title}</div>

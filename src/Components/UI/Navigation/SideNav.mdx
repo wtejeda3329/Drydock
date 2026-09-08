@@ -30,13 +30,13 @@ import {SideNav, SideNavItem} from '@drydock/components/UI/Navigation/SideNav'
 Each item is a [Large Tool Tab](?path=/docs/components-universal-tabs-tooltab--docs) rendered as a link: `p-md` around
 a Light icon at 40, `label-lg`, `xs` apart; collapsed, each row is exactly the 72 × 72 circle around its icon.
 
-| State | Fill | Icon | Label |
-|---|---|---|---|
-| Rest | — | `primary-action` | `surface-transparent-primary-action-50` |
-| Hover | `surface-transparent-primary-action-10` | `primary-contrast` | `primary-contrast` |
-| Active | `surface-primary-elevation-4` | `primary-contrast` | `primary-contrast` |
+| State | Fill | Icon + label |
+|---|---|---|
+| Rest | — | `surface-transparent-primary-action-50` |
+| Hover | `surface-transparent-primary-action-10` | `primary-contrast` |
+| Active | `surface-primary-elevation-4` | `primary-contrast` |
 
-Under the items a 1px `primary-contrast` rule sits in a 32px box; `footer` replaces the cube mark (`false` removes
+Under the items a 1px `primary-accent` rule sits in a 32px box; `footer` replaces the cube mark (`false` removes
 it). The art is left-aligned and takes all the width it can, capped by the height left above the toggle — a 72 × 72
 tertiary IconButton (icon 32).
 

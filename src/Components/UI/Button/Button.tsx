@@ -43,7 +43,8 @@ export const buttonStyles = cva(
                 lg: "px-2xl py-md gap-xs label-lg rounded-button-sm",
                 md: "px-lg py-sm gap-xs label-md rounded-button-xs",
                 sm: "p-sm gap-2xs label-sm rounded-button-xs",
-                xs: "p-sm gap-2xs label-xs rounded-button-3xs",
+                // Figma (2026-09-07): Xs is a fixed 30 tall — px-xs around the 14 icon makes the icon-only square 30 × 30.
+                xs: "h-[30px] px-xs py-0 gap-2xs label-xs rounded-button-3xs",
             },
             pill: {
                 true: "rounded-pill! hover:rounded-pill!",

@@ -13,14 +13,16 @@ import {Tooltip, TooltipProvider} from '../Tooltip/Tooltip'
  * False — 290 / 96 wide, full height; nodes 4531:24265 / 24230): a
  * collapsible rail on `surface-elevation-0` (`px-sm py-density-md`) whose
  * items are **Large Tool Tabs** stacked `xs` apart — `p-md`, a Light icon at
- * 40, `label-lg` — with a 32px-tall divider under them, the Drydock cube
+ * 40, `label-lg` — with a 32px-tall `primary-accent` divider under them, the Drydock cube
  * mark filling the width above the toggle, and a 72 × 72 sidebar toggle
  * (icon 32) at the very bottom. No brand mark on top — the cube is the
  * brand.
  *
- * Item states are the Tool Tab's: rest = icon `primary-action` + label at
- * the 50 % primary tint, hover = 10 % primary fill + `primary-contrast`,
- * active = `surface-primary-elevation-4` + `primary-contrast`.
+ * Item states are the Tool Tab's: rest = icon and label at
+ * `surface-transparent-primary-action-50` (the 50 % tint, both at full
+ * opacity), hover = 10 % primary fill + `primary-contrast`, active =
+ * `surface-primary-elevation-4` + `primary-contrast`. The divider under the
+ * items is `primary-accent`.
  *
  * Motion (Tej 2026-09-07): **the icons never move.** Every row is `p-md`
  * around a 40 icon, so an icon sits at x = 28 in the rail whether it is 290
@@ -62,7 +64,7 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
             <ItemIcon
                 size={toolTabIconSize.lg}
                 weight="light"
-                className="shrink-0 text-primary-action transition-colors duration-300 group-hover:text-primary-contrast group-data-active:text-primary-contrast"
+                className="shrink-0"
                 aria-hidden
             />
             {/* Collapsed: a 0fr column pulled back over the tab's gap (as ToolTab does), so the row is exactly the 72 circle. */}
@@ -119,9 +121,9 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                     >
                         <div className="flex min-h-0 w-full flex-1 flex-col items-start gap-xs">
                             {children}
-                            {/* Figma "Dicier": a 1px primary-contrast rule centred in a 32px box */}
+                            {/* Figma "Dicier" (4531:23224): a 1px primary-accent rule centred in a 32px box */}
                             <div role="separator" aria-orientation="horizontal" className="flex h-[32px] w-full shrink-0 items-center">
-                                <span className="block w-full border-t border-primary-contrast" />
+                                <span className="block w-full border-t border-primary-accent" />
                             </div>
                             {art && (
                                 <div className={cn("flex min-h-0 w-full flex-1 flex-col items-start justify-end overflow-hidden py-density-xl transition-[padding] duration-300", isExpanded ? "px-lg" : "px-0")}>
