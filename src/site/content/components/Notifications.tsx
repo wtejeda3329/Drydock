@@ -1,13 +1,12 @@
 import {Button} from '../../../Components/UI/Button/Button'
 import {AlertBanner} from '../../../Components/UI/Notifications/AlertBanner'
 import {Snackbar, SnackbarProvider, useSnackbar} from '../../../Components/UI/Notifications/Snackbar'
-import {PageSection} from '../../components/PageSection'
-import {DemoCard} from '../shared'
+import {Labelled, SectionCard, Well} from '../shared'
 
 function ToastButtons() {
     const snackbar = useSnackbar()
     return (
-        <div className="flex flex-wrap gap-sm">
+        <div className="flex flex-wrap justify-center gap-sm">
             <Button size="sm" onClick={() => snackbar.show({reason: 'info', title: 'Saved to your library', action: {label: 'Undo'}})}>Show a snackbar</Button>
             <Button size="sm" hierarchy="secondary" onClick={() => snackbar.show({reason: 'success', title: 'Export finished, good job.'})}>Success</Button>
             <Button size="sm" hierarchy="secondary" onClick={() => snackbar.show({reason: 'warning', title: 'Storage is almost full'})}>Warning</Button>
@@ -16,38 +15,53 @@ function ToastButtons() {
     )
 }
 
-/** Components → Notifications (tab "Snackbars"). Copy from Figma (3341:7778); Alert Banner is the Storybook sibling. */
+/** Components → Notifications. Copy from Figma (3341:7778) on the site's section-card pattern; Alert Banner is the Storybook sibling. */
 export default function NotificationsContent() {
     return (
-        <>
-            <PageSection>
+        <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
+            <div className="flex flex-col gap-density-md header-lg text-text-secondary">
                 <p>A snackbar is made up of several different elements that help convey its overall message. The color, leading icon, and info text should tell a user the purpose of the snackbar. If an action is necessary it should provide an affordance for the user to act.</p>
                 <p>All snackbars should have a close button and should disappear on their own after a certain period of time. If the system needs the user to make a decision, a modal should be used instead.</p>
-            </PageSection>
+            </div>
 
-            <PageSection title="Snackbar Examples">
-                <p>Four reasons, one shape: info takes the glass, the others take their status colour.</p>
-                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-md">
-                    <Snackbar reason="info" title="This is a standard action snackbar" action={{label: 'Action'}} onDismiss={() => undefined} />
-                    <Snackbar reason="error" title="This is an error snackbar" onDismiss={() => undefined} />
-                    <Snackbar reason="warning" title="This is a warning snackbar" onDismiss={() => undefined} />
-                    <Snackbar reason="success" title="This is a success snackbar, good job." onDismiss={() => undefined} />
-                </DemoCard>
-                <p>Live, they stack from the bottom, pause while you hover them, and clear themselves after five seconds.</p>
-                <DemoCard>
-                    <SnackbarProvider position="bottom-center">
-                        <ToastButtons />
-                    </SnackbarProvider>
-                </DemoCard>
-            </PageSection>
+            <div className="flex w-full flex-col gap-density-5xl">
+                <SectionCard
+                    title="Snackbar"
+                    elevation={2}
+                    intro={<p className="body-3xl">Four reasons, one shape: info takes the glass, the others take their status colour. Live, they stack from the bottom, pause while you hover them, and clear themselves after five seconds.</p>}
+                >
+                    <Well>
+                        <Labelled label="The four reasons — info with an action, error, warning, success" align="start">
+                            <div className="flex w-full flex-col gap-density-md">
+                                <Snackbar reason="info" title="This is a standard action snackbar" action={{label: 'Action'}} onDismiss={() => undefined} />
+                                <Snackbar reason="error" title="This is an error snackbar" onDismiss={() => undefined} />
+                                <Snackbar reason="warning" title="This is a warning snackbar" onDismiss={() => undefined} />
+                                <Snackbar reason="success" title="This is a success snackbar, good job." onDismiss={() => undefined} />
+                            </div>
+                        </Labelled>
+                        <Labelled label="Live — fire one and watch it stack, pause on hover, and clear itself">
+                            <SnackbarProvider position="bottom-center">
+                                <ToastButtons />
+                            </SnackbarProvider>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
 
-            <PageSection title="Alert Banner">
-                <p>When the message belongs to the page rather than the moment — a service notice, a warning that stays until it's read — the same row runs edge to edge as a banner and can be dismissed.</p>
-                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-md">
-                    <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
-                    <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
-                </DemoCard>
-            </PageSection>
-        </>
+                <SectionCard
+                    title="Alert Banner"
+                    elevation={3}
+                    intro={<p className="body-3xl">When the message belongs to the page rather than the moment — a service notice, a warning that stays until it's read — the same row runs edge to edge as a banner and can be dismissed.</p>}
+                >
+                    <Well>
+                        <Labelled label="Info and warning banners, dismissible, the warning with an action" align="start">
+                            <div className="flex w-full flex-col gap-density-md">
+                                <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
+                                <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
+                            </div>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+            </div>
+        </section>
     )
 }

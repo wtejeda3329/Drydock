@@ -35,7 +35,7 @@ export const CONTENT: Record<string, ComponentType> = {
     'components/accordions': AccordionsContent,
     'components/menus': MenusContent,
     'components/chips': ChipsContent,
-    'components/snackbars': NotificationsContent,
+    'components/notifications': NotificationsContent,
     'components/loading': LoadingContent,
     'components/tooltips': TooltipsContent,
 }
