@@ -20,8 +20,8 @@ export default function NotificationsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="flex flex-col gap-density-md header-lg text-text-secondary">
-                <p>A snackbar is made up of several different elements that help convey its overall message. The color, leading icon, and info text should tell a user the purpose of the snackbar. If an action is necessary it should provide an affordance for the user to act.</p>
-                <p>All snackbars should have a close button and should disappear on their own after a certain period of time. If the system needs the user to make a decision, a modal should be used instead.</p>
+                <p>A notification is made up of a few elements that together convey its message. The colour and leading icon set the reason — info, success, warning or error — and the text says what happened. If an action is necessary, the notification should provide an affordance for the user to act.</p>
+                <p>Snackbars are the passing kind: they appear at the bottom of the screen after a trigger event, always carry a close button, and disappear on their own after a certain period of time. Alert banners are the persistent kind: they belong to the page and run edge to edge until they are read or dismissed. If the system needs the user to make a decision, a modal should be used instead.</p>
             </div>
 
             <div className="flex w-full flex-col gap-density-5xl">
