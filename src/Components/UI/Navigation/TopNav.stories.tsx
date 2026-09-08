@@ -4,7 +4,7 @@ import {MoonIcon, UserCircleIcon} from '@phosphor-icons/react';
 import {DrydockLogo} from '../../Brand/DrydockLogo';
 import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
-import {TopNav, TopNavItem} from './TopNav';
+import {TopNav, TopNavItem, topNavRules, type TopNavRule} from './TopNav';
 
 const LINKS = ["Trending", "Trending", "Trending", "Trending", "Trending"];
 
@@ -14,8 +14,10 @@ const meta: Meta<typeof TopNav> = {
     parameters: {layout: "fullscreen"},
     args: {
         navLabel: "Primary",
+        rule: "neutral-subtle",
     },
     argTypes: {
+        rule: {control: "select", options: ["neutral-subtle", "subtle", "neutral-primary", "primary", "secondary-accent", false]},
         brand: {control: false},
         actions: {control: false},
         children: {control: false},
@@ -64,4 +66,24 @@ export const Controlled: Story = {
 /** Brand only, no links — a minimal app bar. `brand` swaps the wordmark (here a link home). */
 export const Minimal: Story = {
     render: () => <TopNav brand={<a href="#" aria-label="Drydock home" className="flex"><DrydockLogo className="h-[40px] w-auto text-primary-action" /></a>} actions={<Button size="sm">Get started</Button>} />,
+};
+
+/** `rule` picks the bottom rule's stroke token per product; `false` drops it. */
+export const Rules: Story = {
+    render: () => (
+        <div style={{display: "grid", gap: 24}}>
+            {([...(Object.keys(topNavRules) as TopNavRule[]), false] as const).map((rule) => (
+                <div key={String(rule)} style={{display: "grid", gap: 4}}>
+                    <span className="body-lg text-text-tertiary" style={{padding: "0 56px"}}>rule = {String(rule)}</span>
+                    <TopNav rule={rule} actions={<Button hierarchy="secondary" size="sm">Call to Action</Button>}>
+                        {LINKS.slice(0, 3).map((link, i) => (
+                            <TopNavItem key={i} href={`#${link.toLowerCase()}-${i}`} active={i === 0}>
+                                {link}
+                            </TopNavItem>
+                        ))}
+                    </TopNav>
+                </div>
+            ))}
+        </div>
+    ),
 };

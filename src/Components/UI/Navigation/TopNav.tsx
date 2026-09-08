@@ -7,7 +7,9 @@ import {classicTabStyles} from '../Tabs/ClassicTab'
 /**
  * TopNav — mirrors the Figma `Navigation/TopNav` component (1096 × 96,
  * node 4531:24229): a `header` strip on `surface-elevation-0` behind a 6px
- * backdrop blur, `9xl` side padding, a `secondary-accent` bottom rule; the
+ * backdrop blur, `9xl` side padding, a bottom rule (`rule`, default
+ * `stroke-neutral-subtle` — Figma's `secondary-accent` looked wrong to Tej,
+ * and products pick their own); the
  * Drydock wordmark (170 × 40, `primary-action`) then `7xl` to the section
  * links (`xl` apart), and the call to action at the far end (Figma: a
  * secondary Small Button).
@@ -34,7 +36,23 @@ export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({activ
 })
 TopNavItem.displayName = "TopNavItem"
 
+/** Bottom rule tokens a product can pick from; `false` removes the rule. */
+export const topNavRules = {
+    "neutral-subtle": "border-stroke-neutral-subtle",
+    subtle: "border-stroke-subtle",
+    "neutral-primary": "border-stroke-neutral-primary",
+    primary: "border-stroke-primary",
+    "secondary-accent": "border-secondary-accent",
+} as const
+export type TopNavRule = keyof typeof topNavRules
+
 export type TopNavProps = Omit<ComponentProps<"header">, "children"> & {
+    /**
+     * The bottom rule's stroke token. Figma draws `secondary-accent`; Tej's
+     * call (2026-09-07) is `neutral-subtle` by default, with the token
+     * changeable per product. `false` drops the rule.
+     */
+    rule?: TopNavRule | false
     /** Brand mark at the start. Default: the Drydock wordmark in `primary-action`; `false` removes it. */
     brand?: ReactNode | false
     /** `TopNavItem`s. */
@@ -45,12 +63,16 @@ export type TopNavProps = Omit<ComponentProps<"header">, "children"> & {
     navLabel?: string
 }
 
-export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, actions, navLabel = "Primary", className, ...props}, ref) => {
+export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, actions, navLabel = "Primary", rule = "neutral-subtle", className, ...props}, ref) => {
     const mark = brand === undefined ? <DrydockLogo className="h-[40px] w-auto text-primary-action" /> : brand
     return (
         <header
             ref={ref}
-            className={cn("flex h-[96px] w-full items-center gap-7xl border-b border-secondary-accent bg-surface-elevation-0 px-9xl text-text-primary backdrop-blur-[6px]", className)}
+            className={cn(
+                "flex h-[96px] w-full items-center gap-7xl bg-surface-elevation-0 px-9xl text-text-primary backdrop-blur-[6px]",
+                rule !== false && ["border-b", topNavRules[rule]],
+                className,
+            )}
             {...props}
         >
             {mark && <div className="flex shrink-0 items-center">{mark}</div>}
