@@ -31,7 +31,7 @@ const MIST = [
 /** Figma "ShadowTestDark": a 162-tall cell holding one corner-lg card that carries the shadow under test. */
 function Cell({surface, shadow, label, className}: {surface: string; shadow: string; label: string; className?: string}) {
     return (
-        <div className={cn('flex h-[162px] min-w-0 flex-1 items-start px-xl py-5xl', className)}>
+        <div className={cn('flex h-[162px] min-w-[33%] flex-1 items-start px-md py-5xl md:min-w-0 md:px-xl', className)}>
             <div className={cn('flex min-w-0 flex-1 items-center justify-center self-stretch rounded-lg px-2xs py-density-3xl', surface, shadow)}>
                 <p className="min-w-0 flex-1 text-center body-md text-text-primary">{label}</p>
             </div>
@@ -42,7 +42,7 @@ function Cell({surface, shadow, label, className}: {surface: string; shadow: str
 /** One grid row: a surface with a card per shadow size on top of it. */
 function Row({surface, cards}: {surface: string; cards: {surface: string; shadow: string; label: string}[]}) {
     return (
-        <div className={cn('flex w-full items-center', surface)}>
+        <div className={cn('flex w-full flex-wrap items-center', surface)}>
             {cards.map((c, i) => <Cell key={i} {...c} />)}
         </div>
     )
@@ -98,20 +98,20 @@ export default function ElevationContent() {
                     </ol>
                 </div>
 
-                <div className="flex w-full items-center gap-density-md rounded-lg bg-surface-secondary-elevation-2 px-5xl pt-density-5xl pb-density-xl">
+                <div className="flex w-full items-center gap-density-md rounded-lg bg-surface-secondary-elevation-2 px-lg pt-density-5xl pb-density-xl md:px-5xl">
                     <div className="flex min-w-0 flex-1 flex-col gap-density-3xl">
                         <p className="text-text-primary">
                             <span className="display-md-bold">Surface Color Usage Example </span>
                             <span className="header-md">(for brand secondary color)</span>
                         </p>
                         <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-2</p>
-                        <div className="flex w-full items-center gap-density-md rounded-md bg-surface-secondary-elevation-3 px-5xl py-density-xl">
+                        <div className="flex w-full items-center gap-density-md rounded-md bg-surface-secondary-elevation-3 px-lg py-density-xl md:px-5xl">
                             <div className="flex min-w-0 flex-1 flex-col gap-density-lg">
                                 <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-3</p>
-                                <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-4 px-5xl py-density-xl">
+                                <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-4 px-lg py-density-xl md:px-5xl">
                                     <div className="flex min-w-0 flex-1 flex-col gap-density-xl">
                                         <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-4</p>
-                                        <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-5 px-5xl py-density-xl">
+                                        <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-5 px-lg py-density-xl md:px-5xl">
                                             <div className="flex min-w-0 flex-1 flex-col gap-density-xs">
                                                 <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-5</p>
                                             </div>
@@ -161,11 +161,11 @@ export default function ElevationContent() {
 
                     <Group label="Mist Shadow (style includes background blur and inner shadow)">
                         <div className="w-full rounded-2xl bg-surface-transparent-10 p-xl">
-                            <div className="flex w-full items-center rounded-2xl bg-surface-transparent-10 mist-shadow-xl">
+                            <div className="flex w-full flex-wrap items-center rounded-2xl bg-surface-transparent-10 mist-shadow-xl">
                                 {MIST.map((s) => <Cell key={s.label} surface="bg-surface-transparent-10" shadow={s.className} label={s.label} className="h-[158px]" />)}
                             </div>
                         </div>
-                        <div className="w-full rounded-2xl bg-surface-transparent-10 p-20xl">
+                        <div className="w-full rounded-2xl bg-surface-transparent-10 p-xl md:p-20xl">
                             <div className="flex h-[78px] w-full items-center justify-center rounded-lg border border-surface-transparent-10-inverted bg-surface-transparent-10 px-2xs py-density-3xl mist-shadow-heavy">
                                 <p className="min-w-0 flex-1 text-center body-md text-text-primary">heavy</p>
                             </div>

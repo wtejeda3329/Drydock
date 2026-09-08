@@ -2,7 +2,7 @@ import {useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import {cn} from '../../lib/cn'
 
 /** A surface for live examples inside the reading column (Figma: elevation-2 cards holding component demos). */
-export function DemoCard({title, caption, children, className, contentClassName, elevation = 2}: {
+export function DemoCard({title, caption, children, className, contentClassName, elevation = 2, scroll = false}: {
     title?: ReactNode
     caption?: ReactNode
     children: ReactNode
@@ -10,6 +10,8 @@ export function DemoCard({title, caption, children, className, contentClassName,
     contentClassName?: string
     /** 2–5: the surface-primary elevation. */
     elevation?: 2 | 3 | 4 | 5
+    /** Wide demos (tab bars, filter rows, a TopNav) scroll sideways inside the card instead of breaking the page. */
+    scroll?: boolean
 }) {
     const surface = {2: 'bg-surface-primary-elevation-2', 3: 'bg-surface-primary-elevation-3', 4: 'bg-surface-primary-elevation-4', 5: 'bg-surface-primary-elevation-5'}[elevation]
     return (
@@ -20,7 +22,7 @@ export function DemoCard({title, caption, children, className, contentClassName,
                     {caption != null && <p className="body-xl text-text-secondary">{caption}</p>}
                 </div>
             )}
-            <div className={cn('flex flex-wrap items-center gap-md', contentClassName)}>{children}</div>
+            <div className={cn('flex flex-wrap items-center gap-md', scroll && '-mx-xl overflow-x-auto px-xl scrollbar-none', contentClassName)}>{children}</div>
         </div>
     )
 }

@@ -37,8 +37,8 @@ export default function NavigationContent() {
                         <PageSection title="Top Navigation Bar">
                             <p>The top nav is a simple navigation element allowing users to select their desired location within an app or a site. If too many items become necessary for top level navigation, consider using the side navigation.</p>
                             <p>The nav items in the TopNav use the “ClassicTab” component, but the selected state omits the bottom stroke of the selected state to distinguish it from any tabs that may be within a page's content.</p>
-                            <DemoCard contentClassName="flex-col items-stretch">
-                                <div className="-mx-xl overflow-x-auto">
+                            <DemoCard scroll contentClassName="flex-col flex-nowrap items-stretch">
+                                <div className="w-full">
                                     <TopNav className="min-w-[900px]" actions={<Button hierarchy="secondary" size="sm">Call to Action</Button>}>
                                         {LINKS.map((l) => (
                                             <TopNavItem key={l} href="#" active={active === l} onClick={(e) => { stop(e); setActive(l) }}>{l}</TopNavItem>

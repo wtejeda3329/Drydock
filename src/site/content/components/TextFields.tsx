@@ -31,7 +31,7 @@ export default function TextFieldsContent() {
 
             <PageSection title="Mega Inputs">
                 <p>Used mainly for access codes or similar situations. One box per digit, four or six digits split by a dash; typing, pasting and arrow keys all just work, and the field can hand off the code the moment it is complete.</p>
-                <DemoCard contentClassName="flex-col items-start gap-density-lg">
+                <DemoCard contentClassName="flex-col flex-nowrap items-start gap-density-lg">
                     <VerificationCode label="Verification code" helper="Enter the 6-digit code we sent you." />
                     <VerificationCode digits={4} size="lg" label="PIN" mask />
                 </DemoCard>
@@ -39,7 +39,7 @@ export default function TextFieldsContent() {
 
             <PageSection title="Search">
                 <p>The search bar is a text field shaped for one job: a magnifying glass, a pill, a keyboard shortcut badge that gives way to a clear button once you've typed. Enter submits, Escape clears.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-md">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-md">
                     <SearchBar placeholder="Search the docs…" shortcut="⌘K" aria-label="Search" />
                     <SearchBar size="lg" placeholder="Large search" defaultValue="anchors" aria-label="Large search" />
                 </DemoCard>

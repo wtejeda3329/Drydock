@@ -21,17 +21,17 @@ export default function TabsContent() {
 
             <PageSection title="Tab Bar">
                 <p>If you are using only icons for the Tab Bar, tooltips need to be shown upon hover, otherwise the user is left guessing as to what the icons mean. This is obviously not possible on mobile, so labels should be used when possible.</p>
-                <DemoCard title="Text Label Tab Bar" caption="Every tab keeps its label.">
+                <DemoCard scroll title="Text Label Tab Bar" caption="Every tab keeps its label.">
                     <ToolTabBar aria-label="Text label tab bar" labels="always" defaultValue="buttons">
                         {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
                     </ToolTabBar>
                 </DemoCard>
-                <DemoCard title="Label on the active tab" caption="The Figma default: the active tab unfolds its label, the rest collapse to icons with tooltips.">
+                <DemoCard scroll title="Label on the active tab" caption="The Figma default: the active tab unfolds its label, the rest collapse to icons with tooltips.">
                     <ToolTabBar aria-label="Active label tab bar" defaultValue="buttons">
                         {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
                     </ToolTabBar>
                 </DemoCard>
-                <DemoCard title="Icon Only Tab Bar AKA Toolbar" caption="Hover any tab for its name.">
+                <DemoCard scroll title="Icon Only Tab Bar AKA Toolbar" caption="Hover any tab for its name.">
                     <ToolTabBar aria-label="Toolbar" defaultValue="home" size="md">
                         {[['home', 'Home', HouseIcon], ['search', 'Search', MagnifyingGlassIcon], ['charts', 'Charts', ChartBarIcon], ['filters', 'Filters', FunnelIcon], ['account', 'Account', UserIcon], ['settings', 'Settings', GearIcon]].map(([v, l, Icon]) => (
                             <ToolTab key={v as string} value={v as string} icon={Icon as typeof HouseIcon} aria-label={l as string} />
@@ -39,7 +39,7 @@ export default function TabsContent() {
                     </ToolTabBar>
                 </DemoCard>
                 <p>The Tab Bar items have 3 sizes; small, medium, and large.</p>
-                <DemoCard contentClassName="items-start gap-xl">
+                <DemoCard scroll contentClassName="items-start gap-xl">
                     {(['sm', 'md', 'lg'] as const).map((size) => (
                         <Example key={size} label={{sm: 'Small', md: 'Medium', lg: 'Large'}[size]}>
                             <ToolTabBar aria-label={`${size} tab bar`} size={size} labels="always" defaultValue="buttons">
@@ -57,7 +57,7 @@ export default function TabsContent() {
 
             <PageSection title="Classic Tabs">
                 <p>The Classic Tabs component is a more familiar version of tabs, but the underline selected state still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. The underline slides between tabs as the selection moves.</p>
-                <DemoCard contentClassName="flex-col items-stretch">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch">
                     <ClassicTabBar aria-label="Classic tabs" defaultValue="one">
                         <ClassicTab value="one">Tab Item 1</ClassicTab>
                         <ClassicTab value="two">Tab Item 2</ClassicTab>
@@ -78,7 +78,7 @@ export default function TabsContent() {
                 <p>Firstly, designate which tab component is going to be your primary tab component. The other component will then be your secondary tab component.</p>
                 <p>If a page only requires one set of tabs, always use whichever tab component you have designated as the primary. It doesn't matter which you designated, either works, what matters is to be consistent throughout your site or app so as to not confuse users.</p>
                 <p>If a page requires more than two sets of tabs, it is likely that at this point, the context is narrow enough to use filter pills as the final control.</p>
-                <DemoCard title="Here is an example of using both tab components and a filter control" contentClassName="flex-col items-stretch gap-density-lg">
+                <DemoCard scroll title="Here is an example of using both tab components and a filter control" contentClassName="flex-col flex-nowrap items-stretch gap-density-lg">
                     <ToolTabBar aria-label="Primary tabs" labels="always" defaultValue="primary">
                         <ToolTab value="label-1" icon={CursorClickIcon}>Label</ToolTab>
                         <ToolTab value="primary" icon={HouseIcon}>Primary Tab</ToolTab>

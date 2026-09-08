@@ -19,7 +19,7 @@ export function PageTabs({base, tabs, current, label}: {base: string; tabs: Page
     const navigate = useNavigate()
     return (
         <div className="-mx-md overflow-x-auto px-md pt-density-xl pb-density-xs scrollbar-none">
-            <ToolTabBar className="w-max" aria-label={label} value={current} onValueChange={(value) => navigate(`/${base}/${value}`)}>
+            <ToolTabBar aria-label={label} value={current} onValueChange={(value) => navigate(`/${base}/${value}`)}>
                 {tabs.map((tab) => (
                     <ToolTab key={tab.value} value={tab.value} icon={tab.icon}>
                         {tab.label}

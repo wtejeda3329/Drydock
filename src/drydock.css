@@ -1057,6 +1057,14 @@ html, body {
 }
 
 /* ========== OTHER UTILITIES ========== */
+/* Hide the scrollbar of a sideways-scrolling row (tab pills, filter rows) while keeping it scrollable. */
+@utility scrollbar-none {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+}
+
 @utility gradient-brand {
     background-image: linear-gradient(
             to bottom right,

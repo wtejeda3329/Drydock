@@ -27,7 +27,7 @@ export default function NotificationsContent() {
 
             <PageSection title="Snackbar Examples">
                 <p>Four reasons, one shape: info takes the glass, the others take their status colour.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-md">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-md">
                     <Snackbar reason="info" title="This is a standard action snackbar" action={{label: 'Action'}} onDismiss={() => undefined} />
                     <Snackbar reason="error" title="This is an error snackbar" onDismiss={() => undefined} />
                     <Snackbar reason="warning" title="This is a warning snackbar" onDismiss={() => undefined} />
@@ -43,7 +43,7 @@ export default function NotificationsContent() {
 
             <PageSection title="Alert Banner">
                 <p>When the message belongs to the page rather than the moment — a service notice, a warning that stays until it's read — the same row runs edge to edge as a banner and can be dismissed.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-md">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-md">
                     <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
                     <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
                 </DemoCard>

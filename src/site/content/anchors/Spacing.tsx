@@ -60,14 +60,14 @@ export default function SpacingContent() {
 
             <PageSection title="Spacing scale">
                 <p>Live from the tokens for the current brand and breakpoint.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-xs">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-xs">
                     {SPACING_KEYS.map((k) => <SpaceBar key={k} token={k} />)}
                 </DemoCard>
             </PageSection>
 
             <PageSection title="Density">
                 <p>The same distances resolved through the density setting. Flip Tight / Normal / Loose in the header to see them move.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-xs">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-xs">
                     {DENSITY_KEYS.map((k) => <DensityBar key={k} token={k} />)}
                 </DemoCard>
             </PageSection>

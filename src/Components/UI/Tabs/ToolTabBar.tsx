@@ -36,7 +36,7 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
                     ref={ref}
                     orientation={orientation}
                     className={cn(
-                        "inline-flex items-center gap-xs p-xs",
+                        "inline-flex w-max items-center gap-xs p-xs",
                         orientation === "vertical" ? "flex-col rounded-md" : "rounded-pill",
                         "bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
                         className,

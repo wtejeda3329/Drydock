@@ -31,7 +31,7 @@ export default function LoadingContent() {
 
             <PageSection title="Light Loader">
                 <p>Inspired by the natural lights of comb jellies, the Light Loader runs a wave of light along a strip of bars. It is CombJelly's loader wherever a spinner would be — buttons included — and the light loader can also be used as a divider or a progress indicator.</p>
-                <DemoCard contentClassName="flex-col items-stretch gap-density-lg">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-lg">
                     <Example label="strip"><CJLightsInline style={{height: 24}} /></Example>
                     <Example label="as a divider"><CJLightsInline className="w-full" style={{height: 12}} /></Example>
                 </DemoCard>

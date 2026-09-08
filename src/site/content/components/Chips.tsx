@@ -31,7 +31,7 @@ export default function ChipsContent() {
 
             <PageSection title="Filter Row">
                 <p>A row of chips that owns the selection. Multiple selection is the default; single selection behaves like a radio group. Selected chips show the × to clear.</p>
-                <DemoCard contentClassName="flex-col items-start gap-density-lg">
+                <DemoCard scroll contentClassName="flex-col flex-nowrap items-start gap-density-lg">
                     <Example label="multiple">
                         <FilterRow aria-label="Filters" defaultValue={['open', 'mine']}>
                             <Chip value="open">Open</Chip>

@@ -66,19 +66,19 @@ export default function ColorsContent() {
 
             {/* Nautical Primitives */}
             <section className="flex w-full flex-col overflow-hidden rounded-md border border-surface-primary-elevation-3 bg-surface-primary-elevation-2 pt-13xl primary-shadow-lg">
-                <div className="flex h-[90px] items-center px-15xl">
+                <div className="flex h-[90px] items-center px-xl md:px-15xl">
                     <h2 className="display-lg-semibold text-text-primary">Nautical Primitives</h2>
                 </div>
                 <div className="flex flex-col">
                     {PALETTES.map((name) => {
                         const steps = primitives[name]!
                         return (
-                            <div key={name} className="flex flex-col items-start justify-center gap-density-xs px-15xl py-density-xl" style={{background: steps['975']}}>
+                            <div key={name} className="flex flex-col items-start justify-center gap-density-xs px-xl py-density-xl md:px-15xl" style={{background: steps['975']}}>
                                 <span className="rounded-sm px-xs py-2xs header-sm-medium text-unchanging-white" style={{background: steps['925']}}>{humanize(name)}</span>
-                                <div className="flex w-full items-start gap-sm rounded-sm p-md" style={{background: steps['900']}}>
+                                <div className="flex w-full flex-col items-stretch gap-sm rounded-sm p-md md:flex-row md:items-start" style={{background: steps['900']}}>
                                     {Object.entries(steps).map(([step, hex]) => (
-                                        <div key={step} title={`${humanize(name)} ${step} · ${hex}`} className="flex h-[50px] min-w-0 flex-1 items-center justify-center rounded-xs border px-xs py-density-xs" style={{background: hex, borderColor: steps['25']}}>
-                                            <span className={`w-full text-center body-lg-medium ${Number(step) >= 500 ? 'text-unchanging-white' : 'text-unchanging-black'}`}>{step}</span>
+                                        <div key={step} title={`${humanize(name)} ${step} · ${hex}`} className="flex h-[40px] w-full min-w-0 items-center justify-start rounded-xs border px-md py-density-xs md:h-[50px] md:flex-1 md:justify-center md:px-xs" style={{background: hex, borderColor: steps['25']}}>
+                                            <span className={`w-full text-left md:text-center body-lg-medium ${Number(step) >= 500 ? 'text-unchanging-white' : 'text-unchanging-black'}`}>{step}</span>
                                         </div>
                                     ))}
                                 </div>

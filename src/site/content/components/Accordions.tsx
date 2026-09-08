@@ -13,7 +13,7 @@ export default function AccordionsContent() {
             </PageSection>
 
             <PageSection title="Accordion States">
-                <DemoCard contentClassName="flex-col items-stretch gap-density-lg">
+                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-lg">
                     <Example label="Default (collapsed)" className="items-stretch">
                         <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen={false} onToggle={() => undefined} elevation={3}>
                             <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
