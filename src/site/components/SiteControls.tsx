@@ -7,23 +7,17 @@ import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
 import {cn} from '../../lib/cn'
 import {getBuilderState, useBuilder} from '../builder/store'
+import {getSavedBrands, getSiteBrands, isSavedBrand, useSavedBrands, useSiteBrands, type SavedBrand} from '../builder/siteBrands'
 
-export const BRANDS = ['combjelly', 'lyfeboat', 'swaytide', 'drydock', 'deadbyte', 'dd-mono-sharp'] as const
+import {BRANDS, BRAND_NAMES} from '../brands'
+export {BRANDS}
 export const DENSITIES = ['tight', 'normal', 'loose'] as const
-/** `custom` is the Builder's brand, offered while it is added to the site. */
-export type Brand = (typeof BRANDS)[number] | 'custom'
+/** `custom` is the Builder's live draft, offered while it is added to the site; `saved-…` ids are brands saved from it. */
+export type Brand = (typeof BRANDS)[number] | 'custom' | SavedBrand['id']
 export type Theme = 'light' | 'dark'
 export type Density = (typeof DENSITIES)[number]
 export type SitePrefs = {brand: Brand; theme: Theme; density: Density}
 
-const BRAND_NAMES: Record<(typeof BRANDS)[number], string> = {
-    combjelly: 'CombJelly',
-    lyfeboat: 'Lyfeboat',
-    swaytide: 'Swaytide',
-    drydock: 'Drydock',
-    deadbyte: 'DeadByte',
-    'dd-mono-sharp': 'Mono Sharp',
-}
 
 const DEFAULTS: SitePrefs = {brand: 'drydock', theme: 'dark', density: 'normal'}
 const STORAGE_KEY = 'drydock-site-prefs'
@@ -34,7 +28,7 @@ function readPrefs(): SitePrefs {
         if (!raw) return DEFAULTS
         const p = JSON.parse(raw) as Partial<SitePrefs>
         return {
-            brand: BRANDS.includes(p.brand as (typeof BRANDS)[number]) || (p.brand === 'custom' && getBuilderState().addedToSite) ? (p.brand as Brand) : DEFAULTS.brand,
+            brand: getSiteBrands().includes(p.brand as (typeof BRANDS)[number]) || (p.brand === 'custom' && getBuilderState().addedToSite) || (typeof p.brand === 'string' && isSavedBrand(p.brand) && getSavedBrands().some((b) => b.id === p.brand)) ? (p.brand as Brand) : getSiteBrands()[0] ?? DEFAULTS.brand,
             theme: p.theme === 'light' || p.theme === 'dark' ? p.theme : DEFAULTS.theme,
             density: DENSITIES.includes(p.density as Density) ? (p.density as Density) : DEFAULTS.density,
         }
@@ -90,7 +84,10 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
     className?: string
 }) {
     const [builder] = useBuilder()
-    const brands: Brand[] = builder.addedToSite ? [...BRANDS, 'custom'] : [...BRANDS]
+    const enabled = useSiteBrands()
+    const saved = useSavedBrands()
+    const brands: Brand[] = [...enabled, ...saved.map((b) => b.id), ...(builder.addedToSite ? (['custom'] as const) : [])]
+    const labelOf = (brand: Brand) => (brand === 'custom' ? builder.name.trim() || 'Your brand' : isSavedBrand(brand) ? saved.find((b) => b.id === brand)?.name ?? brand : BRAND_NAMES[brand])
     const stack = layout === 'stack'
     return (
         <div className={cn(stack ? 'flex flex-col gap-density-lg' : 'flex items-center gap-md', className)}>
@@ -116,7 +113,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
                             <Chip value={brand}>
                                 <span className="flex items-center gap-2xs">
                                     <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
-                                    {brand === 'custom' ? builder.name.trim() || 'Your brand' : BRAND_NAMES[brand]}
+                                    {labelOf(brand)}
                                 </span>
                             </Chip>
                         </span>

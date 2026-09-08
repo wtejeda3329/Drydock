@@ -1,4 +1,5 @@
 import {DrydockLogo} from '../../Components/Brand/DrydockLogo'
+import {NeuChart} from '../content/components/NeuChart'
 import {cn} from '../../lib/cn'
 import {humanize, paletteSteps} from './derive'
 import type {BuilderState, ShadowPreset} from './store'
@@ -33,7 +34,8 @@ export function ExamplePage({state}: {state: BuilderState}) {
                     <div className={cn(pie, 'items-center')}>
                         <h3 className="header-lg-semibold text-center text-text-primary">This is a Card with Your Styles!</h3>
                         <div className="relative size-[220px] max-w-full">
-                            <div aria-hidden className="size-full rounded-pill" style={{background: 'conic-gradient(var(--dd-primary-action) 0 62%, var(--dd-secondary-action) 62% 84%, var(--dd-tertiary-action) 84% 100%)', WebkitMask: 'radial-gradient(circle, transparent 60%, black 61%)', mask: 'radial-gradient(circle, transparent 60%, black 61%)'}} />
+                            {/* The Cards page's Neu ring (thick arcs, surface-coloured cutouts where they overlap) in the brand's action colours. */}
+                            <NeuChart fills={['var(--dd-tertiary-action)', 'var(--dd-secondary-action)', 'var(--dd-primary-action)']} className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
                             <div className="absolute inset-0 flex flex-col items-center justify-center">
                                 <span className="display-md-semibold text-primary-action">$15,212</span>
                                 <span className="header-md-bold text-text-secondary">Total</span>

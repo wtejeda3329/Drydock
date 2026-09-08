@@ -126,8 +126,17 @@ export type DropdownProps = {
     className?: string
     /** Class for the outer field (label + trigger + helper). */
     fieldClassName?: string
-    /** Class for the popup surface. */
+    /** Class for the popup surface (e.g. `h-[80vh] w-[360px]` for a tall side panel). */
     menuClassName?: string
+    /**
+     * Which side of the trigger the popup opens on. `bottom` (default) hangs under the trigger at the trigger's width;
+     * `left` / `right` open beside it at the surface's own width — for long, rich lists (a typeface picker) that need
+     * more height than the space under the trigger. Base UI flips to the other side, then falls back below, when the
+     * viewport has no room.
+     */
+    popupSide?: "top" | "bottom" | "left" | "right"
+    /** How the popup lines up with the trigger along the other axis. */
+    popupAlign?: "start" | "center" | "end"
     /** Extra props for the trigger (e.g. `data-hover` / `data-popup-open` to render a state statically). */
     triggerProps?: ComponentProps<"button">
 }
@@ -180,6 +189,12 @@ SelectHostItem.displayName = "SelectHostItem"
 
 const defaultFormatMultiple = (count: number) => `${count} Selected`
 
+/** The option list scrolls inside the popup (header and search stay pinned) once the popup hits its height cap. */
+const LIST_CLASS = "flex min-h-0 flex-col gap-[inherit] overflow-y-auto overscroll-contain scrollbar-subtle outline-none"
+/** Keep the popup this far from the viewport edge; shift along the trigger, flip sides, then fall back below. */
+const POPUP_COLLISION_PADDING = 12
+const POPUP_COLLISION = {side: "flip", align: "shift", fallbackAxisSide: "end"} as const
+
 /* ── Shared pieces ─────────────────────────────────────────────────────── */
 
 type EngineProps = {
@@ -206,6 +221,8 @@ type EngineProps = {
     leading: ReactNode
     caret: ReactNode
     popupClassName: string
+    side: NonNullable<DropdownProps["popupSide"]>
+    align: NonNullable<DropdownProps["popupAlign"]>
     searchPlaceholder: string
     emptyMessage: ReactNode
 }
@@ -232,11 +249,11 @@ function DropdownSelect(p: EngineProps) {
                 {p.caret}
             </Select.Trigger>
             <Select.Portal container={p.container}>
-                <Select.Positioner side="bottom" align="start" sideOffset={MENU_SIDE_OFFSET} alignItemWithTrigger={false} className="z-50 outline-none">
+                <Select.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} alignItemWithTrigger={false} className="z-50 outline-none">
                     <Select.Popup data-slot="dropdown" className={p.popupClassName}>
                         {p.popupHeader != null && <div className={menuSearchSlot[p.size].className}>{p.popupHeader}</div>}
                         <MenuItemHostContext.Provider value={p.host}>
-                            <Select.List className="flex flex-col gap-[inherit] outline-none">
+                            <Select.List className={LIST_CLASS}>
                                 {p.options.map((o) => (
                                     <MenuItem key={o.value} value={o.value} disabled={o.disabled} style={o.style} label={o.label}>
                                         {o.render ?? o.label}
@@ -279,7 +296,7 @@ function DropdownCombobox(p: EngineProps) {
                 {p.caret}
             </Combobox.Trigger>
             <Combobox.Portal container={p.container}>
-                <Combobox.Positioner side="bottom" align="start" sideOffset={MENU_SIDE_OFFSET} className="z-50 outline-none">
+                <Combobox.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} className="z-50 outline-none">
                     <Combobox.Popup data-slot="dropdown" className={p.popupClassName}>
                         {p.popupHeader != null && <div className={slot.className}>{p.popupHeader}</div>}
                         <div className={slot.className}>
@@ -295,7 +312,7 @@ function DropdownCombobox(p: EngineProps) {
                             {p.emptyMessage}
                         </Combobox.Empty>
                         <MenuItemHostContext.Provider value={p.host}>
-                            <Combobox.List className="flex flex-col gap-[inherit] outline-none">
+                            <Combobox.List className={LIST_CLASS}>
                                 {(item: string) => (
                                     <MenuItem key={item} value={item} disabled={disabledValues.has(item)} style={styleOf.get(item)} label={p.labelOf(item)}>
                                         {renderOf.get(item) ?? p.labelOf(item)}
@@ -340,6 +357,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             className,
             fieldClassName,
             menuClassName,
+            popupSide = "bottom",
+            popupAlign = "start",
             triggerProps,
         },
         ref,
@@ -405,7 +424,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                     aria-hidden
                 />
             ),
-            popupClassName: cn(menuSurfaceStyles({size}), menuPopupMotion, "w-(--anchor-width) outline-none", menuClassName),
+            // Under/over the trigger the popup takes the trigger's width; beside it, the surface's own. Either way it never
+            // outgrows the viewport: Base UI's --available-height caps it and the list scrolls.
+            popupClassName: cn(menuSurfaceStyles({size}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
+            side: popupSide,
+            align: popupAlign,
             searchPlaceholder,
             emptyMessage,
         }

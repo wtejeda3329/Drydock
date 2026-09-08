@@ -44,7 +44,7 @@ function FieldLabel({children, tooltip}: {children: ReactNode; tooltip?: ReactNo
     )
 }
 
-/** Figma 3470:6542: 56px tiles, corner-2xs, 12 apart; the pick carries a 2px ring in the role's contrast colour. */
+/** Figma 3470:6542: 56px solid tiles (the palette's 500 step), corner-2xs, 12 apart; the pick carries a 2px ring in the role's contrast colour. */
 function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (p: string) => void; label: string; ring: string}) {
     return (
         <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-sm">
@@ -60,7 +60,7 @@ function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (
                             aria-label={humanize(p)}
                             onClick={() => onChange(p)}
                             className={cn('size-[56px] cursor-pointer rounded-2xs transition-[transform,box-shadow] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action', on && cn('ring-2 ring-offset-2 ring-offset-surface-elevation-0', ring))}
-                            style={{background: `linear-gradient(135deg, ${steps['300']} 0%, ${steps['500']} 55%, ${steps['700']} 100%)`}}
+                            style={{background: steps['500']}}
                         />
                     </Tooltip>
                 )
@@ -72,7 +72,8 @@ function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (
 
 /**
  * A typeface dropdown: every option set in its own face, a quick category filter (All · Serif · Sans Serif · Slab Serif ·
- * Script · Other) pinned above the search, and the trigger showing the pick in that face.
+ * Script · Other) pinned above the search, and the trigger showing the pick in that face. Too tall for the space under
+ * the trigger, so it opens beside the panel at 80vh (Base UI drops it below on narrow screens) and the list scrolls.
  */
 function TypefaceField({label, tooltip, value, onChange}: {label: string; tooltip: ReactNode; value: string; onChange: (name: string) => void}) {
     const [category, setCategory] = useState<'all' | TypefaceCategory>('all')
@@ -90,6 +91,8 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
             onValueChange={(v) => { const next = Array.isArray(v) ? v[0] : v; if (next) onChange(next) }}
             placeholder={value}
             triggerProps={{style: {fontFamily: `'${value}', sans-serif`}}}
+            popupSide="left"
+            menuClassName="h-[80vh] w-[360px]"
             popupHeader={
                 <FilterRow aria-label="Typeface category" size="xs" selection="single" dismissible={false} elevated={false} value={[category]} onValueChange={(next) => setCategory((next[0] as 'all' | TypefaceCategory) ?? 'all')} className="flex-wrap">
                     {(['all', 'sans', 'serif', 'slab', 'script', 'other'] as const).map((c) => (
@@ -118,8 +121,8 @@ function ThemeOption({category, theme}: {category: Category; theme: 'dark' | 'li
 }
 
 /**
- * Starting theme: the brand the draft builds on. Any colour, type or style pick flips it to "Custom"; going back to a
- * starting theme replaces those picks, so it asks first.
+ * Starting Theme: the brand the draft builds on. Any change at all — name, logo, colour, type or style — flips it to
+ * "Custom"; going back to a starting theme replaces the colour, type and style picks, so it asks first.
  */
 function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set; theme: 'dark' | 'light'}) {
     const [pending, setPending] = useState<Category | null>(null)
@@ -133,7 +136,7 @@ function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set;
         <>
             <Dropdown
                 size="display"
-                label="Starting theme"
+                label="Starting Theme"
                 tooltip="The Drydock brand your draft builds on — its palettes, typefaces, corners and spacing. Change anything and this reads Custom; picking a theme again replaces your colour, type and style picks (your name and logo stay)."
                 options={options}
                 value={value}
@@ -168,7 +171,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
         reader.onload = () => {
             const text = String(reader.result ?? '')
             if (!/<svg[\s>]/i.test(text)) return
-            set({logo: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`})
+            set((s) => ({...s, custom: true, logo: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`}))
         }
         reader.readAsText(file)
     }
@@ -177,7 +180,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
     return (
         <aside aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl pt-density-5xl pb-density-xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-76px-var(--dd-density-xl)*2)] lg:w-[550px]">
             <Tabs defaultValue="brand" className="flex flex-col gap-density-5xl">
-                <div className="w-full overflow-x-auto scrollbar-none">
+                <div className="sticky -top-density-5xl z-10 -mx-xl -mt-density-5xl w-[calc(100%+var(--dd-space-xl)*2)] overflow-x-auto scrollbar-none bg-surface-transparent-50 px-xl pt-density-5xl pb-density-md backdrop-blur-[12px]">
                     <ToolTabBar aria-label="Customize" size="sm" labels="always">
                         <ToolTab value="brand">Brand Details</ToolTab>
                         <ToolTab value="colors">Colors</ToolTab>
@@ -186,9 +189,9 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     </ToolTabBar>
                 </div>
 
-                <AnimatedHeight>
+                <AnimatedHeight className="-m-[6px]" innerClassName="p-[6px]">
                 <TabPanel value="brand" className="flex flex-col gap-density-5xl">
-                    <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set({name})} />
+                    <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set((s) => ({...s, custom: true, name}))} />
                     <StartingThemeField state={state} set={set} theme={theme} />
                     <div className="flex flex-col gap-density-sm">
                         <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only, so it can take the brand's colours.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
@@ -199,7 +202,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                                     <img src={state.logo} alt="Uploaded brand logo" className="max-h-[120px] max-w-full" />
                                     <div className="flex gap-sm">
                                         <Button hierarchy="secondary" size="sm" leadingIcon={UploadSimpleIcon} onClick={() => fileInput.current?.click()}>Replace</Button>
-                                        <Button hierarchy="tertiary" size="sm" leadingIcon={XIcon} onClick={() => set({logo: null})}>Remove</Button>
+                                        <Button hierarchy="tertiary" size="sm" leadingIcon={XIcon} onClick={() => set((s) => ({...s, custom: true, logo: null}))}>Remove</Button>
                                     </div>
                                 </>
                             ) : (

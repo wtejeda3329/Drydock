@@ -8,6 +8,8 @@ import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
 import {useBuilder} from './builder/store'
+import {isSavedBrand, useSavedBrands, useSiteBrands} from './builder/siteBrands'
+import {useEffect} from 'react'
 import './builder/fonts.css'
 
 const NAV_ITEMS = [
@@ -35,6 +37,13 @@ export default function Layout() {
     const builder = pathname.startsWith('/playground')
     // On the Playground the user's own default density drives the page (no density switcher there).
     const [draft] = useBuilder()
+    const siteBrands = useSiteBrands()
+    const savedBrands = useSavedBrands()
+    // A brand removed from this browser's switcher can't stay selected.
+    useEffect(() => {
+        const ok = prefs.brand === 'custom' ? draft.addedToSite : isSavedBrand(prefs.brand) ? savedBrands.some((b) => b.id === prefs.brand) : siteBrands.includes(prefs.brand)
+        if (!ok) update({brand: siteBrands[0] ?? 'drydock'})
+    }, [prefs.brand, siteBrands, savedBrands, draft.addedToSite, update])
 
     return (
         <div

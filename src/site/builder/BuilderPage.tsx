@@ -1,17 +1,22 @@
 import {useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
-import {ArrowCounterClockwiseIcon, CheckIcon, FileArrowDownIcon, PlusIcon, QuestionIcon, WarningIcon} from '@phosphor-icons/react'
+import {ArrowCounterClockwiseIcon, CheckIcon, FileArrowDownIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {Modal} from '../../Components/UI/Modal/Modal'
 import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
+import {cn} from '../../lib/cn'
+import {BRANDS, BRAND_NAMES} from '../brands'
+import {removeSavedBrand, removeSiteBrand, restoreSiteBrands, saveBrand, useSavedBrands, useSiteBrands} from './siteBrands'
 import type {SitePrefs} from '../components/SiteControls'
 import {ExamplePage} from './ExamplePage'
 import {Panel} from './Panel'
 import {WelcomeModal} from './WelcomeModal'
 import {downloadExport} from './export'
 import {DEFAULT_STATE, brandSlug, getBuilderState, useBuilder} from './store'
+
+const NEEDS_CHANGE = 'Make a change to your brand first — pick a colour, a typeface or a style, or name it.'
 
 /**
  * Playground → the Drydock Design System Builder (Figma 3468:5022 and its
@@ -35,9 +40,74 @@ export default function BuilderPage() {
         setExportOpen(true)
     }
     const slug = brandSlug(state.name)
+    // Nothing to reset, share or export until the draft differs from the Drydock default.
+    const dirty = state.custom || state.name.trim() !== '' || state.logo != null
+    const [siteOpen, setSiteOpen] = useState(false)
+    const siteBrands = useSiteBrands()
+    const savedBrands = useSavedBrands()
+    const onSite = (siteBrands.length as number) + savedBrands.length + (state.addedToSite ? 1 : 0)
+    // "Save and Add Another": the draft keeps its place in the switcher as a saved brand; the Builder starts fresh.
+    const saveAndAddAnother = () => {
+        saveBrand(state)
+        set({...DEFAULT_STATE, welcomed: true})
+        setSiteOpen(false)
+    }
+    const pill = 'flex items-center gap-2xs rounded-pill border border-stroke-primary py-2xs pr-2xs pl-md header-sm-medium text-primary-action'
     return (
         <div className="flex flex-col">
             <WelcomeModal open={welcomeOpen} onOpenChange={closeWelcome} />
+            <Modal
+                open={siteOpen}
+                onOpenChange={setSiteOpen}
+                width="wide"
+                icon={CheckIcon}
+                title={state.addedToSite ? 'Your brand is on this site' : 'Brands on this site'}
+                cancel={false}
+                confirm={{label: 'Got it'}}
+                footer={
+                    <div className="flex w-full flex-wrap items-center justify-between gap-md">
+                        <Button hierarchy="tertiary" size="sm" onClick={restoreSiteBrands} disabled={siteBrands.length === BRANDS.length}>Restore All Default Brands</Button>
+                        <div className="flex flex-wrap items-center gap-sm">
+                            {state.addedToSite && (
+                                <Tooltip content="Keeps this brand in the switcher as it is now and clears the Builder for your next one.">
+                                    <Button hierarchy="secondary" size="sm" onClick={saveAndAddAnother}>Save and Add Another</Button>
+                                </Tooltip>
+                            )}
+                            <Button generic size="sm" onClick={() => setSiteOpen(false)}>Got it</Button>
+                        </div>
+                    </div>
+                }
+            >
+                <div className="flex flex-col gap-density-lg body-lg text-text-secondary">
+                    <p>Your brand now sits in the brand switcher at the top of every page. Pick it there and browse Anchors and Components in your own tokens.</p>
+                    <div className="flex flex-col gap-density-xs">
+                        <p className="body-md-medium text-text-tertiary">Brands in your switcher — remove any you don't need (one always stays)</p>
+                        <ul className="flex flex-wrap gap-sm">
+                            {siteBrands.map((b) => (
+                                <li key={b} data-brand={b} className={pill}>
+                                    <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
+                                    {BRAND_NAMES[b]}
+                                    <IconButton hierarchy="tertiary" size="xs" circle icon={XIcon} aria-label={`Remove ${BRAND_NAMES[b]} from this site`} tooltip={onSite <= 1 ? 'At least one brand has to stay' : `Remove ${BRAND_NAMES[b]}`} disabled={onSite <= 1} onClick={() => removeSiteBrand(b)} />
+                                </li>
+                            ))}
+                            {savedBrands.map((b) => (
+                                <li key={b.id} data-brand={b.id} className={pill}>
+                                    <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
+                                    {b.name}
+                                    <IconButton hierarchy="tertiary" size="xs" circle icon={XIcon} aria-label={`Remove ${b.name} from this site`} tooltip={onSite <= 1 ? 'At least one brand has to stay' : `Remove ${b.name}`} disabled={onSite <= 1} onClick={() => removeSavedBrand(b.id)} />
+                                </li>
+                            ))}
+                            {state.addedToSite && (
+                                <li data-brand="custom" className="flex items-center gap-2xs rounded-pill border border-stroke-primary bg-primary-action py-2xs pr-2xs pl-md header-sm-medium text-text-on-primary">
+                                    <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-text-on-primary" />
+                                    {state.name.trim() || 'Your brand'}
+                                    <IconButton hierarchy="tertiary" size="xs" circle icon={XIcon} aria-label="Remove your brand from this site" tooltip={onSite <= 1 ? 'At least one brand has to stay' : 'Remove your brand'} disabled={onSite <= 1} onClick={() => set({addedToSite: false})} className="text-text-on-primary" />
+                                </li>
+                            )}
+                        </ul>
+                    </div>
+                </div>
+            </Modal>
             <Modal
                 open={exportOpen}
                 onOpenChange={setExportOpen}
@@ -66,7 +136,9 @@ export default function BuilderPage() {
                 <div className="flex flex-wrap items-center gap-md">
                     <AlertDialogue
                         trigger={
-                            <Button hierarchy="tertiary" size="md" pill leadingIcon={ArrowCounterClockwiseIcon}>Reset tokens</Button>
+                            <Tooltip content={dirty ? 'Start over from the Drydock default.' : NEEDS_CHANGE}>
+                                <span className="inline-flex"><Button hierarchy="tertiary" size="md" pill leadingIcon={ArrowCounterClockwiseIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')}>Reset tokens</Button></span>
+                            </Tooltip>
                         }
                         reason="error"
                         icon={WarningIcon}
@@ -75,13 +147,15 @@ export default function BuilderPage() {
                         cancel={{label: 'Keep my brand'}}
                         confirm={{label: 'Reset tokens', destructive: true, onClick: reset}}
                     />
-                    <Tooltip content={state.addedToSite ? 'Your brand is in the site’s brand switcher. Click to take it out again.' : 'Adds your brand to the site’s brand switcher so you can browse every component in it. Nothing is saved anywhere but this browser.'}>
-                        <Button hierarchy="tertiary" size="md" pill leadingIcon={state.addedToSite ? CheckIcon : PlusIcon} onClick={() => set({addedToSite: !state.addedToSite})}>
-                            {state.addedToSite ? 'Brand on Site' : 'Add Brand to Site'}
-                        </Button>
+                    <Tooltip content={!dirty ? NEEDS_CHANGE : state.addedToSite ? 'Your brand is in this site’s brand switcher. Manage the brands shown here.' : 'Puts your brand in this site’s brand switcher so you can browse every page in it — in this browser only.'}>
+                        <span className="inline-flex">
+                            <Button hierarchy="tertiary" size="md" pill leadingIcon={state.addedToSite ? CheckIcon : PlusIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={() => { if (!state.addedToSite) set({addedToSite: true}); setSiteOpen(true) }}>
+                                {state.addedToSite ? 'Brand on This Site' : 'Add Brand to This Site'}
+                            </Button>
+                        </span>
                     </Tooltip>
-                    <Tooltip content="Downloads a zip: your tokens (Drydock and Figma formats), a ready-to-load stylesheet, and instructions for your coding agent.">
-                        <Button size="md" leadingIcon={FileArrowDownIcon} onClick={exportBrand}>Export Tokens</Button>
+                    <Tooltip content={dirty ? 'Downloads a zip: your tokens (Drydock and Figma formats), a ready-to-load stylesheet, and instructions for your coding agent.' : NEEDS_CHANGE}>
+                        <span className="inline-flex"><Button size="md" leadingIcon={FileArrowDownIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={exportBrand}>Export Tokens</Button></span>
                     </Tooltip>
                 </div>
             </div>
