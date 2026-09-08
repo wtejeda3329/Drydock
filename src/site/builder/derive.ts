@@ -50,6 +50,39 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 }
 
 
+/** The palettes a starting brand's roles point at, read from its token file. */
+export function brandPalettes(category: Category): BuilderState['colors'] {
+    const c = BASES[category].colors
+    const pal = (key: string, fallback: string) => c[key]?.primitiveRef?.split('.')[0] ?? fallback
+    return {
+        primary: pal('primary', 'arctic cyan'),
+        secondary: pal('secondary', 'phthalo green'),
+        tertiary: pal('tertiary', 'rescue orange'),
+        accent1: pal('splash-1', 'mermaid magenta'),
+        accent2: pal('splash-2', 'kraken purple'),
+        accent3: pal('splash-3', 'horizon yellow'),
+        accent4: pal('splash-4', 'oasis yellow'),
+    }
+}
+
+/** The three action colours of a starting brand (light-theme values), for the picker's swatch bars. */
+export function brandInks(category: Category) {
+    const c = BASES[category].colors
+    return [c.primary?.value ?? '#888', c.secondary?.value ?? '#888', c.tertiary?.value ?? '#888']
+}
+
+/** Everything a starting theme sets — name and logo are the user's and stay. */
+export function startingTheme(category: Category): Pick<BuilderState, 'category' | 'custom' | 'colors' | 'type' | 'styles'> {
+    const t = BASES[category].typography
+    return {
+        category,
+        custom: false,
+        colors: brandPalettes(category),
+        type: {display: t.display ?? 'Refrigerator Deluxe', header: t.header ?? 'Helvetica', body: t.body ?? 'IBM Plex Sans', accent: t.accent ?? 'Paris Script', displayCaps: false, headerCaps: false},
+        styles: {density: 'normal', corners: 'normal', shadow: 'neu'},
+    }
+}
+
 export const humanize = (palette: string) => palette.replace(/\b\w/g, (c) => c.toUpperCase())
 /** "arctic cyan.600" → "Arctic Cyan/600" (the Figma variable name). */
 const figmaName = (ref: string) => {

@@ -91,7 +91,7 @@ ${state.logo ? '- `logo.svg` — the brand mark you uploaded.\n' : ''}
 | Body | ${state.type.body} |
 | Accent | ${state.type.accent} |
 
-Starting point: ${state.category}. Corners: ${state.styles.corners}. Default density: ${state.styles.density}. Preferred shadow style: ${state.styles.shadow}.
+Starting theme: ${state.custom ? `${state.category} (customised)` : state.category}. Corners: ${state.styles.corners}. Default density: ${state.styles.density}. Preferred shadow style: ${state.styles.shadow}.
 
 Colours derive from Drydock's nautical primitive palettes at the same steps every Drydock brand uses (primary = palette 600, inverted = 300, hover = 700, accent = 100, contrast = 800, themed surfaces 25–200 / 800–975), so hover, contrast, surfaces and transparents all follow automatically.
 `

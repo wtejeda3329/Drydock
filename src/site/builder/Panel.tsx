@@ -1,5 +1,5 @@
 import {useRef, useState, type ReactNode} from 'react'
-import {UploadSimpleIcon, XIcon} from '@phosphor-icons/react'
+import {UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {Chip} from '../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../Components/UI/FilterRow/FilterRow'
@@ -11,8 +11,9 @@ import {ToolTabBar} from '../../Components/UI/Tabs/ToolTabBar'
 import {TabPanel, Tabs} from '../../Components/UI/Tabs/Tabs'
 import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
 import {cn} from '../../lib/cn'
+import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {AnimatedHeight} from './AnimatedHeight'
-import {CATEGORY_LABEL, PALETTES, humanize, paletteSteps} from './derive'
+import {CATEGORY_LABEL, PALETTES, brandInks, humanize, paletteSteps, startingTheme} from './derive'
 import {CATEGORY_LABEL as TYPE_CATEGORY, TYPEFACES, type TypefaceCategory} from './typefaces'
 import type {BuilderState, Category} from './store'
 
@@ -100,6 +101,63 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
     )
 }
 
+
+/** Figma: a starting brand's row shows its name over three bars — primary, then shorter secondary and tertiary. */
+function ThemeOption({category}: {category: Category}) {
+    const [primary, secondary, tertiary] = brandInks(category)
+    return (
+        <span className="flex flex-col gap-2xs">
+            <span>{CATEGORY_LABEL[category]}</span>
+            <span aria-hidden className="flex items-center gap-2xs">
+                <span className="h-[6px] w-[72px] rounded-pill" style={{background: primary}} />
+                <span className="h-[6px] w-[36px] rounded-pill" style={{background: secondary}} />
+                <span className="h-[6px] w-[20px] rounded-pill" style={{background: tertiary}} />
+            </span>
+        </span>
+    )
+}
+
+/**
+ * Starting theme: the brand the draft builds on. Any colour, type or style pick flips it to "Custom"; going back to a
+ * starting theme replaces those picks, so it asks first.
+ */
+function StartingThemeField({state, set}: {state: BuilderState; set: Set}) {
+    const [pending, setPending] = useState<Category | null>(null)
+    const value = state.custom ? 'custom' : state.category
+    const options = [
+        ...(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => ({value: c, label: CATEGORY_LABEL[c], render: <ThemeOption category={c} />})),
+        ...(state.custom ? [{value: 'custom', label: 'Custom'}] : []),
+    ]
+    const apply = (c: Category) => set((s) => ({...s, ...startingTheme(c)}))
+    return (
+        <>
+            <Dropdown
+                size="display"
+                label="Starting theme"
+                tooltip="The Drydock brand your draft builds on — its palettes, typefaces, corners and spacing. Change anything and this reads Custom; picking a theme again replaces your colour, type and style picks (your name and logo stay)."
+                options={options}
+                value={value}
+                onValueChange={(v) => {
+                    const next = (Array.isArray(v) ? v[0] : v) as Category | 'custom' | null
+                    if (!next || next === 'custom' || next === value) return
+                    if (state.custom) setPending(next)
+                    else apply(next)
+                }}
+            />
+            <AlertDialogue
+                open={pending != null}
+                onOpenChange={(open) => { if (!open) setPending(null) }}
+                reason="warning"
+                icon={WarningIcon}
+                title={`Switch to ${pending ? CATEGORY_LABEL[pending] : 'this theme'}?`}
+                description="Your colour, typeface and style picks will be replaced with that theme's. Your brand name and logo stay. There is no undo."
+                cancel={{label: 'Keep my picks'}}
+                confirm={{label: 'Switch theme', destructive: true, onClick: () => { if (pending) apply(pending); setPending(null) }}}
+            />
+        </>
+    )
+}
+
 export function Panel({state, set}: {state: BuilderState; set: Set}) {
     const fileInput = useRef<HTMLInputElement>(null)
     const pick = (v: string | string[] | null) => (Array.isArray(v) ? v[0] : v) ?? ''
@@ -131,14 +189,7 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                 <AnimatedHeight>
                 <TabPanel value="brand" className="flex flex-col gap-density-5xl">
                     <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set({name})} />
-                    <Dropdown
-                        size="display"
-                        label="Category"
-                        tooltip="The Drydock brand you start from. It sets the typefaces, corners and spacing you then customize; your colour picks replace its palettes."
-                        options={(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => ({value: c, label: CATEGORY_LABEL[c]}))}
-                        value={state.category}
-                        onValueChange={(v) => set((s) => ({...s, category: pick(v) as Category}))}
-                    />
+                    <StartingThemeField state={state} set={set} />
                     <div className="flex flex-col gap-density-sm">
                         <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only, so it can take the brand's colours.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
                         <input ref={fileInput} type="file" accept=".svg,image/svg+xml" className="sr-only" onChange={(e) => onLogo(e.target.files?.[0])} />
@@ -171,7 +222,7 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                                         <span tabIndex={0} aria-label={`About ${label}`} className="inline-flex size-[16px] cursor-help items-center justify-center rounded-pill border border-stroke-subtle text-[10px] text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-primary-action">?</span>
                                     </Tooltip>
                                 </p>
-                                <PaletteGrid label={label} ring={ring} value={state.colors[role]} onChange={(p) => set((s) => ({...s, colors: {...s.colors, [role]: p}}))} />
+                                <PaletteGrid label={label} ring={ring} value={state.colors[role]} onChange={(p) => set((s) => ({...s, custom: true, colors: {...s.colors, [role]: p}}))} />
                             </div>
                         ))}
                     </div>
@@ -186,15 +237,15 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                 <TabPanel value="type" className="flex flex-col gap-density-5xl">
                     <div className="flex flex-col gap-density-2xl">
                         <div className="flex flex-col gap-density-sm">
-                            <TypefaceField label="Display Typeface" tooltip="Your biggest, boldest headlines. A face with character works here." value={state.type.display} onChange={(display) => set((s) => ({...s, type: {...s.type, display}}))} />
-                            <Toggle label="All Caps" checked={state.type.displayCaps} onCheckedChange={(displayCaps) => set((s) => ({...s, type: {...s.type, displayCaps}}))} />
+                            <TypefaceField label="Display Typeface" tooltip="Your biggest, boldest headlines. A face with character works here." value={state.type.display} onChange={(display) => set((s) => ({...s, custom: true, type: {...s.type, display}}))} />
+                            <Toggle label="All Caps" checked={state.type.displayCaps} onCheckedChange={(displayCaps) => set((s) => ({...s, custom: true, type: {...s.type, displayCaps}}))} />
                         </div>
                         <div className="flex flex-col gap-density-sm">
-                            <TypefaceField label="Header Typeface" tooltip="Headlines and sub-headlines across the UI; also the label face for buttons, chips and tabs. Keep it highly readable." value={state.type.header} onChange={(header) => set((s) => ({...s, type: {...s.type, header}}))} />
-                            <Toggle label="All Caps" checked={state.type.headerCaps} onCheckedChange={(headerCaps) => set((s) => ({...s, type: {...s.type, headerCaps}}))} />
+                            <TypefaceField label="Header Typeface" tooltip="Headlines and sub-headlines across the UI; also the label face for buttons, chips and tabs. Keep it highly readable." value={state.type.header} onChange={(header) => set((s) => ({...s, custom: true, type: {...s.type, header}}))} />
+                            <Toggle label="All Caps" checked={state.type.headerCaps} onCheckedChange={(headerCaps) => set((s) => ({...s, custom: true, type: {...s.type, headerCaps}}))} />
                         </div>
-                        <TypefaceField label="Body Typeface" tooltip="Paragraphs and dense text. Must read well at small sizes." value={state.type.body} onChange={(body) => set((s) => ({...s, type: {...s.type, body}}))} />
-                        <TypefaceField label="Accent Typeface" tooltip="Brand moments only — one weight, used sparingly. A script or slab that contrasts your header face works best." value={state.type.accent} onChange={(accent) => set((s) => ({...s, type: {...s.type, accent}}))} />
+                        <TypefaceField label="Body Typeface" tooltip="Paragraphs and dense text. Must read well at small sizes." value={state.type.body} onChange={(body) => set((s) => ({...s, custom: true, type: {...s.type, body}}))} />
+                        <TypefaceField label="Accent Typeface" tooltip="Brand moments only — one weight, used sparingly. A script or slab that contrasts your header face works best." value={state.type.accent} onChange={(accent) => set((s) => ({...s, custom: true, type: {...s.type, accent}}))} />
                     </div>
                     <div className="flex flex-col gap-density-md">
                         <p className="header-sm text-text-secondary">Don’t see a font you like?</p>
@@ -205,9 +256,9 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                 </TabPanel>
 
                 <TabPanel value="styles" className="flex flex-col gap-density-2xl">
-                    <Dropdown size="display" label="Default Spacing Density" tooltip="How much vertical breathing room the UI gets by default. Users can still switch density at runtime; this is the brand's starting point." options={[{value: 'tight', label: 'Tight'}, {value: 'normal', label: 'Normal'}, {value: 'loose', label: 'Loose'}]} value={state.styles.density} onValueChange={(v) => set((s) => ({...s, styles: {...s.styles, density: pick(v) as BuilderState['styles']['density']}}))} />
-                    <Dropdown size="display" label="Rounded Corners" tooltip="The corner scale for cards, fields and buttons. Sharp is square everywhere; Subtle, Normal and Round step the whole scale together so proportions hold." options={[{value: 'sharp', label: 'Sharp'}, {value: 'subtle', label: 'Rounded - Subtle'}, {value: 'normal', label: 'Rounded - Normal'}, {value: 'round', label: 'Rounded - Round'}]} value={state.styles.corners} onValueChange={(v) => set((s) => ({...s, styles: {...s.styles, corners: pick(v) as BuilderState['styles']['corners']}}))} />
-                    <Dropdown size="display" label="Shadow Style" tooltip="The shadow family your cards and floating surfaces prefer: Soft (tinted drop shadow), Paper (lifted sheet), Mist (glass with blur) or Neu (hard offset). Recorded in the export for your agent." options={[{value: 'soft', label: 'Soft'}, {value: 'paper', label: 'Paper'}, {value: 'mist', label: 'Mist'}, {value: 'neu', label: 'Neu'}]} value={state.styles.shadow} onValueChange={(v) => set((s) => ({...s, styles: {...s.styles, shadow: pick(v) as BuilderState['styles']['shadow']}}))} />
+                    <Dropdown size="display" label="Default Spacing Density" tooltip="How much vertical breathing room the UI gets by default. Users can still switch density at runtime; this is the brand's starting point." options={[{value: 'tight', label: 'Tight'}, {value: 'normal', label: 'Normal'}, {value: 'loose', label: 'Loose'}]} value={state.styles.density} onValueChange={(v) => set((s) => ({...s, custom: true, styles: {...s.styles, density: pick(v) as BuilderState['styles']['density']}}))} />
+                    <Dropdown size="display" label="Rounded Corners" tooltip="The corner scale for cards, fields and buttons. Sharp is square everywhere; Subtle, Normal and Round step the whole scale together so proportions hold." options={[{value: 'sharp', label: 'Sharp'}, {value: 'subtle', label: 'Rounded - Subtle'}, {value: 'normal', label: 'Rounded - Normal'}, {value: 'round', label: 'Rounded - Round'}]} value={state.styles.corners} onValueChange={(v) => set((s) => ({...s, custom: true, styles: {...s.styles, corners: pick(v) as BuilderState['styles']['corners']}}))} />
+                    <Dropdown size="display" label="Shadow Style" tooltip="The shadow family your cards and floating surfaces prefer: Soft (tinted drop shadow), Paper (lifted sheet), Mist (glass with blur) or Neu (hard offset). Recorded in the export for your agent." options={[{value: 'soft', label: 'Soft'}, {value: 'paper', label: 'Paper'}, {value: 'mist', label: 'Mist'}, {value: 'neu', label: 'Neu'}]} value={state.styles.shadow} onValueChange={(v) => set((s) => ({...s, custom: true, styles: {...s.styles, shadow: pick(v) as BuilderState['styles']['shadow']}}))} />
                 </TabPanel>
                 </AnimatedHeight>
             </Tabs>

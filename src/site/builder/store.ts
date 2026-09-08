@@ -10,7 +10,10 @@ export type Category = 'drydock' | 'combjelly' | 'lyfeboat' | 'swaytide' | 'dead
 
 export type BuilderState = {
     name: string
+    /** The brand the draft started from (its type, corners and spacing base). */
     category: Category
+    /** True once any colour / type / style pick differs from the starting theme — the picker then reads "Custom". */
+    custom: boolean
     /** Uploaded brand mark as a data URL (SVG only). */
     logo: string | null
     colors: Record<Role | Accent, string>
@@ -24,6 +27,7 @@ export type BuilderState = {
 export const DEFAULT_STATE: BuilderState = {
     name: '',
     category: 'drydock',
+    custom: false,
     logo: null,
     colors: {primary: 'arctic cyan', secondary: 'phthalo green', tertiary: 'rescue orange', accent1: 'mermaid magenta', accent2: 'kraken purple', accent3: 'horizon yellow', accent4: 'oasis yellow'},
     type: {display: 'Refrigerator Deluxe', header: 'Helvetica', body: 'IBM Plex Sans', accent: 'Paris Script', displayCaps: false, headerCaps: false},

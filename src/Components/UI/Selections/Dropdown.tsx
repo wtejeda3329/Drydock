@@ -80,6 +80,8 @@ export type DropdownOption = {
     disabled?: boolean
     /** Inline style for the row — e.g. render a typeface option in its own face. */
     style?: CSSProperties
+    /** Rich content for the row (swatches, a caption); `label` still names it for search, assistive tech and the trigger. */
+    render?: ReactNode
 }
 
 export type DropdownValue = string | string[] | null
@@ -236,8 +238,8 @@ function DropdownSelect(p: EngineProps) {
                         <MenuItemHostContext.Provider value={p.host}>
                             <Select.List className="flex flex-col gap-[inherit] outline-none">
                                 {p.options.map((o) => (
-                                    <MenuItem key={o.value} value={o.value} disabled={o.disabled} style={o.style}>
-                                        {o.label}
+                                    <MenuItem key={o.value} value={o.value} disabled={o.disabled} style={o.style} label={o.label}>
+                                        {o.render ?? o.label}
                                     </MenuItem>
                                 ))}
                             </Select.List>
@@ -253,6 +255,7 @@ function DropdownCombobox(p: EngineProps) {
     const items = useMemo(() => p.options.map((o) => o.value), [p.options])
     const disabledValues = useMemo(() => new Set(p.options.filter((o) => o.disabled).map((o) => o.value)), [p.options])
     const styleOf = useMemo(() => new Map(p.options.filter((o) => o.style).map((o) => [o.value, o.style])), [p.options])
+    const renderOf = useMemo(() => new Map(p.options.filter((o) => o.render != null).map((o) => [o.value, o.render])), [p.options])
     const slot = menuSearchSlot[p.size]
     return (
         <Combobox.Root
@@ -294,8 +297,8 @@ function DropdownCombobox(p: EngineProps) {
                         <MenuItemHostContext.Provider value={p.host}>
                             <Combobox.List className="flex flex-col gap-[inherit] outline-none">
                                 {(item: string) => (
-                                    <MenuItem key={item} value={item} disabled={disabledValues.has(item)} style={styleOf.get(item)}>
-                                        {p.labelOf(item)}
+                                    <MenuItem key={item} value={item} disabled={disabledValues.has(item)} style={styleOf.get(item)} label={p.labelOf(item)}>
+                                        {renderOf.get(item) ?? p.labelOf(item)}
                                     </MenuItem>
                                 )}
                             </Combobox.List>
