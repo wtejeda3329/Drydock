@@ -1,4 +1,3 @@
-import type {ReactNode} from 'react'
 import {CursorClickIcon, GearIcon, HouseIcon, LinkIcon, LockIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, ShuffleIcon, TabsIcon, UserIcon} from '@phosphor-icons/react'
 import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
@@ -7,39 +6,11 @@ import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
-import {cn} from '../../../lib/cn'
+import {Labelled, SectionCard, Well} from '../shared'
 
 // Figma numbers the sample tabs with the NumberSquare glyphs.
 const ITEMS = [['buttons', 'Buttons', NumberSquareOneIcon], ['navigation', 'Navigation', NumberSquareTwoIcon], ['tabs', 'Tab Item', NumberSquareThreeIcon]] as const
 const TOOLBAR = [['lock', 'Lock', LockIcon], ['settings', 'Settings', GearIcon], ['tabs', 'Tabs', TabsIcon], ['link', 'Link', LinkIcon], ['account', 'Account', UserIcon], ['shuffle', 'Shuffle', ShuffleIcon]] as const
-
-/** Figma Frame 56541 in the 968 column: corner-lg card stepping elevation 2 → 3 → 4 — display title, body copy, then the demos. */
-function SectionCard({title, intro, elevation, gap = '3xl', children}: {title: string; intro: ReactNode; elevation: 2 | 3 | 4 | 5; gap?: '3xl' | '5xl'; children: ReactNode}) {
-    return (
-        <div className={cn('flex w-full flex-col rounded-lg px-xl py-density-5xl md:px-15xl', gap === '3xl' ? 'gap-density-3xl' : 'gap-density-5xl', {2: 'bg-surface-primary-elevation-2', 3: 'bg-surface-primary-elevation-3', 4: 'bg-surface-primary-elevation-4', 5: 'bg-surface-primary-elevation-5'}[elevation])}>
-            <div className="flex flex-col gap-density-md text-text-secondary">
-                <h3 className="display-lg-semibold">{title}</h3>
-                {intro}
-            </div>
-            {children}
-        </div>
-    )
-}
-
-/** Figma: the elevation-3 corner-md well that holds labelled demos, 40 apart. */
-function Well({children, className}: {children: ReactNode; className?: string}) {
-    return <div className={cn('flex w-full flex-col items-center gap-density-5xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl', className)}>{children}</div>
-}
-
-/** A demo with its Body xl/Medium label above it (Figma: "Text Label Tab Bar", "Small (no padding)", …). */
-function Labelled({label, children, className}: {label: string; children: ReactNode; className?: string}) {
-    return (
-        <div className={cn('flex w-full flex-col items-center gap-density-xl', className)}>
-            <p className="body-xl-medium text-center text-text-secondary">{label}</p>
-            <div className="flex w-full justify-center overflow-x-auto scrollbar-none">{children}</div>
-        </div>
-    )
-}
 
 const LAYERS = [
     ['Layer 0:', 'Navigation Bar (documented separately)', 'Top level. For switching entire pages and workflows.'],

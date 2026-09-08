@@ -16,7 +16,7 @@ import {
     TabsIcon,
     PokerChipIcon,
     TextAaIcon,
-    ClipboardTextIcon,
+    TextboxIcon,
 } from '@phosphor-icons/react'
 import type {PageHeroProps} from '../components/PageHero'
 import type {PageTabDef} from '../components/PageTabs'
@@ -43,7 +43,7 @@ export const COMPONENT_PAGES: HubPage[] = [
     {value: "navigation", label: "Navigation", icon: CompassRoseIcon, title: "Navigation", description: "The highest level of navigation. This component is used to change entire pages/workflows within an app or site.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "tabs-toolbars", label: "Tabs & Toolbars", icon: TabsIcon, title: "Tabs & Toolbars", description: "Tabs are a sub-level of navigation that allow a user to switch contexts within a group of related content.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "cards", label: "Cards", icon: IdentificationCardIcon, title: "Cards", description: "Cards are containers of information and/or actions that help organize a user interface.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
-    {value: "text-fields", label: "Text Fields", icon: ClipboardTextIcon, title: "Text Fields", description: "A component that allows users to enter information with their keyboard.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
+    {value: "text-fields", label: "Text Fields", icon: TextboxIcon, title: "Text Fields", description: "A component that allows users to enter information with their keyboard.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "modals", label: "Modals", icon: AppWindowIcon, title: "Modals", description: "A modal is a dialogue that covers the screen and forces a user to interact with it before continuing.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "accordions", label: "Accordions", icon: MusicNoteIcon, title: "Accordions", description: "Accordions are expandable and collapsible components that allow a user to see more information only if they choose to.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "menus", label: "Menus", icon: ListDashesIcon, title: "Menus", description: "Menus allow users to select item(s) from a list of options.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},

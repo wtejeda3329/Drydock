@@ -1,4 +1,3 @@
-import type {ReactNode} from 'react'
 import {CaretRightIcon, CubeTransparentIcon, InfoIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, SwapIcon, TrashIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
 import {NeuChart} from './NeuChart'
@@ -6,6 +5,7 @@ import mistIllustration from '../../../Assets/images/jpegs and pngs/MistCardIllu
 import cardImage from '../../../Assets/images/jpegs and pngs/CardImage.jpg'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
+import {Labelled} from '../shared'
 
 const PRINCIPLES = [
     ['Proportional Styling:', 'Throughout an app, all cards should share the same proportional corner radii, padding, shadows, strokes, and font sizes. This means if a smaller card uses a corner radius of 4px, all cards of that size should use the same corner radius, and cards roughly double that size should use an 8px radius, making everything feel proportional. This can be managed easily with design tokens.'],
@@ -34,16 +34,6 @@ function Donut() {
     )
 }
 
-/** Figma: each example is its Body xl/Medium label over the card, 24 apart. */
-function Labelled({label, children}: {label: string; children: ReactNode}) {
-    return (
-        <div className="flex w-full flex-col items-start gap-density-xl">
-            <p className="body-xl-medium text-text-secondary">{label}</p>
-            {children}
-        </div>
-    )
-}
-
 /** Components → Cards. Figma 3341:4236 (section 3341:4606) verbatim: the fundamentals block, then the Example Cards card holding the six examples in a 524 column. */
 export default function CardsContent() {
     return (
@@ -65,7 +55,7 @@ export default function CardsContent() {
                 <h3 className="display-lg-semibold text-text-secondary">Example Cards</h3>
                 <div className="flex w-full max-w-[524px] flex-col gap-density-8xl">
                     {/* Full-bleed image on an elevation-0 card, the accent line over the picture, centred headline, bulleted copy. */}
-                    <Labelled label="Image Card">
+                    <Labelled label="Image Card" align="start">
                         <div className="relative flex w-full flex-col overflow-hidden rounded-lg bg-surface-elevation-0 primary-shadow-lg">
                             <img src={cardImage} alt="A figure against a blurred sunset" className="h-[400px] w-full object-cover" />
                             <span className="absolute top-md right-xl accent-sm text-text-secondary">Accent Text</span>
@@ -81,7 +71,7 @@ export default function CardsContent() {
                     </Labelled>
 
                     {/* Figma "Pie Card": the Neu lg shadow, the thick three-segment ring in the splash colours, legend in the same inks. */}
-                    <Labelled label="Neu Style Card">
+                    <Labelled label="Neu Style Card" align="start">
                         <div className="flex w-full flex-col items-center gap-lg rounded-lg bg-surface-primary-elevation-1 p-xl neu-shadow-lg-always-black">
                             <div className="flex flex-col items-center text-center">
                                 <h4 className="header-lg-bold text-text-primary">This is also a Headline</h4>
@@ -101,7 +91,7 @@ export default function CardsContent() {
                     </Labelled>
 
                     {/* Figma Frame 56600: a transparent-50 well clipping four blurred splash circles (hard-light), with the glass Pie Card on top. */}
-                    <Labelled label="Drydock Mist Style Card">
+                    <Labelled label="Drydock Mist Style Card" align="start">
                         <div className="relative w-full overflow-clip rounded-2xl bg-surface-transparent-50 p-xs shadow-[4px_4px_36px_-24px_var(--dd-surface-transparent-10),12px_12px_100px_-24px_var(--dd-surface-transparent-50)]">
                             {/* Ellipse 663–666: splash-1 at 300, splash-2 at 221, layer blur 30, positioned as designed. */}
                             <div aria-hidden className="pointer-events-none absolute top-[-146px] left-[520px] size-[300px] rounded-pill bg-splash-1 mix-blend-hard-light blur-[30px]" />
@@ -129,7 +119,7 @@ export default function CardsContent() {
                         </div>
                     </Labelled>
 
-                    <Labelled label="Simple Card">
+                    <Labelled label="Simple Card" align="start">
                         <div className="flex w-full items-center gap-md rounded-md bg-surface-transparent-10-inverted p-md backdrop-blur-[6px]">
                             <CubeTransparentIcon size={48} aria-hidden className="shrink-0 text-primary-action" />
                             <span className="header-xl text-text-primary">Transparency</span>
@@ -137,7 +127,7 @@ export default function CardsContent() {
                     </Labelled>
 
                     {/* Figma "ActionItemButton": the whole card is the button. */}
-                    <Labelled label="Call-to-Action Card">
+                    <Labelled label="Call-to-Action Card" align="start">
                         <button
                             type="button"
                             className="group flex w-[361px] max-w-full cursor-pointer items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-sm text-left primary-shadow-md transition-[background-color,box-shadow] hover:bg-surface-elevation-1 hover:primary-shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action"
@@ -151,7 +141,7 @@ export default function CardsContent() {
                     </Labelled>
 
                     {/* Figma "ChartCard": a read-only metric with two actions inside it. */}
-                    <Labelled label="Actionable Card">
+                    <Labelled label="Actionable Card" align="start">
                         <div className="flex w-full items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-sm primary-shadow-md">
                             <div className="flex min-w-0 flex-1 flex-col">
                                 <span className="flex items-center gap-2xs body-md text-text-secondary"><span aria-hidden className="size-[10px] rounded-pill bg-splash-1" />Fulfillment Rating</span>

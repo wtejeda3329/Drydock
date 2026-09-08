@@ -81,3 +81,44 @@ export function useTokenValue(cssVar: string) {
 export function Token({children}: {children: ReactNode}) {
     return <code className="rounded-xs bg-surface-transparent-primary-action-10 px-2xs body-xl text-text-primary">{children}</code>
 }
+
+/**
+ * Figma "Frame 56541" — the section card every Components page is built from:
+ * corner-lg, 80/40 padding, display title with its intro 16 below, then the
+ * demos 32 (or 40) below. Cards step down a page through elevations 2 → 5.
+ */
+export function SectionCard({title, intro, elevation, gap = '3xl', className, children}: {
+    title: string
+    intro?: ReactNode
+    elevation: 2 | 3 | 4 | 5
+    gap?: '3xl' | '5xl'
+    className?: string
+    children: ReactNode
+}) {
+    const surface = {2: 'bg-surface-primary-elevation-2', 3: 'bg-surface-primary-elevation-3', 4: 'bg-surface-primary-elevation-4', 5: 'bg-surface-primary-elevation-5'}[elevation]
+    return (
+        <div className={cn('flex w-full flex-col rounded-lg px-xl py-density-5xl md:px-15xl', gap === '3xl' ? 'gap-density-3xl' : 'gap-density-5xl', surface, className)}>
+            <div className="flex flex-col gap-density-md text-text-secondary">
+                <h3 className="display-lg-semibold">{title}</h3>
+                {intro}
+            </div>
+            {children}
+        </div>
+    )
+}
+
+/** Figma: the elevation-3 corner-md well inside a section card that holds labelled demos, 40 apart, centred. */
+export function Well({children, className}: {children: ReactNode; className?: string}) {
+    return <div className={cn('flex w-full flex-col items-center gap-density-5xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl', className)}>{children}</div>
+}
+
+/** A demo with its Body xl/Medium label above it (Figma: "Text Label Tab Bar", "Small (no padding)", "Image Card"…). */
+export function Labelled({label, align = 'center', children, className}: {label: ReactNode; align?: 'center' | 'start'; children: ReactNode; className?: string}) {
+    return (
+        <div className={cn('flex w-full flex-col gap-density-xl', align === 'center' ? 'items-center' : 'items-start', className)}>
+            <p className={cn('body-xl-medium text-text-secondary', align === 'center' && 'text-center')}>{label}</p>
+            {/* safe centring: centred when the demo fits, start-aligned (and scrollable) when it is wider than the well */}
+            <div className={cn('flex w-full overflow-x-auto scrollbar-none', align === 'center' && 'justify-center-safe')}>{children}</div>
+        </div>
+    )
+}
