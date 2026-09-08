@@ -1,5 +1,6 @@
 import type {ReactNode} from 'react'
 import {CaretRightIcon, CubeTransparentIcon, InfoIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, SwapIcon, TrashIcon} from '@phosphor-icons/react'
+import {Button} from '../../../Components/UI/Button/Button'
 import mistIllustration from '../../../Assets/images/jpegs and pngs/MistCardIllustration.png'
 import cardImage from '../../../Assets/images/jpegs and pngs/CardImage.jpg'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
@@ -129,11 +130,9 @@ export default function CardsContent() {
                                     <img src={mistIllustration} alt="" className="size-full object-cover" />
                                 </div>
                                 <div className="relative flex w-full items-center justify-end gap-md">
-                                    <button type="button" className="cursor-pointer rounded-pill px-xl py-sm header-lg text-text-secondary transition-colors hover:bg-surface-transparent-10-inverted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">Cancel</button>
-                                    <button type="button" className="relative cursor-pointer overflow-hidden rounded-pill border border-stroke-subtle px-xl py-sm header-lg text-text-primary mist-shadow-sm transition-colors hover:border-stroke-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">
-                                        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-surface-transparent-10 backdrop-blur-[12px]" />
-                                        <span className="relative">Buy</span>
-                                    </button>
+                                    {/* Drydock Buttons: tertiary pill in the secondary ink, and a secondary pill dressed as glass (transparent-10 + blur, subtle stroke, mist sm). */}
+                                    <Button hierarchy="tertiary" size="lg" pill className="text-text-secondary hover:text-text-primary">Cancel</Button>
+                                    <Button hierarchy="secondary" size="lg" pill className="border-stroke-subtle bg-surface-transparent-10 text-text-primary backdrop-blur-[12px] mist-shadow-sm hover:border-stroke-primary hover:bg-surface-transparent-10-inverted">Buy</Button>
                                 </div>
                             </div>
                         </div>
