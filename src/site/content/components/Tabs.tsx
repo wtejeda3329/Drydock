@@ -5,6 +5,7 @@ import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {ClassicTab} from '../../../Components/UI/Tabs/ClassicTab'
 import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
+import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
 import {cn} from '../../../lib/cn'
 
@@ -13,9 +14,9 @@ const ITEMS = [['buttons', 'Buttons', NumberSquareOneIcon], ['navigation', 'Navi
 const TOOLBAR = [['lock', 'Lock', LockIcon], ['settings', 'Settings', GearIcon], ['tabs', 'Tabs', TabsIcon], ['link', 'Link', LinkIcon], ['account', 'Account', UserIcon], ['shuffle', 'Shuffle', ShuffleIcon]] as const
 
 /** Figma Frame 56541 in the 968 column: corner-lg card stepping elevation 2 → 3 → 4 — display title, body copy, then the demos. */
-function SectionCard({title, intro, elevation, gap = '3xl', children}: {title: string; intro: ReactNode; elevation: 2 | 3 | 4; gap?: '3xl' | '5xl'; children: ReactNode}) {
+function SectionCard({title, intro, elevation, gap = '3xl', children}: {title: string; intro: ReactNode; elevation: 2 | 3 | 4 | 5; gap?: '3xl' | '5xl'; children: ReactNode}) {
     return (
-        <div className={cn('flex w-full flex-col rounded-lg px-xl py-density-5xl md:px-15xl', gap === '3xl' ? 'gap-density-3xl' : 'gap-density-5xl', {2: 'bg-surface-primary-elevation-2', 3: 'bg-surface-primary-elevation-3', 4: 'bg-surface-primary-elevation-4'}[elevation])}>
+        <div className={cn('flex w-full flex-col rounded-lg px-xl py-density-5xl md:px-15xl', gap === '3xl' ? 'gap-density-3xl' : 'gap-density-5xl', {2: 'bg-surface-primary-elevation-2', 3: 'bg-surface-primary-elevation-3', 4: 'bg-surface-primary-elevation-4', 5: 'bg-surface-primary-elevation-5'}[elevation])}>
             <div className="flex flex-col gap-density-md text-text-secondary">
                 <h3 className="display-lg-semibold">{title}</h3>
                 {intro}
@@ -44,10 +45,10 @@ const LAYERS = [
     ['Layer 0:', 'Navigation Bar (documented separately)', 'Top level. For switching entire pages and workflows.'],
     ['Layer 1:', 'Primary Tab Component', 'Whether it’s the Tab Bar or Classic Tabs, the purpose of the primary tab component is to change major sections within a page. The content between tabs should be related but fundamentally distinct in one way or another.'],
     ['Layer 2:', 'Secondary Tab Component', 'Whichever tab component was not selected as your primary, should become your secondary. This layer is meant to switch subsections within the greater context, continuing to narrow down the information.'],
-    ['Layer 3:', 'Simple Filters', 'A row of filter chips. The purpose of this layer is to narrow down your view to a specific set of information within the subsection. If the use case calls for it, layers 1 and/or 2 can be skipped and filters can be used for the described purpose.'],
+    ['Layer 3:', 'Segmented Control / Simple Filters', 'The purpose of this layer is to narrow down your view to a specific set of information within the subsection. If the use case calls for it, layers 1 and/or 2 can be skipped and these can be used for the described purpose.'],
 ]
 
-/** Components → Tabs & Toolbars. Figma 3341:3569 (section 3341:3939); copy updated where the components moved on (no segmented control in Drydock); additions flagged inline. */
+/** Components → Tabs & Toolbars. Figma 3341:3569 (section 3341:3939); copy updated where the components moved on; the Segmented Control card documents the component the design's Layer 3 names. */
 export default function TabsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
@@ -143,8 +144,59 @@ export default function TabsContent() {
                 </SectionCard>
 
                 <SectionCard
-                    title="Layering Tabs"
+                    title="Segmented Control"
                     elevation={4}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-3xl">
+                            <p>The Segmented Control is a full-width pill whose segments share the width equally, with the selected pill sliding between them. It is the value picker at the bottom of the hierarchy below — Layer 3 — for narrowing a view to one of a few options (a time range, a unit, a sort order) rather than switching content.</p>
+                            <p>Three sizes match the Tab Bar sizes. Small has no inner padding, so the selected pill fills the control; Medium and Large inset the segments. It floats over content with the mist shadow by default, and sits flat on a plain surface with the shadow turned off. Because it is a value picker, the arrow keys switch the value immediately.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Small">
+                            <SegmentedControl aria-label="Range, small" size="sm" defaultValue="week" elevated={false} className="max-w-[420px]">
+                                <ToolTab value="day">Day</ToolTab>
+                                <ToolTab value="week">Week</ToolTab>
+                                <ToolTab value="month">Month</ToolTab>
+                            </SegmentedControl>
+                        </Labelled>
+                        <Labelled label="Medium">
+                            <SegmentedControl aria-label="Range, medium" size="md" defaultValue="week" elevated={false} className="max-w-[520px]">
+                                <ToolTab value="day">Day</ToolTab>
+                                <ToolTab value="week">Week</ToolTab>
+                                <ToolTab value="month">Month</ToolTab>
+                            </SegmentedControl>
+                        </Labelled>
+                        <Labelled label="Large">
+                            <SegmentedControl aria-label="Range, large" size="lg" defaultValue="week" elevated={false} className="max-w-[640px]">
+                                <ToolTab value="day">Day</ToolTab>
+                                <ToolTab value="week">Week</ToolTab>
+                                <ToolTab value="month">Month</ToolTab>
+                            </SegmentedControl>
+                        </Labelled>
+                    </Well>
+                    <Well>
+                        <Labelled label="Elevated — over content, with the mist shadow (the default)">
+                            <SegmentedControl aria-label="Sort, elevated" size="md" defaultValue="newest" className="max-w-[520px]">
+                                <ToolTab value="newest">Newest</ToolTab>
+                                <ToolTab value="oldest">Oldest</ToolTab>
+                                <ToolTab value="az">A → Z</ToolTab>
+                            </SegmentedControl>
+                        </Labelled>
+                        <Labelled label="Flat — on a plain surface">
+                            <SegmentedControl aria-label="Sort, flat" size="md" defaultValue="newest" elevated={false} className="max-w-[520px]">
+                                <ToolTab value="newest">Newest</ToolTab>
+                                <ToolTab value="oldest">Oldest</ToolTab>
+                                <ToolTab value="az">A → Z</ToolTab>
+                            </SegmentedControl>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Layering Tabs"
+                    elevation={5}
                     gap="5xl"
                     intro={
                         <p className="body-3xl">In some cases, a user will need to switch specific contexts within an existing context switcher. These are the instructions for how to handle this.</p>

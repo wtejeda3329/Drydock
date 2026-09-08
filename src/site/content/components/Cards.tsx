@@ -1,9 +1,7 @@
 import type {ReactNode} from 'react'
 import {CaretRightIcon, CubeTransparentIcon, InfoIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, SwapIcon, TrashIcon} from '@phosphor-icons/react'
 import mistIllustration from '../../../Assets/images/jpegs and pngs/MistCardIllustration.png'
-import sunsetBlur from '../../../Assets/images/jpegs and pngs/SunsetBlur.jpg'
-import {Button} from '../../../Components/UI/Button/Button'
-import {Card} from '../../../Components/UI/Card/Card'
+import cardImage from '../../../Assets/images/jpegs and pngs/CardImage.jpg'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
 
@@ -20,8 +18,6 @@ const PIE = [
     {label: 'Chart Item 3', value: '$1,149', color: 'var(--dd-splash-3)', share: 0.15},
 ]
 
-/** The corner-lit stroke of the mist card: cyan at the top-left, red at the top-right and the bottom-left, dark elsewhere. */
-const CORNER_LIGHT = 'conic-gradient(from 0deg, transparent 5deg, var(--dd-tertiary-action) 45deg, transparent 105deg, transparent 165deg, var(--dd-tertiary-action) 225deg, transparent 268deg, var(--dd-primary-action) 300deg, var(--dd-primary-action) 335deg, transparent 358deg)'
 
 /** The thick three-segment ring (Figma "Chart", 258 square): round caps with a gap between segments, the total in the middle. */
 function Donut() {
@@ -79,7 +75,7 @@ export default function CardsContent() {
                     {/* Full-bleed image on an elevation-0 card, the accent line over the picture, centred headline, bulleted copy. */}
                     <Labelled label="Image Card">
                         <div className="relative flex w-full flex-col overflow-hidden rounded-lg bg-surface-elevation-0 primary-shadow-lg">
-                            <img src={sunsetBlur} alt="A figure against a blurred sunset" className="h-[400px] w-full object-cover" />
+                            <img src={cardImage} alt="A figure against a blurred sunset" className="h-[400px] w-full object-cover" />
                             <span className="absolute top-md right-xl accent-sm text-text-secondary">Accent Text</span>
                             <div className="flex flex-col gap-density-lg px-xl pt-density-xl pb-density-3xl">
                                 <h4 className="header-lg text-center text-text-primary">This is Indeed a Headline</h4>
@@ -112,22 +108,34 @@ export default function CardsContent() {
                         </div>
                     </Labelled>
 
-                    {/* The mist card with its corner lighting: a gradient stroke lit cyan at the top-left, red at the top-right and bottom-left. */}
+                    {/* Figma Frame 56600: a transparent-50 well clipping four blurred splash circles (hard-light), with the glass Pie Card on top. */}
                     <Labelled label="Drydock Mist Style Card">
-                        <div className="w-full rounded-xl p-[2px]" style={{background: CORNER_LIGHT}}>
-                            <Card className="gap-lg rounded-xl bg-surface-elevation-0 p-xl">
-                                <ToolTabBar aria-label="Card tabs" size="sm" labels="always" stretch defaultValue="card">
-                                    <ToolTab value="buttons" icon={NumberSquareOneIcon}>Buttons</ToolTab>
-                                    <ToolTab value="card" icon={NumberSquareTwoIcon}>Card Tab</ToolTab>
-                                    <ToolTab value="tab" icon={NumberSquareThreeIcon}>Tab Item</ToolTab>
+                        <div className="relative w-full overflow-clip rounded-2xl bg-surface-transparent-50 p-xs shadow-[4px_4px_36px_-24px_var(--dd-surface-transparent-10),12px_12px_100px_-24px_var(--dd-surface-transparent-50)]">
+                            {/* Ellipse 663–666: splash-1 at 300, splash-2 at 221, layer blur 30, positioned as designed. */}
+                            <div aria-hidden className="pointer-events-none absolute top-[-146px] left-[520px] size-[300px] rounded-pill bg-splash-1 mix-blend-hard-light blur-[30px]" />
+                            <div aria-hidden className="pointer-events-none absolute top-[-213px] left-[362px] size-[221px] rounded-pill bg-splash-2 mix-blend-hard-light blur-[30px]" />
+                            <div aria-hidden className="pointer-events-none absolute top-[480px] left-[-289px] size-[300px] rounded-pill bg-splash-1 mix-blend-hard-light blur-[30px]" />
+                            <div aria-hidden className="pointer-events-none absolute top-[640px] left-[-22px] size-[221px] rounded-pill bg-splash-2 mix-blend-hard-light blur-[30px]" />
+                            {/* Pie Card: transparent-neutral-10 stroke, transparent-10 glass with a 20px backdrop blur, the mist lg shadow and inner glow. */}
+                            <div className="relative flex w-full flex-col gap-xl overflow-clip rounded-xl border border-surface-transparent-neutral-10 p-xl mist-shadow-lg">
+                                <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-surface-transparent-10 backdrop-blur-[20px]" />
+                                <ToolTabBar aria-label="Card tabs" size="sm" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md">
+                                    {([['buttons', 'Buttons', NumberSquareOneIcon], ['card', 'Card Tab', NumberSquareTwoIcon], ['tab', 'Tab Item', NumberSquareThreeIcon]] as const).map(([v, l, Icon]) => (
+                                        <ToolTab key={v} value={v} icon={Icon} className="text-text-primary data-active:border data-active:border-surface-transparent-10 data-active:bg-surface-transparent-90 data-active:text-text-primary">{l}</ToolTab>
+                                    ))}
                                 </ToolTabBar>
-                                <h4 className="header-xl-bold text-text-primary">Headline</h4>
-                                <img src={mistIllustration} alt="" className="w-full rounded-md" />
-                                <div className="flex items-center justify-end gap-md">
-                                    <Button hierarchy="tertiary" size="lg" className="text-text-secondary">Cancel</Button>
-                                    <Button hierarchy="secondary" pill size="lg" className="border-stroke-subtle bg-surface-transparent-10-inverted text-text-primary backdrop-blur-[12px]">Buy</Button>
+                                <h4 className="relative header-xl-semibold text-text-primary">Headline</h4>
+                                <div className="relative flex h-[365px] w-full items-center justify-center overflow-clip rounded-lg backdrop-blur-[8px] mist-shadow-sm">
+                                    <img src={mistIllustration} alt="" className="size-full object-cover" />
                                 </div>
-                            </Card>
+                                <div className="relative flex w-full items-center justify-end gap-md">
+                                    <button type="button" className="cursor-pointer rounded-pill px-xl py-sm header-lg text-text-secondary transition-colors hover:bg-surface-transparent-10-inverted hover:text-text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">Cancel</button>
+                                    <button type="button" className="relative cursor-pointer overflow-hidden rounded-pill border border-stroke-subtle px-xl py-sm header-lg text-text-primary mist-shadow-sm transition-colors hover:border-stroke-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">
+                                        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-surface-transparent-10 backdrop-blur-[12px]" />
+                                        <span className="relative">Buy</span>
+                                    </button>
+                                </div>
+                            </div>
                         </div>
                     </Labelled>
 
