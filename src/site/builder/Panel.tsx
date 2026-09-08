@@ -103,8 +103,8 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
 
 
 /** Figma: a starting brand's row shows its name over three bars — primary, then shorter secondary and tertiary. */
-function ThemeOption({category}: {category: Category}) {
-    const [primary, secondary, tertiary] = brandInks(category)
+function ThemeOption({category, theme}: {category: Category; theme: 'dark' | 'light'}) {
+    const [primary, secondary, tertiary] = brandInks(category, theme)
     return (
         <span className="flex flex-col gap-2xs">
             <span>{CATEGORY_LABEL[category]}</span>
@@ -121,11 +121,11 @@ function ThemeOption({category}: {category: Category}) {
  * Starting theme: the brand the draft builds on. Any colour, type or style pick flips it to "Custom"; going back to a
  * starting theme replaces those picks, so it asks first.
  */
-function StartingThemeField({state, set}: {state: BuilderState; set: Set}) {
+function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set; theme: 'dark' | 'light'}) {
     const [pending, setPending] = useState<Category | null>(null)
     const value = state.custom ? 'custom' : state.category
     const options = [
-        ...(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => ({value: c, label: CATEGORY_LABEL[c], render: <ThemeOption category={c} />})),
+        ...(Object.keys(CATEGORY_LABEL) as Category[]).map((c) => ({value: c, label: CATEGORY_LABEL[c], render: <ThemeOption category={c} theme={theme} />})),
         ...(state.custom ? [{value: 'custom', label: 'Custom'}] : []),
     ]
     const apply = (c: Category) => set((s) => ({...s, ...startingTheme(c)}))
@@ -158,7 +158,7 @@ function StartingThemeField({state, set}: {state: BuilderState; set: Set}) {
     )
 }
 
-export function Panel({state, set}: {state: BuilderState; set: Set}) {
+export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme: 'dark' | 'light'}) {
     const fileInput = useRef<HTMLInputElement>(null)
     const pick = (v: string | string[] | null) => (Array.isArray(v) ? v[0] : v) ?? ''
     const onLogo = (file: File | undefined) => {
@@ -189,7 +189,7 @@ export function Panel({state, set}: {state: BuilderState; set: Set}) {
                 <AnimatedHeight>
                 <TabPanel value="brand" className="flex flex-col gap-density-5xl">
                     <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set({name})} />
-                    <StartingThemeField state={state} set={set} />
+                    <StartingThemeField state={state} set={set} theme={theme} />
                     <div className="flex flex-col gap-density-sm">
                         <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only, so it can take the brand's colours.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
                         <input ref={fileInput} type="file" accept=".svg,image/svg+xml" className="sr-only" onChange={(e) => onLogo(e.target.files?.[0])} />

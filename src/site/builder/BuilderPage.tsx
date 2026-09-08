@@ -1,10 +1,12 @@
 import {useState} from 'react'
+import {useOutletContext} from 'react-router-dom'
 import {ArrowCounterClockwiseIcon, CheckIcon, FileArrowDownIcon, PlusIcon, QuestionIcon, WarningIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {Modal} from '../../Components/UI/Modal/Modal'
 import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
+import type {SitePrefs} from '../components/SiteControls'
 import {ExamplePage} from './ExamplePage'
 import {Panel} from './Panel'
 import {WelcomeModal} from './WelcomeModal'
@@ -18,6 +20,7 @@ import {DEFAULT_STATE, brandSlug, getBuilderState, useBuilder} from './store'
  * follow the picks.
  */
 export default function BuilderPage() {
+    const prefs = useOutletContext<SitePrefs>()
     const [state, set] = useBuilder()
     // First visit: the welcome dialogue opens on its own; afterwards the ? reopens it.
     const [welcomeOpen, setWelcomeOpen] = useState(() => !getBuilderState().welcomed)
@@ -85,7 +88,7 @@ export default function BuilderPage() {
             {/* Figma 3468:5155: the example page beside the 550 panel */}
             <div className="flex flex-col gap-4xl px-lg py-density-xl md:px-10xl lg:flex-row lg:items-start">
                 <ExamplePage state={state} />
-                <Panel state={state} set={set} />
+                <Panel state={state} set={set} theme={prefs.theme} />
             </div>
         </div>
     )

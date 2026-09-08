@@ -65,10 +65,11 @@ export function brandPalettes(category: Category): BuilderState['colors'] {
     }
 }
 
-/** The three action colours of a starting brand (light-theme values), for the picker's swatch bars. */
-export function brandInks(category: Category) {
+/** The three action colours of a starting brand in the current theme (dark themes use the inverted values), for the picker's swatch bars. */
+export function brandInks(category: Category, theme: 'dark' | 'light') {
     const c = BASES[category].colors
-    return [c.primary?.value ?? '#888', c.secondary?.value ?? '#888', c.tertiary?.value ?? '#888']
+    const ink = (key: string) => (theme === 'dark' ? c[`${key}-inverted`]?.value : undefined) ?? c[key]?.value ?? '#888'
+    return [ink('primary'), ink('secondary'), ink('tertiary')]
 }
 
 /** Everything a starting theme sets — name and logo are the user's and stay. */
