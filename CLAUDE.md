@@ -261,9 +261,17 @@ Loading · Tooltips) share one template; Playground (the Builder) comes last.
   `PageSection`s in the 968 reading column → `GraphicBlock`. Rhythm from the Figma frames (hero 36 under the tabs,
   `density-22xl` around the divider). The hero / feature graphics are slots with placeholders: the animated SVGs come
   after each page's content pass.
-- `src/site/pages/hubs.ts` holds both tab lists (label, icon, hero variant, placeholder copy); `HubPage.tsx` renders
-  them. Old per-page files (`ColorsPage`, `TypographyPage`, `ButtonPage`, `CJLightsPage`) are unrouted content sources
-  for the page-by-page pass — they still use raw px spacing, hex palettes and non-token classes (audit 2026-09-08).
+- `src/site/pages/hubs.ts` holds both tab lists (label, icon, hero shape, Figma hero copy) — Anchors gained **Spacing &
+  Sizing** (Tej 2026-09-08, no Figma screen; token-driven) and Figma's "Forms" tab is **Text Fields** with Search folded
+  in. `src/site/content/{anchors,components}/*.tsx` are the pages (registry in `src/site/content/index.ts`, rendered by
+  `HubPage.tsx`; a missing entry shows the structural placeholder). Content pass 2026-09-08: Figma copy verbatim where it
+  exists (DD Site screens; pulled per text frame — `scratchpad/figma-pull/site-text/`), Storybook-derived copy where
+  Figma had lorem (Buttons sections, Chips, Icons, Spacing); live Storybook components for every demo, MUI-level depth
+  (how it looks / works / is used — not Storybook detail). Swaps vs Figma: Text Area (no Storybook component) omitted;
+  "Text Only" button = tertiary; Tabs page adds the vertical tiles + segmented control; Menus page adds Dropdown +
+  Toggle; Modals page adds Drawer + Alert Dialogue; Notifications adds live toasts + Alert Banner. Shared demo
+  primitives in `src/site/content/shared.tsx` (`DemoCard`, `Example`, `Principles`, `Callout`, `Token`,
+  `useTokenValue`). ★ Tailwind gotcha: class names must appear literally in the source (`bg-splash-${n}` was purged).
 - `Layout.tsx` = `TopNav` (no wordmark / links — the Iso Nav has them; `rule="neutral-subtle"`, 96 tall) holding
   `SiteControls`: brand = single-select `FilterRow` of Chips, each chip rendered inside its own `data-brand` scope so it
   previews that brand's typeface + primary colour; density = a `SegmentedControl` of three icon-only Tool Tabs; theme =

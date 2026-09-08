@@ -1,0 +1,81 @@
+import {useLayoutEffect, useRef, useState, type ReactNode} from 'react'
+import {cn} from '../../lib/cn'
+
+/** A surface for live examples inside the reading column (Figma: elevation-2 cards holding component demos). */
+export function DemoCard({title, caption, children, className, contentClassName, elevation = 2}: {
+    title?: ReactNode
+    caption?: ReactNode
+    children: ReactNode
+    className?: string
+    contentClassName?: string
+    /** 2–5: the surface-primary elevation. */
+    elevation?: 2 | 3 | 4 | 5
+}) {
+    const surface = {2: 'bg-surface-primary-elevation-2', 3: 'bg-surface-primary-elevation-3', 4: 'bg-surface-primary-elevation-4', 5: 'bg-surface-primary-elevation-5'}[elevation]
+    return (
+        <div className={cn('flex w-full flex-col gap-density-md rounded-lg px-xl py-density-xl', surface, className)}>
+            {(title != null || caption != null) && (
+                <div className="flex flex-col gap-density-3xs">
+                    {title != null && <h3 className="header-md-semibold text-text-primary">{title}</h3>}
+                    {caption != null && <p className="body-xl text-text-secondary">{caption}</p>}
+                </div>
+            )}
+            <div className={cn('flex flex-wrap items-center gap-md', contentClassName)}>{children}</div>
+        </div>
+    )
+}
+
+/** Label under / beside a single example. */
+export function Example({label, children, className}: {label: ReactNode; children: ReactNode; className?: string}) {
+    return (
+        <div className={cn('flex flex-col items-start gap-density-xs', className)}>
+            {children}
+            <span className="body-lg text-text-tertiary">{label}</span>
+        </div>
+    )
+}
+
+/** Numbered principles (Figma: the 4-layer model, the card fundamentals). */
+export function Principles({items, ordered = true}: {items: {title: ReactNode; body: ReactNode}[]; ordered?: boolean}) {
+    const Tag = ordered ? 'ol' : 'ul'
+    return (
+        <Tag className={cn('flex flex-col gap-density-lg pl-2xl', ordered ? 'list-decimal' : 'list-disc')}>
+            {items.map((item, i) => (
+                <li key={i} className="body-3xl text-text-secondary">
+                    <strong className="text-text-primary">{item.title}</strong> {item.body}
+                </li>
+            ))}
+        </Tag>
+    )
+}
+
+/** A short emphasised aside (Figma: the "TLDR" block). */
+export function Callout({title, children}: {title?: ReactNode; children: ReactNode}) {
+    return (
+        <div className="flex flex-col gap-density-xs rounded-lg border border-stroke-subtle bg-surface-transparent-primary-action-10 px-xl py-density-lg">
+            {title != null && <h3 className="header-lg-semibold text-text-primary">{title}</h3>}
+            <div className="body-2xl text-text-secondary">{children}</div>
+        </div>
+    )
+}
+
+/** Reads a `--dd-*` custom property as resolved for the current brand / theme / density (re-reads when they change). */
+export function useTokenValue(cssVar: string) {
+    const ref = useRef<HTMLElement>(null)
+    const [value, setValue] = useState('')
+    useLayoutEffect(() => {
+        const el = ref.current
+        if (!el) return
+        const read = () => setValue(getComputedStyle(el).getPropertyValue(cssVar).trim())
+        read()
+        const obs = new MutationObserver(read)
+        obs.observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ['data-brand', 'data-theme', 'data-density']})
+        return () => obs.disconnect()
+    }, [cssVar])
+    return {ref, value}
+}
+
+/** Inline token name. */
+export function Token({children}: {children: ReactNode}) {
+    return <code className="rounded-xs bg-surface-transparent-primary-action-10 px-2xs body-xl text-text-primary">{children}</code>
+}

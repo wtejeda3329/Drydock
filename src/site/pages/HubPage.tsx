@@ -2,6 +2,7 @@ import {Navigate, useParams} from 'react-router-dom'
 import {GraphicBlock, PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
+import {CONTENT} from '../content'
 
 const HUBS = {
     anchors: {label: "Anchors", pages: ANCHOR_PAGES},
@@ -18,6 +19,7 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     const {label, pages} = HUBS[hub]
     const page: HubPageDef | undefined = pages.find((p) => p.value === tab)
     if (page === undefined) return <Navigate to={`/${hub}/${pages[0]!.value}`} replace />
+    const Content = CONTENT[`${hub}/${page.value}`]
     return (
         <SitePage
             base={hub}
@@ -26,6 +28,8 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
             tabsLabel={label}
             hero={{...page.hero, title: page.title, description: page.description}}
         >
+            {Content ? <Content /> : (
+            <>
             <PageSection title={`${page.title} overview`}>
                 <p>
                     Placeholder copy. This column mirrors the Figma reading column: 968 wide, inset from the content edge, with the
@@ -40,6 +44,8 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
                 <p>Sections repeat `density-22xl` apart; lists, tables and live component demos all live in this column.</p>
             </PageSection>
             <GraphicBlock />
+            </>
+            )}
         </SitePage>
     )
 }
