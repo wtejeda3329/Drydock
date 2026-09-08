@@ -1,56 +1,190 @@
 import {useState} from 'react'
-import {CampfireIcon, ChartScatterIcon, CheckerboardIcon, CoatHangerIcon, DotsThreeVerticalIcon, SelectionAllIcon, TrashIcon} from '@phosphor-icons/react'
+import {CampfireIcon, CaretDownIcon, ChartScatterIcon, CheckerboardIcon, CoatHangerIcon, DotsThreeVerticalIcon, GlobeIcon, SelectionAllIcon, TrashIcon} from '@phosphor-icons/react'
+import {Button} from '../../../Components/UI/Button/Button'
 import {IconButton} from '../../../Components/UI/IconButton/IconButton'
 import {Dropdown} from '../../../Components/UI/Selections/Dropdown'
-import {Menu} from '../../../Components/UI/Selections/Menu'
-import {MenuItem} from '../../../Components/UI/Selections/MenuItem'
+import {Menu, MenuSurface} from '../../../Components/UI/Selections/Menu'
+import {MenuItem, MenuItemGroup} from '../../../Components/UI/Selections/MenuItem'
 import {Toggle} from '../../../Components/UI/Selections/Toggle'
-import {PageSection} from '../../components/PageSection'
-import {DemoCard, Example} from '../shared'
+import {Labelled, SectionCard, Well} from '../shared'
 
-const OPTIONS = ['Abyssal grey', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
+const PALETTES = ['Abyssal grey', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
+const SIZES = [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large'], ['display', 'Display']] as const
 
-/** Components → Menus. Copy from Figma (3341:6641); Dropdown and Toggle are the Storybook siblings on the Selections page. */
-export default function MenusContent() {
-    const [last, setLast] = useState<string | null>(null)
+/** The Figma menu example's rows: an icon before each label, the last one destructive. */
+function OverflowItems({onPick}: {onPick: (label: string) => void}) {
+    const rows = [['Menu Item 1', CheckerboardIcon], ['Menu Item 2', CoatHangerIcon], ['Menu Item 3', ChartScatterIcon], ['Menu Item 4', CampfireIcon], ['Select all', SelectionAllIcon]] as const
     return (
         <>
-            <PageSection>
-                <p>Menus are a simple component, but can be opened from many different components and have a variety of actions or content within them. Every row is the same menu item: a label, an optional icon, and a hover, selected and destructive treatment.</p>
-            </PageSection>
-
-            <PageSection title="Menu Example">
-                <p>This example features a menu coming out of an overflow button. Arrow keys move through the items, Enter picks one, Escape closes it.</p>
-                <DemoCard contentClassName="items-center gap-xl">
-                    <Menu trigger={<IconButton hierarchy="secondary" size="md" circle icon={DotsThreeVerticalIcon} aria-label="More actions" />}>
-                        <MenuItem onSelect={() => setLast('Menu Item 1')}><span className="flex items-center gap-xs"><CheckerboardIcon size={20} />Menu Item 1</span></MenuItem>
-                        <MenuItem onSelect={() => setLast('Menu Item 2')}><span className="flex items-center gap-xs"><CoatHangerIcon size={20} />Menu Item 2</span></MenuItem>
-                        <MenuItem onSelect={() => setLast('Menu Item 3')}><span className="flex items-center gap-xs"><ChartScatterIcon size={20} />Menu Item 3</span></MenuItem>
-                        <MenuItem onSelect={() => setLast('Menu Item 4')}><span className="flex items-center gap-xs"><CampfireIcon size={20} />Menu Item 4</span></MenuItem>
-                        <MenuItem onSelect={() => setLast('Select all')}><span className="flex items-center gap-xs"><SelectionAllIcon size={20} />Select all</span></MenuItem>
-                        <MenuItem onSelect={() => setLast('Delete')}><span className="flex items-center gap-xs text-status-error"><TrashIcon size={20} />Destructive Item</span></MenuItem>
-                    </Menu>
-                    <span className="body-lg text-text-tertiary">{last ? `picked: ${last}` : 'open the menu'}</span>
-                </DemoCard>
-            </PageSection>
-
-            <PageSection title="Dropdowns">
-                <p>A dropdown is a menu attached to a field: the trigger shows the choice, the popup holds the options. Add a search box when the list is long, or checkboxes when several can be chosen at once.</p>
-                <DemoCard contentClassName="grid grid-cols-1 items-start gap-xl md:grid-cols-3">
-                    <Dropdown label="Palette" placeholder="Pick a palette" options={OPTIONS} />
-                    <Dropdown label="Palette (searchable)" placeholder="Search palettes" options={OPTIONS} searchable helper="Type to filter." />
-                    <Dropdown label="Palettes (multiple)" placeholder="Pick several" options={OPTIONS} multiple />
-                </DemoCard>
-            </PageSection>
-
-            <PageSection title="Toggle">
-                <p>For a single on/off choice, a switch says it faster than a menu.</p>
-                <DemoCard contentClassName="gap-xl">
-                    <Example label="on"><Toggle defaultChecked label="Notifications" /></Example>
-                    <Example label="off"><Toggle label="Autoplay" /></Example>
-                    <Example label="large"><Toggle size="lg" defaultChecked label="Dark mode" /></Example>
-                </DemoCard>
-            </PageSection>
+            {rows.map(([label, Icon]) => (
+                <MenuItem key={label} label={label} onSelect={() => onPick(label)}><span className="flex items-center gap-xs"><Icon size={20} />{label}</span></MenuItem>
+            ))}
+            <MenuItem label="Destructive Item" onSelect={() => onPick('Destructive Item')}><span className="flex items-center gap-xs text-status-error"><TrashIcon size={20} />Destructive Item</span></MenuItem>
         </>
+    )
+}
+
+/**
+ * Components → Menus. Figma 3341:6641 gives the intro and the overflow example; the rest documents the Selections
+ * family the way Storybook has it — Menu Item, Menu surface, Dropdown, Toggle — since the design is thin here (Tej 2026-09-08).
+ */
+export default function MenusContent() {
+    const [picked, setPicked] = useState<string | null>(null)
+    const [live, setLive] = useState(true)
+    const [sort, setSort] = useState('volume')
+    const [league, setLeague] = useState('nfl')
+    return (
+        <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
+            <div className="flex flex-col gap-density-md header-lg text-text-secondary">
+                <p>Menus are a simple component, but can be opened from many different components and have a variety of actions or content within them.</p>
+                <p>Everything on this page shares one row — the Menu Item. The popup menu, the inline menu surface and the dropdown are the same rows in different hosts, so a settings panel, a filter list and a select all read the same.</p>
+            </div>
+
+            <div className="flex w-full flex-col gap-density-5xl">
+                <SectionCard
+                    title="Menu Example"
+                    elevation={2}
+                    intro={<p className="body-3xl">This example features a menu coming out of an overflow button. Arrow keys move through the items, typing jumps to a match, Enter picks one, Escape closes it, and focus returns to the button.</p>}
+                >
+                    <Well>
+                        <Labelled label="From an overflow button">
+                            <div className="flex items-center gap-xl">
+                                <Menu trigger={<IconButton hierarchy="secondary" size="md" circle icon={DotsThreeVerticalIcon} aria-label="More actions" />}>
+                                    <OverflowItems onPick={setPicked} />
+                                </Menu>
+                                <span className="body-lg text-text-tertiary">{picked ? `picked: ${picked}` : 'open the menu'}</span>
+                            </div>
+                        </Labelled>
+                        <Labelled label="From a button — action items, a checkbox item that stays open, and a radio group">
+                            <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Markets</Button>}>
+                                <MenuItem onSelect={() => setPicked('Open Markets')}>Open Markets</MenuItem>
+                                <MenuItem onSelect={() => setPicked('Closing Soon')}>Closing Soon</MenuItem>
+                                <MenuItem type="checkbox" selected={live} onSelectedChange={setLive}>Live only</MenuItem>
+                                <MenuItemGroup type="radio" value={sort} onValueChange={setSort} aria-label="Sort">
+                                    <MenuItem value="volume">Sort by volume</MenuItem>
+                                    <MenuItem value="newest">Sort by newest</MenuItem>
+                                </MenuItemGroup>
+                            </Menu>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Menu Item"
+                    elevation={3}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-3xl">
+                            <p>The one selection row. Three types decide the glyph and the behaviour: a checkbox (many can be on), single-select (an action, with a trailing check while it is the current one) and a radio (one of a group). On its own the row is a pill; inside a menu, a surface or a dropdown the host squares it off and sets its size.</p>
+                            <p>States are hover, selected, selected-and-hovered and disabled — all read off the row's fill and ink, so they look the same in every host.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Types — checkbox, single-select, and a radio group">
+                            <div className="flex flex-wrap items-start gap-xl">
+                                <MenuItem type="checkbox" defaultSelected className="w-max">Checkbox row</MenuItem>
+                                <MenuItem type="single" defaultSelected className="w-max">Single-select row</MenuItem>
+                                <MenuItemGroup type="radio" value={league} onValueChange={setLeague} aria-label="League" className="flex flex-row flex-wrap gap-xs">
+                                    <MenuItem value="nfl" className="w-max">NFL</MenuItem>
+                                    <MenuItem value="nba" className="w-max">NBA</MenuItem>
+                                    <MenuItem value="mlb" className="w-max">MLB</MenuItem>
+                                </MenuItemGroup>
+                            </div>
+                        </Labelled>
+                        <Labelled label="States — default, selected, disabled (hover any of them)">
+                            <div className="flex flex-wrap items-start gap-xl">
+                                <MenuItem className="w-max">Default</MenuItem>
+                                <MenuItem defaultSelected className="w-max">Selected</MenuItem>
+                                <MenuItem disabled className="w-max">Disabled</MenuItem>
+                                <MenuItem disabled defaultSelected className="w-max">Selected, disabled</MenuItem>
+                            </div>
+                        </Labelled>
+                        <Labelled label="Sizes — small, medium, large and display, each with its own text, glyph and row height">
+                            <div className="flex flex-wrap items-start gap-xl">
+                                {SIZES.map(([size, label]) => <MenuItem key={size} size={size} defaultSelected={size === 'md'} className="w-max">{label}</MenuItem>)}
+                            </div>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Menu Surface"
+                    elevation={4}
+                    intro={<p className="body-3xl">The floating surface that holds the rows — corner-lg, subtle stroke, elevation-1 fill with the mist shadow — used inline with no popup. Its rows are the real controls, so a settings panel or a filter card is a menu surface full of menu items. Add the search bar to filter the rows by label as you type; it sizes with the surface.</p>}
+                >
+                    <Well>
+                        <Labelled label="A settings panel — checkbox rows on the surface">
+                            <MenuSurface size="md" className="w-full max-w-[360px]">
+                                <MenuItem defaultSelected>Email me about new markets</MenuItem>
+                                <MenuItem>Push notifications</MenuItem>
+                                <MenuItem defaultSelected>Weekly digest</MenuItem>
+                                <MenuItem disabled>SMS (coming soon)</MenuItem>
+                            </MenuSurface>
+                        </Labelled>
+                        <Labelled label="With the search bar — type to filter the rows">
+                            <MenuSurface size="md" search="Search palettes…" className="w-full max-w-[360px]">
+                                {PALETTES.map((p) => <MenuItem key={p.value} value={p.value}>{p.label}</MenuItem>)}
+                            </MenuSurface>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Dropdowns"
+                    elevation={5}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-3xl">
+                            <p>A dropdown is a menu attached to a field: the pill trigger shows the choice, the popup holds the rows. The trigger has five states — default, hover, single value, multi value ("N Selected") and active, with the action-colour outline and the caret flipped while the popup is open.</p>
+                            <p>Three ways to pick: single (a trailing check on the current row), radio (a leading radio), or multiple (checkbox rows, and the popup stays open while you pick). Long lists get a search bar that filters the options.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Selection modes — single, radio, multiple, and searchable">
+                            <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
+                                <Dropdown label="Palette" placeholder="Pick a palette" options={PALETTES} />
+                                <Dropdown label="Palette (radio)" type="radio" placeholder="Pick a palette" options={PALETTES} />
+                                <Dropdown label="Palettes (multiple)" placeholder="Pick several" options={PALETTES} multiple />
+                                <Dropdown label="Palette (searchable)" placeholder="Search palettes" options={PALETTES} searchable helper="Type to filter." />
+                            </div>
+                        </Labelled>
+                        <Labelled label="Sizes — small, medium, large and display; the popup rows follow">
+                            <div className="flex w-full flex-col gap-xl">
+                                {SIZES.map(([size, label]) => <Dropdown key={size} size={size} aria-label={`${label} dropdown`} placeholder={`${label} dropdown`} options={PALETTES} fieldClassName="w-full max-w-[420px]" />)}
+                            </div>
+                        </Labelled>
+                        <Labelled label="Label, tooltip, leading icon, helper — and disabled">
+                            <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
+                                <Dropdown label="Region" tooltip="Where your markets are listed." icon={GlobeIcon} placeholder="Choose a region" options={[{value: 'us', label: 'United States'}, {value: 'uk', label: 'United Kingdom'}, {value: 'eu', label: 'European Union'}]} helper="You can change this later." />
+                                <Dropdown label="Region" icon={GlobeIcon} placeholder="Unavailable" options={PALETTES} disabled helper="Set by your organisation." />
+                            </div>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Toggle"
+                    elevation={5}
+                    intro={<p className="body-3xl">For a single on/off choice, a switch says it faster than a menu. Two sizes, medium and large; hover lifts the track, disabled dims it. Space and Enter flip it, and it carries a hidden input so it posts with a form.</p>}
+                >
+                    <Well>
+                        <Labelled label="Medium and large, on and off">
+                            <div className="flex flex-wrap items-center gap-xl">
+                                <Toggle defaultChecked label="Notifications" />
+                                <Toggle label="Autoplay" />
+                                <Toggle size="lg" defaultChecked label="Dark mode" />
+                                <Toggle size="lg" label="Reduce motion" />
+                            </div>
+                        </Labelled>
+                        <Labelled label="Disabled">
+                            <div className="flex flex-wrap items-center gap-xl">
+                                <Toggle disabled defaultChecked label="Managed by policy" />
+                                <Toggle disabled label="Unavailable" />
+                            </div>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+            </div>
+        </section>
     )
 }
