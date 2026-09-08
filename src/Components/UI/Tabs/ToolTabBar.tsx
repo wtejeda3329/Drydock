@@ -23,17 +23,21 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
         activateOnFocus?: boolean
         loopFocus?: boolean
+        /** `vertical` stacks Vertical tiles in a column (↑ / ↓ move focus; labels always show). */
+        orientation?: "horizontal" | "vertical"
     }
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
-    ({size = "lg", labels = "active", className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: false, labels, indicator: false}), [size, labels])
+    ({size = "lg", labels = "active", orientation = "horizontal", className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch: false, labels, indicator: false, orientation}), [size, labels, orientation])
         return (
             <TabBarContext.Provider value={context}>
                 <TabList
                     ref={ref}
+                    orientation={orientation}
                     className={cn(
-                        "inline-flex items-center gap-xs p-xs rounded-pill",
+                        "inline-flex items-center gap-xs p-xs",
+                        orientation === "vertical" ? "flex-col rounded-md" : "rounded-pill",
                         "bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
                         className,
                     )}

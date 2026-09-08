@@ -25,11 +25,13 @@ const meta: Meta<SoloProps> = {
         children: "Tooltips",
         icon: CursorClickIcon,
         size: "lg",
+        orientation: "horizontal",
         active: false,
         disabled: false,
     },
     argTypes: {
         size: {control: "select", options: ["lg", "md", "sm"]},
+        orientation: {control: "select", options: ["horizontal", "vertical"]},
         active: {control: "boolean"},
         disabled: {control: "boolean"},
         icon: {control: false},
@@ -97,7 +99,7 @@ const STATES = [
     {label: "Disabled", props: {disabled: true}},
 ] as const;
 
-function MatrixTable({variant}: { variant: "icon-label" | "icon" | "label" }) {
+function MatrixTable({variant, orientation = "horizontal"}: { variant: "icon-label" | "icon" | "label"; orientation?: "horizontal" | "vertical" }) {
     const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
     return (
         <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
@@ -117,9 +119,9 @@ function MatrixTable({variant}: { variant: "icon-label" | "icon" | "label" }) {
                             {SIZES.map((s) => (
                                 <td key={s} style={cell}>
                                     {variant === "icon" ? (
-                                        <Solo size={s} icon={CursorClickIcon} aria-label="Tooltips" {...st.props} />
+                                        <Solo size={s} orientation={orientation} icon={CursorClickIcon} aria-label="Tooltips" {...st.props} />
                                     ) : (
-                                        <Solo size={s} icon={variant === "icon-label" ? CursorClickIcon : undefined} {...st.props}>
+                                        <Solo size={s} orientation={orientation} icon={variant === "icon-label" ? CursorClickIcon : undefined} {...st.props}>
                                             Tooltips
                                         </Solo>
                                     )}
@@ -132,6 +134,21 @@ function MatrixTable({variant}: { variant: "icon-label" | "icon" | "label" }) {
         </div>
     );
 }
+
+/** Figma ToolTab/Vertical — square tiles (124 / 100 / 86), icon over label, 4 states × 3 sizes, plus icon-only tiles. */
+export const Vertical: Story = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "grid", gap: 40, padding: 24}}>
+            {([["Icon + label", "icon-label"], ["Icon only", "icon"]] as const).map(([title, variant]) => (
+                <section key={variant}>
+                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{title}</h2>
+                    <MatrixTable variant={variant} orientation="vertical" />
+                </section>
+            ))}
+        </div>
+    ),
+};
 
 /** The complete Figma set — 4 states × 3 sizes, with icon + label, icon only, and label only. */
 export const Matrix: Story = {

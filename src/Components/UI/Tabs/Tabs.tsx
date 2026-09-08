@@ -44,6 +44,8 @@ export type TabBarContextValue = {
     labels: "always" | "active"
     /** The bar draws the active state with a sliding `Tabs.Indicator`, so tabs must not draw their own. */
     indicator: boolean
+    /** Tool Tab Bar only: a column of square Vertical tiles (↑ / ↓ move focus). */
+    orientation?: "horizontal" | "vertical"
 }
 export const TabBarContext = createContext<TabBarContextValue | null>(null)
 export const useTabBar = () => useContext(TabBarContext)
@@ -105,11 +107,13 @@ export type TabListProps = Omit<ComponentProps<"div">, "defaultValue" | "onChang
         /** Arrow keys activate tabs as they move focus (otherwise Enter / Space). */
         activateOnFocus?: boolean
         loopFocus?: boolean
+        /** Keyboard axis when the list makes its own root (inside `<Tabs>`, set it there). */
+        orientation?: "horizontal" | "vertical"
     }
 
 /** A Base UI `Tabs.List` that provides its own root when used outside `<Tabs>`. */
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
-    ({value, defaultValue, onValueChange, activateOnFocus, loopFocus, ...listProps}, ref) => {
+    ({value, defaultValue, onValueChange, activateOnFocus, loopFocus, orientation, ...listProps}, ref) => {
         const inScope = useContext(TabsScopeContext)
         const [current, handleChange] = useTrackedValue(value, defaultValue, onValueChange)
         const list = <BaseTabs.List ref={ref} activateOnFocus={activateOnFocus} loopFocus={loopFocus} {...listProps} />
@@ -117,7 +121,7 @@ export const TabList = forwardRef<HTMLDivElement, TabListProps>(
         return (
             <TabsScopeContext.Provider value={true}>
                 <TabsValueContext.Provider value={current}>
-                    <BaseTabs.Root className="contents" value={value} defaultValue={defaultValue} onValueChange={(next) => handleChange(next as TabValue)}>
+                    <BaseTabs.Root className="contents" value={value} defaultValue={defaultValue} onValueChange={(next) => handleChange(next as TabValue)} orientation={orientation}>
                         {list}
                     </BaseTabs.Root>
                 </TabsValueContext.Provider>

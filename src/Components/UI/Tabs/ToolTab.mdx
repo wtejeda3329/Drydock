@@ -8,8 +8,8 @@ import * as ToolTabStories from './ToolTab.stories';
 The pill tab with a big leading icon — the tool-palette flavour of a tab. Built with `cva` and `cn` on Base UI
 `Tabs.Tab`, mirroring the Figma **ToolTab/Horizontal** set one-to-one: State (Default · Hover · Selected · Disabled) ×
 Size (Large · Medium · Small). Icon and label share one ink: `surface-transparent-primary-action-50` at rest,
-`primary-contrast` on hover and when selected. Figma also has a **ToolTab/Vertical** set (a square tile, icon over
-label) — not built yet.
+`primary-contrast` on hover and when selected. `orientation="vertical"` is Figma's **ToolTab/Vertical** set — the same
+tab as a square tile, icon over label (see Vertical below).
 
 ```tsx
 import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
@@ -80,6 +80,22 @@ collapsed in a `labels="active"` bar — the tab shows it in a
 A `primary-action` outline on keyboard focus via `focus-visible`. Code-only; Figma doesn't document it.
 
 <Canvas of={ToolTabStories.Focused} />
+
+---
+
+## Vertical
+
+`orientation="vertical"` (Tej's call: a prop, not a second component) turns the pill into a fixed square tile with the
+icon over the label — Figma **ToolTab/Vertical**. Same four states; no trailing icon; the label always shows, so a
+`labels="active"` bar has no effect on it.
+
+| Size | Tile | Corner | Padding | Gap | Icon | Label |
+|---|---|---|---|---|---|---|
+| `lg` | 124 | `corner-md` | `md` | `xs` | 40 | `label-lg` |
+| `md` | 100 | `corner-sm` | `sm` | `xs` | 32 | `label-md` |
+| `sm` | 86 | `corner-xs` | `sm` | `2xs` | 20 | `label-sm` |
+
+<Canvas of={ToolTabStories.Vertical} />
 
 ---
 

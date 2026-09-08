@@ -10,6 +10,10 @@ import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
  * ToolTab — mirrors the Figma `ToolTab` set 1:1 (State × Size).
  *
  * A pill tab with a big leading icon: the tool-palette flavour of a tab.
+ * `orientation="vertical"` is Figma's ToolTab/Vertical (Tej's call
+ * 2026-09-07: a prop, not a second component): a fixed square tile —
+ * 124 / 100 / 86 with corners md / sm / xs, `p-md` / `p-sm` / `p-sm`, the
+ * icon over the label — same states, no trailing icon, label always shown.
  * State comes from Base UI (`data-active`) plus `:hover`. Sizes (Figma
  * Large / Medium / Small → `lg` / `md` / `sm`) set padding, the Brand Label
  * Text style and the icon sizes (leading 40 / 32 / 20, trailing 28 / 24 / 16).
@@ -31,7 +35,7 @@ import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
 export const toolTabStyles = cva(
     [
         "group inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
-        "rounded-pill text-surface-transparent-primary-action-50",
+        "text-surface-transparent-primary-action-50",
         "transition-all duration-300",
         "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
         "data-active:text-primary-contrast",
@@ -54,11 +58,24 @@ export const toolTabStyles = cva(
                 true: "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
                 false: "relative z-10 data-active:hover:bg-transparent",
             },
+            // Figma ToolTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
+            // The pill radius lives here, not in the base: tailwind-merge doesn't know `rounded-pill`, so a
+            // vertical `rounded-md` couldn't override it (stylesheet order won).
+            orientation: {
+                horizontal: "rounded-pill",
+                vertical: "flex-col",
+            },
         },
+        compoundVariants: [
+            {orientation: "vertical", size: "lg", className: "size-[124px] p-md gap-xs rounded-md"},
+            {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
+            {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
+        ],
         defaultVariants: {
             size: "lg",
             stretch: false,
             ownBackground: true,
+            orientation: "horizontal",
         },
     },
 )
@@ -77,6 +94,8 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     value: TabValue
     /** Figma Size. Inside a bar defaults to the bar's size. */
     size?: TabSize | null
+    /** Figma ToolTab/Horizontal (pill, default) or ToolTab/Vertical (square tile, icon over label). Inside a bar defaults to the bar's. */
+    orientation?: "horizontal" | "vertical"
     icon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
@@ -87,11 +106,13 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
 } & (Labelled | IconOnly)
 
 export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
-    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
+    ({value, size, orientation, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
         const bar = useTabBar()
         const activeValue = useActiveTabValue()
         const resolvedSize = size ?? bar?.size ?? "lg"
-        const labelOnlyWhenActive = bar?.labels === "active"
+        const vertical = (orientation ?? bar?.orientation ?? "horizontal") === "vertical"
+        // Vertical tiles are fixed squares, so the label never folds away.
+        const labelOnlyWhenActive = !vertical && bar?.labels === "active"
         const gapClass = resolvedSize === "sm" ? "-ml-2xs" : "-ml-xs"
         // The label is hidden for icon-only tabs, and for collapsed tabs in a labels="active" bar.
         const hiddenLabel = children == null ? props["aria-label"] : labelOnlyWhenActive ? children : undefined
@@ -100,7 +121,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
             <BaseTabs.Tab
                 ref={ref}
                 value={value}
-                className={cn(toolTabStyles({size: resolvedSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator}), className)}
+                className={cn(toolTabStyles({size: resolvedSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, orientation: vertical ? "vertical" : "horizontal"}), className)}
                 {...props}
             >
                 {LeadingIcon && (
@@ -108,10 +129,11 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                         size={toolTabIconSize[resolvedSize]}
                         weight={iconWeight}
                         className={cn(
+                            "shrink-0",
                             // Never shorter than a line of label text, so icon-only tabs match labelled ones (Small: 48).
-                            "min-h-[1lh] transition-[min-width] duration-300 ease-in-out",
+                            !vertical && "min-h-[1lh] transition-[min-width] duration-300 ease-in-out",
                             // …and as wide as that line while no label is visible, so an icon-only tab is a circle.
-                            children == null ? "min-w-[1lh]" : labelOnlyWhenActive ? "min-w-[1lh] group-data-active:min-w-auto" : undefined,
+                            !vertical && (children == null ? "min-w-[1lh]" : labelOnlyWhenActive ? "min-w-[1lh] group-data-active:min-w-auto" : undefined),
                         )}
                     />
                 )}
@@ -130,7 +152,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                     ) : (
                         <span>{children}</span>
                     ))}
-                {TrailingIcon && <TrailingIcon size={toolTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
+                {TrailingIcon && !vertical && <TrailingIcon size={toolTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
             </BaseTabs.Tab>
         )
         if (tooltipContent == null) return tab

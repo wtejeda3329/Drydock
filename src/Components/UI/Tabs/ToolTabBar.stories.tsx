@@ -29,12 +29,14 @@ const meta: Meta<typeof ToolTabBar> = {
     args: {
         size: "lg",
         labels: "active",
+        orientation: "horizontal",
         defaultValue: "buttons",
         activateOnFocus: false,
     },
     argTypes: {
         size: {control: "select", options: ["lg", "md", "sm"]},
         labels: {control: "select", options: ["active", "always"]},
+        orientation: {control: "select", options: ["horizontal", "vertical"]},
         activateOnFocus: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
@@ -53,6 +55,22 @@ export default meta;
 type Story = StoryObj<typeof ToolTabBar>;
 
 export const Playground: Story = {};
+
+/** `orientation="vertical"`: a column of Vertical tiles; ↑ / ↓ move focus, labels always show. */
+export const Vertical: Story = {
+    args: {orientation: "vertical", size: "md"},
+    render: (args) => (
+        <div style={{display: "flex", gap: 40, alignItems: "flex-start"}}>
+            {(["lg", "md", "sm"] as const).map((size) => (
+                <ToolTabBar key={size} {...args} size={size}>
+                    {TOOLS.slice(0, 4).map(([value, label, Icon]) => (
+                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    ))}
+                </ToolTabBar>
+            ))}
+        </div>
+    ),
+};
 
 /** `labels="always"` keeps every label visible. */
 export const LabelsAlways: Story = {
