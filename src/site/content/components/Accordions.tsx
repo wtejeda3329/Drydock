@@ -1,36 +1,43 @@
+import {useState} from 'react'
 import {HandHeartIcon} from '@phosphor-icons/react'
 import {Accordion} from '../../../Components/UI/Accordion/Accordion'
-import {PageSection} from '../../components/PageSection'
-import {DemoCard, Example} from '../shared'
+import {Labelled, SectionCard, Well} from '../shared'
 
-/** Components → Accordions. Copy from Figma (3341:6069); the states are the live component. */
+const SIZES = [
+    ['sm', 'Small', '48px row, 20px icon, 16px title — for dense lists and settings.'],
+    ['md', 'Medium', '70px row, 28px icon, 20px title — the standard size for most use cases.'],
+    ['lg', 'Large', '124px row, 40px icon, 24px title — for a few prominent sections.'],
+] as const
+
+/** Components → Accordions. Copy from Figma (3341:6069); the three sizes are live — hover for the connector, click to expand. */
 export default function AccordionsContent() {
+    const [open, setOpen] = useState<string | null>(null)
     return (
-        <>
-            <PageSection>
+        <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
+            <div className="flex flex-col gap-density-md header-lg text-text-secondary">
                 <p>The Drydock accordion consists of two smaller components next to each other, but the whole area remains clickable. Upon hover, these two components “connect” via a third element that is hidden until then. The connection is a simple scale animation of the hidden element. Once clicked, the connector disappears again and the accordion is expanded, with the corner tokens adjusted to a tighter radius.</p>
                 <p>Use accordions for content a user may want but doesn't need — details, settings groups, long answers — never for the one thing the page is about.</p>
-            </PageSection>
+            </div>
 
-            <PageSection title="Accordion States">
-                <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-lg">
-                    <Example label="Default (collapsed)" className="items-stretch">
-                        <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen={false} onToggle={() => undefined} elevation={3}>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                        </Accordion>
-                    </Example>
-                    <Example label="Hover" className="items-stretch">
-                        <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen={false} onToggle={() => undefined} elevation={3} forceHover>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                        </Accordion>
-                    </Example>
-                    <Example label="Expanded" className="items-stretch">
-                        <Accordion icon={HandHeartIcon} title="Accordion Title" isOpen onToggle={() => undefined} elevation={3}>
-                            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit.</p>
-                        </Accordion>
-                    </Example>
-                </DemoCard>
-            </PageSection>
-        </>
+            <div className="flex w-full flex-col gap-density-5xl">
+                <SectionCard
+                    title="Sizes"
+                    elevation={2}
+                    intro={<p className="body-3xl">Three sizes, each with its own row height, icon and title scale, and expanded corner radius. They are live: hover one for the connector, click it to expand, and click again to collapse.</p>}
+                >
+                    <Well>
+                        {SIZES.map(([size, label, note]) => (
+                            <Labelled key={size} align="start" label={`${label} — ${note}`}>
+                                <div className="w-full">
+                                    <Accordion icon={HandHeartIcon} title="Accordion Title" size={size} elevation={4} isOpen={open === size} onToggle={() => setOpen((current) => (current === size ? null : size))}>
+                                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. The body keeps the title's indent so the copy reads as part of the same item.</p>
+                                    </Accordion>
+                                </div>
+                            </Labelled>
+                        ))}
+                    </Well>
+                </SectionCard>
+            </div>
+        </section>
     )
 }
