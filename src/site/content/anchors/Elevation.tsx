@@ -76,15 +76,17 @@ export default function ElevationContent() {
                     <h2>Drydock determines elevation in two distinct manners; shadow styles &amp; surface color, or a combination of both.</h2>
                     <ol className="list-decimal pl-4xl" start={1}>
                         <li className="whitespace-pre-wrap">
-                            Surface Color: Drydock has 35 semantic tokens for surface color + the same amount for each inverted color for dark mode.  These colors are completely customizable for each brand, but the general rule of thumb is to have the colors progress consistently in lightness/darkness throughout the surface tokens.
+                            Surface Color: Drydock has 71 semantic tokens for surface color + an inverted version of each for dark mode (the scrims and the neutral transparents are the exceptions).  These colors are completely customizable for each brand, but the general rule of thumb is to have the colors progress consistently in lightness/darkness throughout the surface tokens.
                             <br />
                             <br />
                             These are the sets of surface tokens currently in Drydock
                             <br />
-                            (all of these also have matching inversions for dark mode)
+                            (all of these except the scrims and neutral transparents also have matching inversions for dark mode)
                             <ol className="list-[lower-alpha] pl-4xl">
                                 <li>Surface-Elevation-[0-5] (neutral colors)</li>
-                                <li>Surface-Elevation-0-[Alpha 10, 25, 50, 75, 90]</li>
+                                <li>Surface-Transparent-[10, 25, 50, 75, 90] (mono)</li>
+                                <li>Surface-Transparent-[Neutral/Primary/Secondary/Tertiary]-[10, 25, 50, 75, 90]</li>
+                                <li>Surface-Transparent-[Primary/Secondary/Tertiary]-Action-[10, 25, 50, 75, 90]</li>
                                 <li>Surface-Primary-Elevation-[1-5]</li>
                                 <li>Surface-Secondary-Elevation-[1-5]</li>
                                 <li>Surface-Tertiary-Elevation-[1-5]</li>
@@ -152,7 +154,7 @@ export default function ElevationContent() {
                     <Group label="Paper Shadow">
                         <div className={GRID}>
                             {/* Figma: the crumpled-paper texture, rotated, multiplied over the whole grid. */}
-                            <div aria-hidden className="pointer-events-none absolute top-[-134px] left-[-166px] z-[7] h-[1216px] w-[1824px] rotate-180 bg-cover bg-center opacity-75 mix-blend-multiply" style={{backgroundImage: `url(${crumpled})`}} />
+                            <div aria-hidden className="pointer-events-none absolute inset-0 z-[7] rotate-180 bg-cover bg-center opacity-75 mix-blend-multiply" style={{backgroundImage: `url(${crumpled})`}} />
                             <SizeGrid sizes={PAPER} />
                         </div>
                     </Group>
