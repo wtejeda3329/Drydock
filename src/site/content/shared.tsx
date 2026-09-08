@@ -51,7 +51,7 @@ export function Principles({items, ordered = true}: {items: {title: ReactNode; b
     )
 }
 
-/** A short emphasised aside (Figma: the "TLDR" block). */
+/** A short emphasized aside (Figma: the "TLDR" block). */
 export function Callout({title, children}: {title?: ReactNode; children: ReactNode}) {
     return (
         <div className="flex flex-col gap-density-xs rounded-lg border border-stroke-subtle bg-surface-transparent-primary-action-10 px-xl py-density-lg">
@@ -107,7 +107,7 @@ export function SectionCard({title, intro, elevation, gap = '3xl', className, ch
     )
 }
 
-/** Figma: the elevation-3 corner-md well inside a section card that holds labelled demos, 40 apart, centred. */
+/** Figma: the elevation-3 corner-md well inside a section card that holds labeled demos, 40 apart, centered. */
 export function Well({children, className}: {children: ReactNode; className?: string}) {
     return <div className={cn('flex w-full flex-col items-center gap-density-5xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl', className)}>{children}</div>
 }
@@ -117,7 +117,7 @@ export function Labelled({label, align = 'center', children, className}: {label:
     return (
         <div className={cn('flex w-full flex-col gap-density-xl', align === 'center' ? 'items-center' : 'items-start', className)}>
             <p className={cn('body-xl-medium text-text-secondary', align === 'center' && 'text-center')}>{label}</p>
-            {/* safe centring: centred when the demo fits, start-aligned (and scrollable) when it is wider than the well */}
+            {/* safe centring: centered when the demo fits, start-aligned (and scrollable) when it is wider than the well */}
             <div className={cn('flex w-full overflow-x-auto scrollbar-none', align === 'center' && 'justify-center-safe')}>{children}</div>
         </div>
     )

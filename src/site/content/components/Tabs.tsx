@@ -61,7 +61,7 @@ export default function TabsContent() {
                             </ToolTabBar>
                         </Labelled>
                     </Well>
-                    {/* Storybook addition: the bar's default behaviour, which this site's own tab rows use. */}
+                    {/* Storybook addition: the bar's default behavior, which this site's own tab rows use. */}
                     <Well>
                         <Labelled label="Label on the active tab (the default)">
                             <ToolTabBar aria-label="Active label tab bar" defaultValue="buttons">

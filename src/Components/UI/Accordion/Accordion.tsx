@@ -22,7 +22,7 @@ import {AccordionConnector} from './AccordionConnector'
  * the pill taller (Large at normal density is 128) the circle grows with it.
  *
  * Semantics come from Base UI Accordion: the icon + title is an `<h3>` heading
- * wrapping a `<button aria-expanded aria-controls>`, the body is a labelled
+ * wrapping a `<button aria-expanded aria-controls>`, the body is a labeled
  * `region`, and Enter / Space toggle it from the keyboard. The whole row stays
  * clickable and the circle is a purely visual echo of the trigger.
  */
@@ -192,7 +192,7 @@ export function Accordion({
                 </BaseAccordion.Panel>
             </BaseAccordion.Item>
 
-            {/* Connector — centred in the gap, as tall as the button, only on hover while closed */}
+            {/* Connector — centered in the gap, as tall as the button, only on hover while closed */}
             <AccordionConnector
                 fill={bg}
                 hoverFill={hoverBg}

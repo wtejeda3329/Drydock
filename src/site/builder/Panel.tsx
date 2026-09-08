@@ -21,10 +21,10 @@ type Set = (patch: Partial<BuilderState> | ((s: BuilderState) => BuilderState)) 
 
 /** Figma: "Primary Color: Arctic Cyan" — the label in text-secondary, the pick in the role's own ink; the selected tile rings in the role's contrast. */
 const ROLES = [
-    ['primary', 'Primary Color', 'text-primary-action', 'ring-primary-contrast', 'Your main action colour: buttons, links, focus rings, the primary surfaces and their transparents all derive from it.'],
-    ['secondary', 'Secondary Color', 'text-secondary-action', 'ring-secondary-contrast', 'The supporting action colour and the secondary surfaces.'],
-    ['tertiary', 'Tertiary Color', 'text-tertiary-action', 'ring-tertiary-contrast', 'The third action colour, used sparingly, and the tertiary surfaces.'],
-    ['accent1', 'Splash 1', 'text-splash-1', 'ring-text-primary', 'Accent colours for brand moments — charts, tags, highlights. They never carry actions.'],
+    ['primary', 'Primary Color', 'text-primary-action', 'ring-primary-contrast', 'Your main action color: buttons, links, focus rings, the primary surfaces and their transparents all derive from it.'],
+    ['secondary', 'Secondary Color', 'text-secondary-action', 'ring-secondary-contrast', 'The supporting action color and the secondary surfaces.'],
+    ['tertiary', 'Tertiary Color', 'text-tertiary-action', 'ring-tertiary-contrast', 'The third action color, used sparingly, and the tertiary surfaces.'],
+    ['accent1', 'Splash 1', 'text-splash-1', 'ring-text-primary', 'Accent colors for brand moments — charts, tags, highlights. They never carry actions.'],
     ['accent2', 'Splash 2', 'text-splash-2', 'ring-text-primary', 'Second accent.'],
     ['accent3', 'Splash 3', 'text-splash-3', 'ring-text-primary', 'Third accent.'],
     ['accent4', 'Splash 4', 'text-splash-4', 'ring-text-primary', 'Fourth accent.'],
@@ -44,7 +44,7 @@ function FieldLabel({children, tooltip}: {children: ReactNode; tooltip?: ReactNo
     )
 }
 
-/** Figma 3470:6542: 56px solid tiles (the palette's 500 step), corner-2xs, 12 apart; the pick carries a 2px ring in the role's contrast colour. */
+/** Figma 3470:6542: 56px solid tiles (the palette's 500 step), corner-2xs, 12 apart; the pick carries a 2px ring in the role's contrast color. */
 function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (p: string) => void; label: string; ring: string}) {
     return (
         <div role="radiogroup" aria-label={label} className="flex flex-wrap gap-sm">
@@ -71,8 +71,8 @@ function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (
 
 
 /**
- * A typeface dropdown: every option set in its own face, a quick category filter (All · Serif · Sans Serif · Slab Serif ·
- * Script · Other) pinned above the search, and the trigger showing the pick in that face. Too tall for the space under
+ * A typeface dropdown: every option set in its own face, the search first, then a quick category filter (All · Serif ·
+ * Sans Serif · Slab Serif · Script · Other) the search respects, and the trigger showing the pick in that face. Too tall for the space under
  * the trigger, so it opens beside the panel at 80vh (Base UI drops it below on narrow screens) and the list scrolls.
  */
 function TypefaceField({label, tooltip, value, onChange}: {label: string; tooltip: ReactNode; value: string; onChange: (name: string) => void}) {
@@ -121,8 +121,8 @@ function ThemeOption({category, theme}: {category: Category; theme: 'dark' | 'li
 }
 
 /**
- * Starting Theme: the brand the draft builds on. Any change at all — name, logo, colour, type or style — flips it to
- * "Custom"; going back to a starting theme replaces the colour, type and style picks, so it asks first.
+ * Starting Theme: the brand the draft builds on. Any change at all — name, logo, color, type or style — flips it to
+ * "Custom"; going back to a starting theme replaces the color, type and style picks, so it asks first.
  */
 function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set; theme: 'dark' | 'light'}) {
     const [pending, setPending] = useState<Category | null>(null)
@@ -137,7 +137,7 @@ function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set;
             <Dropdown
                 size="display"
                 label="Starting Theme"
-                tooltip="The Drydock brand your draft builds on — its palettes, typefaces, corners and spacing. Change anything and this reads Custom; picking a theme again replaces your colour, type and style picks (your name and logo stay)."
+                tooltip="The Drydock brand your draft builds on — its palettes, typefaces, corners and spacing. Change anything and this reads Custom; picking a theme again replaces your color, type and style picks (your name and logo stay)."
                 options={options}
                 value={value}
                 onValueChange={(v) => {
@@ -153,7 +153,7 @@ function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set;
                 reason="warning"
                 icon={WarningIcon}
                 title={`Switch to ${pending ? CATEGORY_LABEL[pending] : 'this theme'}?`}
-                description="Your colour, typeface and style picks will be replaced with that theme's. Your brand name and logo stay. There is no undo."
+                description="Your color, typeface and style picks will be replaced with that theme's. Your brand name and logo stay. There is no undo."
                 cancel={{label: 'Keep my picks'}}
                 confirm={{label: 'Switch theme', destructive: true, onClick: () => { if (pending) apply(pending); setPending(null) }}}
             />
@@ -194,7 +194,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set((s) => ({...s, custom: true, name}))} />
                     <StartingThemeField state={state} set={set} theme={theme} />
                     <div className="flex flex-col gap-density-sm">
-                        <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only, so it can take the brand's colours.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
+                        <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only, so it can take the brand's colors.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
                         <input ref={fileInput} type="file" accept=".svg,image/svg+xml" className="sr-only" onChange={(e) => onLogo(e.target.files?.[0])} />
                         <div className={dropZone} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onLogo(e.dataTransfer.files?.[0]) }}>
                             {state.logo ? (
@@ -252,7 +252,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     </div>
                     <div className="flex flex-col gap-density-md">
                         <p className="header-sm text-text-secondary">Don’t see a font you like?</p>
-                        <Tooltip content="Coming soon — the menu already carries Drydock's faces plus an open-licence library. Your export's instructions tell your agent how to host the ones you picked.">
+                        <Tooltip content="Coming soon — the menu already carries Drydock's faces plus an open-license library. Your export's instructions tell your agent how to host the ones you picked.">
                             <span className="inline-flex"><Button hierarchy="secondary" size="md" leadingIcon={UploadSimpleIcon} disabled className="pointer-events-none">Upload Fonts</Button></span>
                         </Tooltip>
                     </div>

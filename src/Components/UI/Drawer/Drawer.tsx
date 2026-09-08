@@ -14,7 +14,7 @@ import type {NotificationAction} from '../Notifications/Notification'
  * the phone sheet) slides up and rounds its top corners; `left` / `right`
  * slide in from the side at 400px wide and fill the height.
  *
- * Built on Base UI Dialog like `Modal`: focus trap, labelled / described,
+ * Built on Base UI Dialog like `Modal`: focus trap, labeled / described,
  * Escape / × / scrim close, focus return.
  */
 export type DrawerSide = "bottom" | "left" | "right"

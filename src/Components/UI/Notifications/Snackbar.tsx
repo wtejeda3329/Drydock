@@ -163,7 +163,7 @@ export type SnackbarProviderProps = {
     timeout?: number
     /** How many toasts stack before the oldest is dropped. */
     limit?: number
-    /** Where the stack lives. Figma shows them centred at the bottom. */
+    /** Where the stack lives. Figma shows them centered at the bottom. */
     position?: SnackbarPosition
     /** Extra classes for the stack container. */
     className?: string

@@ -23,7 +23,7 @@ const DRYDOCK: Typeface[] = [
     {name: 'Space Grotesk', category: 'sans', source: 'drydock'},
 ]
 
-/** Plus the open-licence library the Builder self-hosts (fonts.css, fonts/manifest.json). */
+/** Plus the open-license library the Builder self-hosts (fonts.css, fonts/manifest.json). */
 const GOOGLE: Typeface[] = Object.entries(manifest as Record<string, {category: TypefaceCategory}>).map(([name, m]) => ({name, category: m.category, source: 'google'}))
 
 export const TYPEFACES: Typeface[] = [...DRYDOCK, ...GOOGLE].sort((a, b) => a.name.localeCompare(b.name))

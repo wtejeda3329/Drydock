@@ -62,7 +62,7 @@ function getLift(i: number, hovered: number | null): number {
 /* ── component ───────────────────────────────────────────────────── */
 
 type CJLightsInteractiveProps = {
-    /** Override the 18 pill colours (any CSS colour, tokens included). Default: the CombJelly spectrum. */
+    /** Override the 18 pill colors (any CSS color, tokens included). Default: the CombJelly spectrum. */
     fills?: readonly string[]
     className?: string
     style?: CSSProperties

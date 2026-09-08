@@ -1,6 +1,6 @@
 import {useSyncExternalStore} from 'react'
 import {BRANDS} from '../brands'
-import {brandSlug, type BuilderState} from './store'
+import {brandSlug, normalizeState, type BuilderState} from './store'
 
 /**
  * Which of Drydock's brands this browser shows in the site's brand switcher.
@@ -54,7 +54,8 @@ function loadSaved(): SavedBrand[] {
     try {
         const raw = localStorage.getItem(SAVED_KEY)
         const list = raw ? (JSON.parse(raw) as SavedBrand[]) : []
-        return Array.isArray(list) ? list.filter((b) => typeof b?.id === 'string' && b.id.startsWith('saved-') && b.state) : []
+        // Fill each snapshot out against the current defaults so an older or hand-edited entry can never break the site.
+        return Array.isArray(list) ? list.filter((b) => typeof b?.id === 'string' && b.id.startsWith('saved-') && b.state).map((b) => ({...b, name: String(b.name ?? 'Custom brand'), state: normalizeState(b.state)})) : []
     } catch {
         return []
     }

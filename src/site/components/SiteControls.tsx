@@ -64,7 +64,7 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  *
  * - Brand is a single-select Filter Row of Chips, and every chip is rendered
  *   inside its OWN brand scope (`data-brand` on a display:contents wrapper),
- *   so each chip previews its brand — its typeface, its primary colour in the
+ *   so each chip previews its brand — its typeface, its primary color in the
  *   swatch dot and in the selected fill — before you pick it.
  * - Theme is a tertiary circle IconButton that flips a half turn as the sun
  *   and moon trade places.

@@ -11,7 +11,7 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  * icons — that is `labels="active"` (the default); the label unfolds and the
  * bar re-flows over 300ms when the selection moves; collapsed tabs show their
  * label in a tooltip, grouped so the second opens instantly. Use
- * `labels="always"` for a conventional labelled bar. Renders a Base UI `Tabs.List`; wrap it in
+ * `labels="always"` for a conventional labeled bar. Renders a Base UI `Tabs.List`; wrap it in
  * `<Tabs>` with `TabPanel`s, or use it alone with `value` / `onValueChange`.
  */
 export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &

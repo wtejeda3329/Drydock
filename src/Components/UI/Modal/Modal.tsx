@@ -16,10 +16,10 @@ import type {NotificationAction} from '../Notifications/Notification'
  * icon disc, title, ×), the body, and a footer with the generic secondary
  * `cancel` and primary `confirm` buttons.
  *
- * Built on Base UI Dialog: `role="dialog"`, modal focus trap, labelled by
+ * Built on Base UI Dialog: `role="dialog"`, modal focus trap, labeled by
  * the title and described by `description`, Escape / × / scrim click close
  * it (pass `disablePointerDismissal` to keep it open), focus returns to the
- * trigger. `ModalCard` is the same panel without the dialog behaviour.
+ * trigger. `ModalCard` is the same panel without the dialog behavior.
  */
 export const modalWidths = {narrow: 400, normal: 600, wide: 800} as const
 export type ModalWidth = keyof typeof modalWidths

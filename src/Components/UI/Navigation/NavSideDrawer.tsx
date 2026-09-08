@@ -14,7 +14,7 @@ import {classicTabStyles} from '../Tabs/ClassicTab'
  * Shadow lg.
  *
  * Built on Base UI Dialog: opened by `trigger` (default: a hamburger
- * IconButton), `role="dialog"` labelled "Navigation", focus trap, Escape /
+ * IconButton), `role="dialog"` labeled "Navigation", focus trap, Escape /
  * scrim close, focus return. `NavSideDrawerItem`s are anchors with the
  * Classic Tab type and underline (`aria-current="page"` when `active`);
  * picking one closes the drawer.

@@ -29,7 +29,7 @@ type Story = StoryObj<typeof Loader>;
 /** The Figma Loader: spinner, title, caption. On CombJelly the spinner is the CJ Lights strip — switch the brand in the toolbar. */
 export const Playground: Story = {};
 
-/** Just the spinner — it takes the current ink, so colour it from the parent. */
+/** Just the spinner — it takes the current ink, so color it from the parent. */
 export const SpinnerOnly: Story = {
     args: {label: undefined, caption: undefined, srLabel: "Loading"},
 };

@@ -14,9 +14,9 @@ import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificati
  * AlertDialogue — mirrors the Figma `Notification/AlertDialogue` set 1:1
  * (Reason: Info · Error · Warning · Success).
  *
- * A centred 598px card: `corner-md`, `px-xl py-density-5xl`, the reason
+ * A centered 598px card: `corner-md`, `px-xl py-density-5xl`, the reason
  * surface with the Mist Shadow lg and a hairline (`stroke-subtle` for Info,
- * `stroke-neutral-subtle` otherwise). Inside, stacked and centred with
+ * `stroke-neutral-subtle` otherwise). Inside, stacked and centered with
  * `gap-xs`: the reason icon at 48 (Info · Bug · Warning · Trophy, Light),
  * the title + caption block (`pt-density-xs pb-density-md`), and two generic
  * Small buttons `gap-md` apart — secondary (cancel) and primary (confirm; destructive primary for
@@ -24,10 +24,10 @@ import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificati
  * A 48px circle × sits in the top-right corner.
  *
  * Built on Base UI AlertDialog: `role="alertdialog"`, modal focus trap,
- * labelled by the title and described by the caption, Escape and the ×
+ * labeled by the title and described by the caption, Escape and the ×
  * close it, clicking the scrim does not (an alert needs an answer), focus
  * returns to the trigger. `AlertDialogueCard` is the same panel without the
- * dialog behaviour, for docs and inline use.
+ * dialog behavior, for docs and inline use.
  */
 export const alertDialogueStyles = cva(
     ["relative flex w-full flex-col items-center gap-xs rounded-md border px-xl py-density-5xl text-center mist-shadow-lg"],

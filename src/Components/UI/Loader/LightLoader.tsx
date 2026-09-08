@@ -9,7 +9,7 @@ import {CJLightsWave} from '../../Brand/CJLights/CJLightsWave'
  * it (Tej 2026-09-08). CombJelly keeps its own spectrum through the CJLights
  * components; these wrappers only swap the 18 fills.
  *
- * Six hue groups of three: the primary, secondary and tertiary action colours
+ * Six hue groups of three: the primary, secondary and tertiary action colors
  * (hover → action → accent), then splash 1–3 at 100 / 80 / 60 %.
  */
 const shade = (token: string, pct: number) => (pct === 100 ? `var(${token})` : `color-mix(in srgb, var(${token}) ${pct}%, transparent)`)

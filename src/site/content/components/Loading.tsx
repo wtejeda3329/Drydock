@@ -40,7 +40,7 @@ export default function LoadingContent() {
                 <SectionCard
                     title="Standard Loader"
                     elevation={2}
-                    intro={<p className="body-3xl">A spinning gap in the brand's action colour. Five sizes match the icon sizes of the buttons it stands in for, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
+                    intro={<p className="body-3xl">A spinning gap in the brand's action color. Five sizes match the icon sizes of the buttons it stands in for, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
                 >
                     <Well>
                         <Labelled label="Sizes — xs through xl, in pixels">
@@ -56,7 +56,7 @@ export default function LoadingContent() {
                         <Labelled label="With a label and a caption, for a wait that needs explaining">
                             <Loader label="Transaction in Progress" caption="Please don't close this window until it finishes." />
                         </Labelled>
-                        <Labelled label="Inside a button — the button keeps its exact size, the spinner sits centred over the hidden label">
+                        <Labelled label="Inside a button — the button keeps its exact size, the spinner sits centered over the hidden label">
                             <LoadingButton />
                         </Labelled>
                     </Well>
@@ -67,7 +67,7 @@ export default function LoadingContent() {
                     elevation={3}
                     intro={
                         <div className="flex flex-col gap-density-md body-3xl">
-                            <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen coloured pills animated the way a ctenophore's cilia scatter light. The strip takes the brand's colours — the three action colours in three shades each, then the first three splash colours — so any brand can adopt it; switch the brand in the header to see it retint. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
+                            <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen colored pills animated the way a ctenophore's cilia scatter light. The strip takes the brand's colors — the three action colors in three shades each, then the first three splash colors — so any brand can adopt it; switch the brand in the header to see it retint. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
                             <p>Every variant scales to its container's width and accepts a class name and style for sizing, so the same strip works as a page loader, a divider or a brand moment.</p>
                         </div>
                     }

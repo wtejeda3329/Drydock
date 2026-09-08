@@ -50,7 +50,7 @@ export type LoaderProps = Omit<ComponentProps<"span">, "children"> & {
 }
 
 export const Loader = forwardRef<HTMLSpanElement, LoaderProps>(({size, label, caption, srLabel = "Loading", spinnerOnly = false, className, ...props}, ref) => {
-    // Figma's labelled Loader spins at 32; a bare spinner defaults to the Button icon size.
+    // Figma's labeled Loader spins at 32; a bare spinner defaults to the Button icon size.
     const resolvedSize = size ?? (label != null || caption != null ? "lg" : "md")
     const px = loaderPixelSize[resolvedSize]
     const spinner = (

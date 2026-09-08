@@ -65,7 +65,7 @@ export function brandPalettes(category: Category): BuilderState['colors'] {
     }
 }
 
-/** The three action colours of a starting brand in the current theme (dark themes use the inverted values), for the picker's swatch bars. */
+/** The three action colors of a starting brand in the current theme (dark themes use the inverted values), for the picker's swatch bars. */
 export function brandInks(category: Category, theme: 'dark' | 'light') {
     const c = BASES[category].colors
     const ink = (key: string) => (theme === 'dark' ? c[`${key}-inverted`]?.value : undefined) ?? c[key]?.value ?? '#888'
@@ -91,13 +91,52 @@ const figmaName = (ref: string) => {
     return `${pal === 'bw' ? 'B&W' : humanize(pal!)}/${step}`
 }
 
-/** Which colour role a brand colour key belongs to, by its name. Splash checks run first ("splash-1" before "primary"). */
+/** Which color role a brand color key belongs to, by its name. Splash checks run first ("splash-1" before "primary"). */
 function roleOf(key: string): keyof BuilderState['colors'] | null {
     for (const n of [1, 2, 3, 4]) if (key.includes(`splash-${n}`)) return `accent${n}` as keyof BuilderState['colors']
     if (key.includes('primary')) return 'primary'
     if (key.includes('secondary')) return 'secondary'
     if (key.includes('tertiary')) return 'tertiary'
     return null
+}
+
+/* ── Legible steps ───────────────────────────────────────────────────
+ * Palettes differ wildly in lightness at the same step (arctic cyan.600 is
+ * a bright cyan, bioluminescent blue.600 a deep navy), so an ink re-pointed
+ * at another palette keeps its step only if it still reads. Dark-theme inks
+ * (`-inverted`) step lighter until they hit AA (4.5:1) against dark
+ * surface-elevation-4; light-theme inks step darker until they match what
+ * the starting brand itself achieved (capped at AA). Untouched palettes are
+ * left exactly as the starting brand designed them.
+ */
+const STEPS = ['25', '50', '75', '100', '200', '300', '400', '500', '600', '700', '800', '900', '925', '950', '975']
+const INK_KEY = /^(primary|secondary|tertiary)(-hover)?(-inverted)?$|^splash-[1-4](-inverted)?$/
+const HOVER_KEY = /^(primary|secondary|tertiary)-hover(-inverted)?$/
+const AA = 4.5
+const DARK_BG = PRIMITIVES['abyssal grey']!['900']! // dark surface-elevation-4
+const LIGHT_BG = PRIMITIVES['abyssal grey']!['100']! // light surface-elevation-4
+
+function luminance(hex: string) {
+    const c = hex.replace('#', '')
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!
+}
+export function contrast(a: string, b: string) {
+    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+    return (hi! + 0.05) / (lo! + 0.05)
+}
+
+/** The step of `palette` that keeps `step`'s intent but reads against the theme's surfaces (see above). */
+export function legibleStep(palette: string, step: string, inverted: boolean, baseValue: string): string {
+    const steps = PRIMITIVES[palette]
+    if (!steps) return step
+    const floor = inverted ? AA : Math.min(AA, contrast(baseValue, LIGHT_BG))
+    const bg = inverted ? DARK_BG : LIGHT_BG
+    const dir = inverted ? -1 : 1 // dark inks go lighter, light inks darker
+    let i = STEPS.indexOf(step)
+    if (i < 0) return step
+    while (i + dir >= 0 && i + dir < STEPS.length && steps[STEPS[i]!] && contrast(steps[STEPS[i]!]!, bg) < floor) i += dir
+    return STEPS[i]!
 }
 
 const CORNER_SOURCE: Record<Exclude<CornerPreset, 'normal'>, (base: BrandFile) => Scale> = {
@@ -115,24 +154,50 @@ const CORNER_SOURCE: Record<Exclude<CornerPreset, 'normal'>, (base: BrandFile) =
 
 /**
  * The user's brand as a Drydock brand file: the starting brand's file with
- * every colour that belongs to a role re-pointed at the chosen palette at the
- * same step, the typefaces swapped, and the corner preset applied. Nothing
- * here touches the real brand files.
+ * every color that belongs to a role re-pointed at the chosen palette — at
+ * the same step for surfaces, accents and contrasts, at a legible step for
+ * the inks (see `legibleStep`; hovers keep their offset from the ink) — the
+ * typefaces swapped, and the corner preset applied. Nothing here touches the
+ * real brand files.
  */
 export function deriveBrand(state: BuilderState): BrandFile {
     const base = BASES[state.category]
     const brand = JSON.parse(JSON.stringify(base)) as BrandFile
     brand.name = state.name.trim() || 'Your Brand'
-    for (const [key, entry] of Object.entries(brand.colors)) {
-        if (!entry.primitiveRef) continue
-        const role = roleOf(key)
-        if (!role) continue
-        const [, step] = entry.primitiveRef.split('.')
-        const palette = state.colors[role]
-        const value = PRIMITIVES[palette]?.[step!]
-        if (!value) continue
+    const repoint = (entry: ColorEntry, palette: string, step: string) => {
+        const value = PRIMITIVES[palette]?.[step]
+        if (!value) return
         entry.primitiveRef = `${palette}.${step}`
         entry.value = value
+    }
+    const stepOf = (key: string) => brand.colors[key]?.primitiveRef?.split('.')[1]
+    // Inks first (hovers need the ink's new step), then everything else at the same step.
+    const inks = Object.entries(brand.colors).filter(([key, entry]) => entry.primitiveRef && INK_KEY.test(key)).sort(([a], [b]) => Number(HOVER_KEY.test(a)) - Number(HOVER_KEY.test(b)))
+    const baseSteps = Object.fromEntries(inks.map(([key]) => [key, stepOf(key)!]))
+    for (const [key, entry] of inks) {
+        const role = roleOf(key)!
+        const palette = state.colors[role]
+        const [basePalette, step] = entry.primitiveRef!.split('.') as [string, string]
+        if (palette === basePalette) continue // the starting brand's own design stays
+        if (HOVER_KEY.test(key)) {
+            const inkKey = key.replace('-hover', '')
+            const inkStep = stepOf(inkKey)
+            const baseInk = baseSteps[inkKey]
+            if (inkStep && baseInk && STEPS.includes(inkStep)) {
+                // Keep the hover's offset from its ink (drydock: hover = one step darker, dark-theme hover = one lighter), never landing on the ink.
+                const offset = STEPS.indexOf(step) - STEPS.indexOf(baseInk) || 1
+                const i = Math.min(STEPS.length - 1, Math.max(0, STEPS.indexOf(inkStep) + offset))
+                repoint(entry, palette, STEPS[i]!)
+                continue
+            }
+        }
+        repoint(entry, palette, legibleStep(palette, step, key.endsWith('-inverted'), entry.value))
+    }
+    for (const [key, entry] of Object.entries(brand.colors)) {
+        if (!entry.primitiveRef || INK_KEY.test(key)) continue
+        const role = roleOf(key)
+        if (!role) continue
+        repoint(entry, state.colors[role], entry.primitiveRef.split('.')[1]!)
     }
     // The stroke and themed shadow follow the primary (as in every real brand file).
     if (brand.colors.stroke) brand.colors.stroke.value = brand.colors.primary!.value

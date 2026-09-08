@@ -13,7 +13,7 @@ import {cn} from '../../lib/cn'
  *   (Figma Components screens, e.g. Buttons).
  *
  * `graphicSide` flips which side the graphic sits on. The graphic itself is
- * a slot: the animated SVGs come later, so the default is a labelled
+ * a slot: the animated SVGs come later, so the default is a labeled
  * placeholder.
  */
 export type PageHeroProps = {

@@ -77,7 +77,7 @@ export const ConfirmOnly: Story = {
     args: {cancel: false, confirm: {label: "Got it"}, reason: "success", title: "Trade placed", description: "You'll be notified when it settles."},
 };
 
-/** The panel without the dialog behaviour — `AlertDialogueCard`. */
+/** The panel without the dialog behavior — `AlertDialogueCard`. */
 export const Card: StoryObj<typeof AlertDialogueCard> = {
     render: () => (
         <div style={{width: 598}}>

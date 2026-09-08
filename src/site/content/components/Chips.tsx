@@ -23,7 +23,7 @@ export default function ChipsContent() {
                 <SectionCard
                     title="Chip"
                     elevation={2}
-                    intro={<p className="body-3xl">Four states — default, hover, selected and selected-hover — plus disabled. Hover lifts a faint fill behind the outline; selected fills the pill with the action colour and flips the ink. Every chip below is live.</p>}
+                    intro={<p className="body-3xl">Four states — default, hover, selected and selected-hover — plus disabled. Hover lifts a faint fill behind the outline; selected fills the pill with the action color and flips the ink. Every chip below is live.</p>}
                 >
                     <Well>
                         <Labelled label="States — default, hover, selected, selected and hovered, disabled">

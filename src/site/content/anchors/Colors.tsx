@@ -5,7 +5,7 @@ const primitives = primitivesJson as Record<string, Record<string, string>>
 const PALETTES = Object.keys(primitives).filter((k) => k !== 'bw')
 const humanize = (key: string) => key.replace(/\b\w/g, (c) => c.toUpperCase())
 
-/** Figma "Why CJ?" container: the brand's action colours and splashes, each on its own surface tint. */
+/** Figma "Why CJ?" container: the brand's action colors and splashes, each on its own surface tint. */
 const ACTIONS = [
     {name: 'Primary', panel: 'bg-surface-primary-elevation-1', chip: 'bg-surface-primary-elevation-5', well: 'bg-surface-primary-elevation-3', swatch: 'bg-primary-action', ink: 'text-text-on-primary', label: 'This is the Primary Action Color'},
     {name: 'Secondary', panel: 'bg-surface-secondary-elevation-1', chip: 'bg-surface-secondary-elevation-5', well: 'bg-surface-secondary-elevation-3', swatch: 'bg-secondary-action', ink: 'text-text-on-secondary', label: 'This is the Secondary Action Color'},

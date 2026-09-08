@@ -79,7 +79,7 @@ export const NoScrimDismiss: Story = {
     args: {disablePointerDismissal: true, title: "Finish this first"},
 };
 
-/** The panel without the dialog behaviour — `ModalCard`. */
+/** The panel without the dialog behavior — `ModalCard`. */
 export const Card: StoryObj<typeof ModalCard> = {
     render: () => (
         <div style={{width: 600}}>

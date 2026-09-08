@@ -33,7 +33,7 @@ The Accordion component features a unique "connect" interaction on hover.
 - Titles \`header-sm/md/2xl-medium\`, body \`body-lg/xl/2xl\`
 
 ## Accessibility
-Built on Base UI Accordion. The icon + title is an \`<h3>\` heading wrapping a \`<button aria-expanded aria-controls>\`; the body is a labelled \`region\`. Tab reaches the trigger, Enter / Space toggle it, and the panel animates through Base UI's \`data-starting-style\` / \`data-ending-style\`. The whole row is still clickable; the circle is a visual echo (\`aria-hidden\`).
+Built on Base UI Accordion. The icon + title is an \`<h3>\` heading wrapping a \`<button aria-expanded aria-controls>\`; the body is a labeled \`region\`. Tab reaches the trigger, Enter / Space toggle it, and the panel animates through Base UI's \`data-starting-style\` / \`data-ending-style\`. The whole row is still clickable; the circle is a visual echo (\`aria-hidden\`).
 
 ## Animation
 All transitions are 500ms ease-in-out. The connector uses a center-outward scale. The + icon rotates to × on open. Border radii, padding, and content height all animate simultaneously.

@@ -65,7 +65,7 @@ function readme(state: BuilderState, slug: string) {
     return `# ${state.name || 'Your Brand'} — a Drydock brand
 
 Built with the Drydock Design System Builder. Everything in this folder describes one brand on top of Drydock: the
-components, spacing, type scale and behaviour stay Drydock's; the colours, typefaces and corners are yours.
+components, spacing, type scale and behavior stay Drydock's; the colors, typefaces and corners are yours.
 
 ## What's inside
 
@@ -91,9 +91,9 @@ ${state.logo ? '- `logo.svg` — the brand mark you uploaded.\n' : ''}
 | Body | ${state.type.body} |
 | Accent | ${state.type.accent} |
 
-Starting theme: ${state.custom ? `${state.category} (customised)` : state.category}. Corners: ${state.styles.corners}. Default density: ${state.styles.density}. Preferred shadow style: ${state.styles.shadow}.
+Starting theme: ${state.custom ? `${state.category} (customized)` : state.category}. Corners: ${state.styles.corners}. Default density: ${state.styles.density}. Preferred shadow style: ${state.styles.shadow}.
 
-Colours derive from Drydock's nautical primitive palettes at the same steps every Drydock brand uses (primary = palette 600, inverted = 300, hover = 700, accent = 100, contrast = 800, themed surfaces 25–200 / 800–975), so hover, contrast, surfaces and transparents all follow automatically.
+Colors derive from Drydock's nautical primitive palettes at the same steps every Drydock brand uses (primary = palette 600, inverted = 300, hover = 700, accent = 100, contrast = 800, themed surfaces 25–200 / 800–975), so hover, contrast, surfaces and transparents all follow automatically.
 `
 }
 
@@ -117,7 +117,7 @@ You are setting up the Drydock Design System for this project with a custom bran
 ${state.logo ? '4. Use `logo.svg` as the brand mark where Drydock shows a wordmark (TopNav `brand`, NavSideDrawer `brand`, SideNav footer).\n' : ''}
 ## 3. Use the tokens, never raw values
 
-- Colours, spacing, corners and type come from the \`--dd-*\` custom properties via Tailwind utilities (\`bg-primary-action\`, \`text-text-primary\`, \`px-md\`, \`py-density-md\`, \`rounded-lg\`) or the composite text styles (\`header-lg-semibold\`, \`body-xl\`). Do not hardcode hex, pixel or font values.
+- Colors, spacing, corners and type come from the \`--dd-*\` custom properties via Tailwind utilities (\`bg-primary-action\`, \`text-text-primary\`, \`px-md\`, \`py-density-md\`, \`rounded-lg\`) or the composite text styles (\`header-lg-semibold\`, \`body-xl\`). Do not hardcode hex, pixel or font values.
 - Y-axis padding and gaps use \`density-*\` tokens; X-axis padding uses plain spacing tokens.
 - Every interactive element needs a hover state; Drydock components already have them.
 - Preferred shadow style for this brand: **${state.styles.shadow}** (\`${state.styles.shadow === 'soft' ? 'primary-shadow-*' : state.styles.shadow === 'paper' ? 'paper-shadow-*' : state.styles.shadow === 'mist' ? 'mist-shadow-*' : 'neu-shadow-*'}\` utilities) — use it for cards and floating surfaces unless a component defines its own.
@@ -128,7 +128,7 @@ If the project vendors the Drydock repo: copy \`tokens/brand.json\` to \`tokens/
 
 ## 5. Figma
 
-To design with this brand in the Drydock Figma library: import \`tokens/figma-variables.json\` with a variables import plugin that reads the W3C design-tokens format, into the brand collection as a new mode named "${state.name || 'Your Brand'}". Colour variables alias the NautyPrimColors primitives by name (e.g. "${humanize(state.colors.primary)}/600"), so keep the primitives collection in place. Typefaces and corner values import as plain values.
+To design with this brand in the Drydock Figma library: import \`tokens/figma-variables.json\` with a variables import plugin that reads the W3C design-tokens format, into the brand collection as a new mode named "${state.name || 'Your Brand'}". Color variables alias the NautyPrimColors primitives by name (e.g. "${humanize(state.colors.primary)}/600"), so keep the primitives collection in place. Typefaces and corner values import as plain values.
 `
 }
 

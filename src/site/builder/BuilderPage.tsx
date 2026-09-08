@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
-import {ArrowCounterClockwiseIcon, CheckIcon, FileArrowDownIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
+import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {Modal} from '../../Components/UI/Modal/Modal'
@@ -16,7 +16,7 @@ import {WelcomeModal} from './WelcomeModal'
 import {downloadExport} from './export'
 import {DEFAULT_STATE, brandSlug, getBuilderState, useBuilder} from './store'
 
-const NEEDS_CHANGE = 'Make a change to your brand first — pick a colour, a typeface or a style, or name it.'
+const NEEDS_CHANGE = 'Make a change to your brand first — pick a color, a typeface or a style, or name it.'
 
 /**
  * Playground → the Drydock Design System Builder (Figma 3468:5022 and its
@@ -33,7 +33,9 @@ export default function BuilderPage() {
         setWelcomeOpen(open)
         if (!open && !state.welcomed) set({welcomed: true})
     }
+    // Reset = back to the Drydock default draft. Saved brands and the switcher list live in their own stores and stay.
     const reset = () => set({...DEFAULT_STATE, welcomed: true})
+    const [previewOpen, setPreviewOpen] = useState(false)
     const [exportOpen, setExportOpen] = useState(false)
     const exportBrand = () => {
         downloadExport(state)
@@ -136,16 +138,16 @@ export default function BuilderPage() {
                 <div className="flex flex-wrap items-center gap-md">
                     <AlertDialogue
                         trigger={
-                            <Tooltip content={dirty ? 'Start over from the Drydock default.' : NEEDS_CHANGE}>
-                                <span className="inline-flex"><Button hierarchy="tertiary" size="md" pill leadingIcon={ArrowCounterClockwiseIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')}>Reset tokens</Button></span>
+                            <Tooltip content={dirty ? 'Back to the Drydock default. Brands you saved to this site stay.' : NEEDS_CHANGE}>
+                                <span className="inline-flex"><Button hierarchy="tertiary" size="md" pill leadingIcon={ArrowCounterClockwiseIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')}>Reset</Button></span>
                             </Tooltip>
                         }
                         reason="error"
                         icon={WarningIcon}
-                        title="Reset your brand?"
-                        description="This clears every pick — name, logo, colours, typefaces and styles — and starts you over from the Drydock default. There is no undo."
+                        title="Reset to the Drydock default?"
+                        description="Your name, logo, colors, typefaces and styles go back to the Drydock default. Brands you saved to this site stay. There is no undo."
                         cancel={{label: 'Keep my brand'}}
-                        confirm={{label: 'Reset tokens', destructive: true, onClick: reset}}
+                        confirm={{label: 'Reset', destructive: true, onClick: reset}}
                     />
                     <Tooltip content={!dirty ? NEEDS_CHANGE : state.addedToSite ? 'Your brand is in this site’s brand switcher. Manage the brands shown here.' : 'Puts your brand in this site’s brand switcher so you can browse every page in it — in this browser only.'}>
                         <span className="inline-flex">
@@ -159,11 +161,17 @@ export default function BuilderPage() {
                     </Tooltip>
                 </div>
             </div>
-            {/* Figma 3468:5155: the example page beside the 550 panel */}
+            {/* Figma 3468:5155: the example page beside the 550 panel. Below lg the editor is the page and the sample opens as a modal. */}
             <div className="flex flex-col gap-4xl px-lg py-density-xl md:px-10xl lg:flex-row lg:items-start">
-                <ExamplePage state={state} />
+                <div className="hidden min-w-0 flex-1 lg:flex"><ExamplePage state={state} /></div>
                 <Panel state={state} set={set} theme={prefs.theme} />
+                <div className="sticky bottom-0 z-20 -mx-lg -mb-density-xl bg-surface-transparent-50 px-lg py-density-md backdrop-blur-[12px] md:-mx-10xl md:px-10xl lg:hidden">
+                    <Button hierarchy="secondary" size="md" leadingIcon={EyeIcon} className="w-full" onClick={() => setPreviewOpen(true)}>Preview</Button>
+                </div>
             </div>
+            <Modal open={previewOpen} onOpenChange={setPreviewOpen} width="wide" icon={EyeIcon} title="Preview" cancel={false} confirm={{label: 'Done'}} className="max-h-[90vh] overflow-y-auto scrollbar-subtle">
+                <ExamplePage state={state} />
+            </Modal>
         </div>
     )
 }

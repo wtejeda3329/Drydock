@@ -8,7 +8,7 @@ import {MenuItem, MenuItemGroup} from '../../../Components/UI/Selections/MenuIte
 import {Toggle} from '../../../Components/UI/Selections/Toggle'
 import {Labelled, SectionCard, Well} from '../shared'
 
-const PALETTES = ['Abyssal grey', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
+const PALETTES = ['Abyssal gray', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
 const SIZES = [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large'], ['display', 'Display']] as const
 
 /** The Figma menu example's rows: an icon before each label, the last one destructive. */
@@ -74,7 +74,7 @@ export default function MenusContent() {
                     elevation={3}
                     intro={
                         <div className="flex flex-col gap-density-md body-3xl">
-                            <p>The one selection row. Three types decide the glyph and the behaviour: a checkbox (many can be on), single-select (an action, with a trailing check while it is the current one) and a radio (one of a group). On its own the row is a pill; inside a menu, a surface or a dropdown the host squares it off and sets its size.</p>
+                            <p>The one selection row. Three types decide the glyph and the behavior: a checkbox (many can be on), single-select (an action, with a trailing check while it is the current one) and a radio (one of a group). On its own the row is a pill; inside a menu, a surface or a dropdown the host squares it off and sets its size.</p>
                             <p>States are hover, selected, selected-and-hovered and disabled — all read off the row's fill and ink, so they look the same in every host.</p>
                         </div>
                     }
@@ -134,7 +134,7 @@ export default function MenusContent() {
                     elevation={5}
                     intro={
                         <div className="flex flex-col gap-density-md body-3xl">
-                            <p>A dropdown is a menu attached to a field: the pill trigger shows the choice, the popup holds the rows. The trigger has five states — default, hover, single value, multi value ("N Selected") and active, with the action-colour outline and the caret flipped while the popup is open.</p>
+                            <p>A dropdown is a menu attached to a field: the pill trigger shows the choice, the popup holds the rows. The trigger has five states — default, hover, single value, multi value ("N Selected") and active, with the action-color outline and the caret flipped while the popup is open.</p>
                             <p>Three ways to pick: single (a trailing check on the current row), radio (a leading radio), or multiple (checkbox rows, and the popup stays open while you pick). Long lists get a search bar that filters the options.</p>
                         </div>
                     }
@@ -156,7 +156,7 @@ export default function MenusContent() {
                         <Labelled label="Label, tooltip, leading icon, helper — and disabled">
                             <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
                                 <Dropdown label="Region" tooltip="Where your markets are listed." icon={GlobeIcon} placeholder="Choose a region" options={[{value: 'us', label: 'United States'}, {value: 'uk', label: 'United Kingdom'}, {value: 'eu', label: 'European Union'}]} helper="You can change this later." />
-                                <Dropdown label="Region" icon={GlobeIcon} placeholder="Unavailable" options={PALETTES} disabled helper="Set by your organisation." />
+                                <Dropdown label="Region" icon={GlobeIcon} placeholder="Unavailable" options={PALETTES} disabled helper="Set by your organization." />
                             </div>
                         </Labelled>
                     </Well>

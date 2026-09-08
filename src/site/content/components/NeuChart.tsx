@@ -2,11 +2,11 @@ import {useId} from 'react'
 
 /**
  * The Neu card's ring, exported from Figma (Pie Card → Chart, 268 × 268) with
- * the flattened colours mapped back to tokens. Three arc shapes stacked
+ * the flattened colors mapped back to tokens. Three arc shapes stacked
  * bottom → middle → top (Figma: splash-3 orange → splash-2 purple → splash-1 pink);
- * the bottom and top arcs carry a 10px stroke in the card's own surface colour
+ * the bottom and top arcs carry a 10px stroke in the card's own surface color
  * (`cutout`) masked to its *outside* half, which is what makes the overlaps read
- * as cutouts. `fills` recolours the three arcs in that stacking order — the
+ * as cutouts. `fills` recolors the three arcs in that stacking order — the
  * Builder's example page uses tertiary → secondary → primary. `overflow-visible`
  * lets the strokes breathe.
  */

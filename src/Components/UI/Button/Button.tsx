@@ -128,7 +128,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         const iconSize = buttonIconSize[size ?? "md"]
         // The real content always renders so the button keeps its exact size while
         // loading (Tej 2026-09-08); it just turns invisible and the spinner sits
-        // centred over it. Keep the label the same while loading for the same reason.
+        // centered over it. Keep the label the same while loading for the same reason.
         const content = (
             <>
                 {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}

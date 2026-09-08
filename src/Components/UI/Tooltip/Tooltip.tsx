@@ -1,4 +1,4 @@
-import {type ComponentProps, type ReactElement, type ReactNode, useState} from 'react'
+import {type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
@@ -32,7 +32,7 @@ import {useTokenScope} from '../../../lib/tokenScope'
 export type TooltipSide = "top" | "bottom" | "left" | "right"
 export type TooltipAlign = "start" | "center" | "end"
 
-export type TooltipProps = {
+export type TooltipProps = Omit<HTMLAttributes<HTMLElement>, 'children' | 'content' | 'className'> & {ref?: Ref<HTMLElement>} & {
     /** The element that gets the tooltip. It must forward its ref and spread unknown props (every Drydock control does). */
     children: ReactElement
     /** The title line (Figma: text). */
@@ -78,8 +78,16 @@ export function Tooltip({
     disabled,
     openOnClick = false,
     className,
+    ref,
+    ...rest
 }: TooltipProps) {
     const [container, triggerRef] = useTokenScope()
+    // A parent that renders this tooltip as its own trigger (AlertDialogue, Menu) hands us its ref and handlers; keep both.
+    const mergedRef = (el: HTMLElement | null) => {
+        triggerRef(el)
+        if (typeof ref === 'function') ref(el)
+        else if (ref) ref.current = el
+    }
     // Click-to-open needs the open state in hand: hover / focus / Escape still flow through Base UI, a click toggles.
     const [internal, setInternal] = useState(defaultOpen ?? false)
     // Whether the current opening came from a click: a click always opens; a second click closes only what a click opened,
@@ -105,7 +113,7 @@ export function Tooltip({
     }
     return (
         <BaseTooltip.Root open={isOpen} onOpenChange={(next, details) => change(next, details)} disabled={disabled}>
-            <BaseTooltip.Trigger ref={triggerRef} render={children} delay={delay} onClick={openOnClick ? onClick : undefined} />
+            <BaseTooltip.Trigger ref={mergedRef} render={children} delay={delay} {...rest} onClick={openOnClick ? onClick : rest.onClick} />
             <BaseTooltip.Portal container={container}>
                 <BaseTooltip.Positioner side={side} align={align} sideOffset={SIDE_OFFSET} className="z-50">
                     <BaseTooltip.Popup

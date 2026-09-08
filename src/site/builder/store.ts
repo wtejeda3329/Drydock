@@ -12,7 +12,7 @@ export type BuilderState = {
     name: string
     /** The brand the draft started from (its type, corners and spacing base). */
     category: Category
-    /** True once any colour / type / style pick differs from the starting theme — the picker then reads "Custom". */
+    /** True once any color / type / style pick differs from the starting theme — the picker then reads "Custom". */
     custom: boolean
     /** Uploaded brand mark as a data URL (SVG only). */
     logo: string | null
@@ -38,18 +38,22 @@ export const DEFAULT_STATE: BuilderState = {
 
 const KEY = 'drydock-builder'
 
+/** A stored draft (any age, any shape) filled out to a complete state — missing or unknown fields fall back to the default. */
+export function normalizeState(p: Partial<BuilderState> | null | undefined): BuilderState {
+    const q = p && typeof p === 'object' ? p : {}
+    return {
+        ...DEFAULT_STATE,
+        ...q,
+        colors: {...DEFAULT_STATE.colors, ...(q.colors ?? {})},
+        type: {...DEFAULT_STATE.type, ...(q.type ?? {})},
+        styles: {...DEFAULT_STATE.styles, ...(q.styles ?? {})},
+    }
+}
+
 function load(): BuilderState {
     try {
         const raw = localStorage.getItem(KEY)
-        if (!raw) return DEFAULT_STATE
-        const p = JSON.parse(raw) as Partial<BuilderState>
-        return {
-            ...DEFAULT_STATE,
-            ...p,
-            colors: {...DEFAULT_STATE.colors, ...(p.colors ?? {})},
-            type: {...DEFAULT_STATE.type, ...(p.type ?? {})},
-            styles: {...DEFAULT_STATE.styles, ...(p.styles ?? {})},
-        }
+        return raw ? normalizeState(JSON.parse(raw) as Partial<BuilderState>) : DEFAULT_STATE
     } catch {
         return DEFAULT_STATE
     }

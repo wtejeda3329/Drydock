@@ -28,7 +28,7 @@ export default function ButtonsContent() {
             <div className="flex w-full flex-col gap-density-5xl text-text-secondary">
                 <h2 className="header-xl-bold">Drydock Button Overview</h2>
                 <div className="flex flex-col gap-density-md header-lg">
-                    <p>A button is a labelled action. Drydock's buttons come in three hierarchies, four sizes and a handful of variants — pill, icon-only, destructive, generic — and every one of them is the same component underneath, so a brand restyles all of them at once through its tokens.</p>
+                    <p>A button is a labeled action. Drydock's buttons come in three hierarchies, four sizes and a handful of variants — pill, icon-only, destructive, generic — and every one of them is the same component underneath, so a brand restyles all of them at once through its tokens.</p>
                     <p>Every button has a hover state, a keyboard focus ring and a disabled look, and can show a loading spinner in place of its icon while an action runs.</p>
                 </div>
             </div>
@@ -56,7 +56,7 @@ export default function ButtonsContent() {
                 <SectionCard title="Icon Buttons" description="When the icon says it all, the label moves into a tooltip and the button becomes a square — or a circle. Icon buttons always carry an accessible name, and show it on hover. Large through Xs, left to right.">
                     {SIZES.map((s) => (
                         <div key={s} className="flex items-center gap-sm">
-                            <IconButton size={s} icon={HeartIcon} aria-label={`Favourite (${SIZE_LABEL[s]})`} />
+                            <IconButton size={s} icon={HeartIcon} aria-label={`Favorite (${SIZE_LABEL[s]})`} />
                             <IconButton size={s} hierarchy="secondary" circle icon={ShareNetworkIcon} aria-label={`Share (${SIZE_LABEL[s]})`} />
                             <IconButton size={s} hierarchy="tertiary" circle icon={PlusIcon} aria-label={`Add (${SIZE_LABEL[s]})`} />
                         </div>
@@ -69,7 +69,7 @@ export default function ButtonsContent() {
                     <Button hierarchy="tertiary" pill leadingIcon={PlusIcon}>Tertiary pill</Button>
                 </SectionCard>
 
-                <SectionCard title="States" description="Hover and focus are built in. Loading locks the button and keeps it exactly the same size — the label and icons turn invisible and a spinner sits centred over them — so nothing around it shifts; click the first one to try it. Disabled dims a button and keeps it focusable so keyboard users still find it.">
+                <SectionCard title="States" description="Hover and focus are built in. Loading locks the button and keeps it exactly the same size — the label and icons turn invisible and a spinner sits centered over them — so nothing around it shifts; click the first one to try it. Disabled dims a button and keeps it focusable so keyboard users still find it.">
                     <Button loading={loading} leadingIcon={DownloadSimpleIcon} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1800) }}>
                         Save changes
                     </Button>
@@ -78,7 +78,7 @@ export default function ButtonsContent() {
                     <Button hierarchy="tertiary" disabled>Disabled</Button>
                 </SectionCard>
 
-                <SectionCard title="Destructive & Generic" description="Destructive buttons take the error colour for actions that delete or can't be undone. Generic buttons drop the brand colour for a neutral black-or-white treatment — the footer of a modal uses them so the dialog reads the same on every brand.">
+                <SectionCard title="Destructive & Generic" description="Destructive buttons take the error color for actions that delete or can't be undone. Generic buttons drop the brand color for a neutral black-or-white treatment — the footer of a modal uses them so the dialog reads the same on every brand.">
                     <Button destructive leadingIcon={TrashIcon}>Delete</Button>
                     <Button destructive hierarchy="secondary" leadingIcon={TrashIcon}>Delete</Button>
                     <Button generic>Generic</Button>

@@ -79,7 +79,7 @@ const keyframes = pills.map((_, i) => {
 /* ── component ───────────────────────────────────────────────────── */
 
 type CJLightsProps = {
-    /** Override the 18 pill colours (any CSS colour, tokens included). Default: the CombJelly spectrum. */
+    /** Override the 18 pill colors (any CSS color, tokens included). Default: the CombJelly spectrum. */
     fills?: readonly string[]
     className?: string
     style?: CSSProperties

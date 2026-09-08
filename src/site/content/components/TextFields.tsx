@@ -11,7 +11,7 @@ export default function TextFieldsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="header-lg text-text-secondary">
-                <p>Text fields are where users type. Drydock has three: the standard text field, the verification code (Figma's “mega input”), and the search bar. All three share the same behaviour — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
+                <p>Text fields are where users type. Drydock has three: the standard text field, the verification code (Figma's “mega input”), and the search bar. All three share the same behavior — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
             </div>
 
             <div className="flex w-full flex-col gap-density-5xl">

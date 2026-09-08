@@ -71,7 +71,7 @@ export default function ModalsContent() {
                 <SectionCard
                     title="Alert Dialogue"
                     elevation={4}
-                    intro={<p className="body-3xl">For the destructive-or-irreversible case: a centred, reason-coloured dialogue that the scrim will not dismiss, so the user has to choose.</p>}
+                    intro={<p className="body-3xl">For the destructive-or-irreversible case: a centered, reason-colored dialogue that the scrim will not dismiss, so the user has to choose.</p>}
                 >
                     <Well>
                         <Labelled label="Destructive confirmation">

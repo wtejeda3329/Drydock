@@ -20,7 +20,7 @@ import {IconButton} from '../IconButton/IconButton'
  * Figma's "new" glyph — the dialogue uses Info), Bug, Warning, Trophy.
  * Title is `header-md-semibold`, the caption `body-md` (12px — one of the
  * Figma-sanctioned type-floor exceptions). Controls are the `generic`
- * (mono) Button family so they sit on any reason colour: a tertiary Small
+ * (mono) Button family so they sit on any reason color: a tertiary Small
  * action and a 48px tertiary circle IconButton with a Light ×.
  */
 export type NotificationReason = "info" | "error" | "warning" | "success"

@@ -21,7 +21,7 @@ import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
  * Lives in a `ToolTabBar` or `SegmentedControl`, which hand it size, whether
  * to stretch, and whether the label shows only while active. While no label is
  * visible the leading icon's box is at least one line of label text in both
- * directions, so icon-only tabs are circles the same height as labelled ones
+ * directions, so icon-only tabs are circles the same height as labeled ones
  * (Small: 48, not 44). An active-only label unfolds with a grid-column
  * transition (0fr → 1fr) plus a fade, so the tab widens smoothly instead of
  * the label popping in. In a bar with a sliding indicator the tab leaves its
@@ -131,7 +131,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                         weight={iconWeight}
                         className={cn(
                             "shrink-0",
-                            // Never shorter than a line of label text, so icon-only tabs match labelled ones (Small: 48).
+                            // Never shorter than a line of label text, so icon-only tabs match labeled ones (Small: 48).
                             !vertical && "min-h-[1lh] transition-[min-width] duration-300 ease-in-out",
                             // …and as wide as that line while no label is visible, so an icon-only tab is a circle.
                             !vertical && (children == null ? "min-w-[1lh]" : labelOnlyWhenActive ? "min-w-[1lh] group-data-active:min-w-auto" : undefined),

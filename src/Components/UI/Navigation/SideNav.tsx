@@ -121,7 +121,7 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                     >
                         <div className="flex min-h-0 w-full flex-1 flex-col items-start gap-xs">
                             {children}
-                            {/* Figma "Dicier" (4531:23224): a 1px primary-accent rule centred in a 32px box */}
+                            {/* Figma "Dicier" (4531:23224): a 1px primary-accent rule centered in a 32px box */}
                             <div role="separator" aria-orientation="horizontal" className="flex h-[32px] w-full shrink-0 items-center">
                                 <span className="block w-full border-t border-primary-accent" />
                             </div>

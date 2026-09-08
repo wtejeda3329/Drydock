@@ -107,7 +107,7 @@ export type DropdownProps = {
     helper?: ReactNode
     /** Search bar at the top of the popup that filters the options (switches the engine to Base UI Combobox). */
     searchable?: boolean
-    /** Content pinned at the top of the popup, above the search bar (a filter row, a hint). */
+    /** Content pinned at the top of the list — under the search bar when `searchable` (a filter row, a hint). */
     popupHeader?: ReactNode
     searchPlaceholder?: string
     /** Message when the search matches nothing. */
@@ -298,7 +298,6 @@ function DropdownCombobox(p: EngineProps) {
             <Combobox.Portal container={p.container}>
                 <Combobox.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} className="z-50 outline-none">
                     <Combobox.Popup data-slot="dropdown" className={p.popupClassName}>
-                        {p.popupHeader != null && <div className={slot.className}>{p.popupHeader}</div>}
                         <div className={slot.className}>
                             <div role="search" className={searchBarStyles({size: slot.size})}>
                                 <MagnifyingGlassIcon size={searchBarIconSize[slot.size]} weight="regular" className="shrink-0" aria-hidden />
@@ -308,6 +307,7 @@ function DropdownCombobox(p: EngineProps) {
                                 />
                             </div>
                         </div>
+                        {p.popupHeader != null && <div className={slot.className}>{p.popupHeader}</div>}
                         <Combobox.Empty className={cn("empty:hidden px-md py-density-sm text-text-tertiary", p.size === "display" ? "px-xl header-lg-medium" : "body-lg-medium")}>
                             {p.emptyMessage}
                         </Combobox.Empty>

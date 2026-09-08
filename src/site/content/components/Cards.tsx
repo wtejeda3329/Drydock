@@ -21,7 +21,7 @@ const PIE = [
 ]
 
 
-/** Figma "Chart container" (258 square): the exported ring with the metric centred over it. */
+/** Figma "Chart container" (258 square): the exported ring with the metric centered over it. */
 function Donut() {
     return (
         <div className="relative size-[258px] max-w-full">
@@ -54,7 +54,7 @@ export default function CardsContent() {
             <div className="flex w-full flex-col gap-density-3xl rounded-lg bg-surface-primary-elevation-2 px-xl py-density-5xl md:px-15xl">
                 <h3 className="display-lg-semibold text-text-secondary">Example Cards</h3>
                 <div className="flex w-full max-w-[524px] flex-col gap-density-8xl">
-                    {/* Full-bleed image on an elevation-0 card, the accent line over the picture, centred headline, bulleted copy. */}
+                    {/* Full-bleed image on an elevation-0 card, the accent line over the picture, centered headline, bulleted copy. */}
                     <Labelled label="Image Card" align="start">
                         <div className="relative flex w-full flex-col overflow-hidden rounded-lg bg-surface-elevation-0 primary-shadow-lg">
                             <img src={cardImage} alt="A figure against a blurred sunset" className="h-[400px] w-full object-cover" />
@@ -70,7 +70,7 @@ export default function CardsContent() {
                         </div>
                     </Labelled>
 
-                    {/* Figma "Pie Card": the Neu lg shadow, the thick three-segment ring in the splash colours, legend in the same inks. */}
+                    {/* Figma "Pie Card": the Neu lg shadow, the thick three-segment ring in the splash colors, legend in the same inks. */}
                     <Labelled label="Neu Style Card" align="start">
                         <div className="flex w-full flex-col items-center gap-lg rounded-lg bg-surface-primary-elevation-1 p-xl neu-shadow-lg-always-black">
                             <div className="flex flex-col items-center text-center">

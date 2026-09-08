@@ -11,7 +11,7 @@ import {cn} from '../../../lib/cn'
  *
  * Built on Base UI OTP Field: one input per digit, typing advances, Backspace
  * retreats, arrow keys move, pasting fills every slot, `autocomplete` is
- * `one-time-code`, and the group is labelled by the label. Slots expose
+ * `one-time-code`, and the group is labeled by the label. Slots expose
  * `data-filled` / `data-disabled` / `data-invalid`, which the styles read;
  * `data-focused` is group-level in Base UI (set on every slot while any has
  * focus), so the focused ring uses native `:focus` instead.
