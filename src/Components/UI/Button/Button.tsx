@@ -126,35 +126,44 @@ export type ButtonProps = ComponentProps<"button"> & ButtonVariantProps & {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
     ({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly, loading, leadingIcon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", className, children, ...props}, ref) => {
         const iconSize = buttonIconSize[size ?? "md"]
+        // The real content always renders so the button keeps its exact size while
+        // loading (Tej 2026-09-08); it just turns invisible and the spinner sits
+        // centred over it. Keep the label the same while loading for the same reason.
+        const content = (
+            <>
+                {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}
+                {!iconOnly && children}
+                {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}
+            </>
+        )
         return (
             <BaseButton
                 ref={ref}
-                className={cn(buttonStyles({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly}), className)}
+                className={cn(buttonStyles({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly}), "relative", className)}
+                aria-busy={loading || undefined}
                 {...props}
                 disabled={loading || props.disabled}
             >
                 {loading ? (
-                    iconOnly ? (
-                        // Icon-only buttons are squares: the CJ Lights strip (39:10) would
-                        // stretch them, so every brand gets the spinner here.
-                        <SpinnerGapIcon size={iconSize} className="animate-spin" />
-                    ) : (
-                        <>
-                            <span className="dd-loader-default inline-flex">
-                                <SpinnerGapIcon size={iconSize} className="animate-spin" />
-                            </span>
-                            <CJLightsInline
-                                className="dd-loader-cj hidden"
-                                style={{height: iconSize}}
-                            />
-                        </>
-                    )
-                ) : (
                     <>
-                        {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}
-                        {!iconOnly && children}
-                        {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}
+                        <span aria-hidden className="contents invisible">{content}</span>
+                        <span className="absolute inset-0 flex items-center justify-center">
+                            {iconOnly ? (
+                                // Icon-only buttons are squares: the CJ Lights strip (39:10) would
+                                // stretch them, so every brand gets the spinner here.
+                                <SpinnerGapIcon size={iconSize} className="animate-spin" />
+                            ) : (
+                                <>
+                                    <span className="dd-loader-default inline-flex">
+                                        <SpinnerGapIcon size={iconSize} className="animate-spin" />
+                                    </span>
+                                    <CJLightsInline className="dd-loader-cj hidden max-w-[60%]" style={{height: iconSize}} />
+                                </>
+                            )}
+                        </span>
                     </>
+                ) : (
+                    content
                 )}
             </BaseButton>
         )
