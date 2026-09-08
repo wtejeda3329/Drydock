@@ -4,7 +4,7 @@ import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
-import {glassSurface} from '../Card/Card'
+import {glassSurface, overlaySurface} from '../Card/Card'
 import {DialogBody, DialogFooter, DialogHeader, dialogCloseButton} from '../Modal/Modal'
 import type {NotificationAction} from '../Notifications/Notification'
 
@@ -81,7 +81,7 @@ export function Drawer({
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
                 <Dialog.Backdrop className="fixed inset-0 z-50 bg-surface-scrim-medium transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0" />
-                <Dialog.Popup data-slot="drawer" className={cn(drawerStyles({side}), className)}>
+                <Dialog.Popup data-slot="drawer" className={cn(drawerStyles({side}), overlaySurface, className)}>
                     {side === "bottom" && handle && <span aria-hidden className="absolute top-sm left-1/2 h-[3px] w-[40px] -translate-x-1/2 rounded-pill bg-surface-transparent-neutral-50" />}
                     <DialogHeader
                         icon={icon}

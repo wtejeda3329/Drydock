@@ -43,6 +43,10 @@ modals without a trigger find the token scope on their own.
 - **Body** — `description` (read to assistive tech) and `children`, `body-md` in `text-primary`, `py-density-md`.
 - **Footer** — generic Small buttons `gap-md` apart: secondary `cancel`, primary `confirm`; or your own `footer`.
 
+Opened over the scrim, the panel sits on an opaque `surface-elevation-1` base under the same tint (`overlaySurface`),
+otherwise the dark scrim bleeds through the 10 % glass and greys the modal out in light mode. The bare `ModalCard` stays
+pure glass, like the Figma symbol on a page.
+
 <Canvas of={ModalStories.Widths} />
 <Canvas of={ModalStories.Controlled} />
 <Canvas of={ModalStories.NoScrimDismiss} />

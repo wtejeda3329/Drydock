@@ -25,6 +25,16 @@ import {cn} from '../../../lib/cn'
 export const glassSurface =
     "border border-stroke-subtle bg-surface-transparent-primary-action-10-inverted text-text-primary mist-shadow-lg backdrop-blur-[16px] after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_20px_var(--dd-surface-transparent-10-inverted)]"
 
+/**
+ * The glass when it floats over a scrim (Modal, Drawer, AlertDialogue):
+ * the 10 % tint alone lets the dark scrim bleed through and greys the panel
+ * out in light mode (Tej 2026-09-07), so the popup gets an opaque
+ * `surface-elevation-1` base with the same tint composited on top — the
+ * look the Figma symbol has on a page. Add AFTER `glassSurface`.
+ */
+export const overlaySurface =
+    "bg-surface-elevation-1 bg-[linear-gradient(var(--dd-surface-transparent-primary-action-10-inverted),var(--dd-surface-transparent-primary-action-10-inverted))]"
+
 export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassSurface], {
     variants: {
         interactive: {

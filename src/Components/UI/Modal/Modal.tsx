@@ -7,7 +7,7 @@ import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {Button} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
-import {glassSurface} from '../Card/Card'
+import {glassSurface, overlaySurface} from '../Card/Card'
 import type {NotificationAction} from '../Notifications/Notification'
 
 /**
@@ -179,6 +179,7 @@ export function Modal({
                     data-slot="modal"
                     className={cn(
                         modalStyles({width}),
+                        overlaySurface,
                         "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2*var(--spacing-xl))] -translate-x-1/2 -translate-y-1/2 outline-none",
                         "transition-[opacity,scale] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
                         className,
