@@ -86,8 +86,8 @@ export type DropdownOption = {
     dividerBefore?: boolean
 }
 
-/** A hairline between groups of rows, inset to the row's text. */
-const DropdownDivider = () => <div role="separator" aria-orientation="horizontal" className="mx-md my-density-2xs h-px shrink-0 bg-stroke-subtle" />
+/** A hairline between groups of rows, edge to edge. */
+const DropdownDivider = () => <div role="separator" aria-orientation="horizontal" className="my-density-2xs h-px w-full shrink-0 bg-stroke-subtle" />
 
 export type DropdownValue = string | string[] | null
 
