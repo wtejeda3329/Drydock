@@ -55,11 +55,14 @@ scaled, no warped caps; the button's + split out of Figma's text groups so it st
 out of the info button (from the disc's centre, scaling up about its nub with an overshoot) once when the card comes into view and
 whenever the button is hovered, sinks back when the pointer leaves the card; the disc shows a primary-action-25 hover tint).
 
-**Navigation** (3356:4012 boat — Tej's mini-game "Dodge the cargo": a rules card over the graphic, Play, the pointer / thumb steers the
-boat, isometric crates drift down the water, a x/10 counter, harder every three dodges with the crates going secondary → primary →
-tertiary, a hit = "Wrecked at x/10" + Try again; ten dodges open a full-screen Modal showing the isometric navigation with a zip
+**Navigation** (3356:4012 boat — Tej's mini-game "Dodge the Shipping Containers": a rules card over the graphic, Play, the pointer /
+thumb steers the boat; the ocean is the DRYDOCK pattern flipped onto the boat's heading, tiled 3 × 3 (it isn't periodic — every
+letter's copies sit at different spacings) and scrolled with the grain as the current, with a turbulence-displaced window under the boat
+as a ripple; isometric containers ride the current top-left → bottom-right; x/25 counter, three stages (9 / 8 / 8 dodges) that speed the
+current and swap the palette of the containers, the pattern and the water — secondary → primary → tertiary — while the boat and grain
+keep their tokens; a hit = "Wrecked at x/25" + Try Again; 25 dodges open a full-screen Modal showing the isometric navigation with a zip
 download of everything needed to use it in a Drydock project (`isoNavPackage.ts`, built from the live source files); the unlock is
-remembered and the rules card then offers the download + Play again).
+remembered and the rules card then offers the download + Play Again).
 
 Remaining from the comments: fun with the density selector menu, the homepage style switcher.
 

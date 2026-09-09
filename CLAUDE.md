@@ -329,3 +329,6 @@ Tej, 2026-09-09. After the current site + Builder polish, and before anything is
 3. **Put all of that in the Playground export.** `DRYDOCK-INSTALL.md` + the skill travel with every brand bundle, so a coding agent can install and use Drydock itself, not just the brand (Codex's handoff test caught this gap).
 4. **Deploy Storybook and the site** (Cloudflare, like Tej's other apps) so the export's links resolve.
 
+## Copy
+
+- Titles are in Title Case, Drydock-wide (modal and card titles, page and section titles, button labels): "Dodge the Shipping Containers", "Download the Package". Body copy, captions and exhibit labels stay in sentence case. (Tej, 2026-09-09.)
