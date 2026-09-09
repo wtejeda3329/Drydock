@@ -9,7 +9,7 @@ const browser = await chromium.launch({channel: 'chrome', headless: true})
 const page = await browser.newPage({viewport: {width: 1440, height: 900}})
 let total = 0
 for (const path of PAGES) {
-    await page.goto('http://localhost:5173' + path, {waitUntil: 'networkidle'})
+    await page.goto((process.argv[2] || 'http://localhost:5173') + path, {waitUntil: 'networkidle'})
     await page.waitForTimeout(600)
     const findings = await page.evaluate(() => {
         const out = []
