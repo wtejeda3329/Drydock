@@ -31,7 +31,8 @@ export default function HomePage() {
             <header
                 className="flex items-center justify-center bg-surface-primary-elevation-2 px-3xl py-density-21xl rounded-xl max-h-[80vh]">
                 <div className="flex flex-col justify-center items-center gap-density-12xl">
-                    <div className="flex flex-col items-center gap-xl md:gap-[-36px]">
+                    {/* The logo overlaps the title by 36px (its negative bottom margin); the stack gap is 24, so the net overlap is 12. */}
+                    <div className="flex flex-col items-center gap-xl">
                         <DrydockLogo className="mx-auto w-[900px] max-w-full text-primary-contrast mb-[-36px]"/>
                         <h1 className="accent-3xl text-center text-primary-action">Design System</h1>
                     </div>
@@ -143,7 +144,7 @@ export default function HomePage() {
                     <h2 className="display-lg-bold text-left text-text-secondary items-baseline ">
                         The Drydock Metaphor
                     </h2>
-                    <p className="body-4xl flextext-left text-text-secondary items-baseline gap-md">
+                    <p className="body-4xl text-text-secondary">
                         A drydock is a place for ships to be maintained, repaired, and improved
                         <br></br>
                         <br></br>
@@ -158,7 +159,7 @@ export default function HomePage() {
                     <div className="absolute invisible md:visible -top-density-2xl right-8xl w-[235px]">
                         <div className="relative">
                             <LayeredDGrid fill="var(--dd-text-primary)"/>
-                            <LayeredDGrid fill="var(--dd-primary-contrast" className="absolute inset-0 blur-xs"/>
+                            <LayeredDGrid fill="var(--dd-primary-contrast)" className="absolute inset-0 blur-xs"/>
                         </div>
                     </div>
                     <DockStack fill="var(--dd-unchanging-white)"
@@ -166,7 +167,7 @@ export default function HomePage() {
                     <div className="absolute invisible md:visible bottom-[80px] -left-8xl w-[222px]">
                         <div className="relative">
                             <Wavider fill="var(--dd-text-primary)"/>
-                            <Wavider fill="var(--dd-primary-contrast" className="absolute inset-0 blur-xs"/>
+                            <Wavider fill="var(--dd-primary-contrast)" className="absolute inset-0 blur-xs"/>
                         </div>
                     </div>
                 </div>
@@ -182,7 +183,7 @@ export default function HomePage() {
                             className="absolute inset-0 rounded-lg bg-surface-transparent-primary-action-10 opacity-0 group-hover:opacity-100 transition delay-75 duration-300"/>
                         <div className="flex flex-col md:flex-row gap-md">
                             <AnchorIcon size={60} weight="regular" className="text-text-primary shrink-0"/>
-                            <div className="flex flex-col justify-items-starti gap-density-xs">
+                            <div className="flex flex-col gap-density-xs">
                                 <h3 className="display-md-semibold text-text-primary">Anchors</h3>
                                 <p className="body-3xl text-text-secondary">
                                     Anchors are what hold each brand down. Without these, the brands would stray too far
@@ -202,7 +203,7 @@ export default function HomePage() {
                             className="absolute inset-0 rounded-lg bg-surface-transparent-primary-action-10 opacity-0 group-hover:opacity-100 transition delay-75 duration-300"/>
                         <div className="flex flex-col md:flex-row gap-md">
                             <DiamondsFourIcon size={60} weight="regular" className="text-text-primary shrink-0"/>
-                            <div className="flex flex-col justify-items-starti gap-density-xs">
+                            <div className="flex flex-col gap-density-xs">
                                 <h3 className="display-md-semibold text-text-primary">Components</h3>
                                 <p className="body-3xl text-text-secondary">
                                     Components are the common reusable elements that make up an interface such as
@@ -227,7 +228,7 @@ export default function HomePage() {
                         className="absolute inset-0 rounded-lg bg-surface-transparent-primary-action-10 opacity-0 group-hover:opacity-100 transition delay-75 duration-300"/>
                     <div className="flex flex-col gap-md">
                         <BoatIcon size={60} weight="regular" className="text-text-primary shrink-0"/>
-                        <div className="flex flex-col justify-items-starti gap-density-xs">
+                        <div className="flex flex-col gap-density-xs">
                             <h3 className="display-md-semibold text-text-primary">Drydock Design System Builder</h3>
                             <p className="body-3xl text-text-secondary">
                                 Build your own brand and generate usable design tokens in the Drydock Design System
