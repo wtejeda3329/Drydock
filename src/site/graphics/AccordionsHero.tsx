@@ -13,7 +13,7 @@ import {useReducedMotion} from './useReducedMotion'
  */
 const SHADOW = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
 const LAYER = {left: 29 - 24, top: 55 - 36}
-const MIN = 40, MAX = 112
+const MIN = 40, MAX = 100 // the spring overshoots ~10 past MAX; 100 keeps the + button inside the card at the top of a bounce
 const PUMP_MS = 1400 // time between pushes
 /** Spring: stiffness / damping — under-damped (ζ ≈ 0.4), so a push overshoots and bounces before it settles. */
 const K = 150, C = 10
