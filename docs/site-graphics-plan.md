@@ -35,7 +35,9 @@ twelve Components pages; page layers go in as `children`, positioned in card uni
 Page layers shipped: **Buttons** (3333:3954 — hover tints the slab's top surface, primary-action-25), **Tabs & Toolbars**
 (3354:3828 — an isometric ring in the Tool Tab hover token under each unselected icon on hover, icon → primary-contrast),
 **Text Fields** (3357:10724 — "Captain Ahab" types itself letter by letter with an isometric caret, holds, deletes, loops; the merged
-value faces were split per letter and every extrusion piece tagged, geometry measured in a browser by the generator).
+value faces were split per letter and every extrusion piece tagged, geometry measured in a browser by the generator),
+**Loading** (3353:4423 — a glow travels clockwise around the seven pills on their primary-action offset strokes, eight slots so the
+missing pill keeps the rhythm; Tej's "middle ring thing" has no counterpart in the vector — ask).
 Figma page frames → site pages (the tab labels all read "Buttons" in the file, so identified by Tej's comments): 3341:3006
 Navigation (**last** — Tej has special ideas), 3341:3569 Tabs, 3341:4914 Text Fields, 3341:6641 Chips, 3341:7214 Accordions/Menus,
 3341:7778 Snackbars, 3341:8342 Loading; 3341:4236 / 3341:5489 / 3341:6069 / 3341:8906 are Cards / Modals / Menus-or-Accordions /
@@ -51,6 +53,8 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 **To review (Tej, 2026-09-09):**
 - Tokens hero — content box centred, live measure line (top tick + bar follow the top sheet), wandering glass with hover parallax.
 - Elevation hero — the initial stacking (bottom-first slide on enter), no natural movement at rest, hover grows each layer a step more than the one under it (1.01 → 1.09). (A stack/reverse loop was tried and reverted 2026-09-09 — Tej prefers this.)
+- Text Fields hero — the typing loop (letters + isometric caret), split from Figma's merged value vector.
+- Loading hero — the travelling glow on the offset strokes (1.6s per revolution, fall-off over three pills).
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).

@@ -4,6 +4,7 @@ import {ColorsHero} from './ColorsHero'
 import {ComponentsHero} from './ComponentsHero'
 import {ElevationHero} from './ElevationHero'
 import {IconsHero} from './IconsHero'
+import {LoadingHero} from './LoadingHero'
 import {SpacingHero} from './SpacingHero'
 import {TabsHero} from './TabsHero'
 import {TextFieldsHero} from './TextFieldsHero'
@@ -25,4 +26,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'components/buttons': ButtonsHero,
     'components/tabs-toolbars': TabsHero,
     'components/text-fields': TextFieldsHero,
+    'components/loading': LoadingHero,
 }
