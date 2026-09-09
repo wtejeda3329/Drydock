@@ -54,6 +54,7 @@ export function TypographyHero({className}: {className?: string}) {
             s = Math.min(el.clientWidth / CARD_W, el.clientHeight / CARD_H)
             ox = (el.clientWidth - CARD_W * s) / 2
             oy = (el.clientHeight - CARD_H * s) / 2
+            el.style.setProperty('--s', `${s}px`)
         }
         measure()
         const ro = new ResizeObserver(measure)
@@ -127,15 +128,16 @@ export function TypographyHero({className}: {className?: string}) {
         return () => { cancelAnimationFrame(frame); ro.disconnect() }
     }, [still])
 
-    // Static layout for reduced motion (and the first paint): the line-up, in comp units scaled by CSS.
+    // The markup lays out the aligned word from `--s` (set by measure(); 1px until then) — that is the reduced-motion
+    // frame and the first paint; the loop then drives transforms and opacity.
     return (
-        <div ref={root} aria-hidden className={cn("relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-secondary-accent [container-type:size]", className)}>
-            <div className="absolute inset-0" style={{['--s' as string]: `calc(min(100cqw / ${CARD_W}, 100cqh / ${CARD_H}))`}}>
+        <div ref={root} aria-hidden className={cn('relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-secondary-accent', className)} style={{['--s' as string]: `${Math.min(1, 560 / CARD_W)}px`}}>
+            <div className="absolute inset-0">
                 {[...GLYPHS.map((_, i) => i), ...GLYPHS.map((_, i) => i)].map((gi, k) => {
                     const g = GLYPHS[gi]!
                     const clone = k >= N
                     return (
-                        <div key={k} ref={(node) => { cols.current[k] = node }} className="absolute top-0 left-0 will-change-transform" style={{width: `calc(${g.w} * var(--s, 1px))`, visibility: clone ? 'hidden' : undefined, transform: still ? `translate3d(calc((${INSET_X} + ${SLOT_X[gi]!}) * var(--s, 1px)), 0, 0)` : undefined}}>
+                        <div key={k} ref={(node) => { cols.current[k] = node }} className="absolute top-0 left-0 will-change-transform" style={{width: `calc(${g.w} * var(--s, 1px))`, visibility: clone ? 'hidden' : undefined, transform: `translate3d(calc((${INSET_X} + ${SLOT_X[gi]!}) * var(--s, 1px)), 0, 0)`}}>
                             {Array.from({length: INSTANCES}, (_, j) => (
                                 <span
                                     key={j}
@@ -145,7 +147,7 @@ export function TypographyHero({className}: {className?: string}) {
                                         width: `calc(${g.w} * var(--s, 1px))`,
                                         height: `calc(${g.h} * var(--s, 1px))`,
                                         opacity: g.opacity * (j === MID ? 1 : j < MID ? ROW_ABOVE : ROW_BELOW),
-                                        transform: still ? `translate3d(0, calc((${g.y} + ${(j - MID)} * ${g.h + STACK_GAP}) * var(--s, 1px)), 0)` : undefined,
+                                        transform: `translate3d(0, calc((${g.y} + ${(j - MID)} * ${g.h + STACK_GAP}) * var(--s, 1px)), 0)`,
                                     }}
                                 >
                                     <svg viewBox={`0 0 ${g.w} ${g.h}`} className="block size-full" aria-hidden><path d={g.d} fill="currentColor" /></svg>
