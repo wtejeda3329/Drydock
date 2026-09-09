@@ -45,7 +45,7 @@ export default function HomePage() {
                             A design system optimized to manage completely different brands from one set of design
                             tokens.
                         </p>
-                        <Button size="md" pill leadingIcon={WrenchIcon}>
+                        <Button size="md" pill leadingIcon={WrenchIcon} render={<NavLink to="/playground" />}>
                             Build Your Own Brand
                         </Button>
                     </div>
