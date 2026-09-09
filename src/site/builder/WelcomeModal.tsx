@@ -29,7 +29,7 @@ export function WelcomeModal({open, onOpenChange}: {open: boolean; onOpenChange:
                         <li>Use the customization panel on the right side of the screen to start updating variables to your liking.</li>
                         <li>Watch in real time as the interface updates to reflect your selections.</li>
                         <li>Optionally, use the “Add Brand to This Site” button to set up your customizations as a custom theme on the entire site and see how all of the components across the site look with your styling.</li>
-                        <li>Then, when you’re completely satisfied with how everything looks, use the “Export Tokens” button in the top right to download a zip with your tokens, a ready-to-load stylesheet, a Figma variables file and step-by-step instructions for your coding agent.</li>
+                        <li>Then, when you’re completely satisfied with how everything looks, use the “Export” button in the top right to download a zip with your tokens, a ready-to-load stylesheet, a Figma variables file and step-by-step instructions for your coding agent.</li>
                         <li>From there, apply the tokens to code or import them to Figma and start building with your new design system!</li>
                     </ol>
                 </div>

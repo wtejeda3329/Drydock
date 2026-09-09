@@ -157,7 +157,7 @@ export default function BuilderPage() {
                         </span>
                     </Tooltip>
                     <Tooltip content={dirty ? 'Downloads a zip: your tokens (Drydock and Figma formats), a ready-to-load stylesheet, and instructions for your coding agent.' : NEEDS_CHANGE}>
-                        <span className="inline-flex"><Button size="md" leadingIcon={FileArrowDownIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={exportBrand}>Export Tokens</Button></span>
+                        <span className="inline-flex"><Button size="md" leadingIcon={FileArrowDownIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={exportBrand}>Export</Button></span>
                     </Tooltip>
                 </div>
             </div>
