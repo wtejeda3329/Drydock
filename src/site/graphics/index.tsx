@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react'
+import {ButtonsHero} from './ButtonsHero'
 import {ColorsHero} from './ColorsHero'
 import {ComponentsHero} from './ComponentsHero'
 import {ElevationHero} from './ElevationHero'
@@ -19,4 +20,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'anchors/colors': ColorsHero,
     'anchors/typography': TypographyHero,
     ...Object.fromEntries(COMPONENT_PAGES.map(page => [`components/${page}`, ComponentsHero])),
+    'components/buttons': ButtonsHero,
 }
