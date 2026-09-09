@@ -42,7 +42,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 
 **To review (Tej, 2026-09-09):**
 - Tokens hero — content box centred, live measure line (top tick + bar follow the top sheet), wandering glass with hover parallax.
-- Elevation hero — the stacking animation on a loop: layers slide up bottom-first, hold 1s, reverse top-first, hold 0.5s, repeat (Tej's 2026-09-09 ask); no hover; runs only while on screen.
+- Elevation hero — the initial stacking (bottom-first slide on enter), no natural movement at rest, hover grows each layer a step more than the one under it (1.01 → 1.09). (A stack/reverse loop was tried and reverted 2026-09-09 — Tej prefers this.)
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
