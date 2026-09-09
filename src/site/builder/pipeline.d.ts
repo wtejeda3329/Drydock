@@ -26,3 +26,6 @@ declare module '*.css?raw' {
     const text: string
     export default text
 }
+
+/** The Drydock commit the site was built from (vite.config.ts `define`), for the export bundle's manifest. */
+declare const __DRYDOCK_COMMIT__: string

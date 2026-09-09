@@ -8,7 +8,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Inter Project Authors (https://github.com/rsms/inter)",
+    "url": "https://fonts.google.com/specimen/Inter"
   },
   "Manrope": {
     "tags": [
@@ -20,7 +23,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2018 The Manrope Project Authors (https://github.com/sharanda/manrope)",
+    "url": "https://fonts.google.com/specimen/Manrope"
   },
   "DM Sans": {
     "tags": [
@@ -32,7 +38,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)",
+    "url": "https://fonts.google.com/specimen/DM+Sans"
   },
   "Plus Jakarta Sans": {
     "tags": [
@@ -44,7 +53,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Plus Jakarta Sans Project Authors (https://github.com/tokotype/PlusJakartaSans)",
+    "url": "https://fonts.google.com/specimen/Plus+Jakarta+Sans"
   },
   "Outfit": {
     "tags": [
@@ -56,7 +68,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)",
+    "url": "https://fonts.google.com/specimen/Outfit"
   },
   "Sora": {
     "tags": [
@@ -68,7 +83,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2019 The Sora Project Authors (https://github.com/sora-xor/sora-font)",
+    "url": "https://fonts.google.com/specimen/Sora"
   },
   "Work Sans": {
     "tags": [
@@ -79,7 +97,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2019 The Work Sans Project Authors (https://github.com/weiweihuanghuang/Work-Sans)",
+    "url": "https://fonts.google.com/specimen/Work+Sans"
   },
   "Figtree": {
     "tags": [
@@ -91,7 +112,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)",
+    "url": "https://fonts.google.com/specimen/Figtree"
   },
   "Playfair Display": {
     "tags": [
@@ -103,7 +127,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2017 The Playfair Display Project Authors (https://github.com/clauseggers/Playfair-Display), with Reserved Font Name \"Playfair Display\"",
+    "url": "https://fonts.google.com/specimen/Playfair+Display"
   },
   "Lora": {
     "tags": [
@@ -114,7 +141,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011 The Lora Project Authors (https://github.com/cyrealtype/Lora-Cyrillic), with Reserved Font Name \"Lora\".",
+    "url": "https://fonts.google.com/specimen/Lora"
   },
   "Fraunces": {
     "tags": [
@@ -126,7 +156,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2018 The Fraunces Project Authors (https://github.com/undercasetype/Fraunces)",
+    "url": "https://fonts.google.com/specimen/Fraunces"
   },
   "Cormorant Garamond": {
     "tags": [
@@ -137,7 +170,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2015 the Cormorant Project Authors (github.com/CatharsisFonts/Cormorant)",
+    "url": "https://fonts.google.com/specimen/Cormorant+Garamond"
   },
   "Newsreader": {
     "tags": [
@@ -148,7 +184,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)",
+    "url": "https://fonts.google.com/specimen/Newsreader"
   },
   "Roboto Slab": {
     "tags": [
@@ -159,7 +198,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "Apache-2.0",
+    "copyright": "Copyright 2018 The Roboto Slab Project Authors (https://github.com/googlefonts/robotoslab)",
+    "url": "https://fonts.google.com/specimen/Roboto+Slab"
   },
   "Zilla Slab": {
     "tags": [
@@ -170,7 +212,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2017, The Mozilla Foundation",
+    "url": "https://fonts.google.com/specimen/Zilla+Slab"
   },
   "Bitter": {
     "tags": [
@@ -181,7 +226,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011 The Bitter Project Authors (https://github.com/solmatas/BitterPro)",
+    "url": "https://fonts.google.com/specimen/Bitter"
   },
   "Pacifico": {
     "tags": [
@@ -190,7 +238,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2018 The Pacifico Project Authors (https://github.com/googlefonts/Pacifico)",
+    "url": "https://fonts.google.com/specimen/Pacifico"
   },
   "Dancing Script": {
     "tags": [
@@ -201,7 +252,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2016 The Dancing Script Project Authors (https://github.com/googlefonts/DancingScript), with Reserved Font Name 'Dancing Script'.",
+    "url": "https://fonts.google.com/specimen/Dancing+Script"
   },
   "Caveat": {
     "tags": [
@@ -212,7 +266,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)",
+    "url": "https://fonts.google.com/specimen/Caveat"
   },
   "Great Vibes": {
     "tags": [
@@ -220,7 +277,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2015 The Great Vibes Pro Project Authors (https://github.com/googlefonts/great-vibes)",
+    "url": "https://fonts.google.com/specimen/Great+Vibes"
   },
   "Bebas Neue": {
     "tags": [
@@ -230,7 +290,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright © 2010 by Dharma Type.",
+    "url": "https://fonts.google.com/specimen/Bebas+Neue"
   },
   "Space Mono": {
     "tags": [
@@ -240,7 +303,10 @@
     "weights": [
       "400",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2016 The Space Mono Project Authors (https://github.com/googlefonts/spacemono)",
+    "url": "https://fonts.google.com/specimen/Space+Mono"
   },
   "Syne": {
     "tags": [
@@ -252,7 +318,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2017 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)",
+    "url": "https://fonts.google.com/specimen/Syne"
   },
   "Unbounded": {
     "tags": [
@@ -265,7 +334,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)",
+    "url": "https://fonts.google.com/specimen/Unbounded"
   },
   "Roboto": {
     "tags": [
@@ -276,7 +348,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)",
+    "url": "https://fonts.google.com/specimen/Roboto"
   },
   "Roboto Condensed": {
     "tags": [
@@ -288,7 +363,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011 The Roboto Project Authors (https://github.com/googlefonts/roboto-classic)",
+    "url": "https://fonts.google.com/specimen/Roboto+Condensed"
   },
   "Josefin Sans": {
     "tags": [
@@ -301,7 +379,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2010 The Josefin Sans Project Authors (https://github.com/ThomasJockin/JosefinSansFont-master), with Reserved Font Name \"Josefin Sans\".",
+    "url": "https://fonts.google.com/specimen/Josefin+Sans"
   },
   "Oswald": {
     "tags": [
@@ -313,7 +394,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2016 The Oswald Project Authors (https://github.com/googlefonts/OswaldFont)",
+    "url": "https://fonts.google.com/specimen/Oswald"
   },
   "Poppins": {
     "tags": [
@@ -325,7 +409,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Poppins Project Authors (https://github.com/itfoundry/Poppins)",
+    "url": "https://fonts.google.com/specimen/Poppins"
   },
   "Montserrat": {
     "tags": [
@@ -337,7 +424,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2024 The Montserrat.Git Project Authors (https://github.com/JulietaUla/Montserrat.git)",
+    "url": "https://fonts.google.com/specimen/Montserrat"
   },
   "Nunito": {
     "tags": [
@@ -349,7 +439,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2014 The Nunito Project Authors (https://github.com/googlefonts/nunito)",
+    "url": "https://fonts.google.com/specimen/Nunito"
   },
   "Barlow": {
     "tags": [
@@ -360,7 +453,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+    "url": "https://fonts.google.com/specimen/Barlow"
   },
   "Barlow Condensed": {
     "tags": [
@@ -372,7 +468,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+    "url": "https://fonts.google.com/specimen/Barlow+Condensed"
   },
   "Archivo": {
     "tags": [
@@ -383,7 +482,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)",
+    "url": "https://fonts.google.com/specimen/Archivo"
   },
   "Saira": {
     "tags": [
@@ -394,7 +496,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)",
+    "url": "https://fonts.google.com/specimen/Saira"
   },
   "Lexend": {
     "tags": [
@@ -405,7 +510,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2018 The Lexend Project Authors (https://github.com/googlefonts/lexend), with Reserved Font Name “RevReading Lexend”.",
+    "url": "https://fonts.google.com/specimen/Lexend"
   },
   "Urbanist": {
     "tags": [
@@ -417,7 +525,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2021 The Urbanist Project Authors (https://github.com/coreyhu/Urbanist)",
+    "url": "https://fonts.google.com/specimen/Urbanist"
   },
   "Red Hat Display": {
     "tags": [
@@ -430,7 +541,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2024 The Red Hat Project Authors (https://github.com/RedHatOfficial/RedHatFont)",
+    "url": "https://fonts.google.com/specimen/Red+Hat+Display"
   },
   "Rubik": {
     "tags": [
@@ -442,7 +556,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)",
+    "url": "https://fonts.google.com/specimen/Rubik"
   },
   "Anton": {
     "tags": [
@@ -452,7 +569,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Anton Project Authors (https://github.com/googlefonts/AntonFont.git)",
+    "url": "https://fonts.google.com/specimen/Anton"
   },
   "Fjalla One": {
     "tags": [
@@ -462,7 +582,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2012 The Fjalla One Project Authors (https://github.com/SorkinType/FjallaOne)",
+    "url": "https://fonts.google.com/specimen/Fjalla+One"
   },
   "Teko": {
     "tags": [
@@ -474,7 +597,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2023 The Teko Project Authors (https://www.github.com/googlefonts/teko)",
+    "url": "https://fonts.google.com/specimen/Teko"
   },
   "Staatliches": {
     "tags": [
@@ -483,7 +609,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2018 The Staatliches Authors (https://github.com/googlefonts/staatliches)",
+    "url": "https://fonts.google.com/specimen/Staatliches"
   },
   "Fredoka": {
     "tags": [
@@ -496,7 +625,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2016 The Fredoka Project Authors (https://github.com/hafontia/Fredoka-One)",
+    "url": "https://fonts.google.com/specimen/Fredoka"
   },
   "Quicksand": {
     "tags": [
@@ -509,7 +641,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011 The Quicksand Project Authors (https://github.com/andrew-paglinawan/QuicksandFamily), with Reserved Font Name “Quicksand”.",
+    "url": "https://fonts.google.com/specimen/Quicksand"
   },
   "Cinzel": {
     "tags": [
@@ -521,7 +656,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel)",
+    "url": "https://fonts.google.com/specimen/Cinzel"
   },
   "Abril Fatface": {
     "tags": [
@@ -530,7 +668,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2011, TypeTogether (www.type-together.com),",
+    "url": "https://fonts.google.com/specimen/Abril+Fatface"
   },
   "Yeseva One": {
     "tags": [
@@ -539,7 +680,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2012 The Yeseva One Project Authors (lemonad@jovanny.ru), with Reserved Font Name \"Yeseva\".",
+    "url": "https://fonts.google.com/specimen/Yeseva+One"
   },
   "Libre Baskerville": {
     "tags": [
@@ -550,7 +694,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2012 The Libre Baskerville Project Authors (https://github.com/impallari/Libre-Baskerville) with Reserved Font Name Libre Baskerville.",
+    "url": "https://fonts.google.com/specimen/Libre+Baskerville"
   },
   "EB Garamond": {
     "tags": [
@@ -561,7 +708,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)",
+    "url": "https://fonts.google.com/specimen/EB+Garamond"
   },
   "DM Serif Display": {
     "tags": [
@@ -570,7 +720,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2014-2018 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'. All Rights Reserved. Source is a trademark of Adobe in the United States and/or other countries. Copyright 2019 Google LLC.",
+    "url": "https://fonts.google.com/specimen/DM+Serif+Display"
   },
   "Arvo": {
     "tags": [
@@ -580,7 +733,10 @@
     "weights": [
       "400",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2010-2013, Anton Koovit (anton@korkork.com), with Reserved Font Name 'Arvo'",
+    "url": "https://fonts.google.com/specimen/Arvo"
   },
   "Rokkitt": {
     "tags": [
@@ -591,7 +747,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2016 The Rokkit Project Authors (https://github.com/googlefonts/RokkittFont)",
+    "url": "https://fonts.google.com/specimen/Rokkitt"
   },
   "Josefin Slab": {
     "tags": [
@@ -603,7 +762,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The Josefin Slab Project Authors (https://github.com/googlefonts/josefinslab/) Copyright (c) 2010, Santiago Orozco (hi@typemade.mx), with Reserved Font Name Josefin.",
+    "url": "https://fonts.google.com/specimen/Josefin+Slab"
   },
   "Alfa Slab One": {
     "tags": [
@@ -612,7 +774,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2016 The Alfa Slab One Project Authors (http://www.jmsole.cl | info@jmsole.cl), with Reserved Font Name \"Alfa Slab\".",
+    "url": "https://fonts.google.com/specimen/Alfa+Slab+One"
   },
   "Sacramento": {
     "tags": [
@@ -620,7 +785,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2012, Brian J. Bonislawsky DBA Astigmatic (AOETI) (astigma@astigmatic.com), with Reserved Font Names 'Sacramento'",
+    "url": "https://fonts.google.com/specimen/Sacramento"
   },
   "Allura": {
     "tags": [
@@ -628,7 +796,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2010 The Allura Project Authors (https://github.com/googlefonts/allura)",
+    "url": "https://fonts.google.com/specimen/Allura"
   },
   "Parisienne": {
     "tags": [
@@ -636,7 +807,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2012 by Brian J. Bonislawsky DBA Astigmatic (AOETI)",
+    "url": "https://fonts.google.com/specimen/Parisienne"
   },
   "Satisfy": {
     "tags": [
@@ -645,7 +819,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "Apache-2.0",
+    "copyright": "Copyright (c) 2011 by Font Diner, Inc. All rights reserved.",
+    "url": "https://fonts.google.com/specimen/Satisfy"
   },
   "Kaushan Script": {
     "tags": [
@@ -654,7 +831,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2011, Pablo Impallari (www.impallari.com|impallari@gmail.com), Copyright (c) 2011, Igino Marini. (www.ikern.com|mail@iginomarini.com),",
+    "url": "https://fonts.google.com/specimen/Kaushan+Script"
   },
   "Permanent Marker": {
     "tags": [
@@ -663,7 +843,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "Apache-2.0",
+    "copyright": "Copyright (c) 2010 by Font Diner, Inc. All rights reserved.",
+    "url": "https://fonts.google.com/specimen/Permanent+Marker"
   },
   "Patrick Hand": {
     "tags": [
@@ -671,7 +854,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2010-2012 Patrick Wagesreiter (mail@patrickwagesreiter.at)",
+    "url": "https://fonts.google.com/specimen/Patrick+Hand"
   },
   "Shadows Into Light": {
     "tags": [
@@ -679,7 +865,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2010, Kimberly Geswein (kimberlygeswein.com)",
+    "url": "https://fonts.google.com/specimen/Shadows+Into+Light"
   },
   "Amatic SC": {
     "tags": [
@@ -690,7 +879,10 @@
     "weights": [
       "400",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2015 The Amatic SC Project Authors (https://github.com/googlefonts/AmaticSC)",
+    "url": "https://fonts.google.com/specimen/Amatic+SC"
   },
   "Anonymous Pro": {
     "tags": [
@@ -699,7 +891,10 @@
     "weights": [
       "400",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2009, Mark Simonson (http://www.ms-studio.com, mark@marksimonson.com),",
+    "url": "https://fonts.google.com/specimen/Anonymous+Pro"
   },
   "Courier Prime": {
     "tags": [
@@ -709,7 +904,10 @@
     "weights": [
       "400",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2015 The Courier Prime Project Authors (https://github.com/quoteunquoteapps/CourierPrime).",
+    "url": "https://fonts.google.com/specimen/Courier+Prime"
   },
   "JetBrains Mono": {
     "tags": [
@@ -720,7 +918,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+    "url": "https://fonts.google.com/specimen/JetBrains+Mono"
   },
   "IBM Plex Mono": {
     "tags": [
@@ -731,7 +932,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright © 2017 IBM Corp. with Reserved Font Name \"Plex\"",
+    "url": "https://fonts.google.com/specimen/IBM+Plex+Mono"
   },
   "Press Start 2P": {
     "tags": [
@@ -741,7 +945,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name \"Press Start 2P\".",
+    "url": "https://fonts.google.com/specimen/Press+Start+2P"
   },
   "Silkscreen": {
     "tags": [
@@ -752,7 +959,10 @@
     "weights": [
       "400",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2001 The Silkscreen Project Authors (https://github.com/googlefonts/silkscreen)",
+    "url": "https://fonts.google.com/specimen/Silkscreen"
   },
   "VT323": {
     "tags": [
@@ -761,7 +971,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011, The VT323 Project Authors (peter.hull@oikoi.com)",
+    "url": "https://fonts.google.com/specimen/VT323"
   },
   "Orbitron": {
     "tags": [
@@ -774,7 +987,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron), with Reserved Font Name: \"Orbitron\"",
+    "url": "https://fonts.google.com/specimen/Orbitron"
   },
   "Russo One": {
     "tags": [
@@ -783,7 +999,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2011-2012, Jovanny Lemonad (jovanny.ru), with Reserved Font Name \"Russo\"",
+    "url": "https://fonts.google.com/specimen/Russo+One"
   },
   "Black Ops One": {
     "tags": [
@@ -792,7 +1011,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2022 The Black-Ops Project Authors (https://github.com/googlefonts/googlefonts-project-template)",
+    "url": "https://fonts.google.com/specimen/Black+Ops+One"
   },
   "Bangers": {
     "tags": [
@@ -801,7 +1023,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2010 The Bangers Project Authors (https://github.com/googlefonts/bangers)",
+    "url": "https://fonts.google.com/specimen/Bangers"
   },
   "Bungee": {
     "tags": [
@@ -810,7 +1035,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2023 The Bungee Project Authors (https://github.com/djrrb/Bungee)",
+    "url": "https://fonts.google.com/specimen/Bungee"
   },
   "Monoton": {
     "tags": [
@@ -820,7 +1048,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2011 by vernon adams (vern@newtypography.co.uk),",
+    "url": "https://fonts.google.com/specimen/Monoton"
   },
   "Righteous": {
     "tags": [
@@ -831,7 +1062,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2011 by Brian J. Bonislawsky DBA Astigmatic (AOETI)",
+    "url": "https://fonts.google.com/specimen/Righteous"
   },
   "Poiret One": {
     "tags": [
@@ -842,7 +1076,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2011 The Poiret One Project Authors (https://github.com/alexeiva/poiretone)",
+    "url": "https://fonts.google.com/specimen/Poiret+One"
   },
   "Rye": {
     "tags": [
@@ -852,7 +1089,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2011 by Sorkin Type Co (www.sorkintype.com),",
+    "url": "https://fonts.google.com/specimen/Rye"
   },
   "UnifrakturMaguntia": {
     "tags": [
@@ -861,7 +1101,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2010, j. 'mach' wust, with Reserved Font Name UnifrakturMaguntia. Copyright (c) 2009, Peter Wiegel.",
+    "url": "https://fonts.google.com/specimen/UnifrakturMaguntia"
   },
   "Pirata One": {
     "tags": [
@@ -871,7 +1114,10 @@
     ],
     "weights": [
       "400"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2012, Rodrigo Fuenzalida, Nicolas Massi (www.taip.com.ar / abc.taip.com.ar), with Reserved Font Name 'Pirata'",
+    "url": "https://fonts.google.com/specimen/Pirata+One"
   },
   "Big Shoulders": {
     "tags": [
@@ -883,7 +1129,10 @@
       "500",
       "600",
       "700"
-    ]
+    ],
+    "license": "OFL-1.1",
+    "copyright": "Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)",
+    "url": "https://fonts.google.com/specimen/Big+Shoulders"
   },
   "Chomsky": {
     "tags": [
@@ -894,6 +1143,8 @@
       "400"
     ],
     "source": "github",
-    "url": "https://github.com/ctrlcctrlv/chomsky"
+    "url": "https://github.com/ctrlcctrlv/chomsky",
+    "license": "OFL-1.1",
+    "copyright": "Copyright (c) 2018, Fredrick R. Brennan (<copypaste@kittens.ph>),"
   }
 }

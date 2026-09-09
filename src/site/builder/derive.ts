@@ -171,6 +171,17 @@ export function deriveBrand(state: BuilderState): BrandFile {
         entry.value = value
     }
     const stepOf = (key: string) => brand.colors[key]?.primitiveRef?.split('.')[1]
+    // A re-pointed ink may land far lighter or darker than the starting brand's, so its label colour (text-on-*, black-sea
+    // or white-foam) is re-chosen by contrast instead of inherited — a button label must still read.
+    const relabel = (inkKey: string, ink: string) => {
+        const label = brand.colors[`text-on-${inkKey}`]
+        if (!label) return
+        const white = brand.colors['white-foam']?.value ?? '#FFFFFF'
+        const black = brand.colors['black-sea']?.value ?? '#0B0C0E'
+        const useWhite = contrast(white, ink) >= contrast(black, ink)
+        label.value = useWhite ? white : black
+        label.brandRef = useWhite ? 'white-foam' : 'black-sea'
+    }
     // Inks first (hovers need the ink's new step), then everything else at the same step.
     const inks = Object.entries(brand.colors).filter(([key, entry]) => entry.primitiveRef && INK_KEY.test(key)).sort(([a], [b]) => Number(HOVER_KEY.test(a)) - Number(HOVER_KEY.test(b)))
     const baseSteps = Object.fromEntries(inks.map(([key]) => [key, stepOf(key)!]))
@@ -192,6 +203,7 @@ export function deriveBrand(state: BuilderState): BrandFile {
             }
         }
         repoint(entry, palette, legibleStep(palette, step, key.endsWith('-inverted'), entry.value))
+        relabel(key, entry.value)
     }
     for (const [key, entry] of Object.entries(brand.colors)) {
         if (!entry.primitiveRef || INK_KEY.test(key)) continue

@@ -5,15 +5,25 @@ import tailwindcss from '@tailwindcss/vite'
 
 // https://vite.dev/config/
 import path from 'node:path';
+import {execSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {storybookTest} from '@storybook/addon-vitest/vitest-plugin';
 import {playwright} from '@vitest/browser-playwright';
 
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
+// The Drydock commit a Builder export was generated from (stamped into the bundle's manifest.json).
+let drydockCommit = 'unknown'
+try {
+    drydockCommit = execSync('git rev-parse --short HEAD', {cwd: dirname, stdio: ['ignore', 'pipe', 'ignore']}).toString().trim()
+} catch {
+    /* not a git checkout */
+}
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
     plugins: [react(), tailwindcss()],
+    define: {__DRYDOCK_COMMIT__: JSON.stringify(drydockCommit)},
     test: {
         projects: [{
             extends: true,

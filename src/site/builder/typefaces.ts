@@ -10,7 +10,7 @@ export type TypefaceTag = 'sans' | 'serif' | 'slab' | 'script' | 'handwritten' |
  * woff2. `license`: `commercial` faces ship with Drydock's own brands but need their own license in a paid product;
  * everything else is SIL OFL.
  */
-export type Typeface = {name: string; tags: TypefaceTag[]; source: 'drydock' | 'google' | 'github'; license: 'open' | 'commercial'; url?: string}
+export type Typeface = {name: string; tags: TypefaceTag[]; source: 'drydock' | 'google' | 'github'; license: 'open' | 'commercial'; /** SPDX id of an open face's license. */ licenseId?: 'OFL-1.1' | 'Apache-2.0'; copyright?: string; url?: string}
 
 export const TAG_LABEL: Record<'all' | TypefaceTag, string> = {
     all: 'All',
@@ -70,7 +70,7 @@ export const COMMERCIAL_NOTE = 'Commercial typeface — license it before using 
  * the SIL OFL, cross-checked against Tej's own font library (2026-09-08: Roboto, Roboto Condensed, Josefin Sans, Oswald,
  * Anonymous Pro, Bebas Neue, Bitter, Zilla Slab and Raleway are open-license faces he also owns), plus Chomsky (OFL, GitHub).
  */
-const OPEN: Typeface[] = Object.entries(manifest as Record<string, {tags: TypefaceTag[]; source?: 'github'; url?: string}>).map(([name, m]) => ({name, tags: m.tags, source: m.source ?? 'google', license: 'open' as const, url: m.url}))
+const OPEN: Typeface[] = Object.entries(manifest as Record<string, {tags: TypefaceTag[]; source?: 'github'; url?: string; license?: 'OFL-1.1' | 'Apache-2.0'; copyright?: string}>).map(([name, m]) => ({name, tags: m.tags, source: m.source ?? 'google', license: 'open' as const, licenseId: m.license, copyright: m.copyright, url: m.url}))
 
 export const TYPEFACES: Typeface[] = [...DRYDOCK, ...OPEN].sort((a, b) => a.name.localeCompare(b.name))
 export const typefaceOf = (name: string) => TYPEFACES.find((t) => t.name === name)
