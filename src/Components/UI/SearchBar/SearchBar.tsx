@@ -25,7 +25,7 @@ import {Tooltip} from '../Tooltip/Tooltip'
 export const searchBarStyles = cva(
     [
         "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-surface-transparent-primary-action-10",
-        "px-density-sm py-density-xs text-text-tertiary transition-all duration-300",
+        "px-density-sm py-density-xs text-text-tertiary transition-[border-color,background-color,color] duration-300",
         "hover:border-primary-action",
         "focus-within:border-primary-action data-focused:border-primary-action",
         "data-filled:border-primary-action",
@@ -173,7 +173,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                                 onClick={clear}
                                 tabIndex={-1}
                                 className={cn(
-                                    "flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-tertiary transition-all duration-300",
+                                    "flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-tertiary transition-[background-color,color] duration-300",
                                     "hover:bg-surface-transparent-primary-action-10 hover:text-text-primary",
                                     "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
                                     clearPadding[size],

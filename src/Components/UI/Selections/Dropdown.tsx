@@ -43,7 +43,7 @@ import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemP
 export const dropdownTriggerStyles = cva(
     [
         "group flex w-full items-center rounded-pill border border-stroke-primary bg-surface-transparent-primary-10",
-        "px-md py-density-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-all duration-300",
+        "px-md py-density-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-[border-color,background-color,color,box-shadow] duration-300",
         "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
         // Active beats hover: the pointer is still over the trigger after the click.
         "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
@@ -116,6 +116,8 @@ export type DropdownProps = {
     formatMultiple?: (count: number, values: string[]) => ReactNode
     icon?: Icon
     iconWeight?: IconWeight
+    /** Extra classes for the leading icon (e.g. a brand-coloured dot: `text-primary-action`). */
+    iconClassName?: string
     disabled?: boolean
     required?: boolean
     name?: string
@@ -348,6 +350,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             formatMultiple = defaultFormatMultiple,
             icon: LeadingIcon,
             iconWeight = "light",
+            iconClassName,
             disabled,
             required,
             name,
@@ -415,7 +418,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             triggerClassName: cn(dropdownTriggerStyles({size}), className, triggerProps?.className),
             triggerProps,
             filled,
-            leading: LeadingIcon ? <LeadingIcon size={icons.leading} weight={iconWeight} className="shrink-0 text-text-secondary" aria-hidden /> : null,
+            leading: LeadingIcon ? <LeadingIcon size={icons.leading} weight={iconWeight} className={cn("shrink-0 text-text-secondary", iconClassName)} aria-hidden /> : null,
             caret: (
                 <CaretDownIcon
                     size={icons.caret}

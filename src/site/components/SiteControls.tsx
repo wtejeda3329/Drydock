@@ -1,8 +1,7 @@
 import {useCallback, useEffect, useState} from 'react'
-import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, MoonIcon, RowsIcon, SunIcon} from '@phosphor-icons/react'
-import {Chip} from '../../Components/UI/Chip/Chip'
-import {FilterRow} from '../../Components/UI/FilterRow/FilterRow'
+import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, CircleIcon, MoonIcon, RowsIcon, SunIcon} from '@phosphor-icons/react'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
+import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
 import {cn} from '../../lib/cn'
@@ -50,7 +49,16 @@ export function useSitePrefs() {
             /* private mode — the choice just doesn't persist */
         }
     }, [prefs])
-    const update = useCallback((patch: Partial<SitePrefs>) => setPrefs((p) => ({...p, ...patch})), [])
+    const update = useCallback((patch: Partial<SitePrefs>) => {
+        // Density and brand re-lay-out the whole page; snap it (see `data-no-transitions` in drydock.css) instead of
+        // letting hundreds of elements ease their padding on their own clocks. Theme keeps its colour transition.
+        if (patch.density !== undefined || patch.brand !== undefined) {
+            const root = document.documentElement
+            root.setAttribute('data-no-transitions', '')
+            requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-no-transitions')))
+        }
+        setPrefs((p) => ({...p, ...patch}))
+    }, [])
     return [prefs, update] as const
 }
 
@@ -62,10 +70,11 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  * The site's brand / theme / density switchers — Drydock components doing
  * the demo themselves:
  *
- * - Brand is a single-select Filter Row of Chips, and every chip is rendered
- *   inside its OWN brand scope (`data-brand` on a display:contents wrapper),
- *   so each chip previews its brand — its typeface, its primary color in the
- *   swatch dot and in the selected fill — before you pick it.
+ * - Brand is a Dropdown (the list grows once visitors add their own brands),
+ *   and every row is rendered inside its OWN brand scope (`data-brand` on a
+ *   display:contents wrapper), so each row previews its brand — its typeface
+ *   and its primary color in the swatch dot — before you pick it. The trigger
+ *   carries the current brand's dot.
  * - Theme is a tertiary circle IconButton that flips a half turn as the sun
  *   and moon trade places.
  * - Density is a Segmented Control of three icon-only Tool Tabs (tight /
@@ -77,7 +86,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
     onChange: (patch: Partial<SitePrefs>) => void
     /** `row` for the header, `stack` (labelled) for the mobile drawer. */
     layout?: 'row' | 'stack'
-    /** Hide the brand chips (the Playground pins the page to the user's own brand). */
+    /** Hide the brand picker (the Playground pins the page to the user's own brand). */
     showBrand?: boolean
     /** Hide the density control (the Playground follows the brand's default density). */
     showDensity?: boolean
@@ -90,35 +99,36 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
     const labelOf = (brand: Brand) => (brand === 'custom' ? builder.name.trim() || 'Your brand' : isSavedBrand(brand) ? saved.find((b) => b.id === brand)?.name ?? brand : BRAND_NAMES[brand])
     const stack = layout === 'stack'
     return (
-        <div className={cn(stack ? 'flex flex-col gap-density-lg' : 'flex items-center gap-md', className)}>
+        <div className={cn(stack ? 'flex w-full flex-col gap-density-lg' : 'flex items-center gap-md', className)}>
             {showBrand && (
-            <div className={cn('flex min-w-0', stack ? 'flex-col gap-density-xs' : 'items-center')}>
+            <div className={cn('flex min-w-0', stack ? 'w-full flex-col gap-density-xs' : 'items-center')}>
                 <ControlLabel show={stack}>Brand</ControlLabel>
-                <FilterRow
-                    aria-label="Brand"
+                <Dropdown
                     size="sm"
-                    selection="single"
-                    dismissible={false}
-                    elevated={false}
-                    value={[value.brand]}
-                    onValueChange={(next) => {
-                        const brand = next[0] as Brand | undefined
-                        if (brand) onChange({brand})
-                    }}
-                    className={cn(stack && 'flex-wrap')}
-                >
-                    {brands.map((brand) => (
-                        // Each chip lives in its own brand (and the current theme) so its tokens preview that brand.
-                        <span key={brand} data-brand={brand} data-theme={value.theme} className="contents">
-                            <Chip value={brand}>
+                    options={brands.map((brand) => ({
+                        value: brand,
+                        label: labelOf(brand),
+                        // Each row lives in its own brand (and the current theme) so its tokens preview that brand.
+                        render: (
+                            <span data-brand={brand} data-theme={value.theme} className="contents">
                                 <span className="flex items-center gap-2xs">
                                     <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
                                     {labelOf(brand)}
                                 </span>
-                            </Chip>
-                        </span>
-                    ))}
-                </FilterRow>
+                            </span>
+                        ),
+                    }))}
+                    value={value.brand}
+                    onValueChange={(next) => {
+                        const brand = (Array.isArray(next) ? next[0] : next) as Brand | null
+                        if (brand) onChange({brand})
+                    }}
+                    icon={CircleIcon}
+                    iconWeight="fill"
+                    iconClassName="text-primary-action"
+                    triggerProps={{'aria-label': 'Brand'}}
+                    fieldClassName={stack ? 'w-full' : 'w-[220px]'}
+                />
             </div>
             )}
             <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center gap-md')}>

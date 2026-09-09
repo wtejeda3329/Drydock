@@ -38,7 +38,7 @@ export const overlaySurface =
 export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassSurface], {
     variants: {
         interactive: {
-            true: "cursor-pointer select-none transition-all duration-300 hover:border-primary-action hover:bg-surface-transparent-primary-action-25-inverted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color] duration-300 hover:border-primary-action hover:bg-surface-transparent-primary-action-25-inverted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
             false: "",
         },
     },

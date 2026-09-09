@@ -1152,6 +1152,18 @@ html, body {
 }
 
 /* A thin, token-coloured scrollbar for panels that scroll on their own. */
+/*
+ * Runtime density / brand switches: set `data-no-transitions` on the root for a frame or two while the attribute
+ * changes, so every element snaps to its new spacing together instead of easing over its own transition. (Theme
+ * switches keep their colour transitions.) The site's useSitePrefs does this; do the same in any app with a switcher.
+ */
+[data-no-transitions],
+[data-no-transitions] *,
+[data-no-transitions] *::before,
+[data-no-transitions] *::after {
+    transition: none !important;
+}
+
 @utility scrollbar-subtle {
     scrollbar-width: thin;
     scrollbar-color: var(--dd-surface-transparent-25-inverted) transparent;

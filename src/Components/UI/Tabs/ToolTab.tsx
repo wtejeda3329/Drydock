@@ -36,7 +36,7 @@ export const toolTabStyles = cva(
     [
         "group inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "text-surface-transparent-primary-action-50",
-        "transition-all duration-300",
+        "transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
         "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
         "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
         "data-active:text-primary-contrast",

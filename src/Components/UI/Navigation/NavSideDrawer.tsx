@@ -77,7 +77,7 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
                     <nav aria-label="Primary" className="flex w-full flex-col">
                         {children}
                     </nav>
-                    {footer != null && <div className="mt-auto">{footer}</div>}
+                    {footer != null && <div className="mt-auto w-full">{footer}</div>}
                 </Dialog.Popup>
             </Dialog.Portal>
         </Dialog.Root>
