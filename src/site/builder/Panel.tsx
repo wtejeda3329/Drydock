@@ -1,8 +1,6 @@
 import {useRef, useState, type ReactNode} from 'react'
 import {CurrencyCircleDollarIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
-import {Chip} from '../../Components/UI/Chip/Chip'
-import {FilterRow} from '../../Components/UI/FilterRow/FilterRow'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {menuItemGlyphSize} from '../../Components/UI/Selections/MenuItem'
 import {Toggle} from '../../Components/UI/Selections/Toggle'
@@ -15,7 +13,7 @@ import {cn} from '../../lib/cn'
 import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {AnimatedHeight} from './AnimatedHeight'
 import {CATEGORY_LABEL, PALETTES, brandInks, humanize, paletteSteps, startingTheme} from './derive'
-import {COMMERCIAL_NOTE, TAG_LABEL, TYPEFACES, typefaceOf, type TypefaceTag} from './typefaces'
+import {COMMERCIAL_NOTE, TAG_INFO, TAG_LABEL, TYPEFACES, typefaceOf, type TypefaceTag} from './typefaces'
 import type {BuilderState, Category} from './store'
 
 type Set = (patch: Partial<BuilderState> | ((s: BuilderState) => BuilderState)) => void
@@ -72,13 +70,14 @@ function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (
 
 
 /**
- * A typeface dropdown: every option set in its own face, the search first, then quick tag filters (a face can carry
- * several tags) the search respects, and the trigger showing the pick in that face. Too tall for the space under
+ * A typeface dropdown: every option set in its own face, the search first, then a multi-select style filter (a face
+ * can carry several tags; each row explains its tag in a tooltip) the search respects, and the trigger showing the
+ * pick in that face. Too tall for the space under
  * the trigger, so it opens beside the panel at 80vh (Base UI drops it below on narrow screens) and the list scrolls.
  */
 function TypefaceField({label, tooltip, value, onChange}: {label: string; tooltip: ReactNode; value: string; onChange: (name: string) => void}) {
-    const [tag, setTag] = useState<'all' | TypefaceTag>('all')
-    const options = TYPEFACES.filter((t) => tag === 'all' || t.tags.includes(tag)).map((t) => ({
+    const [tags, setTags] = useState<TypefaceTag[]>([])
+    const options = TYPEFACES.filter((t) => tags.length === 0 || t.tags.some((x) => tags.includes(x))).map((t) => ({
         value: t.name,
         label: t.name,
         style: {fontFamily: `'${t.name}', sans-serif`},
@@ -111,16 +110,34 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
             popupSide="left"
             menuClassName="h-[80vh] w-[400px]"
             popupHeader={
-                <FilterRow aria-label="Typeface category" size="sm" selection="single" dismissible={false} elevated={false} value={[tag]} onValueChange={(next) => setTag((next[0] as 'all' | TypefaceTag) ?? 'all')} className="flex-wrap">
-                    {(Object.keys(TAG_LABEL) as ('all' | TypefaceTag)[]).map((t) => (
-                        <Chip key={t} value={t}>{TAG_LABEL[t]}</Chip>
-                    ))}
-                </FilterRow>
+                <Dropdown
+                    size="sm"
+                    multiple
+                    placeholder="All styles"
+                    options={STYLE_OPTIONS}
+                    value={tags}
+                    onValueChange={(v) => setTags((Array.isArray(v) ? v : []) as TypefaceTag[])}
+                    formatMultiple={(_, values) => values.map((v) => TAG_LABEL[v as TypefaceTag]).join(', ')}
+                    triggerProps={{'aria-label': 'Filter by style'}}
+                    fieldClassName="w-full"
+                    className="w-full"
+                />
             }
         />
     )
 }
 
+
+/** The style filter's rows: the tag with its explanation as a tooltip (hover or focus the row). */
+const STYLE_OPTIONS = (Object.keys(TAG_INFO) as TypefaceTag[]).map((tag) => ({
+    value: tag,
+    label: TAG_LABEL[tag],
+    render: (
+        <Tooltip content={TAG_INFO[tag]} side="right">
+            <span className="block w-full">{TAG_LABEL[tag]}</span>
+        </Tooltip>
+    ),
+}))
 
 /** Figma: a starting brand's row shows its name over three bars — primary, then shorter secondary and tertiary. */
 function ThemeOption({category, theme}: {category: Category; theme: 'dark' | 'light'}) {

@@ -1,12 +1,10 @@
 import manifest from './fonts/manifest.json'
 
 /**
- * Filter tags. A face carries as many as fit (Bebas Neue is display + condensed + sans), so the quick filters never
- * pigeonhole anything (Tej, 2026-09-08). The set is Tej's own font library folders (sans, serif, slab, script,
- * handwritten, monospace) plus condensed; display-only faces sit under the nearest structural tag (blackletter → serif,
- * pixel → monospace, western slabs → slab) so every face is reachable from a chip.
+ * Filter tags. A face carries as many as fit (Bebas Neue is display + condensed + sans), so the filters never
+ * pigeonhole anything (Tej, 2026-09-08). Offered as a multi-select dropdown whose rows explain each tag (TAG_INFO).
  */
-export type TypefaceTag = 'sans' | 'serif' | 'slab' | 'script' | 'handwritten' | 'condensed' | 'mono'
+export type TypefaceTag = 'sans' | 'serif' | 'slab' | 'script' | 'handwritten' | 'display' | 'condensed' | 'rounded' | 'geometric' | 'mono' | 'blackletter' | 'retro'
 /**
  * `source`: `google` = Google Fonts, `github` = an OFL family hosted on GitHub (Chomsky) — both self-hosted here as latin
  * woff2. `license`: `commercial` faces ship with Drydock's own brands but need their own license in a paid product;
@@ -21,26 +19,47 @@ export const TAG_LABEL: Record<'all' | TypefaceTag, string> = {
     slab: 'Slab Serif',
     script: 'Script',
     handwritten: 'Handwritten',
+    display: 'Display',
     condensed: 'Condensed',
+    rounded: 'Rounded',
+    geometric: 'Geometric',
     mono: 'Monospace',
+    blackletter: 'Blackletter',
+    retro: 'Retro',
+}
+
+/** One line per tag, shown as a tooltip on its row in the filter dropdown. */
+export const TAG_INFO: Record<TypefaceTag, string> = {
+    sans: 'No serifs, clean strokes. The workhorse for interfaces and body text.',
+    serif: 'Small feet on the letters. Editorial, classic, trustworthy.',
+    slab: 'Heavy, squared-off serifs. Sturdy, with a little retro in it.',
+    script: 'Flowing, connected letters like calligraphy. Best as an accent.',
+    handwritten: 'Looks hand-lettered or marker-drawn. Casual and personal.',
+    display: 'Drawn for big sizes: headlines and logos, not paragraphs.',
+    condensed: 'Narrow letters that fit a lot into little width. Punchy headlines.',
+    rounded: 'Softened stroke ends. Friendly and approachable.',
+    geometric: 'Built from circles and straight lines. Modern and precise.',
+    mono: 'Every character the same width, like code. Technical.',
+    blackletter: 'Gothic, medieval letterforms. Bold statements only.',
+    retro: 'Evokes a past era: pixels, neon, Art Deco, the sixties.',
 }
 
 /** The faces Drydock's own brands ship (@font-face in src/drydock.css, Helvetica from the system). */
 const DRYDOCK: Typeface[] = [
     {name: 'Alice', tags: ['serif'], source: 'drydock', license: 'open'},
     {name: 'Charlotte', tags: ['script'], source: 'drydock', license: 'commercial'},
-    {name: 'Futura', tags: ['sans'], source: 'drydock', license: 'commercial'},
+    {name: 'Futura', tags: ['sans', 'geometric'], source: 'drydock', license: 'commercial'},
     {name: 'Hamilton Script', tags: ['script'], source: 'drydock', license: 'commercial'},
     {name: 'Helvetica', tags: ['sans'], source: 'drydock', license: 'commercial'},
-    {name: 'IBM 3270 Semi-Condensed', tags: ['mono', 'condensed'], source: 'drydock', license: 'open'},
+    {name: 'IBM 3270 Semi-Condensed', tags: ['mono', 'retro', 'condensed'], source: 'drydock', license: 'open'},
     {name: 'IBM Plex Sans', tags: ['sans'], source: 'drydock', license: 'open'},
     {name: 'Open Sans', tags: ['sans'], source: 'drydock', license: 'open'},
-    {name: 'Oxanium', tags: ['sans'], source: 'drydock', license: 'open'},
+    {name: 'Oxanium', tags: ['sans', 'display'], source: 'drydock', license: 'open'},
     {name: 'Paris Script', tags: ['script'], source: 'drydock', license: 'commercial'},
     {name: 'Raleway', tags: ['sans'], source: 'drydock', license: 'open'},
-    {name: 'Refrigerator Deluxe', tags: ['condensed', 'sans'], source: 'drydock', license: 'commercial'},
+    {name: 'Refrigerator Deluxe', tags: ['display', 'condensed', 'sans'], source: 'drydock', license: 'commercial'},
     {name: 'Snowbell', tags: ['script', 'handwritten'], source: 'drydock', license: 'commercial'},
-    {name: 'Space Grotesk', tags: ['sans'], source: 'drydock', license: 'open'},
+    {name: 'Space Grotesk', tags: ['sans', 'geometric'], source: 'drydock', license: 'open'},
 ]
 
 /** Shown beside every commercial face in the picker and under a field that has one picked. */
