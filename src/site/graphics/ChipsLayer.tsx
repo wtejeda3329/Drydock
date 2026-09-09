@@ -22,6 +22,7 @@ export function ChipsLayer({chip, ...props}: {chip?: 0 | 1 | 2} & SVGProps<SVGSV
         <svg {...props} viewBox="0 0 575 391" fill="none">
         <g id="Layer_1">
         {(chip === undefined || chip === 2) && (<g data-chip="2">
+        <path id="Vector" d="M396.285 165.819L396.257 188.804L379.052 178.886L379.055 175.775L335 150.382L332.305 148.828L332.315 128.963L352.231 140.438L396.285 165.819Z" fill="var(--dd-surface-primary-elevation-3)"/>
         <path id="Vector_4" d="M551.001 76.4224L550.931 99.3833L396.258 188.804L396.287 165.819L531.032 87.9605L551.001 76.4224Z" fill="var(--dd-surface-primary-elevation-1)"/>
         <path id="Vector_7" d="M551 76.4226L531.031 87.9607L396.285 165.819L352.231 140.438L332.314 128.964L487.03 39.7207L551 76.4226Z" fill="var(--dd-surface-primary-elevation-5)"/>
         <path d="M551 76.4226L531.031 87.9607L396.285 165.819L352.231 140.438L332.314 128.964L487.03 39.7207L551 76.4226Z" data-hover="2" fill="var(--dd-surface-transparent-primary-action-25)"/>
@@ -89,7 +90,6 @@ export function ChipsLayer({chip, ...props}: {chip?: 0 | 1 | 2} & SVGProps<SVGSV
         <path id="Vector_181" d="M486.463 36.0435L332.178 125.481L396.522 162.738L550.806 73.1442L486.463 36.0435ZM396.52 161.649L334.055 125.481L486.467 37.1267L548.932 73.1449L396.52 161.65L396.52 161.649Z" fill="var(--dd-primary-action)"/>
         </g>)}
         {(chip === undefined || chip === 1) && (<g data-chip="1">
-        <path id="Vector" d="M396.285 165.819L396.257 188.804L379.052 178.886L379.055 175.775L335 150.382L332.305 148.828L332.315 128.963L352.231 140.438L396.285 165.819Z" fill="var(--dd-surface-primary-elevation-3)"/>
         <path id="Vector_3" d="M256.19 269.779L238.887 259.768L238.886 256.766L194.832 231.277L192.234 229.773L192.211 209.777L212.127 221.295L256.182 246.772L256.19 269.779Z" fill="var(--dd-surface-primary-elevation-3)"/>
         <path id="Vector_5" d="M379.056 175.775L379.053 178.886L379.032 198.763L256.192 269.779L256.184 246.772L359.133 187.287L376.359 177.333L379.056 175.775Z" fill="var(--dd-surface-primary-elevation-1)"/>
         <path id="Vector_8" d="M379.054 175.775L376.357 177.334L359.132 187.287L256.182 246.772L212.127 221.296L192.211 209.778L315.084 138.902L332.304 148.828L335 150.382L379.054 175.775Z" fill="var(--dd-surface-primary-elevation-5)"/>
