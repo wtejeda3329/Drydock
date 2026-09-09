@@ -74,9 +74,12 @@ export function TypographyHero({className}: {className?: string}) {
                     col.style.visibility = show ? 'visible' : 'hidden'
                     if (!show) return
                     col.style.transform = `translate3d(${ox + INSET_X * s + (from + (to - from) * slideU) * s}px, 0, 0)`
+                    // The stack is one letter repeated, so only the fractional scroll matters: instances recycle and the
+                    // column never empties while it spins; the brightest instance is whichever is nearest the target.
+                    const frac = scroll[gi]! % 1
                     cells.current[k]?.forEach((c, j) => {
                         if (!c) return
-                        const d = j - MID - scroll[gi]! // instances from the target
+                        const d = j - MID - frac // instances from the target
                         c.style.transform = `translate3d(0, ${targetTop + d * pitch}px, 0)`
                         c.style.opacity = String(g.opacity * fade(d))
                     })
