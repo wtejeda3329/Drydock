@@ -203,5 +203,453 @@
       "600",
       "700"
     ]
+  },
+  "Roboto": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Roboto Condensed": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Josefin Sans": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Oswald": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Poppins": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Montserrat": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Nunito": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Barlow": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Barlow Condensed": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Archivo": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Saira": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Lexend": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Urbanist": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Red Hat Display": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Rubik": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Anton": {
+    "category": "sans",
+    "weights": [
+      "400"
+    ]
+  },
+  "Fjalla One": {
+    "category": "sans",
+    "weights": [
+      "400"
+    ]
+  },
+  "Teko": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Staatliches": {
+    "category": "sans",
+    "weights": [
+      "400"
+    ]
+  },
+  "Fredoka": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Quicksand": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Cinzel": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Abril Fatface": {
+    "category": "serif",
+    "weights": [
+      "400"
+    ]
+  },
+  "Yeseva One": {
+    "category": "serif",
+    "weights": [
+      "400"
+    ]
+  },
+  "Libre Baskerville": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "EB Garamond": {
+    "category": "serif",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "DM Serif Display": {
+    "category": "serif",
+    "weights": [
+      "400"
+    ]
+  },
+  "Arvo": {
+    "category": "slab",
+    "weights": [
+      "400",
+      "700"
+    ]
+  },
+  "Rokkitt": {
+    "category": "slab",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Josefin Slab": {
+    "category": "slab",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Alfa Slab One": {
+    "category": "slab",
+    "weights": [
+      "400"
+    ]
+  },
+  "Sacramento": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Allura": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Parisienne": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Satisfy": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Kaushan Script": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Permanent Marker": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Patrick Hand": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Shadows Into Light": {
+    "category": "script",
+    "weights": [
+      "400"
+    ]
+  },
+  "Amatic SC": {
+    "category": "script",
+    "weights": [
+      "400",
+      "700"
+    ]
+  },
+  "Anonymous Pro": {
+    "category": "other",
+    "weights": [
+      "400",
+      "700"
+    ]
+  },
+  "Courier Prime": {
+    "category": "other",
+    "weights": [
+      "400",
+      "700"
+    ]
+  },
+  "JetBrains Mono": {
+    "category": "other",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "IBM Plex Mono": {
+    "category": "other",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Press Start 2P": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Silkscreen": {
+    "category": "other",
+    "weights": [
+      "400",
+      "700"
+    ]
+  },
+  "VT323": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Orbitron": {
+    "category": "other",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Russo One": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Black Ops One": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Bangers": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Bungee": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Monoton": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Righteous": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Poiret One": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Rye": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "UnifrakturMaguntia": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Pirata One": {
+    "category": "other",
+    "weights": [
+      "400"
+    ]
+  },
+  "Big Shoulders": {
+    "category": "sans",
+    "weights": [
+      "400",
+      "500",
+      "600",
+      "700"
+    ]
+  },
+  "Chomsky": {
+    "category": "other",
+    "weights": [
+      "400"
+    ],
+    "source": "github",
+    "url": "https://github.com/ctrlcctrlv/chomsky"
   }
 }

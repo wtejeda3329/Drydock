@@ -100,6 +100,7 @@ Colors derive from Drydock's nautical primitive palettes at the same steps every
 function llmInstructions(state: BuilderState, slug: string) {
     const fonts = Array.from(new Set([state.type.display, state.type.header, state.type.body, state.type.accent]))
     const googleFaces = fonts.filter((f) => typefaceOf(f)?.source === 'google')
+    const githubFaces = fonts.filter((f) => typefaceOf(f)?.source === 'github').map((f) => `${f} (${typefaceOf(f)?.url})`)
     return `# Install Drydock with the "${state.name || 'Your Brand'}" brand
 
 You are setting up the Drydock Design System for this project with a custom brand. Follow these steps exactly; ask before deviating.
@@ -113,7 +114,7 @@ You are setting up the Drydock Design System for this project with a custom bran
 
 1. Copy \`drydock-${slug}.css\` into the project and import it AFTER Drydock's stylesheet. It only declares \`[data-brand="${slug}"][data-theme="dark"]\` and \`[data-brand="${slug}"][data-theme="light"]\` blocks (plus the mobile overrides and two text-transform variables); it never overrides another brand.
 2. Set the attributes on the root element: \`data-brand="${slug}"\`, \`data-theme="dark"\` or \`"light"\`, and \`data-density="${state.styles.density}"\` (the brand's default; \`tight\` / \`normal\` / \`loose\` are valid). Put \`data-density\` on the same element as \`data-brand\` or below it.
-3. Load the typefaces the brand uses: ${fonts.join(', ')}. Drydock ships @font-face rules for its own families in \`src/drydock.css\`. ${googleFaces.length ? `These are Google Fonts under the SIL Open Font License — self-host the woff2 files (download from fonts.google.com) with your own @font-face rules, or link the Google Fonts stylesheet: ${googleFaces.join(', ')}.` : 'Every face here is one Drydock already ships.'}
+3. Load the typefaces the brand uses: ${fonts.join(', ')}. Drydock ships @font-face rules for its own families in \`src/drydock.css\`. ${googleFaces.length ? `These are Google Fonts under the SIL Open Font License — self-host the woff2 files (download from fonts.google.com) with your own @font-face rules, or link the Google Fonts stylesheet: ${googleFaces.join(', ')}.` : ''}${githubFaces.length ? ` These are under the SIL Open Font License, hosted on GitHub — download the woff2 from the release and self-host it: ${githubFaces.join(', ')}.` : ''}${!googleFaces.length && !githubFaces.length ? 'Every face here is one Drydock already ships.' : ''}
 ${state.logo ? '4. Use `logo.svg` as the brand mark where Drydock shows a wordmark (TopNav `brand`, NavSideDrawer `brand`, SideNav footer).\n' : ''}
 ## 3. Use the tokens, never raw values
 

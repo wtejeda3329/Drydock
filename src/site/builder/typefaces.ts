@@ -1,7 +1,8 @@
 import manifest from './fonts/manifest.json'
 
 export type TypefaceCategory = 'sans' | 'serif' | 'slab' | 'script' | 'other'
-export type Typeface = {name: string; category: TypefaceCategory; source: 'drydock' | 'google'}
+/** `google` = Google Fonts; `github` = an OFL family hosted on GitHub (Chomsky); both self-hosted here as latin woff2. */
+export type Typeface = {name: string; category: TypefaceCategory; source: 'drydock' | 'google' | 'github'; url?: string}
 
 export const CATEGORY_LABEL: Record<'all' | TypefaceCategory, string> = {all: 'All', sans: 'Sans Serif', serif: 'Serif', slab: 'Slab Serif', script: 'Script', other: 'Other'}
 
@@ -23,8 +24,12 @@ const DRYDOCK: Typeface[] = [
     {name: 'Space Grotesk', category: 'sans', source: 'drydock'},
 ]
 
-/** Plus the open-license library the Builder self-hosts (fonts.css, fonts/manifest.json). */
-const GOOGLE: Typeface[] = Object.entries(manifest as Record<string, {category: TypefaceCategory}>).map(([name, m]) => ({name, category: m.category, source: 'google'}))
+/**
+ * Plus the open-license library the Builder self-hosts (fonts.css, fonts/manifest.json): Google Fonts families under
+ * the SIL OFL, cross-checked against Tej's own font library (2026-09-08: Roboto, Roboto Condensed, Josefin Sans, Oswald,
+ * Anonymous Pro, Bebas Neue, Bitter, Zilla Slab and Raleway are open-license faces he also owns), plus Chomsky (OFL, GitHub).
+ */
+const OPEN: Typeface[] = Object.entries(manifest as Record<string, {category: TypefaceCategory; source?: 'github'; url?: string}>).map(([name, m]) => ({name, category: m.category, source: m.source ?? 'google', url: m.url}))
 
-export const TYPEFACES: Typeface[] = [...DRYDOCK, ...GOOGLE].sort((a, b) => a.name.localeCompare(b.name))
+export const TYPEFACES: Typeface[] = [...DRYDOCK, ...OPEN].sort((a, b) => a.name.localeCompare(b.name))
 export const typefaceOf = (name: string) => TYPEFACES.find((t) => t.name === name)
