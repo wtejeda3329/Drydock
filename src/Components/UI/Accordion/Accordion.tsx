@@ -116,11 +116,12 @@ export function Accordion({
     const showConnector = hovered && !isOpen
 
     // Hover steps up one elevation (Figma). Elevation 5 has nowhere to go, so it
-    // falls back to the transparent primary-action overlay via color-mix.
+    // takes the same overlay the transparent-primary-action-10 token would lay over it: a 10% tint of primary-action.
+    // (Mixing the alpha token itself 50/50 with the surface came out far darker than a one-step hover.)
     const bg = `var(--dd-surface-primary-elevation-${elevation})`
     const hoverBg = elevation < 5
         ? `var(--dd-surface-primary-elevation-${elevation + 1})`
-        : `color-mix(in srgb, var(--dd-surface-transparent-primary-action-10), ${bg})`
+        : `color-mix(in srgb, var(--dd-primary-action) 10%, ${bg})`
     const fill = hovered && !isOpen ? hoverBg : bg
     const btn = `${closedHeight}px`
     const pillRadius = `${closedHeight / 2}px`
