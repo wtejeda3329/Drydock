@@ -1,4 +1,4 @@
-import {CursorIcon} from '@phosphor-icons/react'
+import {HandPointingIcon} from '@phosphor-icons/react'
 import {useEffect, useRef, useState} from 'react'
 import {CHIPS, ChipsLayer} from './ChipsLayer'
 import {ComponentsHero, cu} from './ComponentsHero'
@@ -7,14 +7,16 @@ import {useReducedMotion} from './useReducedMotion'
 /**
  * Chips hero — the Components template with the three isometric chips (Figma 3363:12630) on top, under Figma's
  * Paper-Shadow-lg. Motion, per Tej's comment ("animate disappearing? Maybe with a juxtaposed 2D (but still stylized)
- * mouse"): a flat 2D cursor comes in, clicks the first chip's ×, the chip pops away and the rest slide along the
+ * mouse"): a flat 2D pointer (Phosphor's pointing hand) comes in, taps the first chip's ×, the chip pops away and the rest slide along the
  * row to close the gap — three times, like clearing a filter row — then the cursor leaves and the chips pop back in.
  * Reduced motion: the still illustration, no cursor. Only runs while on screen.
  */
 const SHADOW = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
 const LAYER = {left: 47 - 24, top: 85 - 36, w: 575, h: 391}
 const N = CHIPS.length
-const CURSOR = 44 // card units
+const CURSOR = 48 // card units
+/** Where the fingertip sits in the pointing-hand icon's box (fraction of its size). */
+const TIP: [number, number] = [0.4, 0.06]
 const PARK: [number, number] = [LAYER.w + 70, LAYER.h + 90] // off the card past the bottom-right corner, in layer units
 
 type Frame = {cursor: [number, number]; press: boolean; gone: boolean[]; shift: [number, number][]}
@@ -87,14 +89,14 @@ export function ChipsHero({className}: {className?: string}) {
                     .group\\/chips [data-chip] { transform-box: fill-box; transform-origin: center; transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease; }
                     ${CHIPS.map((_, k) => `.group\\/chips [data-chip="${k}"] { transform: translate(${f.shift[k]![0]}px, ${f.shift[k]![1]}px) scale(${f.gone[k] ? 0.6 : 1}); opacity: ${f.gone[k] ? 0 : 1}; }`).join('\n                    ')}
                 `}</style>
-                {/* the 2D cursor, juxtaposed on the 3D scene — positioned in the layer's coordinates, its tip on the target */}
+                {/* the 2D pointer, juxtaposed on the 3D scene — positioned in the layer's coordinates, its fingertip on the target */}
                 {!still && (
                     <div
                         aria-hidden
                         className="pointer-events-none absolute transition-transform duration-[480ms] ease-[cubic-bezier(0.3,0.7,0.2,1)]"
-                        style={{left: cu(LAYER.left), top: cu(LAYER.top), width: cu(CURSOR), height: cu(CURSOR), transform: `translate(${cu(f.cursor[0] - 6)}, ${cu(f.cursor[1] - 4)}) scale(${f.press ? 0.86 : 1})`, transformOrigin: '14% 8%'}}
+                        style={{left: cu(LAYER.left), top: cu(LAYER.top), width: cu(CURSOR), height: cu(CURSOR), transform: `translate(${cu(f.cursor[0] - CURSOR * TIP[0])}, ${cu(f.cursor[1] - CURSOR * TIP[1])}) scale(${f.press ? 0.9 : 1})`, transformOrigin: `${TIP[0] * 100}% ${TIP[1] * 100}%`}}
                     >
-                        <CursorIcon weight="fill" className="size-full text-unchanging-white" style={{filter: 'drop-shadow(0 0 1px var(--dd-surface-primary-elevation-1)) drop-shadow(0 0 1px var(--dd-surface-primary-elevation-1)) drop-shadow(0 2px 3px var(--dd-shadow-colors-themed-shadow-color))'}} />
+                        <HandPointingIcon weight="fill" className="size-full text-unchanging-white" style={{filter: 'drop-shadow(0 0 1px var(--dd-surface-primary-elevation-1)) drop-shadow(0 0 1px var(--dd-surface-primary-elevation-1)) drop-shadow(0 2px 3px var(--dd-shadow-colors-themed-shadow-color))'}} />
                     </div>
                 )}
             </div>
