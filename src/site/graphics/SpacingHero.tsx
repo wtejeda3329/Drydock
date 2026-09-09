@@ -9,7 +9,8 @@ import {useReducedMotion} from './useReducedMotion'
  * (surface-secondary-elevation-2 with the dust texture in its own orientation) and a comp laid out in its own
  * units and scaled by `--s`.
  *
- * The picture: a component block — a frame (secondary-elevation-3) holding three rows (secondary-elevation-5).
+ * The picture: a component block — a frame (secondary-elevation-3, primary-shadow-lg) holding three rows
+ * (secondary-elevation-5, primary-shadow-md) — each layer with its own drop shadow (Tej).
  * Its vertical rhythm is the density axis: the row gaps and the frame's y-padding step through the brand's REAL
  * density scale (what density-xl resolves to at tight / normal / loose = space-md / space-xl / space-3xl, read from
  * the tokens at mount) the way someone clicks the density switcher: hold, step, hold. Its width is the sizing axis
@@ -105,10 +106,10 @@ export function SpacingHero({className}: {className?: string}) {
         >
             <div className="relative" style={{width: u(COMP_W), height: u(COMP_H)}}>
                 {/* the frame */}
-                <div className="absolute rounded-md bg-surface-secondary-elevation-3" style={{left: u(fl), top: u(ft), width: u(fw), height: u(fh)}} />
+                <div className="absolute rounded-md bg-surface-secondary-elevation-3 primary-shadow-lg" style={{left: u(fl), top: u(ft), width: u(fw), height: u(fh)}} />
                 {/* the rows */}
                 {ROWS.map((w, i) => (
-                    <div key={i} className="absolute rounded-sm bg-surface-secondary-elevation-5" style={{left: u(`${fl} + ${PAD_X}`), top: u(rowTop(i)), width: u(`${ROW_W * w} * var(--kw)`), height: u(ROW_H)}} />
+                    <div key={i} className="absolute rounded-sm bg-surface-secondary-elevation-5 primary-shadow-md" style={{left: u(`${fl} + ${PAD_X}`), top: u(rowTop(i)), width: u(`${ROW_W * w} * var(--kw)`), height: u(ROW_H)}} />
                 ))}
                 {/* gap ticks: measure each gap between rows */}
                 {[0, 1].map(i => (

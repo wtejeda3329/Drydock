@@ -36,8 +36,3 @@
     100% { transform: translateY(0) scale(1, 1); }
 }
 
-/* Elevation hero: a slow wave passing through the paper-cut layers (each layer starts 0.35s after the one below). */
-@keyframes dd-el-wave {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    50% { transform: translate3d(0, -7px, 0); }
-}
