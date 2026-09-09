@@ -25,6 +25,8 @@ export type HubPage = PageTabDef & {
     title: string
     description: string
     hero: Pick<PageHeroProps, "layout" | "graphicSide" | "eyebrow">
+    /** Animate an ellipsis after the title ("Loading…"). */
+    ellipsis?: boolean
 }
 
 /** Figma DD Site → Anchors tab bar order, plus Spacing & Sizing (Tej 2026-09-08: the missing anchor page). Copy = Figma hero text. */
@@ -49,6 +51,6 @@ export const COMPONENT_PAGES: HubPage[] = [
     {value: "menus", label: "Menus", icon: ListDashesIcon, title: "Menus", description: "Menus allow users to select item(s) from a list of options.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "chips", label: "Chips", icon: PokerChipIcon, title: "Chips", description: "Chips are small UI tags that are used for filtering, info entry, or other actions.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "notifications", label: "Notifications", icon: BellIcon, title: "Notifications", description: "Notifications tell a user what just happened without taking over the screen. Snackbars are temporary alerts that appear at the bottom of the screen after a trigger event; alert banners stay with the page until they are read.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
-    {value: "loading", label: "Loading", icon: SpinnerGapIcon, title: "Loading", description: "Loading animations let a user know that the system is running something in the background, and is unable to get them where they need to go just yet.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
+    {value: "loading", label: "Loading", icon: SpinnerGapIcon, title: "Loading", ellipsis: true, description: "Loading animations let a user know that the system is running something in the background, and is unable to get them where they need to go just yet.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "tooltips", label: "Tooltips", icon: InfoIcon, title: "Tooltips", description: "Tooltips are short, descriptive messages that appear when users hover, focus, or tap on an element (often a “?” or “i” icon).", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
 ]

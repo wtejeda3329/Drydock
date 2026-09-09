@@ -1,4 +1,5 @@
 import {Navigate, useParams} from 'react-router-dom'
+import {AnimatedEllipsis} from '../components/AnimatedEllipsis'
 import {PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
@@ -28,7 +29,7 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
             tabs={pages}
             current={page.value}
             tabsLabel={label}
-            hero={{...page.hero, title: page.title, description: page.description, graphic: Graphic ? <Graphic /> : undefined}}
+            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <Graphic /> : undefined}}
         >
             {Content ? <Content /> : (
             <>
