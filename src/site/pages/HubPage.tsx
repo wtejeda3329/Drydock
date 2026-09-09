@@ -3,6 +3,7 @@ import {PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
 import {CONTENT} from '../content'
+import {GRAPHICS} from '../graphics'
 
 const HUBS = {
     anchors: {label: "Anchors", pages: ANCHOR_PAGES},
@@ -20,13 +21,14 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     const page: HubPageDef | undefined = pages.find((p) => p.value === tab)
     if (page === undefined) return <Navigate to={`/${hub}/${pages[0]!.value}`} replace />
     const Content = CONTENT[`${hub}/${page.value}`]
+    const Graphic = GRAPHICS[`${hub}/${page.value}`]
     return (
         <SitePage
             base={hub}
             tabs={pages}
             current={page.value}
             tabsLabel={label}
-            hero={{...page.hero, title: page.title, description: page.description}}
+            hero={{...page.hero, title: page.title, description: page.description, graphic: Graphic ? <Graphic /> : undefined}}
         >
             {Content ? <Content /> : (
             <>

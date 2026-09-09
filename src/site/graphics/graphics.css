@@ -1,0 +1,10 @@
+/* Hero graphics — keyframes shared by src/site/graphics/*. Transform/opacity only; components gate them on
+   prefers-reduced-motion (see useReducedMotion) and pause on hover. */
+@keyframes dd-ticker-up {
+    from { transform: translate3d(0, 0, 0); }
+    to { transform: translate3d(0, -50%, 0); }
+}
+@keyframes dd-ticker-down {
+    from { transform: translate3d(0, -50%, 0); }
+    to { transform: translate3d(0, 0, 0); }
+}
