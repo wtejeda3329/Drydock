@@ -28,7 +28,7 @@ type IconComponent = ComponentType<{size?: number; weight?: 'light'; className?:
 const icon = (name: string) => (Phosphor as unknown as Record<string, IconComponent>)[`${name}Icon`]
 /** Figma column offsets: 0 / -46 / -23 px (heights 718 / 672 / 695), and loop durations that never sync up. */
 const OFFSET = [0, -46, -23]
-const DURATION = [58, 46, 64, 52, 70, 48, 62, 44, 66]
+const DURATION = [40, 66, 48, 78, 36, 60, 52, 72, 44] // seconds per loop — neighbours alternate fast / slow across a ~2× range so the difference reads (Tej, 2026-09-09)
 /** How much faster the hovered column runs. */
 const HOVER_BOOST = 6
 /** Per-icon opacity, 0.18–1, from a seeded generator (Figma's mix, without the mix changing on every render). */
