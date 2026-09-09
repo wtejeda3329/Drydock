@@ -34,6 +34,8 @@ with a stylized 2D mouse; Text Fields — a typing animation; Snackbars — a bo
 density selector menu". Homepage: a fourth switcher for style (standard / paper / mist / neubrutalism).
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
+
+Shipped (2026-09-09): Icons, Colors, Typography, Tokens hero + the jellyfish divider (site-wide, `WaveDivider`). Next: Elevation.
 Icons and Colors are pure code and land in a day; Typography next; the SVG-based three need their vectors pulled
 through the MCP (`get_design_context` exports the layer groups as SVG assets) and tokenised.
 

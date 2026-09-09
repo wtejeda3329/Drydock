@@ -2,11 +2,15 @@ import type {ReactNode} from 'react'
 import {cn} from '../../lib/cn'
 import {WaviderSmall} from '../../Components/DDWebsiteComponents/Wavider-Small'
 
-/** The wave between the hero and the content (Figma "Divider", 1256 × 9). */
+/**
+ * The wave between the hero and the content (Figma "Divider", 1256 × 9). Per Tej's Figma comment on the Tokens page
+ * ("squiggly should animate (like a jelly fish)") it pulses like a bell: a quick contraction that flattens and widens
+ * the crests and lifts it, then a slow relax with a small overshoot. Reduced motion: still.
+ */
 export function WaveDivider({className}: {className?: string}) {
     return (
         <div role="separator" className={cn("flex justify-center", className)}>
-            <WaviderSmall className="w-[100px]" />
+            <WaviderSmall className="w-[100px] origin-center motion-safe:[animation:dd-jelly_3.8s_ease-in-out_infinite]" />
         </div>
     )
 }

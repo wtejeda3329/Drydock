@@ -8,3 +8,24 @@
     from { transform: translate3d(0, -50%, 0); }
     to { transform: translate3d(0, 0, 0); }
 }
+
+/* Tokens hero: the sheets compose three vertical offsets (enter, bob, hover lift) into one transform, so the
+   float loop and the hover lift never fight over `transform`. Registered so they interpolate. */
+@property --dd-enter { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --dd-bob { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --dd-lift { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@keyframes dd-float {
+    0%, 100% { --dd-bob: 0px; }
+    50% { --dd-bob: -5px; }
+}
+@keyframes dd-drift {
+    0%, 100% { transform: translate3d(0, 0, 0); }
+    50% { transform: translate3d(0, 4px, 0); }
+}
+/* Jellyfish wave divider: the bell contracts and relaxes. */
+@keyframes dd-jelly {
+    0% { transform: translateY(0) scale(1, 1); }
+    28% { transform: translateY(-2px) scale(1.08, 0.5); }
+    52% { transform: translateY(-3px) scale(0.97, 1.16); }
+    100% { transform: translateY(0) scale(1, 1); }
+}

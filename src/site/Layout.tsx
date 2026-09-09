@@ -11,6 +11,7 @@ import {useBuilder} from './builder/store'
 import {isSavedBrand, useSavedBrands, useSiteBrands} from './builder/siteBrands'
 import {useEffect} from 'react'
 import './builder/fonts.css'
+import './graphics/graphics.css'
 
 const NAV_ITEMS = [
     {to: '/', label: 'Home', icon: HouseIcon},
