@@ -1,12 +1,17 @@
 import type {CSSProperties} from 'react'
 import {cn} from '../../lib/cn'
 import dust from './textures/dust-scratches.jpg'
+import crumpled from './textures/crumpled.jpg'
 
 /**
- * Figma's grain layers over the hero cards. `dust` is the "D&S 1" dust-and-scratches image (color-dodge). Every page
+ * Figma's grain layers over the hero cards. `dust` is the "D&S 1" dust-and-scratches image (color-dodge); `crumpled`
+ * is the Elevation page's "crumpled 1" paper (soft-light 75% in Figma). Every page
  * that uses a texture shows it in its own orientation and crop (Tej, 2026-09-09) — pass `flip` / `turn` for the
  * orientation and `focus` / `zoom` for the crop, so the same 86KB file never reads as the same texture twice.
  */
+const SRC = {dust, crumpled}
+const BLEND = {dust: 'mix-blend-color-dodge', crumpled: 'mix-blend-soft-light'}
+
 export function Texture({
     kind = 'dust',
     opacity = 0.4,
@@ -16,7 +21,7 @@ export function Texture({
     zoom = 1,
     className,
 }: {
-    kind?: 'dust'
+    kind?: keyof typeof SRC
     /** Layer opacity — the comp's 20% read as nothing on the site, so the default is heavier. */
     opacity?: number
     /** Mirror horizontally, vertically, or both. */
@@ -29,8 +34,7 @@ export function Texture({
     zoom?: number
     className?: string
 }) {
-    const src = {dust}[kind]
     const transform = [turn ? 'rotate(180deg)' : '', flip === 'x' || flip === 'xy' ? 'scaleX(-1)' : '', flip === 'y' || flip === 'xy' ? 'scaleY(-1)' : '', zoom !== 1 ? `scale(${zoom})` : ''].filter(Boolean).join(' ') || undefined
     const style: CSSProperties = {opacity, objectPosition: focus, transform}
-    return <img src={src} alt="" aria-hidden className={cn('pointer-events-none absolute inset-0 size-full object-cover mix-blend-color-dodge', className)} style={style} />
+    return <img src={SRC[kind]} alt="" aria-hidden className={cn('pointer-events-none absolute inset-0 size-full object-cover', BLEND[kind], className)} style={style} />
 }
