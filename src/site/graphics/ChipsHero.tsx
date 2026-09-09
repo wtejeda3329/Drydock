@@ -87,16 +87,27 @@ export function ChipsHero({className}: {className?: string}) {
     return (
         <ComponentsHero className={className}>
             <div ref={root} className="absolute inset-0">
-                <ChipsLayer className="group/chips absolute overflow-visible" style={{left: cu(LAYER.left), top: cu(LAYER.top), width: cu(LAYER.w), height: cu(LAYER.h), filter: SHADOW}} />
+                {/* one SVG layer per chip, back to front; the layers themselves move and fade (plain HTML transforms) */}
+                {([2, 1, 0] as const).map(k => (
+                    <ChipsLayer
+                        key={k}
+                        chip={k}
+                        data-hovered={f.hover === k || undefined}
+                        className="group/chips absolute overflow-visible"
+                        style={{
+                            left: cu(LAYER.left), top: cu(LAYER.top), width: cu(LAYER.w), height: cu(LAYER.h), filter: SHADOW,
+                            transformOrigin: `${((CHIPS[k]!.center[0] / LAYER.w) * 100).toFixed(2)}% ${((CHIPS[k]!.center[1] / LAYER.h) * 100).toFixed(2)}%`,
+                            transform: `translate(${cu(f.shift[k]![0])}, ${cu(f.shift[k]![1])}) scale(${f.gone[k] ? 0.6 : 1})`,
+                            opacity: f.gone[k] ? 0 : 1,
+                            // a removed chip is gone (140ms) before the survivors slide (delay 140ms): it is drawn above the
+                            // ones behind it, so it must never still be fading while they pass under it
+                            transition: f.gone[k] ? 'transform 140ms ease-in, opacity 140ms ease' : 'transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms, opacity 140ms ease',
+                        }}
+                    />
+                ))}
                 <style>{`
-                    /* a removed chip is gone (140ms) before the survivors slide (delay 140ms): the one that vanishes is drawn
-                       above the ones behind it, so it must never still be fading while they pass under it */
-                    .group\\/chips [data-chip] { transform-box: fill-box; transform-origin: center; transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms, opacity 140ms ease; }
-                    .group\\/chips [data-chip][data-gone] { transition: transform 140ms ease-in, opacity 140ms ease; }
                     .group\\/chips [data-hover] { opacity: 0; transition: opacity 150ms ease; }
-                    ${CHIPS.map((_, k) => `.group\\/chips [data-chip="${k}"] { transform: translate(${f.shift[k]![0]}px, ${f.shift[k]![1]}px) scale(${f.gone[k] ? 0.6 : 1}); opacity: ${f.gone[k] ? 0 : 1}; }`).join('\n                    ')}
-                    ${CHIPS.map((_, k) => (f.gone[k] ? `.group\\/chips [data-chip="${k}"] { transition: transform 140ms ease-in, opacity 140ms ease; }` : '')).join('\n                    ')}
-                    ${f.hover !== null ? `.group\\/chips [data-hover="${f.hover}"] { opacity: 1; }` : ''}
+                    .group\\/chips[data-hovered] [data-hover] { opacity: 1; }
                 `}</style>
                 {/* the 2D pointer, juxtaposed on the 3D scene — positioned in the layer's coordinates, its fingertip on the target */}
                 {!still && (
