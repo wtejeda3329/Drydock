@@ -2,8 +2,27 @@ import figmaBase from '../../../figma-export/Drydock.tokens.json'
 import tailwindTheme from '../../../generated/tailwind.theme.css?raw'
 import {buildBrandCss, deriveBrand, figmaName, humanize, type BrandFile} from './derive'
 import {brandSlug, type BuilderState} from './store'
-import {typefaceOf} from './typefaces'
+import {typefaceFiles, typefaceOf} from './typefaces'
 import {makeZip, type ZipEntry} from './zip'
+
+/** Built URLs of the Builder's self-hosted woff2 files, so the export can bundle the open-license picks. */
+const FONT_URLS = import.meta.glob('./fonts/*.woff2', {query: '?url', import: 'default', eager: true}) as Record<string, string>
+
+/** The brand's typefaces, split by what the zip can ship: open-license faces (bundled) vs Drydock's commercial ones (not). */
+function brandFonts(state: BuilderState) {
+    const fonts = Array.from(new Set([state.type.display, state.type.header, state.type.body, state.type.accent]))
+    const bundled = fonts.filter((f) => typefaceFiles(f).length > 0)
+    const commercial = fonts.filter((f) => typefaceOf(f)?.license === 'commercial')
+    const drydockOpen = fonts.filter((f) => !bundled.includes(f) && !commercial.includes(f))
+    return {fonts, bundled, commercial, drydockOpen}
+}
+
+/** @font-face rules for the bundled faces, pointing at the zip's fonts/ folder. */
+function fontsCss(state: BuilderState) {
+    const {bundled} = brandFonts(state)
+    const rules = bundled.flatMap((name) => typefaceFiles(name).map(({weight, file}) => `@font-face {\n    font-family: '${name}';\n    font-style: normal;\n    font-weight: ${weight};\n    font-display: swap;\n    src: url('./fonts/${file}') format('woff2');\n}`))
+    return `/* ${state.name.trim() || 'Your Brand'} — typefaces. Open-license faces (SIL OFL), latin subset, self-hosted from ./fonts/. Import once, before or after Drydock's stylesheet. */\n\n${rules.join('\n')}\n`
+}
 
 type Leaf = {$type: string; $value: unknown; $extensions?: Record<string, unknown>}
 type Node = Leaf | {[k: string]: Node}
@@ -74,7 +93,7 @@ components, spacing, type scale and behavior stay Drydock's; the colors, typefac
 - \`tokens/figma-variables.json\` — the same brand as a Figma variables file (W3C design-tokens format), for import into the Drydock Figma library as a new brand mode.
 - \`drydock-${slug}.css\` — the generated \`[data-brand="${slug}"][data-theme]\` blocks, ready to load after Drydock's own stylesheet.
 - \`tailwind.theme.css\` — Drydock's Tailwind v4 \`@theme\` map (brand-agnostic; included for projects that don't have it yet).
-${state.logo ? '- `logo.svg` — the brand mark you uploaded.\n' : ''}
+${brandFonts(state).bundled.length ? `- \`fonts.css\` + \`fonts/\` — the open-license typefaces this brand uses (${brandFonts(state).bundled.join(', ')}; SIL Open Font License, latin subset), ready to self-host.\n` : ''}${brandFonts(state).commercial.length ? `- Not included: ${brandFonts(state).commercial.join(', ')} — commercial typefaces. License and self-host them yourself, or swap in an open face, before shipping a paid product.\n` : ''}${state.logo ? '- `logo.svg` — the brand mark you uploaded.\n' : ''}
 ## The picks
 
 | Role | Palette |
@@ -98,10 +117,7 @@ Colors derive from Drydock's nautical primitive palettes at the same steps every
 }
 
 function llmInstructions(state: BuilderState, slug: string) {
-    const fonts = Array.from(new Set([state.type.display, state.type.header, state.type.body, state.type.accent]))
-    const googleFaces = fonts.filter((f) => typefaceOf(f)?.source === 'google')
-    const githubFaces = fonts.filter((f) => typefaceOf(f)?.source === 'github').map((f) => `${f} (${typefaceOf(f)?.url})`)
-    const commercialFaces = fonts.filter((f) => typefaceOf(f)?.license === 'commercial')
+    const {fonts, bundled, commercial: commercialFaces, drydockOpen} = brandFonts(state)
     return `# Install Drydock with the "${state.name || 'Your Brand'}" brand
 
 You are setting up the Drydock Design System for this project with a custom brand. Follow these steps exactly; ask before deviating.
@@ -115,7 +131,7 @@ You are setting up the Drydock Design System for this project with a custom bran
 
 1. Copy \`drydock-${slug}.css\` into the project and import it AFTER Drydock's stylesheet. It only declares \`[data-brand="${slug}"][data-theme="dark"]\` and \`[data-brand="${slug}"][data-theme="light"]\` blocks (plus the mobile overrides and two text-transform variables); it never overrides another brand.
 2. Set the attributes on the root element: \`data-brand="${slug}"\`, \`data-theme="dark"\` or \`"light"\`, and \`data-density="${state.styles.density}"\` (the brand's default; \`tight\` / \`normal\` / \`loose\` are valid). Put \`data-density\` on the same element as \`data-brand\` or below it.
-3. Load the typefaces the brand uses: ${fonts.join(', ')}. Drydock ships @font-face rules for its own families in \`src/drydock.css\`. ${googleFaces.length ? `These are Google Fonts under the SIL Open Font License — self-host the woff2 files (download from fonts.google.com) with your own @font-face rules, or link the Google Fonts stylesheet: ${googleFaces.join(', ')}.` : ''}${githubFaces.length ? ` These are under the SIL Open Font License, hosted on GitHub — download the woff2 from the release and self-host it: ${githubFaces.join(', ')}.` : ''}${!googleFaces.length && !githubFaces.length ? 'Every face here is one Drydock already ships.' : ''}${commercialFaces.length ? ` COMMERCIAL: ${commercialFaces.join(', ')} — these are not open-license and no font files are included; the project must buy a license and self-host them (or swap in an open face) before shipping a paid product.` : ''}
+3. Load the typefaces the brand uses: ${fonts.join(', ')}.${bundled.length ? ` Included: copy \`fonts.css\` and the \`fonts/\` folder into the project and import \`fonts.css\` once (it self-hosts ${bundled.join(', ')} — SIL Open Font License, latin subset; add other subsets from fonts.google.com if the product needs them).` : ''}${drydockOpen.length ? ` Drydock's own stylesheet (\`src/drydock.css\`) already declares ${drydockOpen.join(', ')}.` : ''}${commercialFaces.length ? ` COMMERCIAL: ${commercialFaces.join(', ')} — not open-license and not included; the project must buy a license and self-host the files (or swap in an open face) before shipping a paid product.` : ''}
 ${state.logo ? '4. Use `logo.svg` as the brand mark where Drydock shows a wordmark (TopNav `brand`, NavSideDrawer `brand`, SideNav footer).\n' : ''}
 ## 3. Use the tokens, never raw values
 
@@ -134,8 +150,8 @@ To design with this brand in the Drydock Figma library: import \`tokens/figma-va
 `
 }
 
-/** The whole bundle as a zip Blob plus its file name. */
-export function buildExport(state: BuilderState) {
+/** The whole bundle as a zip Blob plus its file name. Async because the open-license font files are fetched from the site's own assets. */
+export async function buildExport(state: BuilderState) {
     const brand = deriveBrand(state)
     const slug = brandSlug(state.name)
     const {css} = buildBrandCss(brand, slug, {display: state.type.displayCaps, header: state.type.headerCaps})
@@ -151,11 +167,24 @@ export function buildExport(state: BuilderState) {
         const svg = decodeURIComponent(state.logo.replace(/^data:image\/svg\+xml[^,]*,/, ''))
         entries.push({name: 'logo.svg', data: svg})
     }
+    const {bundled} = brandFonts(state)
+    if (bundled.length) {
+        entries.push({name: 'fonts.css', data: fontsCss(state)})
+        for (const name of bundled) {
+            for (const {file} of typefaceFiles(name)) {
+                const url = FONT_URLS[`./fonts/${file}`]
+                if (!url) continue
+                const res = await fetch(url)
+                if (!res.ok) throw new Error(`Could not read ${file} (${res.status})`)
+                entries.push({name: `fonts/${file}`, data: new Uint8Array(await res.arrayBuffer())})
+            }
+        }
+    }
     return {blob: makeZip(entries), fileName: `${slug}-drydock.zip`}
 }
 
-export function downloadExport(state: BuilderState) {
-    const {blob, fileName} = buildExport(state)
+export async function downloadExport(state: BuilderState) {
+    const {blob, fileName} = await buildExport(state)
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url

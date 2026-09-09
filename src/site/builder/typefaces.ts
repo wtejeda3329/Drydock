@@ -55,3 +55,11 @@ const OPEN: Typeface[] = Object.entries(manifest as Record<string, {tags: Typefa
 
 export const TYPEFACES: Typeface[] = [...DRYDOCK, ...OPEN].sort((a, b) => a.name.localeCompare(b.name))
 export const typefaceOf = (name: string) => TYPEFACES.find((t) => t.name === name)
+
+/** The self-hosted woff2 files of an open-license face (as fonts.css names them); empty for Drydock's own faces. */
+export function typefaceFiles(name: string): {weight: string; file: string}[] {
+    const m = (manifest as Record<string, {weights: string[]}>)[name]
+    if (!m) return []
+    const slug = name.replace(/[^A-Za-z0-9]/g, '')
+    return m.weights.map((weight) => ({weight, file: `${slug}-${weight}.woff2`}))
+}

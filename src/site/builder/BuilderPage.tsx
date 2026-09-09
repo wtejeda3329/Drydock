@@ -38,8 +38,8 @@ export default function BuilderPage() {
     const [previewOpen, setPreviewOpen] = useState(false)
     const [exportOpen, setExportOpen] = useState(false)
     const exportBrand = () => {
-        downloadExport(state)
-        setExportOpen(true)
+        // The zip is built once the bundled font files are read; the "what next" modal follows the download.
+        void downloadExport(state).then(() => setExportOpen(true))
     }
     const slug = brandSlug(state.name)
     // Nothing to reset, share or export until the draft differs from the Drydock default.
