@@ -10,7 +10,7 @@ import {cn} from '../../../lib/cn'
  * The glass surface is `surface-transparent-primary-action-10-inverted` with
  * a `stroke-subtle` hairline, `corner-md`, `p-xl` and the Mist Shadow lg
  * (drop shadows + backdrop blur + inner glow). Content is a `gap-density-md`
- * column; `CardTitle` (`header-lg-semibold`) and `CardBody` (`body-md` in
+ * column; `CardTitle` (`header-lg-semibold`) and `CardBody` (`body-lg` in
  * `text-secondary`) are the two Figma text roles.
  *
  * `interactive` turns the card into a Base UI `Button` (or a link via
@@ -86,7 +86,7 @@ export function CardTitle({className, children, ...props}: ComponentProps<"h3">)
 
 export function CardBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex flex-col gap-density-xs body-md text-text-primary", className)} {...props}>
+        <div className={cn("flex flex-col gap-density-xs body-lg text-text-primary", className)} {...props}>
             {children}
         </div>
     )

@@ -83,7 +83,7 @@ export default function BuilderPage() {
                 <div className="flex flex-col gap-density-lg body-lg text-text-secondary">
                     <p>Your brand now sits in the brand switcher at the top of every page. Pick it there and browse Anchors and Components in your own tokens.</p>
                     <div className="flex flex-col gap-density-xs">
-                        <p className="body-md-medium text-text-tertiary">Brands in your switcher — remove any you don't need (one always stays)</p>
+                        <p className="body-lg-medium text-text-tertiary">Brands in your switcher — remove any you don't need (one always stays)</p>
                         <ul className="flex flex-wrap gap-sm">
                             {siteBrands.map((b) => (
                                 <li key={b} data-brand={b} className={pill}>
@@ -126,7 +126,7 @@ export default function BuilderPage() {
                         <li><span className="text-text-primary">By hand:</span> load drydock-{slug}.css after Drydock's stylesheet and set data-brand="{slug}" on your root element. README.md covers the rest.</li>
                         <li><span className="text-text-primary">In Figma:</span> import tokens/figma-variables.json into the Drydock library as a new brand mode.</li>
                     </ul>
-                    <p className="body-md text-text-tertiary">Your picks stay in this browser until you reset them.</p>
+                    <p className="body-lg text-text-tertiary">Your picks stay in this browser until you reset them.</p>
                 </div>
             </Modal>
             {/* Figma 3490:6498: the builder's own bar under the top nav */}

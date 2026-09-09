@@ -33,7 +33,7 @@ function Cell({surface, shadow, label, className}: {surface: string; shadow: str
     return (
         <div className={cn('flex h-[162px] min-w-[33%] flex-1 items-start px-md py-5xl md:min-w-0 md:px-xl', className)}>
             <div className={cn('flex min-w-0 flex-1 items-center justify-center self-stretch rounded-lg px-2xs py-density-3xl', surface, shadow)}>
-                <p className="min-w-0 flex-1 text-center body-md text-text-primary">{label}</p>
+                <p className="min-w-0 flex-1 text-center body-lg text-text-primary">{label}</p>
             </div>
         </div>
     )
@@ -167,7 +167,7 @@ export default function ElevationContent() {
                         </div>
                         <div className="w-full rounded-2xl bg-surface-transparent-10 p-xl md:p-20xl">
                             <div className="flex h-[78px] w-full items-center justify-center rounded-lg border border-surface-transparent-10-inverted bg-surface-transparent-10 px-2xs py-density-3xl mist-shadow-heavy">
-                                <p className="min-w-0 flex-1 text-center body-md text-text-primary">heavy</p>
+                                <p className="min-w-0 flex-1 text-center body-lg text-text-primary">heavy</p>
                             </div>
                         </div>
                     </Group>

@@ -18,8 +18,9 @@ import {IconButton} from '../IconButton/IconButton'
  * Every surface carries the Mist Shadow lg (drop shadows + backdrop blur +
  * the inner glow). Icons are Phosphor Light in the reason ink: Cheese (Info,
  * Figma's "new" glyph — the dialogue uses Info), Bug, Warning, Trophy.
- * Title is `header-md-semibold`, the caption `body-md` (12px — one of the
- * Figma-sanctioned type-floor exceptions). Controls are the `generic`
+ * Title is `header-md-semibold`, the caption `body-lg` (14px — Figma drew it
+ * at 12, but body copy sits on the type floor system-wide; Tej 2026-09-08).
+ * Controls are the `generic`
  * (mono) Button family so they sit on any reason color: a tertiary Small
  * action and a 48px tertiary circle IconButton with a Light ×.
  */
@@ -68,7 +69,7 @@ export function NotificationCopy({title, description, center = false}: {title: R
     return (
         <div className={center ? "flex w-full flex-col items-center pt-density-xs pb-density-md text-center" : "flex min-w-0 flex-1 flex-col"}>
             <div className="header-md-semibold">{title}</div>
-            {description != null && <div className="body-md">{description}</div>}
+            {description != null && <div className="body-lg">{description}</div>}
         </div>
     )
 }

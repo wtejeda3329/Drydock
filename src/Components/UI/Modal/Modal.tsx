@@ -57,7 +57,7 @@ export function DialogHeader({icon: HeaderIcon, title, close}: {icon?: Icon; tit
 
 export function DialogBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex flex-col gap-density-xs py-density-md body-md text-text-primary", className)} {...props}>
+        <div className={cn("flex flex-col gap-density-xs py-density-md body-lg text-text-primary", className)} {...props}>
             {children}
         </div>
     )
