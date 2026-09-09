@@ -1,6 +1,6 @@
 import {useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
-import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
+import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PencilSimpleIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {Modal} from '../../Components/UI/Modal/Modal'
@@ -8,13 +8,13 @@ import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
 import {cn} from '../../lib/cn'
 import {BRANDS, BRAND_NAMES} from '../brands'
-import {removeSavedBrand, removeSiteBrand, restoreSiteBrands, saveBrand, useSavedBrands, useSiteBrands} from './siteBrands'
+import {removeSavedBrand, removeSiteBrand, restoreSiteBrands, saveBrand, useSavedBrands, useSiteBrands, type SavedBrand} from './siteBrands'
 import type {SitePrefs} from '../components/SiteControls'
 import {ExamplePage} from './ExamplePage'
 import {Panel} from './Panel'
 import {WelcomeModal} from './WelcomeModal'
 import {downloadExport} from './export'
-import {DEFAULT_STATE, brandSlug, getBuilderState, useBuilder} from './store'
+import {DEFAULT_STATE, brandSlug, getBuilderState, normalizeState, useBuilder} from './store'
 
 const NEEDS_CHANGE = 'Make a change to your brand first — pick a color, a typeface or a style, or name it.'
 
@@ -49,6 +49,16 @@ export default function BuilderPage() {
     const savedBrands = useSavedBrands()
     const onSite = (siteBrands.length as number) + savedBrands.length + (state.addedToSite ? 1 : 0)
     // "Save and Add Another": the draft keeps its place in the switcher as a saved brand; the Builder starts fresh.
+    // Editing a saved brand brings it back into the Builder as the live draft; a draft with changes is parked to the
+    // site first (exactly what "Save and Add Another" does), so nothing is ever lost.
+    const [editing, setEditing] = useState<SavedBrand | null>(null)
+    const editSaved = (b: SavedBrand) => {
+        if (dirty) saveBrand(state)
+        removeSavedBrand(b.id)
+        set({...normalizeState(b.state), custom: true, addedToSite: true, welcomed: true})
+        setEditing(null)
+        setSiteOpen(false)
+    }
     const saveAndAddAnother = () => {
         saveBrand(state)
         set({...DEFAULT_STATE, welcomed: true})
@@ -83,7 +93,7 @@ export default function BuilderPage() {
                 <div className="flex flex-col gap-density-lg body-lg text-text-secondary">
                     <p>Your brand now sits in the brand switcher at the top of every page. Pick it there and browse Anchors and Components in your own tokens.</p>
                     <div className="flex flex-col gap-density-xs">
-                        <p className="body-lg-medium text-text-tertiary">Brands in your switcher — remove any you don't need (one always stays)</p>
+                        <p className="body-lg-medium text-text-tertiary">Brands in your switcher — click one of yours to edit it again; remove any you don't need (one always stays)</p>
                         <ul className="flex flex-wrap gap-sm">
                             {siteBrands.map((b) => (
                                 <li key={b} data-brand={b} className={pill}>
@@ -93,9 +103,14 @@ export default function BuilderPage() {
                                 </li>
                             ))}
                             {savedBrands.map((b) => (
-                                <li key={b.id} data-brand={b.id} className={pill}>
-                                    <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
-                                    {b.name}
+                                <li key={b.id} data-brand={b.id} className={cn(pill, 'pl-0')}>
+                                    <Tooltip content={`Edit ${b.name} in the Builder`}>
+                                        <button type="button" className="flex cursor-pointer items-center gap-2xs rounded-pill py-2xs pl-md pr-2xs transition-colors hover:bg-surface-transparent-primary-action-10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action" onClick={() => (dirty ? setEditing(b) : editSaved(b))}>
+                                            <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
+                                            {b.name}
+                                            <PencilSimpleIcon size={14} aria-hidden className="text-text-tertiary" />
+                                        </button>
+                                    </Tooltip>
                                     <IconButton hierarchy="tertiary" size="xs" circle icon={XIcon} aria-label={`Remove ${b.name} from this site`} tooltip={onSite <= 1 ? 'At least one brand has to stay' : `Remove ${b.name}`} disabled={onSite <= 1} onClick={() => removeSavedBrand(b.id)} />
                                 </li>
                             ))}
@@ -110,6 +125,16 @@ export default function BuilderPage() {
                     </div>
                 </div>
             </Modal>
+            <AlertDialogue
+                open={editing != null}
+                onOpenChange={(open) => { if (!open) setEditing(null) }}
+                reason="warning"
+                icon={WarningIcon}
+                title={`Edit ${editing?.name ?? 'this brand'}?`}
+                description={`${state.name.trim() || 'Your current draft'} will be saved to this site as it is now, and ${editing?.name ?? 'the brand'} comes back into the Builder.`}
+                cancel={{label: 'Stay here'}}
+                confirm={{label: `Edit ${editing?.name ?? 'brand'}`, onClick: () => { if (editing) editSaved(editing) }}}
+            />
             <Modal
                 open={exportOpen}
                 onOpenChange={setExportOpen}
