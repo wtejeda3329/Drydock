@@ -319,3 +319,13 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 | `DrydockKit/Sources/DrydockKit/Generated/TextStyles.swift` | Compound text styles (`DrydockTextStyle`) — generated from `@utility` blocks in `src/drydock.css`, mirrors web 1:1 |
 | `DrydockKit/Sources/DrydockKit/Generated/Density.swift` | Density → brand token references (tight/normal/loose) — generated from `tokens/density/` |
 | `DrydockKit/Sources/DrydockKit/Theme/FontAlias.swift` | Brand display-name → PostScript-name map for `Font.custom`. Add new brand fonts here. |
+
+## Roadmap — the final step before deployment: make Drydock installable
+
+Tej, 2026-09-09. After the current site + Builder polish, and before anything is deployed:
+
+1. **Make Drydock installable.** A library build (an index that exports the components, `src/drydock.css`, `generated/`, `tokens/`), packaged and published — npm (public) or a public GitHub repo; the package name and channel are Tej's call. Commercial brand fonts never ship in the package.
+2. **Refine the skills and helpers.** The Drydock agent skill (`skills/drydock-design-system/SKILL.md`) is the usage manual; refine it and add whatever else helps people build beautiful, unique, functional apps with Drydock and LLMs.
+3. **Put all of that in the Playground export.** `DRYDOCK-INSTALL.md` + the skill travel with every brand bundle, so a coding agent can install and use Drydock itself, not just the brand (Codex's handoff test caught this gap).
+4. **Deploy Storybook and the site** (Cloudflare, like Tej's other apps) so the export's links resolve.
+
