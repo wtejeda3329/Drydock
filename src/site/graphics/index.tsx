@@ -1,4 +1,5 @@
 import type {ComponentType} from 'react'
+import {AccordionsHero} from './AccordionsHero'
 import {ButtonsHero} from './ButtonsHero'
 import {CardsHero} from './CardsHero'
 import {ChipsHero} from './ChipsHero'
@@ -37,4 +38,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'components/notifications': SnackbarsHero,
     'components/cards': CardsHero,
     'components/modals': ModalsHero,
+    'components/accordions': AccordionsHero,
 }
