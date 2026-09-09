@@ -12,8 +12,7 @@
   },
   "Manrope": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -24,8 +23,7 @@
   },
   "DM Sans": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -36,8 +34,7 @@
   },
   "Plus Jakarta Sans": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -48,8 +45,7 @@
   },
   "Outfit": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -60,8 +56,7 @@
   },
   "Sora": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -83,8 +78,7 @@
   },
   "Figtree": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -95,8 +89,7 @@
   },
   "Playfair Display": {
     "tags": [
-      "serif",
-      "display"
+      "serif"
     ],
     "weights": [
       "400",
@@ -118,8 +111,7 @@
   },
   "Fraunces": {
     "tags": [
-      "serif",
-      "display"
+      "serif"
     ],
     "weights": [
       "400",
@@ -185,8 +177,7 @@
   },
   "Pacifico": {
     "tags": [
-      "script",
-      "retro"
+      "script"
     ],
     "weights": [
       "400"
@@ -224,7 +215,6 @@
   },
   "Bebas Neue": {
     "tags": [
-      "display",
       "condensed",
       "sans"
     ],
@@ -234,8 +224,7 @@
   },
   "Space Mono": {
     "tags": [
-      "mono",
-      "retro"
+      "mono"
     ],
     "weights": [
       "400",
@@ -244,7 +233,6 @@
   },
   "Syne": {
     "tags": [
-      "display",
       "sans"
     ],
     "weights": [
@@ -256,9 +244,7 @@
   },
   "Unbounded": {
     "tags": [
-      "display",
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -292,9 +278,7 @@
   },
   "Josefin Sans": {
     "tags": [
-      "sans",
-      "geometric",
-      "retro"
+      "sans"
     ],
     "weights": [
       "400",
@@ -317,8 +301,7 @@
   },
   "Poppins": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -329,8 +312,7 @@
   },
   "Montserrat": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -408,8 +390,7 @@
   },
   "Urbanist": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -420,9 +401,7 @@
   },
   "Red Hat Display": {
     "tags": [
-      "sans",
-      "geometric",
-      "display"
+      "sans"
     ],
     "weights": [
       "400",
@@ -444,7 +423,6 @@
   },
   "Anton": {
     "tags": [
-      "display",
       "condensed",
       "sans"
     ],
@@ -454,7 +432,6 @@
   },
   "Fjalla One": {
     "tags": [
-      "display",
       "condensed",
       "sans"
     ],
@@ -464,7 +441,6 @@
   },
   "Teko": {
     "tags": [
-      "display",
       "condensed"
     ],
     "weights": [
@@ -476,7 +452,6 @@
   },
   "Staatliches": {
     "tags": [
-      "display",
       "condensed"
     ],
     "weights": [
@@ -485,8 +460,7 @@
   },
   "Fredoka": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -497,8 +471,7 @@
   },
   "Quicksand": {
     "tags": [
-      "sans",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400",
@@ -509,8 +482,7 @@
   },
   "Cinzel": {
     "tags": [
-      "serif",
-      "display"
+      "serif"
     ],
     "weights": [
       "400",
@@ -521,8 +493,7 @@
   },
   "Abril Fatface": {
     "tags": [
-      "serif",
-      "display"
+      "serif"
     ],
     "weights": [
       "400"
@@ -530,8 +501,7 @@
   },
   "Yeseva One": {
     "tags": [
-      "serif",
-      "display"
+      "serif"
     ],
     "weights": [
       "400"
@@ -561,8 +531,7 @@
   },
   "DM Serif Display": {
     "tags": [
-      "serif",
-      "display"
+      "serif"
     ],
     "weights": [
       "400"
@@ -570,8 +539,7 @@
   },
   "Arvo": {
     "tags": [
-      "slab",
-      "geometric"
+      "slab"
     ],
     "weights": [
       "400",
@@ -591,8 +559,7 @@
   },
   "Josefin Slab": {
     "tags": [
-      "slab",
-      "retro"
+      "slab"
     ],
     "weights": [
       "400",
@@ -603,8 +570,7 @@
   },
   "Alfa Slab One": {
     "tags": [
-      "slab",
-      "display"
+      "slab"
     ],
     "weights": [
       "400"
@@ -654,8 +620,7 @@
   },
   "Permanent Marker": {
     "tags": [
-      "handwritten",
-      "display"
+      "handwritten"
     ],
     "weights": [
       "400"
@@ -680,8 +645,7 @@
   "Amatic SC": {
     "tags": [
       "handwritten",
-      "condensed",
-      "display"
+      "condensed"
     ],
     "weights": [
       "400",
@@ -699,8 +663,7 @@
   },
   "Courier Prime": {
     "tags": [
-      "mono",
-      "retro"
+      "mono"
     ],
     "weights": [
       "400",
@@ -731,8 +694,7 @@
   },
   "Press Start 2P": {
     "tags": [
-      "display",
-      "retro"
+      "mono"
     ],
     "weights": [
       "400"
@@ -740,8 +702,7 @@
   },
   "Silkscreen": {
     "tags": [
-      "display",
-      "retro"
+      "mono"
     ],
     "weights": [
       "400",
@@ -750,8 +711,7 @@
   },
   "VT323": {
     "tags": [
-      "mono",
-      "retro"
+      "mono"
     ],
     "weights": [
       "400"
@@ -759,8 +719,6 @@
   },
   "Orbitron": {
     "tags": [
-      "display",
-      "geometric",
       "sans"
     ],
     "weights": [
@@ -772,7 +730,6 @@
   },
   "Russo One": {
     "tags": [
-      "display",
       "sans"
     ],
     "weights": [
@@ -781,7 +738,7 @@
   },
   "Black Ops One": {
     "tags": [
-      "display"
+      "sans"
     ],
     "weights": [
       "400"
@@ -789,7 +746,7 @@
   },
   "Bangers": {
     "tags": [
-      "display"
+      "sans"
     ],
     "weights": [
       "400"
@@ -797,7 +754,7 @@
   },
   "Bungee": {
     "tags": [
-      "display"
+      "sans"
     ],
     "weights": [
       "400"
@@ -805,8 +762,7 @@
   },
   "Monoton": {
     "tags": [
-      "display",
-      "retro"
+      "sans"
     ],
     "weights": [
       "400"
@@ -814,9 +770,7 @@
   },
   "Righteous": {
     "tags": [
-      "display",
-      "retro",
-      "geometric"
+      "sans"
     ],
     "weights": [
       "400"
@@ -824,9 +778,7 @@
   },
   "Poiret One": {
     "tags": [
-      "display",
-      "geometric",
-      "retro"
+      "sans"
     ],
     "weights": [
       "400"
@@ -834,8 +786,7 @@
   },
   "Rye": {
     "tags": [
-      "display",
-      "retro"
+      "slab"
     ],
     "weights": [
       "400"
@@ -843,7 +794,7 @@
   },
   "UnifrakturMaguntia": {
     "tags": [
-      "display"
+      "serif"
     ],
     "weights": [
       "400"
@@ -851,7 +802,7 @@
   },
   "Pirata One": {
     "tags": [
-      "display"
+      "serif"
     ],
     "weights": [
       "400"
@@ -859,7 +810,6 @@
   },
   "Big Shoulders": {
     "tags": [
-      "display",
       "condensed"
     ],
     "weights": [
@@ -871,7 +821,7 @@
   },
   "Chomsky": {
     "tags": [
-      "display"
+      "serif"
     ],
     "weights": [
       "400"
