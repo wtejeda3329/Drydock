@@ -30,7 +30,7 @@ export const CARD_H = 500
 export const cu = (n: number | string) => `calc((${n}) * var(--s))`
 const bg = (n: number) => `calc(${n} * var(--bg))`
 
-export function ComponentsHero({children, className, drydockClassName, backdrop = 'diagonal'}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string; /** Which drydock illustration sits behind the page layer. */ backdrop?: 'diagonal' | 'vertical'}) {
+export function ComponentsHero({children, className, drydockClassName, backdrop = 'diagonal', decorative = true}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string; /** Which drydock illustration sits behind the page layer. */ backdrop?: 'diagonal' | 'vertical'; /** Pass false when the page layer is a real UI (the Navigation game) so it isn't hidden from assistive tech. */ decorative?: boolean}) {
     const root = useRef<HTMLDivElement>(null)
     const [scales, setScales] = useState({bg: 1, s: 1})
     useEffect(() => {
@@ -48,7 +48,7 @@ export function ComponentsHero({children, className, drydockClassName, backdrop 
     return (
         <div
             ref={root}
-            aria-hidden
+            aria-hidden={decorative || undefined}
             className={cn('group/components relative flex min-h-[420px] w-full items-center justify-center overflow-hidden rounded-lg bg-surface-primary-elevation-2', className)}
             style={{['--bg' as string]: `${scales.bg}px`, ['--s' as string]: `${scales.s}px`, ['--sn' as string]: scales.s}}
         >

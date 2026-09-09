@@ -55,8 +55,13 @@ scaled, no warped caps; the button's + split out of Figma's text groups so it st
 out of the info button (from the disc's centre, scaling up about its nub with an overshoot) once when the card comes into view and
 whenever the button is hovered, sinks back when the pointer leaves the card; the disc shows a primary-action-25 hover tint).
 
-Remaining: **Navigation** (Tej has special ideas — ask), then the Components-page ideas from the comments (density selector fun,
-the boat game) and the homepage style switcher.
+**Navigation** (3356:4012 boat — Tej's mini-game "Dodge the cargo": a rules card over the graphic, Play, the pointer / thumb steers the
+boat, isometric crates drift down the water, a x/10 counter, harder every three dodges with the crates going secondary → primary →
+tertiary, a hit = "Wrecked at x/10" + Try again; ten dodges open a full-screen Modal showing the isometric navigation with a zip
+download of everything needed to use it in a Drydock project (`isoNavPackage.ts`, built from the live source files); the unlock is
+remembered and the rules card then offers the download + Play again).
+
+Remaining from the comments: fun with the density selector menu, the homepage style switcher.
 
 Shadow clipping: sideways scrollers (`Labelled` / `Row scroll` in `src/site/content/shared.tsx`, the page tab strip) clip on both axes,
 so they carry 48px of clearance with matching negative margins and `main` is `overflow-x-clip`; `scripts/audit-shadows.mjs` sweeps every
@@ -86,6 +91,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Modals hero — button hovers, radio hover ring, working Yes / No selection. **Tej wants to come back to this one.**
 - Accordions hero — the bellows pumped by an under-damped spring (bouncy), the + button breathing with it.
 - Tooltips hero — the tooltip rising out of the info button.
+- Navigation hero — the mini-game; open questions for Tej listed in the 2026-09-09 report (crate look, difficulty curve, download contents).
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
