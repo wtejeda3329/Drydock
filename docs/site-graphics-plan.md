@@ -47,7 +47,9 @@ walking up into the top face they hang from; each chip is its own svg layer anim
 **Snackbars / Notifications** (3372:8601 — Tej's snackbar illustration rising from below the card with a bounce, holding, dropping,
 looping; its × drops it early; this card's Figma backdrop is the upright DRYDOCK (3416:4649) → `backdrop="vertical"`),
 **Cards** (3360:11524 — three stacked cards, each its own layer with its own shadow; hover opens the stack: middle up one step along
-the stack's direction, top up two).
+the stack's direction, top up two), **Modals** (3370:7220 phone + 3371:7750 modal — real Button hovers on the two pills
+(secondary-action-hover / a 10% secondary-action overlay), a hover ring behind the deselected radio, and clicking Yes / No selects it —
+the dot was split out of Figma's merged Yes path and cloned for No).
 
 Shadow clipping: sideways scrollers (`Labelled` / `Row scroll` in `src/site/content/shared.tsx`, the page tab strip) clip on both axes,
 so they carry 48px of clearance with matching negative margins and `main` is `overflow-x-clip`; `scripts/audit-shadows.mjs` sweeps every
@@ -74,6 +76,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Chips hero — the cursor clearing the row and the chips returning.
 - Snackbars hero — Tej's snackbar illustration with the bouncy rise.
 - Cards hero — the stack opening on hover.
+- Modals hero — button hovers, radio hover ring, working Yes / No selection.
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).

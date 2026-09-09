@@ -8,6 +8,7 @@ import {ElevationHero} from './ElevationHero'
 import {IconsHero} from './IconsHero'
 import {LoadingHero} from './LoadingHero'
 import {MenusHero} from './MenusHero'
+import {ModalsHero} from './ModalsHero'
 import {SnackbarsHero} from './SnackbarsHero'
 import {SpacingHero} from './SpacingHero'
 import {TabsHero} from './TabsHero'
@@ -35,4 +36,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'components/chips': ChipsHero,
     'components/notifications': SnackbarsHero,
     'components/cards': CardsHero,
+    'components/modals': ModalsHero,
 }
