@@ -17,7 +17,7 @@ export function WelcomeModal({open, onOpenChange}: {open: boolean; onOpenChange:
                 <div className="flex flex-col gap-density-xs">
                     <p className="body-lg-semibold text-text-primary">So... What is this?</p>
                     <ul className="flex list-disc flex-col gap-density-2xs pl-xl">
-                        <li>The DDSS allows you to build a fully customized design system faster than ever before.</li>
+                        <li>Drydock allows you to build a fully customized design system faster than ever before.</li>
                         <li>With our easy to use interface, you can customize your design system the same way you would customize a car.</li>
                         <li>You have control over typefaces, color tokens, size tokens, and drop shadow styles.</li>
                         <li>Customize all of these to create a completely bespoke UI look and feel, not quite like any others out there.</li>
