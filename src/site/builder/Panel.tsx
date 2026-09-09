@@ -1,4 +1,4 @@
-import {useRef, useState, type ReactNode} from 'react'
+import {useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import {CurrencyCircleDollarIcon, InfoIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
@@ -204,6 +204,29 @@ function StartingThemeField({state, set, theme}: {state: BuilderState; set: Set;
 
 export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme: 'dark' | 'light'}) {
     const fileInput = useRef<HTMLInputElement>(null)
+    const aside = useRef<HTMLElement>(null)
+    // The panel is sticky under the 76px nav, but until the page scrolls past the Builder's title row it sits lower
+    // than that, so a max-height computed from the nav alone runs off the bottom of the screen. Measure where the
+    // panel actually is on every scroll/resize and size it from there; once sticky engages the measurement equals
+    // the sticky offset and the math is the same as the static one.
+    useLayoutEffect(() => {
+        const el = aside.current
+        if (!el) return
+        let frame = 0
+        const measure = () => {
+            frame = 0
+            el.style.setProperty('--panel-top', `${Math.max(0, el.getBoundingClientRect().top)}px`)
+        }
+        const schedule = () => { if (!frame) frame = requestAnimationFrame(measure) }
+        measure()
+        window.addEventListener('scroll', schedule, {passive: true})
+        window.addEventListener('resize', schedule)
+        return () => {
+            window.removeEventListener('scroll', schedule)
+            window.removeEventListener('resize', schedule)
+            if (frame) cancelAnimationFrame(frame)
+        }
+    }, [])
     const pick = (v: string | string[] | null) => (Array.isArray(v) ? v[0] : v) ?? ''
     const onLogo = (file: File | undefined) => {
         if (!file) return
@@ -219,7 +242,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
     // Figma "Input": the display text field's glass box, reused for the logo drop zone.
     const dropZone = 'flex min-h-[220px] flex-col items-center justify-center gap-md rounded-sm border border-stroke-subtle bg-surface-transparent-50 px-xl py-density-xl backdrop-blur-[6px] mist-shadow-xs'
     return (
-        <aside aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto overscroll-contain scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl py-density-5xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-76px-var(--dd-density-xl)*2)] lg:w-[550px]">
+        <aside ref={aside} aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto overscroll-contain scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl py-density-5xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-var(--panel-top,calc(76px+var(--dd-density-xl)))-var(--dd-density-xl))] lg:w-[550px]">
             <Tabs defaultValue="brand" className="flex flex-col gap-density-5xl">
                 <div className="sticky -top-density-5xl z-10 -mx-xl -mt-density-5xl w-[calc(100%+var(--dd-space-xl)*2)] overflow-x-auto scrollbar-none bg-surface-transparent-50 px-xl pt-density-5xl pb-density-md backdrop-blur-[12px]">
                     <ToolTabBar aria-label="Customize" size="sm" labels="always">
