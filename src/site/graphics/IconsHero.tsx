@@ -2,13 +2,13 @@ import * as Phosphor from '@phosphor-icons/react'
 import {useEffect, useRef, type ComponentType, type CSSProperties} from 'react'
 import {cn} from '../../lib/cn'
 import {useReducedMotion} from './useReducedMotion'
-import dust from './textures/dust-scratches.jpg'
+import {Texture} from './Texture'
 
 /**
  * Icons hero — Figma "Icons - Animation" (3275:2121): nine columns of ten Phosphor icons (46px, light weight) in
  * `surface-secondary-elevation-5` on a `surface-secondary-elevation-2` card, columns 67px apart with alternating
  * heights. Every icon sits at its own opacity (Figma: some bright, some barely there — seeded, so stable) and the card
- * carries Figma's dust-and-scratches texture (color-dodge, 20%). Tej: "simple up down tickers" — every column ticks
+ * carries Figma's dust-and-scratches texture (color-dodge; see Texture for the per-page crop). Tej: "simple up down tickers" — every column ticks
  * vertically, alternating direction, on its own slow loop, and the column under the pointer speeds up (Tej,
  * 2026-09-09), easing back when it leaves. Driven by one requestAnimationFrame so speed changes never jump; reduced
  * motion shows the resting grid.
@@ -89,8 +89,8 @@ export function IconsHero({className}: {className?: string}) {
                     </div>
                 ))}
             </div>
-            {/* Figma "D&S 1": dust and scratches over the card, color-dodge at 20%. */}
-            <img src={dust} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover mix-blend-color-dodge opacity-20" />
+            {/* Figma "D&S 1": dust and scratches over the card — the Icons crop: turned, zoomed on the lower right. */}
+            <Texture turn zoom={1.35} focus="70% 65%" />
         </div>
     )
 }
