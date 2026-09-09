@@ -1,5 +1,6 @@
 import type {ComponentType} from 'react'
 import {ButtonsHero} from './ButtonsHero'
+import {ChipsHero} from './ChipsHero'
 import {ColorsHero} from './ColorsHero'
 import {ComponentsHero} from './ComponentsHero'
 import {ElevationHero} from './ElevationHero'
@@ -29,4 +30,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'components/text-fields': TextFieldsHero,
     'components/loading': LoadingHero,
     'components/menus': MenusHero,
+    'components/chips': ChipsHero,
 }

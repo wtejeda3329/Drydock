@@ -39,7 +39,9 @@ value faces were split per letter and every extrusion piece tagged, geometry mea
 **Loading** (3353:4423 — a glow travels clockwise around the seven pills on their primary-action offset strokes, eight slots so the
 missing pill keeps the rhythm; Tej's "middle ring thing" has no counterpart in the vector — ask),
 **Menus** (3364:3874 — the raised selection slab + ↵ slide between rows 3 → 4 → 3 → 2 along the panel's axis, row text swaps
-primary-/secondary-contrast; row 1 left out because the slab would poke past the panel's top edge).
+primary-/secondary-contrast; row 1 left out because the slab would poke past the panel's top edge),
+**Chips** (3363:12630 — a flat 2D cursor clicks each chip's ×, the chip pops away and the rest slide up the row to close the gap,
+then the cursor leaves and the chips return; the export's paths regrouped per chip by the generator).
 Figma page frames → site pages (the tab labels all read "Buttons" in the file, so identified by Tej's comments): 3341:3006
 Navigation (**last** — Tej has special ideas), 3341:3569 Tabs, 3341:4914 Text Fields, 3341:6641 Menus (confirmed by screenshot), 3341:7214 Chips
 (confirmed: "These × / Are × / Chips ×"), 3341:7778 Snackbars, 3341:8342 Loading; 3341:4236 / 3341:5489 / 3341:6069 / 3341:8906 are Cards / Modals / Menus-or-Accordions /
@@ -58,6 +60,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Text Fields hero — the typing loop (letters + isometric caret), split from Figma's merged value vector.
 - Loading hero — the travelling glow on the offset strokes (1.6s per revolution, fall-off over three pills).
 - Menus hero — the moving selection (rows 2–4).
+- Chips hero — the cursor clearing the row and the chips returning.
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
