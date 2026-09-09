@@ -38,8 +38,8 @@ Page layers shipped: **Buttons** (3333:3954 — hover tints the slab's top surfa
 value faces were split per letter and every extrusion piece tagged, geometry measured in a browser by the generator),
 **Loading** (3353:4423 — a glow travels clockwise around the seven pills on their primary-action offset strokes, eight slots so the
 missing pill keeps the rhythm; Tej's "middle ring thing" has no counterpart in the vector — ask),
-**Menus** (3364:3874 — the raised selection slab + ↵ slide between rows 3 → 4 → 3 → 2 along the panel's axis, row text swaps
-primary-/secondary-contrast; row 1 left out because the slab would poke past the panel's top edge),
+**Menus** (3364:3874 — interactive per Tej: hover a row and the raised selection slab + ↵ slide to it along the panel's axis, row text
+swaps primary-/secondary-contrast, stays where left; the slab is clipped to the panel's top face so row 1 works),
 **Chips** (3363:12630 — a flat 2D cursor clicks each chip's ×, the chip pops away and the rest slide up the row to close the gap,
 then the cursor leaves and the chips return; the export's paths regrouped per chip by the generator).
 Figma page frames → site pages (the tab labels all read "Buttons" in the file, so identified by Tej's comments): 3341:3006
@@ -59,7 +59,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Elevation hero — the initial stacking (bottom-first slide on enter), no natural movement at rest, hover grows each layer a step more than the one under it (1.01 → 1.09). (A stack/reverse loop was tried and reverted 2026-09-09 — Tej prefers this.)
 - Text Fields hero — the typing loop (letters + isometric caret), split from Figma's merged value vector.
 - Loading hero — the travelling glow on the offset strokes (1.6s per revolution, fall-off over three pills).
-- Menus hero — the moving selection (rows 2–4).
+- Menus hero — interactive selection on hover (all four rows).
 - Chips hero — the cursor clearing the row and the chips returning.
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 

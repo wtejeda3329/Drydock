@@ -9,7 +9,7 @@ import {useReducedMotion} from './useReducedMotion'
  * Paper-Shadow-lg. Motion, per Tej's comment ("animate disappearing? Maybe with a juxtaposed 2D (but still stylized)
  * mouse"): a flat 2D pointer (Phosphor's pointing hand) comes in, taps the first chip's ×, the chip pops away and the rest slide along the
  * row to close the gap — three times, like clearing a filter row — then the cursor leaves and the chips pop back in.
- * While the pointer is over a chip, the chip shows the Chip's hover (primary-action-10-inverted over its top).
+ * While the pointer is over a chip, the chip shows a hover tint (primary-action at 25% over its top).
  * Reduced motion: the still illustration, no cursor. Only runs while on screen.
  */
 const SHADOW = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
@@ -89,9 +89,13 @@ export function ChipsHero({className}: {className?: string}) {
             <div ref={root} className="absolute inset-0">
                 <ChipsLayer className="group/chips absolute overflow-visible" style={{left: cu(LAYER.left), top: cu(LAYER.top), width: cu(LAYER.w), height: cu(LAYER.h), filter: SHADOW}} />
                 <style>{`
-                    .group\\/chips [data-chip] { transform-box: fill-box; transform-origin: center; transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1), opacity 220ms ease; }
+                    /* a removed chip is gone (140ms) before the survivors slide (delay 140ms): the one that vanishes is drawn
+                       above the ones behind it, so it must never still be fading while they pass under it */
+                    .group\\/chips [data-chip] { transform-box: fill-box; transform-origin: center; transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1) 140ms, opacity 140ms ease; }
+                    .group\\/chips [data-chip][data-gone] { transition: transform 140ms ease-in, opacity 140ms ease; }
                     .group\\/chips [data-hover] { opacity: 0; transition: opacity 150ms ease; }
                     ${CHIPS.map((_, k) => `.group\\/chips [data-chip="${k}"] { transform: translate(${f.shift[k]![0]}px, ${f.shift[k]![1]}px) scale(${f.gone[k] ? 0.6 : 1}); opacity: ${f.gone[k] ? 0 : 1}; }`).join('\n                    ')}
+                    ${CHIPS.map((_, k) => (f.gone[k] ? `.group\\/chips [data-chip="${k}"] { transition: transform 140ms ease-in, opacity 140ms ease; }` : '')).join('\n                    ')}
                     ${f.hover !== null ? `.group\\/chips [data-hover="${f.hover}"] { opacity: 1; }` : ''}
                 `}</style>
                 {/* the 2D pointer, juxtaposed on the 3D scene — positioned in the layer's coordinates, its fingertip on the target */}
