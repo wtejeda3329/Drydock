@@ -46,7 +46,7 @@ export default function HomePage() {
                             tokens.
                         </p>
                         <Button size="md" pill leadingIcon={WrenchIcon}>
-                            Build Your Own Design System
+                            Build Your Own Brand
                         </Button>
                     </div>
                 </div>
