@@ -9,18 +9,24 @@
     to { transform: translate3d(0, 0, 0); }
 }
 
-/* Tokens hero: the sheets compose three vertical offsets (enter, bob, hover lift) into one transform, so the
-   float loop and the hover lift never fight over `transform`. Registered so they interpolate. */
-@property --dd-enter { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --dd-bob { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --dd-lift { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@keyframes dd-float {
-    0%, 100% { --dd-bob: 0px; }
-    50% { --dd-bob: -5px; }
+/* Tokens hero. The vertical offsets are unitless numbers (px) so the sheets AND the measure line can read them:
+   the top sheet's enter offset, the float bob and the hover lift live on the hero root (inherited), each part sums
+   what applies to it into one transform, so nothing fights over `transform`. */
+@property --dd-tk-enter { syntax: '<number>'; inherits: false; initial-value: 0; }
+@property --dd-tk-enter3 { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --dd-tk-bob { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --dd-tk-lift { syntax: '<number>'; inherits: true; initial-value: 0; }
+@keyframes dd-tk-float {
+    0%, 100% { --dd-tk-bob: 0; }
+    50% { --dd-tk-bob: -7; }
 }
-@keyframes dd-drift {
-    0%, 100% { transform: translate3d(0, 0, 0); }
-    50% { transform: translate3d(0, 4px, 0); }
+/* The glass panels wander (two periods so they never move in step). */
+@keyframes dd-tk-glass {
+    0% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    25% { transform: translate3d(7px, -11px, 0) rotate(0.5deg); }
+    50% { transform: translate3d(-5px, -18px, 0) rotate(-0.4deg); }
+    75% { transform: translate3d(-10px, -6px, 0) rotate(0.3deg); }
+    100% { transform: translate3d(0, 0, 0) rotate(0deg); }
 }
 /* Jellyfish wave divider: the bell contracts and relaxes. */
 @keyframes dd-jelly {

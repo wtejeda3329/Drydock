@@ -4,7 +4,7 @@ import type {SVGProps} from 'react'
  * The Tokens hero's stacked sheets — Figma 3330:6899 exported as one SVG (so every layer keeps its exact place),
  * fills re-bound to tokens (secondary surface elevations 1–4, primary-action for the dimension line, the unchanging
  * white for the edges, the themed shadow color for the drop shadows), the frame-level layer blur dropped. Parts carry
- * data-part (slab, sheet-1..3, line) for the hero's animation. Place at (93, 119) of the comp's 568×548 card.
+ * data-part (slab, sheet-1..3, line, line-top/bar/base) for the hero's animation. Place at (93, 119) of the comp's 568×548 card.
  */
 export function TokensStack(props: SVGProps<SVGSVGElement>) {
     return (
@@ -43,7 +43,12 @@ export function TokensStack(props: SVGProps<SVGSVGElement>) {
         </g>
         </g>
         </g>
-        <path id="Vector_14" data-part="line" d="M50.6036 277.228H27.8919V11.9607C27.8919 11.9004 27.8558 11.8521 27.8196 11.7918H50.6036C50.8203 11.7918 51.001 11.6108 51.001 11.3936C51.001 11.1764 50.8203 10.9954 50.6036 10.9954H4.39747C4.18071 10.9954 4.00008 11.1764 4.00008 11.3936C4.00008 11.6108 4.18071 11.7918 4.39747 11.7918H27.1814C27.1814 11.7918 27.1092 11.9004 27.1092 11.9607V277.228H4.39747C4.18071 277.228 4.00008 277.409 4.00008 277.626C4.00008 277.844 4.18071 278.025 4.39747 278.025H50.6156C50.8324 278.025 51.013 277.844 51.013 277.626C51.013 277.409 50.8324 277.228 50.6156 277.228H50.6036Z" fill="var(--dd-primary-action)"/>
+        {/* The dimension line (Figma "Vector 14"), split so the top tick and the bar can follow the top sheet. */}
+        <g id="Vector_14" data-part="line" fill="var(--dd-primary-action)">
+        <rect data-part="line-top" x="4" y="10.995" width="47.013" height="0.797" rx="0.398"/>
+        <rect data-part="line-bar" x="27.109" y="11.79" width="0.783" height="265.44"/>
+        <rect data-part="line-base" x="4" y="277.228" width="47.013" height="0.797" rx="0.398"/>
+        </g>
         </g>
         <defs>
         <filter id="filter1_dd_dd_tokens" x="44.6346" y="96.1526" width="321.719" height="233.847" filterUnits="userSpaceOnUse" colorInterpolationFilters="sRGB">
