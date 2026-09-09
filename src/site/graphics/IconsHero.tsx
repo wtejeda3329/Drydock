@@ -1,8 +1,7 @@
 import * as Phosphor from '@phosphor-icons/react'
-import type {ComponentType, CSSProperties} from 'react'
+import {useEffect, useRef, type ComponentType, type CSSProperties} from 'react'
 import {cn} from '../../lib/cn'
 import {useReducedMotion} from './useReducedMotion'
-import './graphics.css'
 import dust from './textures/dust-scratches.jpg'
 
 /**
@@ -10,7 +9,9 @@ import dust from './textures/dust-scratches.jpg'
  * `surface-secondary-elevation-5` on a `surface-secondary-elevation-2` card, columns 67px apart with alternating
  * heights. Every icon sits at its own opacity (Figma: some bright, some barely there — seeded, so stable) and the card
  * carries Figma's dust-and-scratches texture (color-dodge, 20%). Tej: "simple up down tickers" — every column ticks
- * vertically, alternating direction, on its own slow loop; hover pauses; reduced motion shows the resting grid.
+ * vertically, alternating direction, on its own slow loop, and the column under the pointer speeds up (Tej,
+ * 2026-09-09), easing back when it leaves. Driven by one requestAnimationFrame so speed changes never jump; reduced
+ * motion shows the resting grid.
  */
 const COLUMNS: string[][] = [
     ['Bomb', 'Sailboat', 'ScanSmiley', 'Scales', 'Scribble', 'RocketLaunch', 'Plant', 'Pinwheel', 'Popsicle', 'Shapes'],
@@ -28,6 +29,8 @@ const icon = (name: string) => (Phosphor as unknown as Record<string, IconCompon
 /** Figma column offsets: 0 / -46 / -23 px (heights 718 / 672 / 695), and loop durations that never sync up. */
 const OFFSET = [0, -46, -23]
 const DURATION = [58, 46, 64, 52, 70, 48, 62, 44, 66]
+/** How much faster the hovered column runs. */
+const HOVER_BOOST = 6
 /** Per-icon opacity, 0.18–1, from a seeded generator (Figma's mix, without the mix changing on every render). */
 const OPACITY = (() => {
     let seed = 11
@@ -37,17 +40,47 @@ const OPACITY = (() => {
 
 export function IconsHero({className}: {className?: string}) {
     const still = useReducedMotion()
+    const tracks = useRef<(HTMLDivElement | null)[]>([])
+    const hovered = useRef<number>(-1)
+    useEffect(() => {
+        if (still) return
+        // Each track scrolls by half its height per loop (two copies of the column). Speed = that distance over the
+        // column's duration, eased toward HOVER_BOOST× while the pointer is on it.
+        const offset = COLUMNS.map(() => 0)
+        const boost = COLUMNS.map(() => 1)
+        let last = performance.now()
+        let frame = 0
+        const tick = (now: number) => {
+            const dt = Math.min(0.05, (now - last) / 1000)
+            last = now
+            tracks.current.forEach((el, i) => {
+                if (!el) return
+                const loop = el.scrollHeight / 2
+                if (!loop) return
+                const target = hovered.current === i ? HOVER_BOOST : 1
+                boost[i] = boost[i]! + (target - boost[i]!) * Math.min(1, dt * 4)
+                const dir = i % 2 ? -1 : 1
+                offset[i] = (offset[i]! + (dir * loop * boost[i]! * dt) / DURATION[i]! + loop) % loop
+                el.style.transform = `translate3d(0, ${-offset[i]!}px, 0)`
+            })
+            frame = requestAnimationFrame(tick)
+        }
+        frame = requestAnimationFrame(tick)
+        return () => cancelAnimationFrame(frame)
+    }, [still])
     return (
-        <div aria-hidden className={cn('group relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-surface-secondary-elevation-5', className)}>
+        <div aria-hidden className={cn('relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-surface-secondary-elevation-5', className)}>
             <div className="absolute inset-0 flex justify-center gap-[21px] px-md">
                 {COLUMNS.map((names, col) => (
-                    <div key={col} className="relative w-[46px] shrink-0 overflow-hidden" style={{marginTop: OFFSET[col % 3]}}>
+                    <div
+                        key={col}
+                        className="relative w-[46px] shrink-0 overflow-hidden"
+                        style={{marginTop: OFFSET[col % 3]}}
+                        onPointerEnter={() => { hovered.current = col }}
+                        onPointerLeave={() => { if (hovered.current === col) hovered.current = -1 }}
+                    >
                         {/* Two copies back to back; the track moves by half its height for a seamless loop. */}
-                        <div
-                            className="flex flex-col gap-[23px] will-change-transform group-hover:[animation-play-state:paused]"
-                            // Longhands, not the shorthand: the shorthand would also set play-state inline and beat the hover pause.
-                            style={still ? undefined : {animationName: col % 2 ? 'dd-ticker-down' : 'dd-ticker-up', animationDuration: `${DURATION[col]}s`, animationTimingFunction: 'linear', animationIterationCount: 'infinite'}}
-                        >
+                        <div ref={(el) => { tracks.current[col] = el }} className="flex flex-col gap-[23px] will-change-transform">
                             {[...names, ...names].map((name, i) => {
                                 const Icon = icon(name)
                                 return Icon ? <Icon key={`${name}-${i}`} size={46} weight="light" className="shrink-0" style={{opacity: OPACITY[col]![i % names.length]}} aria-hidden /> : null
