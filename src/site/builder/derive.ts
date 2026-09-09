@@ -101,19 +101,26 @@ function roleOf(key: string): keyof BuilderState['colors'] | null {
 }
 
 /* ── Legible steps ───────────────────────────────────────────────────
- * Palettes differ wildly in lightness at the same step (arctic cyan.600 is
- * a bright cyan, bioluminescent blue.600 a deep navy), so an ink re-pointed
- * at another palette keeps its step only if it still reads: dark-theme inks
- * (`-inverted`) step lighter, light-theme inks step darker, until they hit
- * AA (4.5:1) against that theme's surface-elevation-4. Untouched palettes are
- * left exactly as the starting brand designed them — the real brands' light
- * inks sit around 2–4:1 by design (button fills), and that is Tej's call in
- * Figma, not the Builder's (2026-09-09).
+ * Every ink of a user brand has to read (Tej, 2026-09-09: the real brands stay
+ * as designed in Figma, "what's important is that user brands are gonna get
+ * the proper accessibility"). Palettes differ wildly in lightness at the same
+ * step (arctic cyan.600 is a bright cyan, bioluminescent blue.600 a deep
+ * navy), so each ink starts at the starting brand's step and moves — dark-theme
+ * inks (`-inverted`) lighter, light-theme inks darker — until it clears the
+ * floor against that theme's surface-elevation-4: AA 4.5:1 for the action
+ * inks (they are text: links, labels, tertiary buttons), 3:1 for the splash
+ * accents (WCAG non-text contrast; they carry charts and tags, not copy).
+ * Inks the starting brand already made legible keep their step, so a Drydock
+ * start looks like Drydock in dark mode; its light inks (2–4:1 by design)
+ * step darker here and only here — the real brand files are never touched.
  */
 const STEPS = ['25', '50', '75', '100', '200', '300', '400', '500', '600', '700', '800', '900', '925', '950', '975']
 const INK_KEY = /^(primary|secondary|tertiary)(-hover)?(-inverted)?$|^splash-[1-4](-inverted)?$/
 const HOVER_KEY = /^(primary|secondary|tertiary)-hover(-inverted)?$/
 const AA = 4.5
+/** WCAG 1.4.11 non-text contrast — the floor for splash accents, which paint graphics rather than copy. */
+const GRAPHIC = 3
+const SPLASH_KEY = /^splash-[1-4](-inverted)?$/
 const DARK_BG = PRIMITIVES['abyssal grey']!['900']! // dark surface-elevation-4
 const LIGHT_BG = PRIMITIVES['abyssal grey']!['100']! // light surface-elevation-4
 
@@ -128,11 +135,9 @@ export function contrast(a: string, b: string) {
 }
 
 /** The step of `palette` that keeps `step`'s intent but reads against the theme's surfaces (see above). */
-export function legibleStep(palette: string, step: string, inverted: boolean, baseValue: string): string {
+export function legibleStep(palette: string, step: string, inverted: boolean, floor: number = AA): string {
     const steps = PRIMITIVES[palette]
     if (!steps) return step
-    void baseValue
-    const floor = AA
     const bg = inverted ? DARK_BG : LIGHT_BG
     const dir = inverted ? -1 : 1 // dark inks go lighter, light inks darker
     let i = STEPS.indexOf(step)
@@ -190,8 +195,7 @@ export function deriveBrand(state: BuilderState): BrandFile {
     for (const [key, entry] of inks) {
         const role = roleOf(key)!
         const palette = state.colors[role]
-        const [basePalette, step] = entry.primitiveRef!.split('.') as [string, string]
-        if (palette === basePalette) continue // the starting brand's own design stays
+        const step = entry.primitiveRef!.split('.')[1] as string
         if (HOVER_KEY.test(key)) {
             const inkKey = key.replace('-hover', '')
             const inkStep = stepOf(inkKey)
@@ -204,7 +208,7 @@ export function deriveBrand(state: BuilderState): BrandFile {
                 continue
             }
         }
-        repoint(entry, palette, legibleStep(palette, step, key.endsWith('-inverted'), entry.value))
+        repoint(entry, palette, legibleStep(palette, step, key.endsWith('-inverted'), SPLASH_KEY.test(key) ? GRAPHIC : AA))
         relabel(key, entry.value)
     }
     for (const [key, entry] of Object.entries(brand.colors)) {
