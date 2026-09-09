@@ -53,10 +53,12 @@ export default function NotificationsContent() {
                     intro={<p className="body-3xl">When the message belongs to the page rather than the moment — a service notice, a warning that stays until it's read — the same row runs edge to edge as a banner and can be dismissed.</p>}
                 >
                     <Well>
-                        <Labelled label="Info and warning banners, dismissible, the warning with an action" align="start">
+                        <Labelled label="The four reasons — info, error, warning with an action, success — all dismissible" align="start">
                             <div className="flex w-full flex-col gap-density-md">
                                 <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
+                                <AlertBanner reason="error" title="We couldn't save your changes. Check your connection and try again." dismissible />
                                 <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
+                                <AlertBanner reason="success" title="Your changes were saved." dismissible />
                             </div>
                         </Labelled>
                     </Well>

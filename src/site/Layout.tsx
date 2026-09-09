@@ -108,7 +108,7 @@ export default function Layout() {
                 </div>
             </aside>
 
-            <main className={builder ? "min-h-screen" : "min-h-screen lg:pl-[312px]"} style={{paddingTop: builder ? 76 : HEADER_HEIGHT}}>
+            <main className={builder ? "min-h-screen overflow-x-clip" : "min-h-screen overflow-x-clip lg:pl-[312px]"} style={{paddingTop: builder ? 76 : HEADER_HEIGHT}}>
                 <Outlet context={prefs} />
             </main>
         </div>

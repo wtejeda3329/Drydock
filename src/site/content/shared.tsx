@@ -1,6 +1,14 @@
 import {useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import {cn} from '../../lib/cn'
 
+/**
+ * A sideways scroller for demos wider than their well. A scroll container clips on BOTH axes, which cut the mist
+ * shadows (up to ~46px right / below) into hard edges (Tej, 2026-09-09) — so it carries 48px of clearance on every
+ * side and pulls the layout back with matching negative margins. `main` is `overflow-x-clip` so the extra box never
+ * widens the page.
+ */
+const SCROLLER = 'overflow-x-auto scrollbar-none p-[48px] -m-[48px]'
+
 /** A surface for live examples inside the reading column (Figma: elevation-2 cards holding component demos). */
 export function DemoCard({title, caption, children, className, contentClassName, elevation = 2, scroll = false}: {
     title?: ReactNode
@@ -22,7 +30,7 @@ export function DemoCard({title, caption, children, className, contentClassName,
                     {caption != null && <p className="body-xl text-text-secondary">{caption}</p>}
                 </div>
             )}
-            <div className={cn('flex flex-wrap items-center gap-md', scroll && '-mx-xl overflow-x-auto px-xl scrollbar-none', contentClassName)}>{children}</div>
+            <div className={cn('flex flex-wrap items-center gap-md', scroll && SCROLLER, contentClassName)}>{children}</div>
         </div>
     )
 }
@@ -118,7 +126,7 @@ export function Labelled({label, align = 'center', children, className}: {label:
         <div className={cn('flex w-full flex-col gap-density-xl', align === 'center' ? 'items-center' : 'items-start', className)}>
             <p className={cn('body-xl-medium text-text-secondary', align === 'center' && 'text-center')}>{label}</p>
             {/* safe centring: centered when the demo fits, start-aligned (and scrollable) when it is wider than the well */}
-            <div className={cn('flex w-full overflow-x-auto scrollbar-none', align === 'center' && 'justify-center-safe')}>{children}</div>
+            <div className={cn('flex w-full', SCROLLER, align === 'center' && 'justify-center-safe')}>{children}</div>
         </div>
     )
 }

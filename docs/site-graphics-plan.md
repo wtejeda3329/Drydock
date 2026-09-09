@@ -44,8 +44,12 @@ so the slab fits on row 1; all clipped to the panel's top face),
 **Chips** (3363:12630 — a flat 2D cursor clicks each chip's ×, the chip pops away and the rest slide up the row to close the gap,
 then the cursor leaves and the chips return; the export's paths regrouped per chip by the generator — side faces find their chip by
 walking up into the top face they hang from; each chip is its own svg layer animated as an HTML element),
-**Snackbars / Notifications** (the REAL Snackbar component — Tej's "change to real component" — rising from below the card with a
-bounce, holding, dropping, looping; × drops it early; this card's Figma backdrop is the upright DRYDOCK (3416:4649) → `backdrop="vertical"`).
+**Snackbars / Notifications** (3372:8601 — Tej's snackbar illustration rising from below the card with a bounce, holding, dropping,
+looping; its × drops it early; this card's Figma backdrop is the upright DRYDOCK (3416:4649) → `backdrop="vertical"`).
+
+Shadow clipping: sideways scrollers (`Labelled` / `Row scroll` in `src/site/content/shared.tsx`, the page tab strip) clip on both axes,
+so they carry 48px of clearance with matching negative margins and `main` is `overflow-x-clip`; `scripts/audit-shadows.mjs` sweeps every
+page for shadows cut by a clipping ancestor.
 Figma page frames → site pages (the tab labels all read "Buttons" in the file, so identified by Tej's comments): 3341:3006
 Navigation (**last** — Tej has special ideas), 3341:3569 Tabs, 3341:4914 Text Fields, 3341:6641 Menus (confirmed by screenshot), 3341:7214 Chips
 (confirmed: "These × / Are × / Chips ×"), 3341:7778 Snackbars, 3341:8342 Loading; 3341:4236 / 3341:5489 / 3341:6069 / 3341:8906 are Cards / Modals / Menus-or-Accordions /
@@ -65,7 +69,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Loading hero — the travelling glow on the offset strokes (1.6s per revolution, fall-off over three pills).
 - Menus hero — flat hover highlight, click selects (all four rows); rows moved down a little.
 - Chips hero — the cursor clearing the row and the chips returning.
-- Snackbars hero — the real Snackbar with the bouncy rise.
+- Snackbars hero — Tej's snackbar illustration with the bouncy rise.
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
