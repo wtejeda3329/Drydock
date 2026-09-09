@@ -6,6 +6,7 @@ import {ElevationHero} from './ElevationHero'
 import {IconsHero} from './IconsHero'
 import {SpacingHero} from './SpacingHero'
 import {TabsHero} from './TabsHero'
+import {TextFieldsHero} from './TextFieldsHero'
 import {TokensHero} from './TokensHero'
 import {TypographyHero} from './TypographyHero'
 
@@ -23,4 +24,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     ...Object.fromEntries(COMPONENT_PAGES.map(page => [`components/${page}`, ComponentsHero])),
     'components/buttons': ButtonsHero,
     'components/tabs-toolbars': TabsHero,
+    'components/text-fields': TextFieldsHero,
 }
