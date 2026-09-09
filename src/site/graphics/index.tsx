@@ -1,10 +1,14 @@
 import type {ComponentType} from 'react'
 import {ColorsHero} from './ColorsHero'
+import {ComponentsHero} from './ComponentsHero'
 import {ElevationHero} from './ElevationHero'
 import {IconsHero} from './IconsHero'
 import {SpacingHero} from './SpacingHero'
 import {TokensHero} from './TokensHero'
 import {TypographyHero} from './TypographyHero'
+
+/** Every Components page shares the template base (card + offset drydock + grain); each page's own layer lands on top of it. */
+const COMPONENT_PAGES = ['buttons', 'navigation', 'tabs-toolbars', 'cards', 'text-fields', 'modals', 'accordions', 'menus', 'chips', 'notifications', 'loading', 'tooltips']
 
 /** Hero graphics by `${hub}/${page}`; pages without one keep the placeholder. Plan: docs/site-graphics-plan.md. */
 export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
@@ -14,4 +18,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'anchors/spacing': SpacingHero,
     'anchors/colors': ColorsHero,
     'anchors/typography': TypographyHero,
+    ...Object.fromEntries(COMPONENT_PAGES.map(page => [`components/${page}`, ComponentsHero])),
 }

@@ -26,12 +26,24 @@ Ground rules for all of them
 | Icons (hero) | `3275:2121` | Nine columns of ten Phosphor icons (46px, light), columns vertically offset, icons at mixed opacity | Real `@phosphor-icons/react` components in a CSS grid — zero assets, already in the repo | Tej: "simple up down tickers" (and "just ticker for this one") → columns tick vertically, alternating up/down, seamless loop at slightly different speeds; hover pauses; reduced motion: static | S |
 | Spacing & Sizing (hero) | — no Figma design | Proposed: nested rounded frames and rulers showing the spacing/density scale | Needs Tej's design, or approval of the proposal below | Frames expand and contract between tight → normal → loose densities in a loop, mirroring the density switcher | — |
 
+**Components-page template (built 2026-09-09, `src/site/graphics/ComponentsHero.tsx`):** every Components hero card in Figma
+("Frame 56526", 620×500) shares one base — surface-primary-elevation-2 card, corner lg, the isometric DRYDOCK illustration
+(`OffsetDrydock`, 1682×989 at (-531, -302), secondary-action per the Figma binding, 50%) and the "D&S 2" grain (992×635 at
+(-186, -24), color-dodge 20%) — with each page's own "Layer_1" (~520×340, centred) on top. The template is registered for all
+twelve Components pages; page layers go in as `children`, positioned in card units with `cu()`. Next: the Buttons layer
+(Figma 3333:3954, the isometric "Create Account" slab; export at `scratchpad/figma-svg/3333-3954.svg`).
+
 Also from the comments, for later passes (Components pages): Buttons page — a static Drydock background in primary at
 low opacity; Navigation — a simple looping translate with the drydock moving (turbulence on the letters where the boat is;
 his bigger idea: a dodge-the-objects boat game that unlocks the secret nav bar); Loading — a glow travelling around the
 loaders' offset stroke and middle ring; Chips — animate different selections; Accordions/Menus — animate disappearing
 with a stylized 2D mouse; Text Fields — a typing animation; Snackbars — a bouncy rise. Nav: "have some fun with the
 density selector menu". Homepage: a fourth switcher for style (standard / paper / mist / neubrutalism).
+
+**To review (Tej, 2026-09-09):**
+- Tokens hero — content box centred, live measure line (top tick + bar follow the top sheet), wandering glass with hover parallax.
+- Elevation hero — enter stack kept (bottom-first slide), no natural movement at rest, hover grows each layer a step more than the one under it (1.01 → 1.09).
+- Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
 

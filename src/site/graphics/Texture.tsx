@@ -2,15 +2,17 @@ import type {CSSProperties} from 'react'
 import {cn} from '../../lib/cn'
 import dust from './textures/dust-scratches.jpg'
 import crumpled from './textures/crumpled.jpg'
+import dust2 from './textures/dust-scratches-2.jpg'
 
 /**
  * Figma's grain layers over the hero cards. `dust` is the "D&S 1" dust-and-scratches image (color-dodge); `crumpled`
- * is the Elevation page's "crumpled 1" paper (soft-light 75% in Figma). Every page
+ * is the Elevation page's "crumpled 1" paper (soft-light 75% in Figma); `dust2` is "D&S 2", the Components-page
+ * template's grain (color-dodge 20%). Every page
  * that uses a texture shows it in its own orientation and crop (Tej, 2026-09-09) — pass `flip` / `turn` for the
  * orientation and `focus` / `zoom` for the crop, so the same 86KB file never reads as the same texture twice.
  */
-const SRC = {dust, crumpled}
-const BLEND = {dust: 'mix-blend-color-dodge', crumpled: 'mix-blend-soft-light'}
+const SRC = {dust, crumpled, dust2}
+const BLEND = {dust: 'mix-blend-color-dodge', crumpled: 'mix-blend-soft-light', dust2: 'mix-blend-color-dodge'}
 
 export function Texture({
     kind = 'dust',

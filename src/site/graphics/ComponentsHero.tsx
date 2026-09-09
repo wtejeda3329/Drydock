@@ -1,0 +1,65 @@
+import {useEffect, useRef, useState, type ReactNode} from 'react'
+import {cn} from '../../lib/cn'
+import {OffsetDrydock} from './OffsetDrydock'
+import {Texture} from './Texture'
+
+/**
+ * The Components-page hero template — the base every Components hero card shares in Figma ("Frame 56526", 620×500,
+ * e.g. 3330:9983 on the Buttons page):
+ *
+ *   card         surface-primary-elevation-2, corner lg, clipped
+ *   drydock      "Layer_1" (3334:5429), the isometric DRYDOCK illustration, 1682×989 at (-531, -302) — it sits
+ *                mostly outside the card so a diagonal slice of it shows; secondary-action, 50% (Tej: "drydock static
+ *                background - primary color used and opacity adjusted for subtlety")
+ *   texture      "D&S 2", 992×635 at (-186, -24), color-dodge 20%
+ *   page layer   each page's own "Layer_1" (~520×340, roughly centred) — passed as `children`
+ *
+ * Layout: the background is laid out in the card's 620×500 units and scaled to COVER the real card (`--bg` px per
+ * unit, centred), so the slice of drydock and grain matches Figma at any card size. The page layer gets its own
+ * 620×500 box scaled to FIT (`--s`), so a page's graphic is never cropped; position its parts in card units with
+ * `cu()`. The template itself is static — motion belongs to each page's layer.
+ */
+export const CARD_W = 620
+export const CARD_H = 500
+/** A length in card units, for the page layer (uses the fit scale). */
+export const cu = (n: number | string) => `calc((${n}) * var(--s))`
+const bg = (n: number) => `calc(${n} * var(--bg))`
+
+export function ComponentsHero({children, className, drydockClassName}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string}) {
+    const root = useRef<HTMLDivElement>(null)
+    const [scales, setScales] = useState({bg: 1, s: 1})
+    useEffect(() => {
+        const el = root.current
+        if (!el) return
+        const fit = () => {
+            const w = el.clientWidth / CARD_W, h = el.clientHeight / CARD_H
+            setScales({bg: Math.max(w, h), s: Math.min(w, h)})
+        }
+        fit()
+        const ro = new ResizeObserver(fit)
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [])
+    return (
+        <div
+            ref={root}
+            aria-hidden
+            className={cn('group/components relative flex min-h-[420px] w-full items-center justify-center overflow-hidden rounded-lg bg-surface-primary-elevation-2', className)}
+            style={{['--bg' as string]: `${scales.bg}px`, ['--s' as string]: `${scales.s}px`}}
+        >
+            {/* background: the card's 620×500 comp, scaled to cover */}
+            <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{width: bg(CARD_W), height: bg(CARD_H)}}>
+                <OffsetDrydock className={cn('absolute opacity-50', drydockClassName)} style={{left: bg(-531), top: bg(-302), width: bg(1682), height: bg(989)}} />
+                <div className="absolute" style={{left: bg(-186), top: bg(-24), width: bg(992), height: bg(635.5)}}>
+                    <Texture kind="dust2" opacity={0.2} />
+                </div>
+            </div>
+            {/* the page layer: the same 620×500 comp, scaled to fit */}
+            {children && (
+                <div className="relative" style={{width: cu(CARD_W), height: cu(CARD_H)}}>
+                    {children}
+                </div>
+            )}
+        </div>
+    )
+}
