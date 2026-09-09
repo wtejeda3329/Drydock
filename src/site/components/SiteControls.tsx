@@ -5,6 +5,8 @@ import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
 import {cn} from '../../lib/cn'
+import {useMemo} from 'react'
+import {brandInks, deriveBrand} from '../builder/derive'
 import {getBuilderState, useBuilder} from '../builder/store'
 import {getSavedBrands, getSiteBrands, isSavedBrand, useSavedBrands, useSiteBrands, type SavedBrand} from '../builder/siteBrands'
 
@@ -37,6 +39,25 @@ function readPrefs(): SitePrefs {
 }
 
 /** Brand / theme / density for the site, mirrored onto `<html>` and remembered per browser. */
+/** Hue (0–360, red → violet) and whether the colour is a neutral (too little saturation to sit in a rainbow). */
+function hue(hex: string): {h: number; neutral: boolean} {
+    const c = hex.replace('#', '')
+    const [r, g, b] = [0, 2, 4].map((i) => parseInt(c.slice(i, i + 2), 16) / 255) as [number, number, number]
+    const max = Math.max(r, g, b)
+    const min = Math.min(r, g, b)
+    const d = max - min
+    const l = (max + min) / 2
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1))
+    let h = 0
+    if (d !== 0) {
+        if (max === r) h = ((g - b) / d) % 6
+        else if (max === g) h = (b - r) / d + 2
+        else h = (r - g) / d + 4
+        h = (h * 60 + 360) % 360
+    }
+    return {h, neutral: s < 0.15}
+}
+
 export function useSitePrefs() {
     const [prefs, setPrefs] = useState<SitePrefs>(readPrefs)
     useEffect(() => {
@@ -95,7 +116,21 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
     const [builder] = useBuilder()
     const enabled = useSiteBrands()
     const saved = useSavedBrands()
-    const brands: Brand[] = [...enabled, ...saved.map((b) => b.id), ...(builder.addedToSite ? (['custom'] as const) : [])]
+    // Drydock first, then everything else in rainbow order by the hue of its dark-theme primary; neutrals (DeadByte) last.
+    const brands = useMemo<Brand[]>(() => {
+        const primaryOf = (brand: Brand): string => {
+            if (brand === 'custom') return deriveBrand(builder).colors['primary-inverted']?.value ?? '#888888'
+            if (isSavedBrand(brand)) {
+                const s = saved.find((b) => b.id === brand)?.state
+                return s ? (deriveBrand(s).colors['primary-inverted']?.value ?? '#888888') : '#888888'
+            }
+            return brandInks(brand, 'dark')[0] ?? '#888888'
+        }
+        const rest: Brand[] = [...enabled.filter((b) => b !== 'drydock'), ...saved.map((b) => b.id), ...(builder.addedToSite ? (['custom'] as const) : [])]
+        const keyed = rest.map((b) => ({b, ...hue(primaryOf(b))}))
+        keyed.sort((x, y) => Number(x.neutral) - Number(y.neutral) || x.h - y.h)
+        return [...(enabled.includes('drydock') ? (['drydock'] as const) : []), ...keyed.map((k) => k.b)]
+    }, [enabled, saved, builder])
     const labelOf = (brand: Brand) => (brand === 'custom' ? builder.name.trim() || 'Your brand' : isSavedBrand(brand) ? saved.find((b) => b.id === brand)?.name ?? brand : BRAND_NAMES[brand])
     const stack = layout === 'stack'
     return (
