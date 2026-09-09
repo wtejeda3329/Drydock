@@ -1,157 +1,156 @@
 import {useEffect, useRef} from 'react'
 import {cn} from '../../lib/cn'
 import {Texture} from './Texture'
-import {GLYPHS, PITCH, ROW_ABOVE, ROW_BELOW, TALLEST} from './typographyGlyphs'
+import {CARD_H, CARD_W, GLYPHS, INSET_X, ROW_ABOVE, ROW_BELOW, STACK_GAP} from './typographyGlyphs'
 import {useReducedMotion} from './useReducedMotion'
 
 /**
- * Typography hero — Figma 3280:2066: "DRYDOCK" in Tej's stretched letterforms (each glyph pulled to its own height,
- * tight 88-unit pitch, his per-letter opacities; rows above and below faded to 40% / 20%) in `secondary-accent` on a
- * `surface-secondary-elevation-2` card with the dust-and-scratches grain. Tej (2026-09-09): "the letters scroll in
- * columns at different speeds, then eventually line up as DRYDOCK, then each letter slides one column to the right
- * and the loop repeats infinitely."
+ * Typography hero — Figma 3280:2066, built the way the comp is built: seven columns, each a stack of ONE of Tej's
+ * stretched glyphs repeated with a small gap, columns nearly touching. The word never sits on a baseline — it reads
+ * because one instance per column is brighter (Tej's per-letter opacity) at its own staggered height, the instances
+ * above and below faded (40% / 20% like the comp's rows).
  *
- * The loop, per cycle:
- *   spin  — each of the seven columns is a strip of the word's letters; every column spins a different number of
- *           turns (so different speeds) and settles left to right, landing exactly on its letter of DRYDOCK;
- *   hold  — the word reads for a beat (the rows above and below read the word rotated by one, so the whole card is
- *           the word in three phases);
- *   slide — the row shifts one column to the right, the K wrapping in from the left, then the columns are re-indexed
- *           so the next spin starts from the rotated word without a visible jump.
- * One requestAnimationFrame drives it; reduced motion shows the aligned word.
+ * Tej's brief (2026-09-09): the columns scroll at different speeds, eventually settle so the bright letters read
+ * DRYDOCK in that stylised stagger, then each letter slides one column to the right (the K wrapping in from the left),
+ * and the loop repeats. Because a column is one letter, the slide rotates the word — it reads DRYDOCK again every
+ * seventh cycle, with the rotations in between. One requestAnimationFrame; reduced motion shows the line-up.
  */
 const N = GLYPHS.length
-const STRIP = [...GLYPHS, ...GLYPHS, ...GLYPHS] // three cycles so the rows above and below the middle always have letters
-const CELL_UNITS = TALLEST + 60 // comp units: the tallest glyph plus breathing room
-const SPIN_MS = 2400 // base spin length; each column adds a stagger so they settle left → right
-const STAGGER_MS = 220
-const HOLD_MS = 1400
-const SLIDE_MS = 650
-const REST_MS = 250
+const INSTANCES = 7 // enough copies to cover the card while a column scrolls
+const MID = 3 // the instance that sits at the letter's target when aligned
+const SPIN_MS = 2600
+const STAGGER_MS = 240
+const HOLD_MS = 1500
+const SLIDE_MS = 700
+const REST_MS = 200
+/** Column slots: the comp's x positions, plus where the wrap-around column waits (one pitch left of the first). */
+const SLOT_X = GLYPHS.map((g) => g.x)
+const PITCH = SLOT_X[1]! - SLOT_X[0]!
 
 const easeInOutQuart = (u: number) => (u < 0.5 ? 8 * u ** 4 : 1 - (-2 * u + 2) ** 4 / 2)
 const easeInOutCubic = (u: number) => (u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2)
-const mod = (a: number, n: number) => ((a % n) + n) % n
 
 export function TypographyHero({className}: {className?: string}) {
     const still = useReducedMotion()
     const root = useRef<HTMLDivElement>(null)
-    const row = useRef<HTMLDivElement>(null)
-    const strips = useRef<(HTMLDivElement | null)[]>([])
+    // DOM columns are per glyph (a column is one letter's stack); each glyph also has a wrap clone that only shows
+    // while that glyph is in the last slot, so the slide can carry it in from the left. Index = glyph, N + glyph = clone.
+    const cols = useRef<(HTMLDivElement | null)[]>([])
     const cells = useRef<(HTMLElement | null)[][]>([])
     useEffect(() => {
         const el = root.current
-        const rowEl = row.current
-        if (!el || !rowEl || still) return
-        // Column positions in letter cells: pos ≡ index into the word (mod N) of the letter at the middle row.
-        // Start from the word rotated right by one, as if a slide has just happened.
-        let pos = Array.from({length: N}, (_, i) => mod(i - 1, N))
-        let from = [...pos]
-        let to = [...pos]
+        if (!el || still) return
+        // order[slot] = which glyph sits in that slot; the wrap column (index N) always mirrors the last slot.
+        let order = Array.from({length: N}, (_, i) => i)
+        const scroll = GLYPHS.map(() => 0) // per glyph, in instance pitches; 0 = aligned
+        let from = [...scroll]
+        let to = [...scroll]
         let phase: 'spin' | 'hold' | 'slide' | 'rest' = 'rest'
         let phaseStart = performance.now()
-        let cellH = 0
-        let colW = 0
-        let centre = 0
+        let s = 1 // comp units → px
+        let ox = 0
+        let oy = 0
         const measure = () => {
-            colW = el.clientWidth / N // the card's width, not the row's (the row is one column wider for the wrap)
-            cellH = (CELL_UNITS / PITCH) * colW // the comp's proportions: rows taller than the card, clipped top and bottom
-            centre = (el.clientHeight - cellH) / 2
-            el.style.setProperty('--cell-h', `${cellH}px`)
-            el.style.setProperty('--col-w', `${colW}px`)
-            el.style.setProperty('--centre', `${centre}px`)
+            s = Math.min(el.clientWidth / CARD_W, el.clientHeight / CARD_H)
+            ox = (el.clientWidth - CARD_W * s) / 2
+            oy = (el.clientHeight - CARD_H * s) / 2
         }
         measure()
         const ro = new ResizeObserver(measure)
         ro.observe(el)
-        const fade = (offset: number) => {
-            // Offset in cells from the middle row: the comp fades the row above to 40% and the row below to 20%.
-            const a = Math.min(1, Math.abs(offset))
-            return offset < 0 ? 1 + (ROW_ABOVE - 1) * a : 1 + (ROW_BELOW - 1) * a
+        const fade = (d: number) => { // d: instances away from the letter's target (signed); linear to the row fades
+            const a = Math.min(1, Math.abs(d))
+            return d < 0 ? 1 + (ROW_ABOVE - 1) * a : 1 + (ROW_BELOW - 1) * a
         }
-        const paint = () => {
-            strips.current.forEach((s, i) => {
-                if (!s || i >= N) return
-                // The strip's middle cycle sits at the middle row: cell (N + pos) lands at the centre.
-                const p = mod(pos[i]!, N)
-                s.style.transform = `translate3d(0, ${centre - (N + p) * cellH}px, 0)`
-                cells.current[i]?.forEach((c, j) => { if (c) c.style.opacity = String(STRIP[j]!.opacity * fade(j - N - p)) })
-            })
-            // The wrap column mirrors the last column.
-            const w = strips.current[N]
-            if (w) {
-                const p = mod(pos[N - 1]!, N)
-                w.style.transform = `translate3d(0, ${centre - (N + p) * cellH}px, 0)`
-                cells.current[N]?.forEach((c, j) => { if (c) c.style.opacity = String(STRIP[j]!.opacity * fade(j - N - p)) })
+        const paint = (slideU: number) => {
+            for (let gi = 0; gi < N; gi++) {
+                const g = GLYPHS[gi]!
+                const slot = order.indexOf(gi)
+                const pitch = (g.h + STACK_GAP) * s
+                const targetTop = oy + g.y * s
+                const place = (k: number, from: number, to: number, show: boolean) => {
+                    const col = cols.current[k]
+                    if (!col) return
+                    col.style.visibility = show ? 'visible' : 'hidden'
+                    if (!show) return
+                    col.style.transform = `translate3d(${ox + INSET_X * s + (from + (to - from) * slideU) * s}px, 0, 0)`
+                    cells.current[k]?.forEach((c, j) => {
+                        if (!c) return
+                        const d = j - MID - scroll[gi]! // instances from the target
+                        c.style.transform = `translate3d(0, ${targetTop + d * pitch}px, 0)`
+                        c.style.opacity = String(g.opacity * fade(d))
+                    })
+                }
+                // Slide: every slot moves one to the right; the last slot runs off the card while its clone comes in
+                // from one pitch left of the first slot.
+                const last = slot === N - 1
+                place(gi, SLOT_X[slot]!, last ? SLOT_X[N - 1]! + PITCH : SLOT_X[slot + 1]!, true)
+                place(N + gi, SLOT_X[0]! - PITCH, SLOT_X[0]!, last)
             }
-        }
-        const startSpin = () => {
-            from = pos.map((p) => mod(p, N))
-            // Land on DRYDOCK: distance = whole turns (2–4, varying per column) plus the offset to the target letter.
-            to = from.map((f, i) => f + (2 + ((i * 5) % 3)) * N + mod(i - f, N))
-            phase = 'spin'
         }
         const tick = (now: number) => {
             const t = now - phaseStart
+            let slideU = 0
             if (phase === 'rest') {
-                if (t >= REST_MS) { startSpin(); phaseStart = now }
+                if (t >= REST_MS) {
+                    from = scroll.map((v) => v % 1)
+                    // Every column scrolls a different number of whole instances, so the speeds differ, and lands aligned.
+                    to = from.map((f, i) => f + 3 + ((i * 5) % 4))
+                    phase = 'spin'; phaseStart = now
+                }
             } else if (phase === 'spin') {
                 let done = true
                 for (let i = 0; i < N; i++) {
-                    const dur = SPIN_MS + i * STAGGER_MS
+                    const dur = SPIN_MS + order.indexOf(i) * STAGGER_MS // settle left → right by slot
                     const u = Math.min(1, t / dur)
                     if (u < 1) done = false
-                    pos[i] = from[i]! + (to[i]! - from[i]!) * easeInOutQuart(u)
+                    scroll[i] = from[i]! + (to[i]! - from[i]!) * easeInOutQuart(u)
                 }
-                if (done) { pos = to.map((v) => mod(v, N)); phase = 'hold'; phaseStart = now }
+                if (done) { for (let i = 0; i < N; i++) scroll[i] = 0; phase = 'hold'; phaseStart = now }
             } else if (phase === 'hold') {
                 if (t >= HOLD_MS) { phase = 'slide'; phaseStart = now }
             } else if (phase === 'slide') {
-                const u = Math.min(1, t / SLIDE_MS)
-                rowEl.style.transform = `translate3d(${colW * easeInOutCubic(u)}px, 0, 0)`
-                if (u >= 1) {
-                    // Re-index: column i now shows what column i-1 showed. Same picture, fresh coordinates.
-                    pos = pos.map((_, i) => pos[mod(i - 1, N)]!)
-                    rowEl.style.transform = 'translate3d(0, 0, 0)'
-                    phase = 'rest'
-                    phaseStart = now
+                slideU = easeInOutCubic(Math.min(1, t / SLIDE_MS))
+                if (t >= SLIDE_MS) {
+                    order = [order[N - 1]!, ...order.slice(0, N - 1)] // every letter one slot to the right
+                    slideU = 0
+                    phase = 'rest'; phaseStart = now
                 }
             }
-            paint()
+            paint(slideU)
             frame = requestAnimationFrame(tick)
         }
         let frame = requestAnimationFrame(tick)
         return () => { cancelAnimationFrame(frame); ro.disconnect() }
     }, [still])
 
-    // Reduced motion: the aligned word, rows above and below rotated like the live version's hold.
-    const restingOffset = (i: number) => `translate3d(0, calc(var(--centre, 0px) - ${N + i} * var(--cell-h, 340px)), 0)`
+    // Static layout for reduced motion (and the first paint): the line-up, in comp units scaled by CSS.
     return (
-        <div ref={root} aria-hidden className={cn('relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-secondary-accent', className)}>
-            {/* One extra column on the left is a copy of the last one: it is what wraps in during the slide. */}
-            <div ref={row} className="absolute inset-y-0 left-0 right-0 flex will-change-transform" style={{marginLeft: 'calc(var(--col-w, 80px) * -1)'}}>
-                {[N - 1, ...Array.from({length: N}, (_, i) => i)].map((i, k) => (
-                    <div key={k} className="relative h-full shrink-0 overflow-hidden" style={{width: 'var(--col-w, 80px)'}}>
-                        <div
-                            ref={(node) => { strips.current[k === 0 ? N : i] = node }}
-                            className="absolute inset-x-0 top-0 flex flex-col will-change-transform"
-                            style={still ? {transform: restingOffset(i)} : undefined}
-                        >
-                            {STRIP.map((g, j) => (
+        <div ref={root} aria-hidden className={cn("relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-secondary-accent [container-type:size]", className)}>
+            <div className="absolute inset-0" style={{['--s' as string]: `calc(min(100cqw / ${CARD_W}, 100cqh / ${CARD_H}))`}}>
+                {[...GLYPHS.map((_, i) => i), ...GLYPHS.map((_, i) => i)].map((gi, k) => {
+                    const g = GLYPHS[gi]!
+                    const clone = k >= N
+                    return (
+                        <div key={k} ref={(node) => { cols.current[k] = node }} className="absolute top-0 left-0 will-change-transform" style={{width: `calc(${g.w} * var(--s, 1px))`, visibility: clone ? 'hidden' : undefined, transform: still ? `translate3d(calc((${INSET_X} + ${SLOT_X[gi]!}) * var(--s, 1px)), 0, 0)` : undefined}}>
+                            {Array.from({length: INSTANCES}, (_, j) => (
                                 <span
                                     key={j}
-                                    ref={(node) => { (cells.current[k === 0 ? N : i] ??= [])[j] = node }}
-                                    className="flex items-center justify-center"
-                                    style={{height: 'var(--cell-h, 340px)', opacity: still ? g.opacity * (j === N + i ? 1 : j < N + i ? ROW_ABOVE : ROW_BELOW) : g.opacity}}
+                                    ref={(node) => { (cells.current[k] ??= [])[j] = node }}
+                                    className="absolute top-0 left-0 block will-change-transform"
+                                    style={{
+                                        width: `calc(${g.w} * var(--s, 1px))`,
+                                        height: `calc(${g.h} * var(--s, 1px))`,
+                                        opacity: g.opacity * (j === MID ? 1 : j < MID ? ROW_ABOVE : ROW_BELOW),
+                                        transform: still ? `translate3d(0, calc((${g.y} + ${(j - MID)} * ${g.h + STACK_GAP}) * var(--s, 1px)), 0)` : undefined,
+                                    }}
                                 >
-                                    <svg viewBox={`0 0 ${g.w} ${g.h}`} aria-hidden style={{height: `calc(var(--col-w, 80px) * ${(g.h / PITCH).toFixed(4)})`, width: 'auto'}}>
-                                        <path d={g.d} fill="currentColor" />
-                                    </svg>
+                                    <svg viewBox={`0 0 ${g.w} ${g.h}`} className="block size-full" aria-hidden><path d={g.d} fill="currentColor" /></svg>
                                 </span>
                             ))}
                         </div>
-                    </div>
-                ))}
+                    )
+                })}
             </div>
             <Texture flip="x" zoom={1.2} focus="25% 40%" />
         </div>
