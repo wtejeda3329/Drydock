@@ -28,7 +28,9 @@ type IconComponent = ComponentType<{size?: number; weight?: 'light'; className?:
 const icon = (name: string) => (Phosphor as unknown as Record<string, IconComponent>)[`${name}Icon`]
 /** Figma column offsets: 0 / -46 / -23 px (heights 718 / 672 / 695), and loop durations that never sync up. */
 const OFFSET = [0, -46, -23]
-const DURATION = [40, 66, 48, 78, 36, 60, 52, 72, 44] // seconds per loop — neighbours alternate fast / slow across a ~2× range so the difference reads (Tej, 2026-09-09)
+const DURATION = [30, 72, 44, 90, 26, 58, 38, 80, 50] // seconds per loop — a ~3.5× spread, no two alike (Tej, 2026-09-09: "more variation in speed")
+/** Which way each column ticks: a fixed shuffle rather than alternating (Tej), so the same layout every load. */
+const DIRECTION = [1, -1, -1, 1, -1, 1, 1, -1, 1]
 /** How much faster the hovered column runs. */
 const HOVER_BOOST = 6
 /** Per-icon opacity, 0.18–1, from a seeded generator (Figma's mix, without the mix changing on every render). */
@@ -59,7 +61,7 @@ export function IconsHero({className}: {className?: string}) {
                 if (!loop) return
                 const target = hovered.current === i ? HOVER_BOOST : 1
                 boost[i] = boost[i]! + (target - boost[i]!) * Math.min(1, dt * 4)
-                const dir = i % 2 ? -1 : 1
+                const dir = DIRECTION[i]!
                 offset[i] = (offset[i]! + (dir * loop * boost[i]! * dt) / DURATION[i]! + loop) % loop
                 el.style.transform = `translate3d(0, ${-offset[i]!}px, 0)`
             })
