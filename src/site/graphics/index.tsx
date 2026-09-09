@@ -15,6 +15,7 @@ import {SpacingHero} from './SpacingHero'
 import {TabsHero} from './TabsHero'
 import {TextFieldsHero} from './TextFieldsHero'
 import {TokensHero} from './TokensHero'
+import {TooltipsHero} from './TooltipsHero'
 import {TypographyHero} from './TypographyHero'
 
 /** Every Components page shares the template base (card + offset drydock + grain); each page's own layer lands on top of it. */
@@ -39,4 +40,5 @@ export const GRAPHICS: Record<string, ComponentType<{className?: string}>> = {
     'components/cards': CardsHero,
     'components/modals': ModalsHero,
     'components/accordions': AccordionsHero,
+    'components/tooltips': TooltipsHero,
 }
