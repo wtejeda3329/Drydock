@@ -12,6 +12,8 @@ import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
 import {cn} from '../../lib/cn'
 import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {AnimatedHeight} from './AnimatedHeight'
+import {BrandMark} from './BrandMark'
+import {toBrandMark, toDataUrl} from './logo'
 import {CATEGORY_LABEL, PALETTES, brandInks, humanize, paletteSteps, startingTheme} from './derive'
 import {COMMERCIAL_NOTE, TAG_INFO, TAG_LABEL, TYPEFACES, typefaceOf, type TypefaceTag} from './typefaces'
 import type {BuilderState, Category} from './store'
@@ -208,9 +210,9 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
         if (!/svg/.test(file.type) && !file.name.toLowerCase().endsWith('.svg')) return
         const reader = new FileReader()
         reader.onload = () => {
-            const text = String(reader.result ?? '')
-            if (!/<svg[\s>]/i.test(text)) return
-            set((s) => ({...s, custom: true, logo: `data:image/svg+xml;charset=utf-8,${encodeURIComponent(text)}`}))
+            const mark = toBrandMark(String(reader.result ?? ''))
+            if (!mark) return
+            set((s) => ({...s, custom: true, logo: toDataUrl(mark)}))
         }
         reader.readAsText(file)
     }
@@ -233,12 +235,12 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set((s) => ({...s, custom: true, name}))} />
                     <StartingThemeField state={state} set={set} theme={theme} />
                     <div className="flex flex-col gap-density-sm">
-                        <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only, so it can take the brand's colors.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
+                        <FieldLabel tooltip="Your mark replaces the Drydock D on the example page and ships in the export as logo.svg. SVG only: its fills and strokes become currentColor, so it renders in your primary color and follows the theme — a multicolor logo becomes a silhouette.">Upload a Brand Logo (only .svg is accepted)</FieldLabel>
                         <input ref={fileInput} type="file" accept=".svg,image/svg+xml" className="sr-only" onChange={(e) => onLogo(e.target.files?.[0])} />
                         <div className={dropZone} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onLogo(e.dataTransfer.files?.[0]) }}>
                             {state.logo ? (
                                 <>
-                                    <img src={state.logo} alt="Uploaded brand logo" className="max-h-[120px] max-w-full" />
+                                    <BrandMark logo={state.logo} label="Uploaded brand logo" className="h-[120px] max-w-full text-primary-action" />
                                     <div className="flex gap-sm">
                                         <Button hierarchy="secondary" size="sm" leadingIcon={UploadSimpleIcon} onClick={() => fileInput.current?.click()}>Replace</Button>
                                         <Button hierarchy="tertiary" size="sm" leadingIcon={XIcon} onClick={() => set((s) => ({...s, custom: true, logo: null}))}>Remove</Button>

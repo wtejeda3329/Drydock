@@ -1,5 +1,6 @@
 import {useLayoutEffect, useRef} from 'react'
 import {DrydockLogo} from '../../Components/Brand/DrydockLogo'
+import {BrandMark} from './BrandMark'
 import {NeuChart} from '../content/components/NeuChart'
 import {cn} from '../../lib/cn'
 import {humanize, paletteSteps} from './derive'
@@ -64,7 +65,7 @@ export function ExamplePage({state}: {state: BuilderState}) {
     return (
         <div className="flex min-w-0 flex-1 flex-col gap-density-5xl">
             <div className="flex flex-col gap-density-md">
-                {state.logo ? <img src={state.logo} alt={`${name} logo`} className="h-[40px] w-auto max-w-[240px] self-start" /> : <DrydockLogo variant="mark" className="h-[40px] w-auto self-start text-primary-action" />}
+                {state.logo ? <BrandMark logo={state.logo} label={`${name} logo`} className="h-[40px] max-w-[240px] self-start text-primary-action" /> : <DrydockLogo variant="mark" className="h-[40px] w-auto self-start text-primary-action" />}
                 <h2 className="display-lg-bold text-text-primary">{name}</h2>
                 <div className="flex flex-col gap-density-xs">
                     <p className="header-xl-medium text-text-primary">Checkout your new design system at a glance</p>
