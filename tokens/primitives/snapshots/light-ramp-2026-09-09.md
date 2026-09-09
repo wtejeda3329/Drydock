@@ -1,12 +1,12 @@
 # Light-end primitive ramp — approved 2026-09-09
 
-Steps 25–200 of every palette, regenerated so light-mode surfaces read as distinct (300+ untouched). Update the Figma primitives (`NautyPrimColors`) to these values.
+Steps 25–200 of every palette, regenerated so light-mode surfaces read as distinct (300+ untouched). Update the Figma primitives (`NautyPrimColors`) to these values. Coastal Aqua is the one palette that also moves at 300 and 400 (its 300 was near white): 300 #A9ECF1, 400 #81E8EE; 500+ unchanged.
 
 | Palette | 25 | 50 | 75 | 100 | 200 |
 |---|---|---|---|---|---|
 | Abyssal Grey | #F4F4F3 | #E9E9E8 | #DFDEDD | #D4D4D1 | #CAC9C6 |
 | Phthalo Green | #E9FCEF | #D2F8E0 | #BAF5D1 | #A0F1C1 | #84ECB2 |
-| Coastal Aqua | #F5FEFF | #EBFEFF | #E1FDFF | #D6FCFF | #CBFCFF |
+| Coastal Aqua | #F1FCFD | #E2F9FA | #D4F5F8 | #C5F2F5 | #B5EFF3 |
 | Arctic Cyan | #EDFAFE | #D9F4FF | #C5EFFF | #AFEAFF | #99E4FE |
 | Bioluminescent Blue | #EFF4FF | #DEE9FE | #CEDEFF | #BDD2FF | #ADC7FF |
 | Trench Navy | #F2F8FE | #E5F1FE | #D7EAFE | #CAE3FE | #BCDCFE |
