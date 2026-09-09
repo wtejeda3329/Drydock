@@ -30,8 +30,14 @@ Ground rules for all of them
 ("Frame 56526", 620×500) shares one base — surface-primary-elevation-2 card, corner lg, the isometric DRYDOCK illustration
 (`OffsetDrydock`, 1682×989 at (-531, -302), secondary-action per the Figma binding, 50%) and the "D&S 2" grain (992×635 at
 (-186, -24), color-dodge 20%) — with each page's own "Layer_1" (~520×340, centred) on top. The template is registered for all
-twelve Components pages; page layers go in as `children`, positioned in card units with `cu()`. Next: the Buttons layer
-(Figma 3333:3954, the isometric "Create Account" slab; export at `scratchpad/figma-svg/3333-3954.svg`).
+twelve Components pages; page layers go in as `children`, positioned in card units with `cu()`.
+
+Page layers shipped: **Buttons** (3333:3954 — hover tints the slab's top surface, primary-action-25), **Tabs & Toolbars**
+(3354:3828 — an isometric ring in the Tool Tab hover token under each unselected icon on hover, icon → primary-contrast).
+Figma page frames → site pages (the tab labels all read "Buttons" in the file, so identified by Tej's comments): 3341:3006
+Navigation (**last** — Tej has special ideas), 3341:3569 Tabs, 3341:4914 Text Fields, 3341:6641 Chips, 3341:7214 Accordions/Menus,
+3341:7778 Snackbars, 3341:8342 Loading; 3341:4236 / 3341:5489 / 3341:6069 / 3341:8906 are Cards / Modals / Menus-or-Accordions /
+Tooltips in some order (confirm by screenshot before building).
 
 Also from the comments, for later passes (Components pages): Buttons page — a static Drydock background in primary at
 low opacity; Navigation — a simple looping translate with the drydock moving (turbulence on the letters where the boat is;
