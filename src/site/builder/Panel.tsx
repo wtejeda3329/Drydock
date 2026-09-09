@@ -1,9 +1,10 @@
 import {useRef, useState, type ReactNode} from 'react'
-import {CurrencyDollarIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
+import {CurrencyCircleDollarIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {Chip} from '../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../Components/UI/FilterRow/FilterRow'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
+import {menuItemGlyphSize} from '../../Components/UI/Selections/MenuItem'
 import {Toggle} from '../../Components/UI/Selections/Toggle'
 import {TextField} from '../../Components/UI/TextField/TextField'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
@@ -81,12 +82,13 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
         value: t.name,
         label: t.name,
         style: {fontFamily: `'${t.name}', sans-serif`},
-        // Commercial faces carry a $ with the licensing note; the visually hidden text reaches screen readers.
+        // Commercial faces carry the Phosphor dollar glyph at the row's own glyph size, with the licensing note as a tooltip;
+        // the visually hidden text reaches screen readers.
         render: t.license === 'commercial' ? (
-            <span className="flex items-center gap-2xs">
+            <span className="flex items-center gap-xs">
                 {t.name}
                 <Tooltip content={COMMERCIAL_NOTE}>
-                    <span className="inline-flex text-text-tertiary"><CurrencyDollarIcon size={14} weight="bold" aria-hidden /><span className="sr-only"> (commercial license required)</span></span>
+                    <span className="inline-flex text-text-secondary"><CurrencyCircleDollarIcon size={menuItemGlyphSize.display.leading} weight="regular" aria-hidden /><span className="sr-only"> (commercial license required)</span></span>
                 </Tooltip>
             </span>
         ) : undefined,
@@ -107,9 +109,9 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
             placeholder={value}
             triggerProps={{style: {fontFamily: `'${value}', sans-serif`}}}
             popupSide="left"
-            menuClassName="h-[80vh] w-[360px]"
+            menuClassName="h-[80vh] w-[400px]"
             popupHeader={
-                <FilterRow aria-label="Typeface category" size="xs" selection="single" dismissible={false} elevated={false} value={[tag]} onValueChange={(next) => setTag((next[0] as 'all' | TypefaceTag) ?? 'all')} className="flex-wrap">
+                <FilterRow aria-label="Typeface category" size="sm" selection="single" dismissible={false} elevated={false} value={[tag]} onValueChange={(next) => setTag((next[0] as 'all' | TypefaceTag) ?? 'all')} className="flex-wrap">
                     {(Object.keys(TAG_LABEL) as ('all' | TypefaceTag)[]).map((t) => (
                         <Chip key={t} value={t}>{TAG_LABEL[t]}</Chip>
                     ))}

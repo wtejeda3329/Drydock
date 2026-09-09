@@ -3,9 +3,9 @@ import manifest from './fonts/manifest.json'
 /**
  * Filter tags. A face carries as many as fit (Bebas Neue is display + condensed + sans), so the quick filters never
  * pigeonhole anything (Tej, 2026-09-08). The set mirrors Tej's own font library folders plus the shape words designers
- * reach for.
+ * reach for; the rarest two (rounded, blackletter) were dropped to keep the chip row readable — blackletter reads as display.
  */
-export type TypefaceTag = 'sans' | 'serif' | 'slab' | 'script' | 'handwritten' | 'display' | 'condensed' | 'rounded' | 'geometric' | 'mono' | 'blackletter' | 'retro'
+export type TypefaceTag = 'sans' | 'serif' | 'slab' | 'script' | 'handwritten' | 'display' | 'condensed' | 'geometric' | 'mono' | 'retro'
 /**
  * `source`: `google` = Google Fonts, `github` = an OFL family hosted on GitHub (Chomsky) — both self-hosted here as latin
  * woff2. `license`: `commercial` faces ship with Drydock's own brands but need their own license in a paid product;
@@ -22,10 +22,8 @@ export const TAG_LABEL: Record<'all' | TypefaceTag, string> = {
     handwritten: 'Handwritten',
     display: 'Display',
     condensed: 'Condensed',
-    rounded: 'Rounded',
     geometric: 'Geometric',
     mono: 'Monospace',
-    blackletter: 'Blackletter',
     retro: 'Retro',
 }
 

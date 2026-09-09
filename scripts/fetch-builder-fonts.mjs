@@ -3,7 +3,7 @@
  * Add open-license typefaces to the Builder's self-hosted library.
  *
  *   node scripts/fetch-builder-fonts.mjs "Family Name:tag,tag" ["Other Family:tag" ...]
- *   tags: sans | serif | slab | script | handwritten | display | condensed | rounded | geometric | mono | blackletter | retro
+ *   tags: sans | serif | slab | script | handwritten | display | condensed | geometric | mono | retro
  *   (a face can carry several — "Bebas Neue:display,condensed,sans")
  *
  * For each Google Fonts family it downloads the latin woff2 for weights 400/500/600/700 (whatever the family
@@ -22,7 +22,7 @@ const FONTS = resolve(ROOT, 'src/site/builder/fonts')
 const CSS = resolve(ROOT, 'src/site/builder/fonts.css')
 const MANIFEST = resolve(FONTS, 'manifest.json')
 const UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36'}
-const TAGS = ['sans', 'serif', 'slab', 'script', 'handwritten', 'display', 'condensed', 'rounded', 'geometric', 'mono', 'blackletter', 'retro']
+const TAGS = ['sans', 'serif', 'slab', 'script', 'handwritten', 'display', 'condensed', 'geometric', 'mono', 'retro']
 
 const args = process.argv.slice(2)
 if (!args.length) {

@@ -341,8 +341,7 @@
   },
   "Nunito": {
     "tags": [
-      "sans",
-      "rounded"
+      "sans"
     ],
     "weights": [
       "400",
@@ -434,8 +433,7 @@
   },
   "Rubik": {
     "tags": [
-      "sans",
-      "rounded"
+      "sans"
     ],
     "weights": [
       "400",
@@ -488,7 +486,6 @@
   "Fredoka": {
     "tags": [
       "sans",
-      "rounded",
       "geometric"
     ],
     "weights": [
@@ -501,7 +498,6 @@
   "Quicksand": {
     "tags": [
       "sans",
-      "rounded",
       "geometric"
     ],
     "weights": [
@@ -847,7 +843,7 @@
   },
   "UnifrakturMaguntia": {
     "tags": [
-      "blackletter"
+      "display"
     ],
     "weights": [
       "400"
@@ -855,7 +851,6 @@
   },
   "Pirata One": {
     "tags": [
-      "blackletter",
       "display"
     ],
     "weights": [
@@ -876,7 +871,7 @@
   },
   "Chomsky": {
     "tags": [
-      "blackletter"
+      "display"
     ],
     "weights": [
       "400"
