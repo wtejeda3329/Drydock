@@ -107,6 +107,12 @@ export function createResolver(tokens) {
       return null;
     }
     if (e.composed) return resolveComposed(e.composed, brandData, null, depth + 1);
+    // An alias of a primitive IS that primitive: follow the ref so a primitive edit reaches every brand, instead of
+    // trusting the value Figma baked at export time (2026-09-09, light-ramp pass).
+    if (e.primitiveRef) {
+      const v = resolvePrimitiveColor(e.primitiveRef);
+      if (v != null) return v;
+    }
     return e.value ?? null;
   }
 
