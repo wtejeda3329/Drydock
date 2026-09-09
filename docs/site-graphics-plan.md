@@ -56,9 +56,10 @@ out of the info button (from the disc's centre, scaling up about its nub with an
 whenever the button is hovered, sinks back when the pointer leaves the card; the disc shows a primary-action-25 hover tint).
 
 **Navigation** (3356:4012 boat — Tej's mini-game "Dodge the Shipping Containers": a rules card over the graphic, Play, the pointer /
-thumb steers the boat; the ocean is the DRYDOCK pattern flipped onto the boat's heading, tiled 3 × 3 (it isn't periodic — every
-letter's copies sit at different spacings) and scrolled with the grain as the current, with a turbulence-displaced window under the boat
-as a ripple; isometric containers ride the current top-left → bottom-right; x/25 counter, three stages (9 / 8 / 8 dodges) that speed the
+thumb steers the boat; the ocean is a seamless DRYDOCK field (`OceanField.tsx`, generated from the template illustration's seven
+letters: one row per letter, touching, every row's spacing nudged to divide one 1440-unit period so the whole field wraps on a single
+scroll — the illustration itself isn't periodic), flipped onto the boat's heading and scrolled with the grain as the current, with a
+turbulence-displaced window under the boat as a ripple; isometric containers ride the current top-left → bottom-right; x/25 counter, three stages (9 / 8 / 8 dodges) that speed the
 current and swap the palette of the containers, the pattern and the water — secondary → primary → tertiary — while the boat and grain
 keep their tokens; a hit = "Wrecked at x/25" + Try Again; 25 dodges open a full-screen Modal showing the isometric navigation with a zip
 download of everything needed to use it in a Drydock project (`isoNavPackage.ts`, built from the live source files); the unlock is

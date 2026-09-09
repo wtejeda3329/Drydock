@@ -6,7 +6,7 @@ import {Modal, ModalCard} from '../../Components/UI/Modal/Modal'
 import {cn} from '../../lib/cn'
 import {BOAT, BoatLayer} from './BoatLayer'
 import {CARD_H, CARD_W, ComponentsHero} from './ComponentsHero'
-import {OffsetDrydock} from './OffsetDrydock'
+import {OCEAN, OceanField} from './OceanField'
 import dust2 from './textures/dust-scratches-2.jpg'
 
 /**
@@ -22,17 +22,17 @@ import dust2 from './textures/dust-scratches-2.jpg'
  *   won      25 dodges open a full-screen modal showing the isometric navigation, with the package download (see
  *            isoNavPackage.ts); the unlock is remembered, so the rules card offers the download afterwards
  *
- * The ocean: the template's DRYDOCK pattern, flipped so its letters run with the boat's heading, tiled along and
- * across that axis (the designer faded the pattern's outer letters, so the overlaps blend) and scrolled with the grain to
- * read as the current; under the boat a small window shows the same pattern through an animated turbulence, a
- * subtle ripple. The scene is laid out in the card's 620×500 units and cover-scaled to the card. The loop runs on
+ * The ocean: a seamless DRYDOCK field built from the template illustration's letters (OceanField — one row per
+ * letter, touching, all wrapping on one period), flipped so the letters run with the boat's heading and scrolled with
+ * the grain to read as the current; under the boat a small window shows the same water through an animated
+ * turbulence, a subtle ripple. The scene is laid out in the card's 620×500 units and cover-scaled to the card. The loop runs on
  * requestAnimationFrame and paints the boat, containers, water and ripple directly (no React renders per frame).
  */
 const GOAL = 25
 const STAGES = [
-    {until: 9, palette: 'secondary', speed: 120, spawnMs: 1250},
-    {until: 17, palette: 'primary', speed: 170, spawnMs: 950},
-    {until: GOAL, palette: 'tertiary', speed: 230, spawnMs: 720},
+    {until: 9, palette: 'secondary', speed: 190, spawnMs: 800},
+    {until: 17, palette: 'primary', speed: 250, spawnMs: 620},
+    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 480},
 ] as const
 const stageOf = (dodges: number) => (dodges < STAGES[0].until ? 0 : dodges < STAGES[1].until ? 1 : 2)
 /** Literal class names per stage — Tailwind only generates what it can read. */
@@ -41,13 +41,10 @@ const STAGE_CLASSES = {
     primary: {bg: 'bg-surface-primary-elevation-2', ink: 'text-primary-action'},
     tertiary: {bg: 'bg-surface-tertiary-elevation-2', ink: 'text-tertiary-action'},
 } as const
-/** The current: the flipped pattern's letter axis, top left → bottom right. */
+/** The current: the flipped field's letter axis, top left → bottom right. */
 const FLOW = {x: 0.866, y: 0.5}
-/** One scroll period along the current; copies of the pattern sit this far apart, so scrolling by it wraps. */
-const PERIOD = 1400
-/** The pattern's letters sit in a diagonal band, so copies are also laid across the current at this pitch. */
-const ACROSS = 720
-const ACROSS_DIR = {x: -0.5, y: 0.866}
+/** One scroll period along the current (the field wraps on it). */
+const PERIOD = OCEAN.period
 const BOAT_SCALE = 0.42
 const BOAT_ANCHOR = {x: 0.5, y: 0.8}
 const HULL = {rx: 62, ry: 26, dy: -8}
@@ -55,7 +52,6 @@ const CRATE = {a: 26, r: 19}
 const BOUNDS = {minX: 70, maxX: 550, minY: 230, maxY: 462}
 const RIPPLE = {w: 300, h: 190}
 const UNLOCK_KEY = 'drydock-iso-nav-unlocked'
-const PATTERN = {left: -531, top: -302, w: 1682, h: 989}
 
 type Mode = 'rules' | 'playing' | 'wrecked' | 'won'
 type Crate = {el: SVGSVGElement; x: number; y: number; v: number}
@@ -76,27 +72,12 @@ function crateSvg(token: string) {
     return svg
 }
 
-/** The DRYDOCK pattern, flipped onto the boat's heading, tiled 3 × 3 along and across the current (one stray opaque
- * piece at the composition's foot, out of frame in the still template, is hidden here). */
-function Pattern() {
-    return (
-        <>
-            {[0, 1, 2].flatMap(k => [-1, 0, 1].map(m => (
-                <OffsetDrydock
-                    key={`${k}-${m}`}
-                    className="absolute opacity-50"
-                    style={{left: PATTERN.left + k * PERIOD * FLOW.x + m * ACROSS * ACROSS_DIR.x, top: PATTERN.top + k * PERIOD * FLOW.y + m * ACROSS * ACROSS_DIR.y, width: PATTERN.w, height: PATTERN.h, transform: 'scaleX(-1)'}}
-                />
-            )))}
-        </>
-    )
-}
-
 export function NavigationHero({className}: {className?: string}) {
     const scene = useRef<HTMLDivElement>(null)
     const field = useRef<HTMLDivElement>(null)
     const boat = useRef<SVGSVGElement>(null)
-    const water = useRef<HTMLDivElement>(null)
+    const water = useRef<SVGGElement>(null)
+    const rippleWater = useRef<SVGGElement>(null)
     const grain = useRef<HTMLDivElement>(null)
     const ripple = useRef<HTMLDivElement>(null)
     const rippleInner = useRef<HTMLDivElement>(null)
@@ -111,15 +92,18 @@ export function NavigationHero({className}: {className?: string}) {
         const s = g.current
         const ax = (BOAT.bleedX + BOAT.bodyW * BOAT_ANCHOR.x) * BOAT_SCALE, ay = (BOAT.bleedY + BOAT.bodyH * BOAT_ANCHOR.y) * BOAT_SCALE
         if (boat.current) boat.current.style.transform = `translate(${(s.x - ax).toFixed(1)}px, ${(s.y - ay).toFixed(1)}px)`
-        // the current: the pattern scrolls one period along the flow and wraps; the grain rides along
-        const fx = s.flow * PERIOD * FLOW.x, fy = s.flow * PERIOD * FLOW.y
-        if (water.current) water.current.style.transform = `translate(${(-PERIOD * FLOW.x + fx).toFixed(1)}px, ${(-PERIOD * FLOW.y + fy).toFixed(1)}px)`
-        if (grain.current) grain.current.style.backgroundPosition = `${fx.toFixed(1)}px ${fy.toFixed(1)}px`
+        // the current: the field scrolls one period along its (unflipped) axis and wraps — flipped, that reads as
+        // top left → bottom right; the grain rides along in screen space
+        const d = s.flow * PERIOD
+        const scroll = `translate(${(-d * OCEAN.u[0]).toFixed(1)} ${(-d * OCEAN.u[1]).toFixed(1)})`
+        if (water.current) water.current.setAttribute('transform', scroll)
+        if (rippleWater.current) rippleWater.current.setAttribute('transform', scroll)
+        if (grain.current) grain.current.style.backgroundPosition = `${(d * FLOW.x).toFixed(1)}px ${(d * FLOW.y).toFixed(1)}px`
         // the ripple window follows the boat and shows the same water, displaced
         if (ripple.current && rippleInner.current) {
             const wx = s.x - RIPPLE.w / 2, wy = s.y + HULL.dy - RIPPLE.h / 2
             ripple.current.style.transform = `translate(${wx.toFixed(1)}px, ${wy.toFixed(1)}px)`
-            rippleInner.current.style.transform = `translate(${(-wx - PERIOD * FLOW.x + fx).toFixed(1)}px, ${(-wy - PERIOD * FLOW.y + fy).toFixed(1)}px)`
+            rippleInner.current.style.transform = `translate(${(-wx).toFixed(1)}px, ${(-wy).toFixed(1)}px)`
         }
     }, [])
     const clearField = useCallback(() => { for (const c of g.current.crates) c.el.remove(); g.current.crates = [] }, [])
@@ -203,12 +187,17 @@ export function NavigationHero({className}: {className?: string}) {
             <div className="absolute inset-0" onPointerMove={onPointer} onPointerDown={onPointer} role="application" aria-label="Dodge the Shipping Containers — a mini-game">
                 {/* the scene, in card units, cover-scaled */}
                 <div ref={scene} aria-hidden className={cn('dd-ocean absolute left-1/2 top-1/2 origin-top-left transition-colors duration-700', stageClass.ink)} style={{width: CARD_W, height: CARD_H, transform: `translate(calc(${-CARD_W / 2}px * var(--bgn)), calc(${-CARD_H / 2}px * var(--bgn))) scale(var(--bgn))`}}>
-                    <div ref={water} className="pointer-events-none absolute inset-0 will-change-transform"><Pattern /></div>
+                    {/* the water: the field's origin at the card's centre, flipped onto the boat's heading */}
+                    <svg className="pointer-events-none absolute inset-0 overflow-visible" viewBox={`${-CARD_W / 2} ${-CARD_H / 2} ${CARD_W} ${CARD_H}`} style={{transform: 'scaleX(-1)'}} aria-hidden>
+                        <g ref={water}><OceanField /></g>
+                    </svg>
                     <div ref={grain} className="pointer-events-none absolute inset-[-40%] opacity-20 mix-blend-color-dodge" style={{backgroundImage: `url(${dust2})`, backgroundSize: '1400px 897px', backgroundRepeat: 'repeat'}} />
                     {/* the ripple: a window onto the same water through a turbulence, masked to a soft ellipse */}
                     <div ref={ripple} className="pointer-events-none absolute left-0 top-0 overflow-hidden will-change-transform" style={{width: RIPPLE.w, height: RIPPLE.h, maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 70%)', WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 70%)'}}>
                         <div ref={rippleInner} className="absolute left-0 top-0" style={{width: CARD_W, height: CARD_H, filter: 'url(#dd-ripple)'}}>
-                            <div className="absolute inset-0"><Pattern /></div>
+                            <svg className="absolute inset-0 overflow-visible" viewBox={`${-CARD_W / 2} ${-CARD_H / 2} ${CARD_W} ${CARD_H}`} style={{transform: 'scaleX(-1)'}} aria-hidden>
+                                <g ref={rippleWater}><OceanField /></g>
+                            </svg>
                         </div>
                     </div>
                     <svg width="0" height="0" className="absolute" aria-hidden>
@@ -226,7 +215,6 @@ export function NavigationHero({className}: {className?: string}) {
                 </div>
                 <div className={cn('absolute right-md top-md header-2xl-bold tabular-nums transition-colors duration-700', stageClass.ink)} aria-hidden>{Math.min(dodges, GOAL)}/{GOAL}</div>
                 <p className="sr-only" aria-live="polite" aria-atomic>{mode === 'playing' ? `${Math.min(dodges, GOAL)} of ${GOAL} dodged` : ''}</p>
-                <style>{'.dd-ocean [data-stray] { display: none; }'}</style>
 
                 {(mode === 'rules' || mode === 'wrecked') && (
                     <div className="absolute inset-0 flex items-center justify-center bg-surface-scrim-medium p-md">
