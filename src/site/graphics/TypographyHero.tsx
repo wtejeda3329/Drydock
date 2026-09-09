@@ -51,7 +51,7 @@ export function TypographyHero({className}: {className?: string}) {
         let colW = 0
         const measure = () => {
             cellH = el.clientHeight / 3
-            colW = rowEl.clientWidth / N
+            colW = el.clientWidth / N // the card's width, not the row's (the row is one column wider for the wrap)
             el.style.setProperty('--cell-h', `${cellH}px`)
             el.style.setProperty('--col-w', `${colW}px`)
         }
