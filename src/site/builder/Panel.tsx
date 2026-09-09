@@ -217,7 +217,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
     // Figma "Input": the display text field's glass box, reused for the logo drop zone.
     const dropZone = 'flex min-h-[220px] flex-col items-center justify-center gap-md rounded-sm border border-stroke-subtle bg-surface-transparent-50 px-xl py-density-xl backdrop-blur-[6px] mist-shadow-xs'
     return (
-        <aside aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl pt-density-5xl pb-density-xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-76px-var(--dd-density-xl)*2)] lg:w-[550px]">
+        <aside aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto overscroll-contain scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl py-density-5xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-76px-var(--dd-density-xl)*2)] lg:w-[550px]">
             <Tabs defaultValue="brand" className="flex flex-col gap-density-5xl">
                 <div className="sticky -top-density-5xl z-10 -mx-xl -mt-density-5xl w-[calc(100%+var(--dd-space-xl)*2)] overflow-x-auto scrollbar-none bg-surface-transparent-50 px-xl pt-density-5xl pb-density-md backdrop-blur-[12px]">
                     <ToolTabBar aria-label="Customize" size="sm" labels="always">

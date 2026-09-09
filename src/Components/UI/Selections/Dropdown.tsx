@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- false positive: `p` is the engine's plain props object (EngineProps), not a ref */
-import {type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useMemo, useState} from 'react'
+import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useMemo, useState} from "react"
 import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'
 import {Select} from '@base-ui/react/select'
@@ -82,7 +82,12 @@ export type DropdownOption = {
     style?: CSSProperties
     /** Rich content for the row (swatches, a caption); `label` still names it for search, assistive tech and the trigger. */
     render?: ReactNode
+    /** Draw a divider line above this row — the start of a new group (e.g. user-made brands after the shipped ones). */
+    dividerBefore?: boolean
 }
+
+/** A hairline between groups of rows, inset to the row's text. */
+const DropdownDivider = () => <div role="separator" aria-orientation="horizontal" className="mx-md my-density-2xs h-px shrink-0 bg-stroke-subtle" />
 
 export type DropdownValue = string | string[] | null
 
@@ -257,9 +262,12 @@ function DropdownSelect(p: EngineProps) {
                         <MenuItemHostContext.Provider value={p.host}>
                             <Select.List className={LIST_CLASS}>
                                 {p.options.map((o) => (
-                                    <MenuItem key={o.value} value={o.value} disabled={o.disabled} style={o.style} label={o.label}>
-                                        {o.render ?? o.label}
-                                    </MenuItem>
+                                    <Fragment key={o.value}>
+                                        {o.dividerBefore && <DropdownDivider />}
+                                        <MenuItem value={o.value} disabled={o.disabled} style={o.style} label={o.label}>
+                                            {o.render ?? o.label}
+                                        </MenuItem>
+                                    </Fragment>
                                 ))}
                             </Select.List>
                         </MenuItemHostContext.Provider>
@@ -275,6 +283,7 @@ function DropdownCombobox(p: EngineProps) {
     const disabledValues = useMemo(() => new Set(p.options.filter((o) => o.disabled).map((o) => o.value)), [p.options])
     const styleOf = useMemo(() => new Map(p.options.filter((o) => o.style).map((o) => [o.value, o.style])), [p.options])
     const renderOf = useMemo(() => new Map(p.options.filter((o) => o.render != null).map((o) => [o.value, o.render])), [p.options])
+    const dividerBefore = useMemo(() => new Set(p.options.filter((o) => o.dividerBefore).map((o) => o.value)), [p.options])
     const slot = menuSearchSlot[p.size]
     return (
         <Combobox.Root
@@ -316,9 +325,12 @@ function DropdownCombobox(p: EngineProps) {
                         <MenuItemHostContext.Provider value={p.host}>
                             <Combobox.List className={LIST_CLASS}>
                                 {(item: string) => (
-                                    <MenuItem key={item} value={item} disabled={disabledValues.has(item)} style={styleOf.get(item)} label={p.labelOf(item)}>
-                                        {renderOf.get(item) ?? p.labelOf(item)}
-                                    </MenuItem>
+                                    <Fragment key={item}>
+                                        {dividerBefore.has(item) && <DropdownDivider />}
+                                        <MenuItem value={item} disabled={disabledValues.has(item)} style={styleOf.get(item)} label={p.labelOf(item)}>
+                                            {renderOf.get(item) ?? p.labelOf(item)}
+                                        </MenuItem>
+                                    </Fragment>
                                 )}
                             </Combobox.List>
                         </MenuItemHostContext.Provider>

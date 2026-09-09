@@ -6,7 +6,7 @@ import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
 import {cn} from '../../lib/cn'
 import {useMemo} from 'react'
-import {brandInks, deriveBrand} from '../builder/derive'
+import {brandInks} from '../builder/derive'
 import {getBuilderState, useBuilder} from '../builder/store'
 import {getSavedBrands, getSiteBrands, isSavedBrand, useSavedBrands, useSiteBrands, type SavedBrand} from '../builder/siteBrands'
 
@@ -116,21 +116,16 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
     const [builder] = useBuilder()
     const enabled = useSiteBrands()
     const saved = useSavedBrands()
-    // Drydock first, then everything else in rainbow order by the hue of its dark-theme primary; neutrals (DeadByte) last.
-    const brands = useMemo<Brand[]>(() => {
-        const primaryOf = (brand: Brand): string => {
-            if (brand === 'custom') return deriveBrand(builder).colors['primary-inverted']?.value ?? '#888888'
-            if (isSavedBrand(brand)) {
-                const s = saved.find((b) => b.id === brand)?.state
-                return s ? (deriveBrand(s).colors['primary-inverted']?.value ?? '#888888') : '#888888'
-            }
-            return brandInks(brand, 'dark')[0] ?? '#888888'
-        }
-        const rest: Brand[] = [...enabled.filter((b) => b !== 'drydock'), ...saved.map((b) => b.id), ...(builder.addedToSite ? (['custom'] as const) : [])]
-        const keyed = rest.map((b) => ({b, ...hue(primaryOf(b))}))
-        keyed.sort((x, y) => Number(x.neutral) - Number(y.neutral) || x.h - y.h)
-        return [...(enabled.includes('drydock') ? (['drydock'] as const) : []), ...keyed.map((k) => k.b)]
-    }, [enabled, saved, builder])
+    // Drydock's brands first — Drydock itself, then the rest in rainbow order by the hue of the dark-theme primary,
+    // neutrals (DeadByte) last — then a divider, then the visitor's own brands in the order they made them (the live
+    // draft last, it is the newest).
+    const {brands, firstUserBrand} = useMemo(() => {
+        const shipped = enabled.filter((b) => b !== 'drydock').map((b) => ({b, ...hue(brandInks(b, 'dark')[0] ?? '#888888')}))
+        shipped.sort((x, y) => Number(x.neutral) - Number(y.neutral) || x.h - y.h)
+        const mine: Brand[] = [...saved.map((b) => b.id), ...(builder.addedToSite ? (['custom'] as const) : [])]
+        const list: Brand[] = [...(enabled.includes('drydock') ? (['drydock'] as const) : []), ...shipped.map((k) => k.b), ...mine]
+        return {brands: list, firstUserBrand: mine[0]}
+    }, [enabled, saved, builder.addedToSite])
     const labelOf = (brand: Brand) => (brand === 'custom' ? builder.name.trim() || 'Your brand' : isSavedBrand(brand) ? saved.find((b) => b.id === brand)?.name ?? brand : BRAND_NAMES[brand])
     const stack = layout === 'stack'
     return (
@@ -143,6 +138,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
                     options={brands.map((brand) => ({
                         value: brand,
                         label: labelOf(brand),
+                        dividerBefore: brand === firstUserBrand,
                         // Each row lives in its own brand (and the current theme) so its tokens preview that brand.
                         render: (
                             <span data-brand={brand} data-theme={value.theme} className="contents">

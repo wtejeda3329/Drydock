@@ -103,11 +103,12 @@ function roleOf(key: string): keyof BuilderState['colors'] | null {
 /* ── Legible steps ───────────────────────────────────────────────────
  * Palettes differ wildly in lightness at the same step (arctic cyan.600 is
  * a bright cyan, bioluminescent blue.600 a deep navy), so an ink re-pointed
- * at another palette keeps its step only if it still reads. Dark-theme inks
- * (`-inverted`) step lighter until they hit AA (4.5:1) against dark
- * surface-elevation-4; light-theme inks step darker until they match what
- * the starting brand itself achieved (capped at AA). Untouched palettes are
- * left exactly as the starting brand designed them.
+ * at another palette keeps its step only if it still reads: dark-theme inks
+ * (`-inverted`) step lighter, light-theme inks step darker, until they hit
+ * AA (4.5:1) against that theme's surface-elevation-4. Untouched palettes are
+ * left exactly as the starting brand designed them — the real brands' light
+ * inks sit around 2–4:1 by design (button fills), and that is Tej's call in
+ * Figma, not the Builder's (2026-09-09).
  */
 const STEPS = ['25', '50', '75', '100', '200', '300', '400', '500', '600', '700', '800', '900', '925', '950', '975']
 const INK_KEY = /^(primary|secondary|tertiary)(-hover)?(-inverted)?$|^splash-[1-4](-inverted)?$/
@@ -130,7 +131,8 @@ export function contrast(a: string, b: string) {
 export function legibleStep(palette: string, step: string, inverted: boolean, baseValue: string): string {
     const steps = PRIMITIVES[palette]
     if (!steps) return step
-    const floor = inverted ? AA : Math.min(AA, contrast(baseValue, LIGHT_BG))
+    void baseValue
+    const floor = AA
     const bg = inverted ? DARK_BG : LIGHT_BG
     const dir = inverted ? -1 : 1 // dark inks go lighter, light inks darker
     let i = STEPS.indexOf(step)
