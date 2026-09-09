@@ -1,5 +1,5 @@
 import {useRef, useState, type ReactNode} from 'react'
-import {CurrencyCircleDollarIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
+import {CurrencyCircleDollarIcon, InfoIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {menuItemGlyphSize} from '../../Components/UI/Selections/MenuItem'
@@ -128,14 +128,19 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
 }
 
 
-/** The style filter's rows: the tag with its explanation as a tooltip (hover or focus the row). */
+/** The style filter's rows: the tag, then the same info glyph the field labels use, carrying the tag's explanation. */
 const STYLE_OPTIONS = (Object.keys(TAG_INFO) as TypefaceTag[]).map((tag) => ({
     value: tag,
     label: TAG_LABEL[tag],
     render: (
-        <Tooltip content={TAG_INFO[tag]} side="right">
-            <span className="block w-full">{TAG_LABEL[tag]}</span>
-        </Tooltip>
+        <span className="flex items-center gap-2xs">
+            {TAG_LABEL[tag]}
+            <Tooltip content={TAG_INFO[tag]} side="right" openOnClick>
+                <span tabIndex={0} role="img" aria-label={`About ${TAG_LABEL[tag]}`} className="inline-flex cursor-help rounded-xs text-text-tertiary outline-none hover:text-text-primary focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
+                    <InfoIcon size={14} weight="regular" />
+                </span>
+            </Tooltip>
+        </span>
     ),
 }))
 

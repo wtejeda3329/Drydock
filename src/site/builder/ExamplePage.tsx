@@ -1,3 +1,4 @@
+import {useLayoutEffect, useRef} from 'react'
 import {DrydockLogo} from '../../Components/Brand/DrydockLogo'
 import {NeuChart} from '../content/components/NeuChart'
 import {cn} from '../../lib/cn'
@@ -10,6 +11,48 @@ const SHADOW: Record<ShadowPreset, {lg: string; sm: string}> = {
     paper: {lg: 'paper-shadow-lg', sm: 'paper-shadow-sm'},
     mist: {lg: 'mist-shadow-lg', sm: 'mist-shadow-sm'},
     neu: {lg: 'neu-shadow-lg-always-black', sm: 'neu-shadow-sm-always-black'},
+}
+
+/** The smallest the chart's number may go before it is allowed to overflow (it never has to at 220px). */
+const FIT_MIN_PX = 18
+
+/**
+ * Text clamped to its parent's content width: the font size is the composite style's own size, shrunk (never grown)
+ * until the line fits, with a floor. A hidden probe at the base size is what gets measured, so re-fitting after a
+ * typeface change (the Builder swaps fonts through CSS variables) or a font load never feeds back on itself.
+ */
+function FitText({children, className}: {children: string; className?: string}) {
+    const probe = useRef<HTMLSpanElement>(null)
+    const text = useRef<HTMLSpanElement>(null)
+    useLayoutEffect(() => {
+        const p = probe.current
+        const t = text.current
+        const parent = t?.parentElement
+        if (!p || !t || !parent) return
+        const fit = () => {
+            const ps = getComputedStyle(parent)
+            const avail = parent.clientWidth - parseFloat(ps.paddingLeft) - parseFloat(ps.paddingRight)
+            const base = parseFloat(getComputedStyle(p).fontSize)
+            const width = p.getBoundingClientRect().width
+            const next = width > avail ? Math.max(FIT_MIN_PX, (base * avail) / width) : base
+            t.style.fontSize = next < base ? `${next.toFixed(2)}px` : ''
+        }
+        fit()
+        const ro = new ResizeObserver(fit)
+        ro.observe(p)
+        ro.observe(parent)
+        document.fonts?.addEventListener('loadingdone', fit)
+        return () => {
+            ro.disconnect()
+            document.fonts?.removeEventListener('loadingdone', fit)
+        }
+    }, [children])
+    return (
+        <>
+            <span ref={probe} aria-hidden className={cn(className, 'pointer-events-none invisible absolute whitespace-nowrap')}>{children}</span>
+            <span ref={text} className={cn(className, 'whitespace-nowrap')}>{children}</span>
+        </>
+    )
 }
 
 /** Figma "BuilderExamplePage" (3470:10485): the live sample. It renders in the page's own brand — the Playground root is data-brand="custom". */
@@ -36,8 +79,9 @@ export function ExamplePage({state}: {state: BuilderState}) {
                         <div className="relative size-[220px] max-w-full">
                             {/* The Cards page's Neu ring (thick arcs, surface-colored cutouts where they overlap) in the brand's action colors. */}
                             <NeuChart fills={['var(--dd-tertiary-action)', 'var(--dd-secondary-action)', 'var(--dd-primary-action)']} className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
-                            <div className="absolute inset-0 flex flex-col items-center justify-center">
-                                <span className="display-md-semibold text-primary-action">$15,212</span>
+                            {/* The ring's clear centre is ~64% of its width; the number is clamped to fit it in any typeface. */}
+                            <div className="absolute inset-0 flex flex-col items-center justify-center px-[18%]">
+                                <FitText className="display-md-semibold text-primary-action">$15,212</FitText>
                                 <span className="header-md-bold text-text-secondary">Total</span>
                             </div>
                         </div>
