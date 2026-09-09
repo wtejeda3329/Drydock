@@ -42,8 +42,10 @@ missing pill keeps the rhythm; Tej's "middle ring thing" has no counterpart in t
 selection slab + ↵ there along the panel's axis, row text swaps primary-/secondary-contrast; rows shifted 22 units down the panel
 so the slab fits on row 1; all clipped to the panel's top face),
 **Chips** (3363:12630 — a flat 2D cursor clicks each chip's ×, the chip pops away and the rest slide up the row to close the gap,
-then the cursor leaves and the chips return; the export's paths regrouped per chip by the generator; each chip is its OWN svg layer
-animated as an HTML element — no transforms on SVG groups — after Tej saw a piece of the third chip vanish with the second).
+then the cursor leaves and the chips return; the export's paths regrouped per chip by the generator — side faces find their chip by
+walking up into the top face they hang from; each chip is its own svg layer animated as an HTML element),
+**Snackbars / Notifications** (the REAL Snackbar component — Tej's "change to real component" — rising from below the card with a
+bounce, holding, dropping, looping; × drops it early; this card's Figma backdrop is the upright DRYDOCK (3416:4649) → `backdrop="vertical"`).
 Figma page frames → site pages (the tab labels all read "Buttons" in the file, so identified by Tej's comments): 3341:3006
 Navigation (**last** — Tej has special ideas), 3341:3569 Tabs, 3341:4914 Text Fields, 3341:6641 Menus (confirmed by screenshot), 3341:7214 Chips
 (confirmed: "These × / Are × / Chips ×"), 3341:7778 Snackbars, 3341:8342 Loading; 3341:4236 / 3341:5489 / 3341:6069 / 3341:8906 are Cards / Modals / Menus-or-Accordions /
@@ -63,6 +65,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Loading hero — the travelling glow on the offset strokes (1.6s per revolution, fall-off over three pills).
 - Menus hero — flat hover highlight, click selects (all four rows); rows moved down a little.
 - Chips hero — the cursor clearing the row and the chips returning.
+- Snackbars hero — the real Snackbar with the bouncy rise.
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).

@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react'
 import {cn} from '../../lib/cn'
 import {OffsetDrydock} from './OffsetDrydock'
+import {OffsetDrydockVertical} from './OffsetDrydockVertical'
 import {Texture} from './Texture'
 
 /**
@@ -14,6 +15,9 @@ import {Texture} from './Texture'
  *   texture      "D&S 2", 992×635 at (-186, -24), color-dodge 20%
  *   page layer   each page's own "Layer_1" (~520×340, roughly centred) — passed as `children`
  *
+ * One card (Snackbars) swaps the drydock for its upright variant (3416:4649, 699×1205 at (-39, -410), 60%):
+ * `backdrop="vertical"`.
+ *
  * Layout: the background is laid out in the card's 620×500 units and scaled to COVER the real card (`--bg` px per
  * unit, centred), so the slice of drydock and grain matches Figma at any card size. The page layer gets its own
  * 620×500 box scaled to FIT (`--s`), so a page's graphic is never cropped; position its parts in card units with
@@ -21,11 +25,12 @@ import {Texture} from './Texture'
  */
 export const CARD_W = 620
 export const CARD_H = 500
-/** A length in card units, for the page layer (uses the fit scale). */
+/** A length in card units, for the page layer (uses the fit scale). `--sn` is the same scale as a plain number, for
+ * scaling real components into card units. */
 export const cu = (n: number | string) => `calc((${n}) * var(--s))`
 const bg = (n: number) => `calc(${n} * var(--bg))`
 
-export function ComponentsHero({children, className, drydockClassName}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string}) {
+export function ComponentsHero({children, className, drydockClassName, backdrop = 'diagonal'}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string; /** Which drydock illustration sits behind the page layer. */ backdrop?: 'diagonal' | 'vertical'}) {
     const root = useRef<HTMLDivElement>(null)
     const [scales, setScales] = useState({bg: 1, s: 1})
     useEffect(() => {
@@ -45,11 +50,13 @@ export function ComponentsHero({children, className, drydockClassName}: {childre
             ref={root}
             aria-hidden
             className={cn('group/components relative flex min-h-[420px] w-full items-center justify-center overflow-hidden rounded-lg bg-surface-primary-elevation-2', className)}
-            style={{['--bg' as string]: `${scales.bg}px`, ['--s' as string]: `${scales.s}px`}}
+            style={{['--bg' as string]: `${scales.bg}px`, ['--s' as string]: `${scales.s}px`, ['--sn' as string]: scales.s}}
         >
             {/* background: the card's 620×500 comp, scaled to cover */}
             <div className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" style={{width: bg(CARD_W), height: bg(CARD_H)}}>
-                <OffsetDrydock className={cn('absolute opacity-50', drydockClassName)} style={{left: bg(-531), top: bg(-302), width: bg(1682), height: bg(989)}} />
+                {backdrop === 'vertical'
+                    ? <OffsetDrydockVertical className={cn('absolute opacity-60', drydockClassName)} style={{left: bg(-39), top: bg(-410), width: bg(699), height: bg(1205)}} />
+                    : <OffsetDrydock className={cn('absolute opacity-50', drydockClassName)} style={{left: bg(-531), top: bg(-302), width: bg(1682), height: bg(989)}} />}
                 <div className="absolute" style={{left: bg(-186), top: bg(-24), width: bg(992), height: bg(635.5)}}>
                     <Texture kind="dust2" opacity={0.2} />
                 </div>
