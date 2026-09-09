@@ -2,8 +2,9 @@
 /**
  * Add open-license typefaces to the Builder's self-hosted library.
  *
- *   node scripts/fetch-builder-fonts.mjs "Family Name:category" ["Other Family:category" ...]
- *   categories: sans | serif | slab | script | other
+ *   node scripts/fetch-builder-fonts.mjs "Family Name:tag,tag" ["Other Family:tag" ...]
+ *   tags: sans | serif | slab | script | handwritten | display | condensed | rounded | geometric | mono | blackletter | retro
+ *   (a face can carry several — "Bebas Neue:display,condensed,sans")
  *
  * For each Google Fonts family it downloads the latin woff2 for weights 400/500/600/700 (whatever the family
  * offers; single-weight display faces get their one weight), writes them to src/site/builder/fonts/, appends
@@ -21,19 +22,19 @@ const FONTS = resolve(ROOT, 'src/site/builder/fonts')
 const CSS = resolve(ROOT, 'src/site/builder/fonts.css')
 const MANIFEST = resolve(FONTS, 'manifest.json')
 const UA = {'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0 Safari/537.36'}
-const CATEGORIES = ['sans', 'serif', 'slab', 'script', 'other']
+const TAGS = ['sans', 'serif', 'slab', 'script', 'handwritten', 'display', 'condensed', 'rounded', 'geometric', 'mono', 'blackletter', 'retro']
 
 const args = process.argv.slice(2)
 if (!args.length) {
-    console.error('usage: node scripts/fetch-builder-fonts.mjs "Family Name:category" ...')
+    console.error('usage: node scripts/fetch-builder-fonts.mjs "Family Name:tag,tag" ...')
     process.exit(1)
 }
 const wanted = args.map((a) => {
     const i = a.lastIndexOf(':')
     const name = a.slice(0, i).trim()
-    const category = a.slice(i + 1).trim()
-    if (!name || !CATEGORIES.includes(category)) throw new Error(`bad argument "${a}" — expected "Family Name:${CATEGORIES.join('|')}"`)
-    return {name, category}
+    const tags = a.slice(i + 1).split(',').map((t) => t.trim()).filter(Boolean)
+    if (!name || !tags.length || tags.some((t) => !TAGS.includes(t))) throw new Error(`bad argument "${a}" — expected "Family Name:tag,tag" with tags from ${TAGS.join('|')}`)
+    return {name, tags}
 })
 
 const catalogueRes = await fetch('https://fonts.google.com/metadata/fonts', {headers: UA})
@@ -43,7 +44,7 @@ let css = readFileSync(CSS, 'utf8')
 const slug = (n) => n.replace(/[^A-Za-z0-9]/g, '')
 const face = (name, weight, file) => `@font-face {\n    font-family: '${name}';\n    font-style: normal;\n    font-weight: ${weight};\n    font-display: swap;\n    src: url('./fonts/${file}') format('woff2');\n}\n`
 
-for (const {name, category} of wanted) {
+for (const {name, tags} of wanted) {
     if (manifest[name]) { console.log(`have    ${name}`); continue }
     const family = catalogue.find((f) => f.family === name)
     if (!family) { console.log(`MISSING ${name} — not on Google Fonts (check the spelling on fonts.google.com)`); continue }
@@ -68,7 +69,7 @@ for (const {name, category} of wanted) {
         got.push(weight)
     }
     if (!got.length) { console.log(`FAIL    ${name} — no latin faces in the css2 response`); continue }
-    manifest[name] = {category, weights: got.sort()}
+    manifest[name] = {tags, weights: got.sort()}
     console.log(`added   ${name} ${got.join('/')}`)
 }
 writeFileSync(CSS, css)

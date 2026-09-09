@@ -1,5 +1,5 @@
 import {useRef, useState, type ReactNode} from 'react'
-import {UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
+import {CurrencyDollarIcon, UploadSimpleIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {Chip} from '../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../Components/UI/FilterRow/FilterRow'
@@ -14,7 +14,7 @@ import {cn} from '../../lib/cn'
 import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {AnimatedHeight} from './AnimatedHeight'
 import {CATEGORY_LABEL, PALETTES, brandInks, humanize, paletteSteps, startingTheme} from './derive'
-import {CATEGORY_LABEL as TYPE_CATEGORY, TYPEFACES, type TypefaceCategory} from './typefaces'
+import {COMMERCIAL_NOTE, TAG_LABEL, TYPEFACES, typefaceOf, type TypefaceTag} from './typefaces'
 import type {BuilderState, Category} from './store'
 
 type Set = (patch: Partial<BuilderState> | ((s: BuilderState) => BuilderState)) => void
@@ -71,13 +71,27 @@ function PaletteGrid({value, onChange, label, ring}: {value: string; onChange: (
 
 
 /**
- * A typeface dropdown: every option set in its own face, the search first, then a quick category filter (All · Serif ·
- * Sans Serif · Slab Serif · Script · Other) the search respects, and the trigger showing the pick in that face. Too tall for the space under
+ * A typeface dropdown: every option set in its own face, the search first, then quick tag filters (a face can carry
+ * several tags) the search respects, and the trigger showing the pick in that face. Too tall for the space under
  * the trigger, so it opens beside the panel at 80vh (Base UI drops it below on narrow screens) and the list scrolls.
  */
 function TypefaceField({label, tooltip, value, onChange}: {label: string; tooltip: ReactNode; value: string; onChange: (name: string) => void}) {
-    const [category, setCategory] = useState<'all' | TypefaceCategory>('all')
-    const options = TYPEFACES.filter((t) => category === 'all' || t.category === category).map((t) => ({value: t.name, label: t.name, style: {fontFamily: `'${t.name}', sans-serif`}}))
+    const [tag, setTag] = useState<'all' | TypefaceTag>('all')
+    const options = TYPEFACES.filter((t) => tag === 'all' || t.tags.includes(tag)).map((t) => ({
+        value: t.name,
+        label: t.name,
+        style: {fontFamily: `'${t.name}', sans-serif`},
+        // Commercial faces carry a $ with the licensing note; the visually hidden text reaches screen readers.
+        render: t.license === 'commercial' ? (
+            <span className="flex items-center gap-2xs">
+                {t.name}
+                <Tooltip content={COMMERCIAL_NOTE}>
+                    <span className="inline-flex text-text-tertiary"><CurrencyDollarIcon size={14} weight="bold" aria-hidden /><span className="sr-only"> (commercial license required)</span></span>
+                </Tooltip>
+            </span>
+        ) : undefined,
+    }))
+    const commercial = typefaceOf(value)?.license === 'commercial'
     return (
         <Dropdown
             size="display"
@@ -86,6 +100,7 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
             searchable
             searchPlaceholder="Search typefaces"
             emptyMessage="No typeface matches."
+            helper={commercial ? COMMERCIAL_NOTE : undefined}
             options={options}
             value={options.some((o) => o.value === value) ? value : null}
             onValueChange={(v) => { const next = Array.isArray(v) ? v[0] : v; if (next) onChange(next) }}
@@ -94,9 +109,9 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
             popupSide="left"
             menuClassName="h-[80vh] w-[360px]"
             popupHeader={
-                <FilterRow aria-label="Typeface category" size="xs" selection="single" dismissible={false} elevated={false} value={[category]} onValueChange={(next) => setCategory((next[0] as 'all' | TypefaceCategory) ?? 'all')} className="flex-wrap">
-                    {(['all', 'sans', 'serif', 'slab', 'script', 'other'] as const).map((c) => (
-                        <Chip key={c} value={c}>{TYPE_CATEGORY[c]}</Chip>
+                <FilterRow aria-label="Typeface category" size="xs" selection="single" dismissible={false} elevated={false} value={[tag]} onValueChange={(next) => setTag((next[0] as 'all' | TypefaceTag) ?? 'all')} className="flex-wrap">
+                    {(Object.keys(TAG_LABEL) as ('all' | TypefaceTag)[]).map((t) => (
+                        <Chip key={t} value={t}>{TAG_LABEL[t]}</Chip>
                     ))}
                 </FilterRow>
             }
