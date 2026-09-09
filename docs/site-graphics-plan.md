@@ -79,7 +79,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 - Snackbars hero — Tej's snackbar illustration with the bouncy rise.
 - Cards hero — the stack opening on hover.
 - Modals hero — button hovers, radio hover ring, working Yes / No selection. **Tej wants to come back to this one.**
-- Accordions hero — the breathing bellows (depth 40 → 112 around Figma's 63).
+- Accordions hero — the bellows pumped by an under-damped spring (bouncy), the + button breathing with it.
 - Spacing & Sizing hero — the proposal (component block stepping through the real density scale, live dimension lines, pointer-x = density) with primary-shadow-lg on the frame and primary-shadow-md on the rows.
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
