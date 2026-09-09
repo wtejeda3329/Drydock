@@ -81,7 +81,7 @@ export function ColorsHero({className}: {className?: string}) {
                             background: 'color-mix(in oklab, var(--base) calc(100% - var(--heat) * 100%), var(--next))',
                             // Rest at 50%, fully opaque at the heat's centre.
                             opacity: 'calc(0.5 + var(--heat) * 0.5)',
-                            transform: 'scale(calc(1 + var(--heat) * 0.45))',
+                            transform: 'scale(calc(1 + var(--heat) * 0.225))',
                             zIndex: 'calc(1 + var(--heat) * 10)' as unknown as number,
                         }}
                     />

@@ -1,14 +1,16 @@
 import * as Phosphor from '@phosphor-icons/react'
-import type {ComponentType} from 'react'
+import type {ComponentType, CSSProperties} from 'react'
 import {cn} from '../../lib/cn'
 import {useReducedMotion} from './useReducedMotion'
 import './graphics.css'
+import dust from './textures/dust-scratches.jpg'
 
 /**
  * Icons hero — Figma "Icons - Animation" (3275:2121): nine columns of ten Phosphor icons (46px, light weight) in
  * `surface-secondary-elevation-5` on a `surface-secondary-elevation-2` card, columns 67px apart with alternating
- * heights. Tej: "simple up down tickers" — every column ticks vertically, alternating direction, on its own slow
- * loop; hover pauses; reduced motion shows the resting grid.
+ * heights. Every icon sits at its own opacity (Figma: some bright, some barely there — seeded, so stable) and the card
+ * carries Figma's dust-and-scratches texture (color-dodge, 20%). Tej: "simple up down tickers" — every column ticks
+ * vertically, alternating direction, on its own slow loop; hover pauses; reduced motion shows the resting grid.
  */
 const COLUMNS: string[][] = [
     ['Bomb', 'Sailboat', 'ScanSmiley', 'Scales', 'Scribble', 'RocketLaunch', 'Plant', 'Pinwheel', 'Popsicle', 'Shapes'],
@@ -21,11 +23,17 @@ const COLUMNS: string[][] = [
     ['BugDroid', 'Scooter', 'Scissors', 'Shower', 'SketchLogo', 'SealCheck', 'PlayCircle', 'PipeWrench', 'Power', 'ShareFat'],
     ['Briefcase', 'Scan', 'Screwdriver', 'PlugsConnected', 'ShootingStar', 'Rss', 'Playlist', 'Planet', 'Radio', 'ShareNetwork'],
 ]
-type IconComponent = ComponentType<{size?: number; weight?: 'light'; className?: string; 'aria-hidden'?: boolean}>
+type IconComponent = ComponentType<{size?: number; weight?: 'light'; className?: string; style?: CSSProperties; 'aria-hidden'?: boolean}>
 const icon = (name: string) => (Phosphor as unknown as Record<string, IconComponent>)[`${name}Icon`]
 /** Figma column offsets: 0 / -46 / -23 px (heights 718 / 672 / 695), and loop durations that never sync up. */
 const OFFSET = [0, -46, -23]
 const DURATION = [58, 46, 64, 52, 70, 48, 62, 44, 66]
+/** Per-icon opacity, 0.18–1, from a seeded generator (Figma's mix, without the mix changing on every render). */
+const OPACITY = (() => {
+    let seed = 11
+    const rand = () => ((seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296)
+    return COLUMNS.map((names) => names.map(() => 0.18 + rand() ** 1.6 * 0.82))
+})()
 
 export function IconsHero({className}: {className?: string}) {
     const still = useReducedMotion()
@@ -42,12 +50,14 @@ export function IconsHero({className}: {className?: string}) {
                         >
                             {[...names, ...names].map((name, i) => {
                                 const Icon = icon(name)
-                                return Icon ? <Icon key={`${name}-${i}`} size={46} weight="light" className="shrink-0" aria-hidden /> : null
+                                return Icon ? <Icon key={`${name}-${i}`} size={46} weight="light" className="shrink-0" style={{opacity: OPACITY[col]![i % names.length]}} aria-hidden /> : null
                             })}
                         </div>
                     </div>
                 ))}
             </div>
+            {/* Figma "D&S 1": dust and scratches over the card, color-dodge at 20%. */}
+            <img src={dust} alt="" aria-hidden className="pointer-events-none absolute inset-0 size-full object-cover mix-blend-color-dodge opacity-20" />
         </div>
     )
 }
