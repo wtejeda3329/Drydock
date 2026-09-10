@@ -16,6 +16,7 @@ export default function NotFoundPage() {
                 <h1 className="display-md-semibold text-text-primary">Lost at Sea</h1>
                 <p className="body-xl text-text-secondary">There is no page at this address. The current will carry you back to the docks.</p>
                 <Button hierarchy="primary" size="md" render={<NavLink to="/" />}>Back to Home</Button>
+                <NavLink to="/privacy" className="body-lg text-text-tertiary underline hover:text-text-secondary">Privacy</NavLink>
             </section>
         </div>
     )
