@@ -11,6 +11,8 @@ import {CustomBrandStyle} from './builder/CustomBrandStyle'
 import {useBuilder} from './builder/store'
 import {isSavedBrand, useSavedBrands, useSiteBrands} from './builder/siteBrands'
 import {useEffect} from 'react'
+import {initAnalytics, pageview, setCommon, track} from './analytics'
+import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage} from './pages/hubs'
 import './builder/fonts.css'
 import './graphics/graphics.css'
 
@@ -37,6 +39,16 @@ const HEADER_HEIGHT = 96
 export default function Layout() {
     const [prefs, update] = useSitePrefs()
     const {pathname} = useLocation()
+    // Analytics: start once; a page view per route (with the hub and tab); the common properties follow the switchers.
+    useEffect(() => { initAnalytics({pageviews: 'manual', app: 'site'}) }, [])
+    useEffect(() => {
+        const [, hub, tab] = pathname.split('/')
+        const pages: HubPage[] | undefined = hub === 'anchors' ? ANCHOR_PAGES : hub === 'components' ? COMPONENT_PAGES : undefined
+        const page = pages?.find((p) => p.value === tab)
+        const id = requestAnimationFrame(() => pageview({path: pathname, hub: pages ? hub : undefined, tab: page?.value, title: document.title}))
+        return () => cancelAnimationFrame(id)
+    }, [pathname])
+    useEffect(() => { setCommon({brand: prefs.brand, theme: prefs.theme, density: prefs.density}) }, [prefs.brand, prefs.theme, prefs.density])
     const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
     // The Builder takes the whole width under the header (Figma: no iso column on those screens).
     const builder = pathname.startsWith('/playground')
@@ -71,21 +83,21 @@ export default function Layout() {
                     <div className="lg:hidden">
                         <NavSideDrawer
                             brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}
-                            footer={<SiteControls layout="stack" value={prefs} onChange={update} className="mt-density-xl" />}
+                            footer={<SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" />}
                         >
                             {NAV_ITEMS.map(({to, label}) => (
                                 <NavSideDrawerItem key={to} active={isActive(to)} render={<NavLink to={to} end={to === '/'} />}>
                                     {label}
                                 </NavSideDrawerItem>
                             ))}
-                            <NavSideDrawerItem render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" />}>Storybook</NavSideDrawerItem>
+                            <NavSideDrawerItem render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'drawer'})} />}>Storybook</NavSideDrawerItem>
                         </NavSideDrawer>
                     </div>
                     </>
                 }
                 actions={
                     <div className="hidden items-center gap-md md:flex">
-                        <Button hierarchy="tertiary" size="sm" trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" />}>
+                        <Button hierarchy="tertiary" size="sm" trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'header'})} />}>
                             Storybook
                         </Button>
                         <SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} />

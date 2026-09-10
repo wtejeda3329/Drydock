@@ -1,3 +1,4 @@
+import {useSectionViewed} from '../components/PageSection'
 import {useLayoutEffect, useRef, useState, type ReactNode} from 'react'
 import {cn} from '../../lib/cn'
 
@@ -107,7 +108,7 @@ export function SectionCard({title, intro, elevation, gap = '3xl', className, ch
     return (
         <div className={cn('flex w-full flex-col rounded-lg px-xl py-density-5xl md:px-15xl', gap === '3xl' ? 'gap-density-3xl' : 'gap-density-5xl', surface, className)}>
             <div className="flex flex-col gap-density-md text-text-secondary">
-                <h3 className="display-lg-semibold">{title}</h3>
+                <h3 ref={useSectionViewed(title)} className="display-lg-semibold">{title}</h3>
                 {intro}
             </div>
             {children}

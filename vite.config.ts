@@ -7,6 +7,7 @@ import tailwindcss from '@tailwindcss/vite'
 import path from 'node:path';
 import {execSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
+import {readFileSync} from 'node:fs';
 import {storybookTest} from '@storybook/addon-vitest/vitest-plugin';
 import {playwright} from '@vitest/browser-playwright';
 
@@ -20,10 +21,22 @@ try {
     /* not a git checkout */
 }
 
+const drydockVersion = (JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8')) as {version: string}).version
+
+/** Cloudflare Web Analytics: the cookieless beacon, only when its site token is in the environment (VITE_CF_BEACON_TOKEN). */
+const cloudflareBeacon = () => ({
+    name: 'drydock-cloudflare-beacon',
+    transformIndexHtml(html: string) {
+        const token = process.env.VITE_CF_BEACON_TOKEN
+        if (!token) return html
+        return html.replace('</head>', `    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
+    },
+})
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-    plugins: [react(), tailwindcss()],
-    define: {__DRYDOCK_COMMIT__: JSON.stringify(drydockCommit)},
+    plugins: [react(), tailwindcss(), cloudflareBeacon()],
+    define: {__DRYDOCK_COMMIT__: JSON.stringify(drydockCommit), __DRYDOCK_VERSION__: JSON.stringify(drydockVersion)},
     test: {
         projects: [{
             extends: true,

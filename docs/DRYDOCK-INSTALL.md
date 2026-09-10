@@ -134,6 +134,10 @@ Use `generated/tailwind.preset.cjs` in your `presets` array, load `generated/dry
 
 DrydockKit, a Swift package in the Drydock repository, mirrors every token for iOS and macOS with the same brand, theme and density switches and the same compound text styles.
 
+## Telemetry
+
+None. The package, its stylesheets and the Builder's exports contain no analytics, no network calls and no tracking of any kind. drydock.design itself measures its own use, cookieless and anonymously; see <https://drydock.design/privacy>.
+
 ## License
 
 Drydock is released under the MIT License, copyright Will Tejeda. Use it freely, in commercial products too; keep the copyright and license notice (the `LICENSE` file) with every copy or substantial portion, which is how the credit travels. The fonts carry their own licenses: the bundled faces are SIL OFL or BSD, and the commercial faces are not included.

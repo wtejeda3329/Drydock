@@ -1,3 +1,4 @@
+import {track} from '../../analytics'
 import {FishIcon, WarningIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
 import {Drawer} from '../../../Components/UI/Drawer/Drawer'
@@ -31,7 +32,7 @@ export default function ModalsContent() {
                     <Well>
                         <Labelled label="Center modal">
                             <Modal
-                                trigger={<Button>Open the Modal</Button>}
+                                trigger={<Button onClick={() => track('demo_interacted', {page: 'modals', component: 'Modal', action: 'open'})}>Open the Modal</Button>}
                                 icon={FishIcon}
                                 title="Modal Header"
                                 description="Modal content… Pretty much anything can go here."
@@ -41,7 +42,7 @@ export default function ModalsContent() {
                         </Labelled>
                         <Labelled label="Wide, no scrim dismissal">
                             <Modal
-                                trigger={<Button hierarchy="secondary">Open a Wide Modal</Button>}
+                                trigger={<Button hierarchy="secondary" onClick={() => track('demo_interacted', {page: 'modals', component: 'Modal', action: 'open_wide'})}>Open a Wide Modal</Button>}
                                 width="wide"
                                 title="Choose a Plan"
                                 description="This one only closes from its own controls — clicking the scrim does nothing."
@@ -60,10 +61,10 @@ export default function ModalsContent() {
                 >
                     <Well>
                         <Labelled label="Bottom sheet">
-                            <Drawer trigger={<Button hierarchy="secondary">Open a Bottom Sheet</Button>} icon={FishIcon} title="Drawer Title" description="Quick choices live here." cancel={{label: 'Cancel'}} confirm={{label: 'Action'}} />
+                            <Drawer trigger={<Button hierarchy="secondary" onClick={() => track('demo_interacted', {page: 'modals', component: 'Drawer', action: 'open_bottom'})}>Open a Bottom Sheet</Button>} icon={FishIcon} title="Drawer Title" description="Quick choices live here." cancel={{label: 'Cancel'}} confirm={{label: 'Action'}} />
                         </Labelled>
                         <Labelled label="Right panel">
-                            <Drawer side="right" trigger={<Button hierarchy="secondary">Open a Side Panel</Button>} title="Details" description="A scrolling panel for longer content." cancel={false} confirm={{label: 'Done'}} />
+                            <Drawer side="right" trigger={<Button hierarchy="secondary" onClick={() => track('demo_interacted', {page: 'modals', component: 'Drawer', action: 'open_side'})}>Open a Side Panel</Button>} title="Details" description="A scrolling panel for longer content." cancel={false} confirm={{label: 'Done'}} />
                         </Labelled>
                     </Well>
                 </SectionCard>
@@ -76,7 +77,7 @@ export default function ModalsContent() {
                     <Well>
                         <Labelled label="Destructive confirmation">
                             <AlertDialogue
-                                trigger={<Button destructive>Delete Workspace</Button>}
+                                trigger={<Button destructive onClick={() => track('demo_interacted', {page: 'modals', component: 'AlertDialogue', action: 'open'})}>Delete Workspace</Button>}
                                 reason="error"
                                 icon={WarningIcon}
                                 title="Delete This Workspace?"

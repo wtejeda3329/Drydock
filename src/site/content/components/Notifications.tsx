@@ -1,3 +1,4 @@
+import {track} from '../../analytics'
 import {Button} from '../../../Components/UI/Button/Button'
 import {AlertBanner} from '../../../Components/UI/Notifications/AlertBanner'
 import {Snackbar, SnackbarProvider, useSnackbar} from '../../../Components/UI/Notifications/Snackbar'
@@ -7,7 +8,7 @@ function ToastButtons() {
     const snackbar = useSnackbar()
     return (
         <div className="flex flex-wrap justify-center gap-sm">
-            <Button size="sm" onClick={() => snackbar.show({reason: 'info', title: 'Saved to your library', action: {label: 'Undo'}})}>Show a Snackbar</Button>
+            <Button size="sm" onClick={() => { track('demo_interacted', {page: 'notifications', component: 'Snackbar', action: 'show'}); snackbar.show({reason: 'info', title: 'Saved to your library', action: {label: 'Undo'}}) }}>Show a Snackbar</Button>
             <Button size="sm" hierarchy="secondary" onClick={() => snackbar.show({reason: 'success', title: 'Export finished, good job.'})}>Success</Button>
             <Button size="sm" hierarchy="secondary" onClick={() => snackbar.show({reason: 'warning', title: 'Storage is almost full'})}>Warning</Button>
             <Button size="sm" hierarchy="secondary" destructive onClick={() => snackbar.show({reason: 'error', title: 'Upload failed', description: 'The file is larger than 25 MB.', priority: 'high'})}>Error</Button>

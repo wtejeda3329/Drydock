@@ -341,11 +341,13 @@ export async function buildExport(state: BuilderState) {
     }
     entries.push({name: 'manifest.json', data: JSON.stringify(manifest, null, 2) + '\n'})
     entries.push({name: 'CHECKSUMS.txt', data: files.map((f) => `${f.sha256}  ${f.path}`).join('\n') + '\n'})
-    return {blob: makeZip(entries), fileName: `${slug}-drydock.zip`}
+    const blob = makeZip(entries)
+    return {blob, fileName: `${slug}-drydock.zip`, files: entries.length, sizeKb: Math.round(blob.size / 1024), fontsBundled: bundled.length, commercialFonts: commercial.length}
 }
 
 export async function downloadExport(state: BuilderState) {
-    const {blob, fileName} = await buildExport(state)
+    const built = await buildExport(state)
+    const {blob, fileName} = built
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -354,4 +356,5 @@ export async function downloadExport(state: BuilderState) {
     a.click()
     a.remove()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
+    return built
 }

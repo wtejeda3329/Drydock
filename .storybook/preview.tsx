@@ -1,3 +1,4 @@
+import {initAnalytics, track} from '../src/site/analytics'
 import "../src/drydock.css";
 import type { Preview } from "@storybook/react-vite";
 
@@ -67,7 +68,9 @@ const preview: Preview = {
         density: "normal",
     },
     decorators: [
-        (Story, context) => (
+        (Story, context) => {
+            reportGlobals(context.globals as Record<string, string>)
+            return (
             <div
                 data-brand={context.globals.brand || "combjelly"}
                 data-theme={context.globals.theme || "dark"}
@@ -81,8 +84,21 @@ const preview: Preview = {
             >
                 <Story />
             </div>
-        ),
+            )
+        },
     ],
 };
+
+// Analytics (see src/site/analytics.ts): cookieless page views per story, and the toolbar's brand / theme / density
+// changes as events. A no-op without VITE_POSTHOG_KEY.
+initAnalytics({pageviews: 'history_change', app: 'storybook'})
+let lastGlobals: Record<string, string> = {}
+function reportGlobals(globals: Record<string, string>) {
+    for (const control of ['brand', 'theme', 'density'] as const) {
+        const value = globals[control]
+        if (value && lastGlobals[control] && lastGlobals[control] !== value) track('storybook_toolbar_used', {control, value})
+    }
+    lastGlobals = {...globals}
+}
 
 export default preview;

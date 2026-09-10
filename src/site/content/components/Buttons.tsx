@@ -1,3 +1,4 @@
+import {useSectionViewed} from '../../components/PageSection'
 import {useState, type ReactNode} from 'react'
 import {ArrowRightIcon, DownloadSimpleIcon, HeartIcon, PlusIcon, ShareNetworkIcon, TrashIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
@@ -11,7 +12,7 @@ function SectionCard({title, description, children}: {title: string; description
     return (
         <div className="flex w-full flex-col justify-center gap-density-3xl rounded-lg bg-surface-primary-elevation-2 px-xl py-density-5xl md:px-15xl">
             <div className="flex w-full flex-col gap-density-md text-text-secondary">
-                <h3 className="display-lg-semibold">{title}</h3>
+                <h3 ref={useSectionViewed(title)} className="display-lg-semibold">{title}</h3>
                 <p className="body-3xl">{description}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3xl">{children}</div>

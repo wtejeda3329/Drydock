@@ -1,6 +1,9 @@
+import {track} from '../analytics'
+import {subscribeBuilderAnalytics} from './analytics'
+import {getSavedBrands} from './siteBrands'
 import {usePageTitle} from '../components/usePageTitle'
-import {useState} from 'react'
-import {useOutletContext} from 'react-router-dom'
+import {useEffect, useState} from 'react'
+import {useOutletContext, NavLink} from 'react-router-dom'
 import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PencilSimpleIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
@@ -33,15 +36,24 @@ export default function BuilderPage() {
     const [welcomeOpen, setWelcomeOpen] = useState(() => !getBuilderState().welcomed)
     const closeWelcome = (open: boolean) => {
         setWelcomeOpen(open)
+        if (!open) track('builder_welcome_dismissed', {via: 'close'})
         if (!open && !state.welcomed) set({welcomed: true})
     }
+    // Analytics: the funnel's first step and the store subscriber that reports every change.
+    useEffect(() => {
+        track('builder_opened', {welcome_shown: !getBuilderState().welcomed, has_saved_brands: getSavedBrands().length > 0})
+        return subscribeBuilderAnalytics()
+    }, [])
     // Reset = back to the Drydock default draft. Saved brands and the switcher list live in their own stores and stay.
     const reset = () => set({...DEFAULT_STATE, welcomed: true})
     const [previewOpen, setPreviewOpen] = useState(false)
     const [exportOpen, setExportOpen] = useState(false)
     const exportBrand = () => {
         // The zip is built once the bundled font files are read; the "what next" modal follows the download.
-        void downloadExport(state).then(() => setExportOpen(true))
+        void downloadExport(state).then((built) => {
+            track('builder_exported', {slug_length: brandSlug(state.name).length, fonts_bundled: built.fontsBundled, commercial_fonts: built.commercialFonts, has_logo: state.logo != null, files: built.files, size_kb: built.sizeKb})
+            setExportOpen(true)
+        })
     }
     const slug = brandSlug(state.name)
     // Nothing to reset, share or export until the draft differs from the Drydock default.
@@ -55,7 +67,7 @@ export default function BuilderPage() {
     // site first (exactly what "Save and Add Another" does), so nothing is ever lost.
     const [editing, setEditing] = useState<SavedBrand | null>(null)
     const editSaved = (b: SavedBrand) => {
-        if (dirty) saveBrand(state)
+        if (dirty) { saveBrand(state); track('builder_brand_saved', {saved_count: getSavedBrands().length}) }
         removeSavedBrand(b.id)
         set({...normalizeState(b.state), custom: true, addedToSite: true, welcomed: true})
         setEditing(null)
@@ -63,6 +75,7 @@ export default function BuilderPage() {
     }
     const saveAndAddAnother = () => {
         saveBrand(state)
+        track('builder_brand_saved', {saved_count: getSavedBrands().length})
         set({...DEFAULT_STATE, welcomed: true})
         setSiteOpen(false)
     }
@@ -77,7 +90,7 @@ export default function BuilderPage() {
                 icon={CheckIcon}
                 title={state.addedToSite ? 'Your brand is on this site' : 'Brands on this site'}
                 cancel={false}
-                confirm={{label: 'Got it'}}
+                confirm={{label: 'Got It'}}
                 footer={
                     <div className="flex w-full flex-wrap items-center justify-between gap-md">
                         <Button hierarchy="tertiary" size="sm" onClick={restoreSiteBrands} disabled={siteBrands.length === BRANDS.length}>Restore All Default Brands</Button>
@@ -87,7 +100,7 @@ export default function BuilderPage() {
                                     <Button hierarchy="secondary" size="sm" onClick={saveAndAddAnother}>Save and Add Another</Button>
                                 </Tooltip>
                             )}
-                            <Button generic size="sm" onClick={() => setSiteOpen(false)}>Got it</Button>
+                            <Button generic size="sm" onClick={() => setSiteOpen(false)}>Got It</Button>
                         </div>
                     </div>
                 }
@@ -134,7 +147,7 @@ export default function BuilderPage() {
                 icon={WarningIcon}
                 title={`Edit ${editing?.name ?? 'this brand'}?`}
                 description={`${state.name.trim() || 'Your current draft'} will be saved to this site as it is now, and ${editing?.name ?? 'the brand'} comes back into the Builder.`}
-                cancel={{label: 'Stay here'}}
+                cancel={{label: 'Stay Here'}}
                 confirm={{label: `Edit ${editing?.name ?? 'brand'}`, onClick: () => { if (editing) editSaved(editing) }}}
             />
             <Modal
@@ -142,9 +155,9 @@ export default function BuilderPage() {
                 onOpenChange={setExportOpen}
                 width="wide"
                 icon={FileArrowDownIcon}
-                title="Your brand is downloading"
+                title="Your Brand Is Downloading"
                 cancel={false}
-                confirm={{label: 'Got it'}}
+                confirm={{label: 'Got It'}}
             >
                 <div className="flex flex-col gap-density-md body-lg text-text-secondary">
                     <p>Unzip <span className="text-text-primary">{slug}-drydock.zip</span>, then:</p>
@@ -154,6 +167,7 @@ export default function BuilderPage() {
                         <li><span className="text-text-primary">In Figma:</span> import tokens/figma-variables.json into the Drydock library as a new brand mode.</li>
                     </ul>
                     <p className="body-lg text-text-tertiary">Your picks stay in this browser until you reset them.</p>
+                <p className="body-md text-text-tertiary">The site records that an export happened and which styles it used, never your brand name or logo. <NavLink to="/privacy" className="underline hover:text-text-secondary">Privacy</NavLink></p>
                 </div>
             </Modal>
             {/* Figma 3490:6498: the builder's own bar under the top nav */}
@@ -193,7 +207,7 @@ export default function BuilderPage() {
                 <div className="hidden min-w-0 flex-1 lg:flex"><ExamplePage state={state} /></div>
                 <Panel state={state} set={set} theme={prefs.theme} />
                 <div className="sticky bottom-0 z-20 -mx-lg -mb-density-xl bg-surface-transparent-50 px-lg py-density-md backdrop-blur-[12px] md:-mx-10xl md:px-10xl lg:hidden">
-                    <Button hierarchy="secondary" size="md" leadingIcon={EyeIcon} className="w-full" onClick={() => setPreviewOpen(true)}>Preview</Button>
+                    <Button hierarchy="secondary" size="md" leadingIcon={EyeIcon} className="w-full" onClick={() => { track('builder_previewed', {}); setPreviewOpen(true) }}>Preview</Button>
                 </div>
             </div>
             <Modal open={previewOpen} onOpenChange={setPreviewOpen} width="wide" icon={EyeIcon} title="Preview" cancel={false} confirm={{label: 'Done'}} className="max-h-[90vh] overflow-y-auto scrollbar-subtle">

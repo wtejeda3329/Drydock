@@ -1,3 +1,4 @@
+import {track} from '../analytics'
 import {useCallback, useEffect, useState} from 'react'
 import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, CircleIcon, MoonIcon, RowsIcon, SunIcon} from '@phosphor-icons/react'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
@@ -102,11 +103,13 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  *   normal / loose), which is itself the clearest demo of density: the
  *   control tightens and loosens with the choice.
  */
-export function SiteControls({value, onChange, layout = 'row', showBrand = true, showDensity = true, className}: {
+export function SiteControls({value, onChange, layout = 'row', source = 'header', showBrand = true, showDensity = true, className}: {
     value: SitePrefs
     onChange: (patch: Partial<SitePrefs>) => void
     /** `row` for the header, `stack` (labelled) for the mobile drawer. */
     layout?: 'row' | 'stack'
+    /** Where the controls sit, for analytics. */
+    source?: 'header' | 'drawer'
     /** Hide the brand picker (the Playground pins the page to the user's own brand). */
     showBrand?: boolean
     /** Hide the density control (the Playground follows the brand's default density). */
@@ -152,7 +155,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
                     value={value.brand}
                     onValueChange={(next) => {
                         const brand = (Array.isArray(next) ? next[0] : next) as Brand | null
-                        if (brand) onChange({brand})
+                        if (brand) { if (brand !== value.brand) track('brand_switched', {from: value.brand, to: brand, source}); onChange({brand}) }
                     }}
                     icon={CircleIcon}
                     iconWeight="fill"
@@ -166,7 +169,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
                 {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
-                    <SegmentedControl aria-label="Density" size="sm" elevated={false} value={value.density} onValueChange={(d) => onChange({density: d as Density})}>
+                    <SegmentedControl aria-label="Density" size="sm" elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
                         <ToolTab value="tight" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
                         <ToolTab value="normal" icon={RowsIcon} aria-label="Normal" />
                         <ToolTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
@@ -182,7 +185,7 @@ export function SiteControls({value, onChange, layout = 'row', showBrand = true,
                         icon={value.theme === 'dark' ? SunIcon : MoonIcon}
                         aria-label={value.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
                         aria-pressed={value.theme === 'light'}
-                        onClick={() => onChange({theme: value.theme === 'dark' ? 'light' : 'dark'})}
+                        onClick={() => { const to = value.theme === 'dark' ? 'light' : 'dark'; track('theme_switched', {from: value.theme, to, source}); onChange({theme: to}) }}
                         className={cn('transition-transform duration-500 ease-out', value.theme === 'light' ? 'rotate-180' : 'rotate-0')}
                     />
                 </div>

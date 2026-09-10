@@ -1,3 +1,6 @@
+import {useEffect, useRef} from 'react'
+import {useLocation} from 'react-router-dom'
+import {track} from '../analytics'
 import type {ReactNode} from 'react'
 import {cn} from '../../lib/cn'
 import {WaviderSmall} from '../../Components/DDWebsiteComponents/Wavider-Small'
@@ -21,9 +24,10 @@ export function WaveDivider({className}: {className?: string}) {
  * `children`.
  */
 export function PageSection({title, children, className}: {title?: ReactNode; children: ReactNode; className?: string}) {
+    const headingRef = useSectionViewed(typeof title === 'string' ? title : undefined)
     return (
         <section className={cn("mx-auto flex w-full max-w-[968px] flex-col gap-density-lg", className)}>
-            {title != null && <h2 className="header-xl-bold text-text-primary">{title}</h2>}
+            {title != null && <h2 ref={headingRef} className="header-xl-bold text-text-primary">{title}</h2>}
             <div className="flex flex-col gap-density-md body-3xl text-text-secondary">{children}</div>
         </section>
     )
@@ -43,4 +47,25 @@ export function GraphicBlock({children, className, minHeight = 480}: {children?:
             )}
         </section>
     )
+}
+
+/** Reports `section_viewed` once per section per page visit, when the reader reaches its heading (sections run far
+ * taller than a viewport, so the heading, not the section, is what has to be on screen). */
+export function useSectionViewed(section: string | undefined) {
+    const ref = useRef<HTMLHeadingElement>(null)
+    const {pathname} = useLocation()
+    useEffect(() => {
+        const el = ref.current
+        if (!el || !section || typeof IntersectionObserver === 'undefined') return
+        let sent = false
+        const io = new IntersectionObserver((entries) => {
+            if (sent || !entries.some((e) => e.isIntersecting)) return
+            sent = true
+            track('section_viewed', {page: pathname, section})
+            io.disconnect()
+        }, {threshold: 0.5})
+        io.observe(el)
+        return () => io.disconnect()
+    }, [section, pathname])
+    return ref
 }

@@ -5,6 +5,7 @@ import {Button} from '../../Components/UI/Button/Button'
 import {Modal, ModalCard} from '../../Components/UI/Modal/Modal'
 import {AlertDialogueCard} from '../../Components/UI/Notifications/AlertDialogue'
 import {cn} from '../../lib/cn'
+import {track} from '../analytics'
 import {BOAT, BoatLayer} from './BoatLayer'
 import {NeptuneXEyesIcon} from './NeptuneXEyesIcon'
 import {CARD_H, CARD_W, ComponentsHero} from './ComponentsHero'
@@ -92,6 +93,11 @@ export function NavigationHero({className}: {className?: string}) {
     const [stage, setStage] = useState(0)
     const [unlocked, setUnlocked] = useState(false)
     useEffect(() => { try { setUnlocked(localStorage.getItem(UNLOCK_KEY) === '1') } catch { /* private mode */ } }, [])
+    // Analytics: the rules card, each attempt, wrecks by stage, wins, and leaving mid-run.
+    const attempt = useRef(0)
+    const startedAt = useRef(0)
+    useEffect(() => { let before = false; try { before = localStorage.getItem(UNLOCK_KEY) === '1' } catch { /* private mode */ } track('game_rules_viewed', {unlocked_before: before}) }, [])
+    useEffect(() => () => { const s = g.current; if (s.running) track('game_abandoned', {dodges: s.dodges, stage: (stageOf(s.dodges) + 1) as 1 | 2 | 3}) }, [])
     const g = useRef({x: 310, y: 400, tx: 310, ty: 400, crates: [] as Crate[], dodges: 0, nextSpawn: 0, last: 0, raf: 0, running: false, flow: 0})
 
     const paint = useCallback(() => {
@@ -137,6 +143,8 @@ export function NavigationHero({className}: {className?: string}) {
         clearField()
         s.dodges = 0; s.x = s.tx = 310; s.y = s.ty = 400; s.nextSpawn = 0; s.last = 0; s.running = true
         setDodges(0); setStage(0); setMode('playing'); paint()
+        attempt.current += 1; startedAt.current = performance.now()
+        track('game_started', {attempt: attempt.current, input: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches ? 'touch' : 'mouse'})
         const tick = (now: number) => {
             if (!s.running) return
             if (!s.last) { s.last = now; s.nextSpawn = now + 700 }
@@ -160,12 +168,13 @@ export function NavigationHero({className}: {className?: string}) {
                 c.el.style.transform = `translate(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px)`
                 const cx = c.x + CRATE.a * 0.866, cy = c.y + CRATE.a
                 const dx = cx - hx, dy = cy - hy
-                if ((dx * dx) / ((HULL.rx + CRATE.r) ** 2) + (dy * dy) / ((HULL.ry + CRATE.r) ** 2) < 1) { s.running = false; setMode('wrecked'); return }
+                if ((dx * dx) / ((HULL.rx + CRATE.r) ** 2) + (dy * dy) / ((HULL.ry + CRATE.r) ** 2) < 1) { s.running = false; setMode('wrecked'); track('game_wrecked', {dodges: s.dodges, stage: (stageOf(s.dodges) + 1) as 1 | 2 | 3, duration_s: Math.round((performance.now() - startedAt.current) / 100) / 10}); return }
                 if (c.y > CARD_H + 20 || c.x > CARD_W + 30) {
                     c.el.remove(); s.crates.splice(i, 1)
                     s.dodges += 1; setDodges(s.dodges); setStage(stageOf(Math.min(s.dodges, GOAL - 1)))
                     if (s.dodges >= GOAL) {
                         s.running = false; setMode('won'); setUnlocked(true)
+                        track('game_won', {duration_s: Math.round((performance.now() - startedAt.current) / 100) / 10, attempt: attempt.current})
                         try { localStorage.setItem(UNLOCK_KEY, '1') } catch { /* private mode */ }
                         return
                     }
@@ -189,7 +198,7 @@ export function NavigationHero({className}: {className?: string}) {
     }
     const palette = STAGES[stage].palette
     const stageClass = STAGE_CLASSES[palette]
-    const download = async () => { const {downloadIsoNavPackage} = await import('./isoNavPackage'); downloadIsoNavPackage() }
+    const download = async () => { track('iso_nav_downloaded', {from: mode === 'won' ? 'win_modal' : mode === 'wrecked' ? 'wrecked_card' : 'rules_card'}); const {downloadIsoNavPackage} = await import('./isoNavPackage'); downloadIsoNavPackage() }
     const shadow = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
 
     return (

@@ -1,5 +1,6 @@
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {useNavigate} from 'react-router-dom'
+import {track} from '../analytics'
 import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
 import {ToolTabBar} from '../../Components/UI/Tabs/ToolTabBar'
 
@@ -22,7 +23,7 @@ export function PageTabs({base, tabs, current, label}: {base: string; tabs: Page
     const navigate = useNavigate()
     return (
         <div className="-mx-md -mb-[36px] overflow-x-auto pl-md pr-[calc(var(--dd-space-md)+28px)] pt-density-xl pb-[calc(var(--dd-density-xs)+36px)] scrollbar-none">
-            <ToolTabBar aria-label={label} value={current} onValueChange={(value) => navigate(`/${base}/${value}`)}>
+            <ToolTabBar aria-label={label} value={current} onValueChange={(value) => { if (String(value) !== current) track('hub_tab_switched', {hub: base, from: current, to: String(value), via: 'tab_bar'}); navigate(`/${base}/${value}`) }}>
                 {tabs.map((tab) => (
                     <ToolTab key={tab.value} value={tab.value} icon={tab.icon}>
                         {tab.label}

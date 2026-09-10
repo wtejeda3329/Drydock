@@ -98,6 +98,10 @@ Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`,
 
 `data-brand` on the root (or a subtree) selects the brand: `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyfeboat`, `swaytide`, or a Builder brand's slug. `data-theme="light|dark"`, `data-density="tight|normal|loose"` on the same element or below it. Commercial brand fonts are never in the package: a brand that uses one falls back until the project licenses and self-hosts the face.
 
+## Telemetry
+
+The package and the Builder exports ship no analytics or network calls. Never add tracking to a component or a consumer's app on Drydock's behalf; the site drydock.design measures its own use only.
+
 ## Copy
 
 Titles and button labels in Title Case (modal and dialogue titles, card titles, page and section titles, nav labels, the accessible names of icon-only controls). Body copy, captions, form labels, helper text and notification messages in sentence case; product data keeps its own casing. Label anything non-obvious; no cryptic glyphs.

@@ -76,14 +76,14 @@ export function setBuilderState(patch: Partial<BuilderState> | ((s: BuilderState
     listeners.forEach((l) => l())
 }
 
-function subscribe(l: () => void) {
+export function subscribeBuilder(l: () => void) {
     listeners.add(l)
     return () => listeners.delete(l)
 }
 
 /** Read + write the Builder draft from anywhere (the page, the site header). */
 export function useBuilder() {
-    const s = useSyncExternalStore(subscribe, getBuilderState, getBuilderState)
+    const s = useSyncExternalStore(subscribeBuilder, getBuilderState, getBuilderState)
     return [s, setBuilderState] as const
 }
 

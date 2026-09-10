@@ -39,3 +39,4 @@ scripts/verify/out
 # Package build
 dist-package
 src/package/safelist.css
+dist-verify

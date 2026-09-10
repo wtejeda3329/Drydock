@@ -29,3 +29,5 @@ declare module '*.css?raw' {
 
 /** The Drydock commit the site was built from (vite.config.ts `define`), for the export bundle's manifest. */
 declare const __DRYDOCK_COMMIT__: string
+/** The package version (package.json), stamped by vite.config.ts. */
+declare const __DRYDOCK_VERSION__: string
