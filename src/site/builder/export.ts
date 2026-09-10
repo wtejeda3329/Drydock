@@ -249,7 +249,7 @@ You are setting up the Drydock Design System for this project with a custom bran
 
 ## 1. Install Drydock
 
-1. If the project already uses Drydock, skip to step 2. Otherwise follow \`DRYDOCK-INSTALL.md\` in this folder: \`npm install https://drydock.design/package/drydock-design-system.tgz\` with the peers \`react@19 react-dom@19 @base-ui/react @phosphor-icons/react\`, then \`@import "drydock-design-system/drydock.css"\` from the main CSS (Tailwind v4), or import \`drydock-design-system/drydock.compiled.css\` without Tailwind.
+1. If the project already uses Drydock, skip to step 2. Otherwise follow \`DRYDOCK-INSTALL.md\` in this folder: \`npm install drydock-design-system\` with the peers \`react@19 react-dom@19 @base-ui/react @phosphor-icons/react\`, then \`@import "drydock-design-system/drydock.css"\` from the main CSS (Tailwind v4), or import \`drydock-design-system/drydock.compiled.css\` without Tailwind.
 2. Install the agent skill: copy \`SKILL.md\` from this folder to \`.claude/skills/drydock-design-system/SKILL.md\` (Claude Code) or keep it open as instructions. It is the usage manual for tokens, text styles, density, hover states and the Base UI conventions.
 3. If the project vendors a Drydock checkout instead, make sure the app imports \`src/drydock.css\` (it imports \`generated/drydock.css\` and \`generated/tailwind.theme.css\`). On Tailwind v4 without a theme map, add \`tailwind.theme.css\` from this folder after Drydock's CSS.
 

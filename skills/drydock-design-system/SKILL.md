@@ -20,7 +20,7 @@ Find it first; never guess token or component names from memory.
 - **A checkout of the Drydock repo**: the same files at the root (`generated/`, `tokens/`, `src/drydock.css`, `src/styles/`), components under `src/Components/UI/`, Storybook stories next to each component.
 - **A Builder brand bundle** in the project: read its `LLM-INSTRUCTIONS.md` and `manifest.json` before touching the brand.
 
-If the project has neither, install the package: `npm install https://drydock.design/package/drydock-design-system.tgz` plus the peers `react@19 react-dom@19 @base-ui/react @phosphor-icons/react`, and `@import "drydock-design-system/drydock.css"` from the main CSS. The README covers the rest.
+If the project has neither, install the package: `npm install drydock-design-system` plus the peers `react@19 react-dom@19 @base-ui/react @phosphor-icons/react`, and `@import "drydock-design-system/drydock.css"` from the main CSS. The README covers the rest.
 
 ## Interaction States Are Not Optional
 

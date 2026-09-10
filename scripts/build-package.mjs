@@ -61,7 +61,7 @@ writeFileSync(path.join(out, 'drydock.css'), `/* Drydock Design System — the T
 mkdirSync(path.join(out, 'generated'), {recursive: true})
 for (const f of ['drydock.css', 'tailwind.theme.css']) cpSync(path.join(root, 'generated', f), path.join(out, 'generated', f))
 cpSync(path.join(root, 'generated/tailwind.preset.js'), path.join(out, 'generated/tailwind.preset.cjs'))
-cpSync(path.join(root, 'tokens'), path.join(out, 'tokens'), {recursive: true})
+cpSync(path.join(root, 'tokens'), path.join(out, 'tokens'), {recursive: true, filter: (src) => !src.includes(`${path.sep}snapshots`)})
 cpSync(path.join(root, 'skills'), path.join(out, 'skills'), {recursive: true})
 cpSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), path.join(out, 'README.md'))
 cpSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE'))

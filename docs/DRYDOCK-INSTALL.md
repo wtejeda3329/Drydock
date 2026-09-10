@@ -11,12 +11,12 @@ Drydock is a nautical design system: one token pipeline, six brands, light and d
 ## 1. Install the Package
 
 ```sh
-npm install https://drydock.design/package/drydock-design-system.tgz
+npm install drydock-design-system
 npm install react@19 react-dom@19 @base-ui/react @phosphor-icons/react
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
-The tarball is versioned too: `https://drydock.design/package/drydock-design-system-<version>.tgz`. From a checkout of the Drydock repo, `npm run build:package` writes the same tarball to `dist-package/`.
+The package is on npm as `drydock-design-system`. The same build is also served by the site, for a pinned copy or an environment without registry access: `npm install https://drydock.design/package/drydock-design-system.tgz` (versioned: `drydock-design-system-<version>.tgz`). From a checkout of the Drydock repo, `npm run build:package` writes that tarball to `dist-package/`.
 
 ## 2. Load the Stylesheet
 
