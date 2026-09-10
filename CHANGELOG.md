@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.1.1 — 2026-09-10
+
 - Site: live at drydock.design (and www), with the workers.dev address kept as a fallback.
 - Site: product analytics (PostHog, cookieless, no banner) with a typed event map, page views per route, switcher / tab / section / demo events, the Builder funnel, the game, Storybook, a Worker that counts tarball downloads and npm's daily downloads, a privacy page, and `npm run verify:analytics`. The package itself still ships no telemetry.
 - Package: source maps no longer ship (the compiled modules are readable as they are); the `repository` field is gone since the repo is private; the token snapshots stay out of the tarball.
