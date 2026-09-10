@@ -18,7 +18,7 @@ import {brandBlocksCss} from '../../../drydock-css.mjs'
 import type {BuilderState, Category, CornerPreset} from './store'
 
 /* ── token file shapes (the parts the Builder rewrites) ─────────────── */
-type ColorEntry = {value: string; primitiveRef?: string; brandRef?: string; composed?: unknown}
+type ColorEntry = {value: string; primitiveRef?: string; brandRef?: string; composed?: {color?: {primitiveRef?: string; value?: string}; opacity?: unknown}}
 type Scale = Record<string, {value: number; breakpointRef?: string} | number>
 export type BrandFile = {
     name: string
@@ -217,9 +217,22 @@ export function deriveBrand(state: BuilderState): BrandFile {
         if (!role) continue
         repoint(entry, state.colors[role], entry.primitiveRef.split('.')[1]!)
     }
-    // The stroke and themed shadow follow the primary (as in every real brand file).
-    if (brand.colors.stroke) brand.colors.stroke.value = brand.colors.primary!.value
-    if (brand.colors['stroke-inverted']) brand.colors['stroke-inverted']!.value = brand.colors['primary-inverted']!.value
+    // The stroke and themed shadow follow the primary (as in every real brand file). ★ `stroke` is a COMPOSED colour
+    // (a primitive × 100 % opacity), and the resolver reads `composed.color.primitiveRef` before it ever looks at
+    // `value` — so re-pointing that ref is what actually moves the stroke; setting the value alone left every custom
+    // brand's inputs, dropdowns and cards outlined in the STARTING brand's colour (Tej spotted it 2026-09-10).
+    const followPrimary = (strokeKey: string, primaryKey: string) => {
+        const stroke = brand.colors[strokeKey], primary = brand.colors[primaryKey]
+        if (!stroke || !primary) return
+        stroke.value = primary.value
+        if (stroke.composed?.color) {
+            if (primary.primitiveRef) stroke.composed.color.primitiveRef = primary.primitiveRef
+            else delete stroke.composed.color.primitiveRef
+            stroke.composed.color.value = primary.value
+        }
+    }
+    followPrimary('stroke', 'primary')
+    followPrimary('stroke-inverted', 'primary-inverted')
     if (brand.colors['shadow-color'] && brand.colors['primary-hover']) {
         const {r, g, b} = parseColor(brand.colors['primary-hover']!.value)
         brand.colors['shadow-color']!.value = `rgba(${r}, ${g}, ${b}, 0.06)`
