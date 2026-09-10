@@ -1,0 +1,141 @@
+---
+name: drydock-design-system
+description: Build UI with the Drydock Design System (tokens, six brands, React components on Base UI + Tailwind v4, DrydockKit for SwiftUI). Use for any page, component or visual change in a project that installs or vendors Drydock.
+---
+
+# Drydock Design System Skill
+
+## When to Use
+
+Whenever you build or change UI in a project that uses Drydock: a new page, a component, a layout, a visual tweak. Two platforms:
+
+- **Web**: React 19 + Tailwind v4, tokens as `--dd-*` custom properties. Most of this skill.
+- **SwiftUI** (iOS / macOS): the DrydockKit Swift package. See the last section. When the target is a `.swift` file, use DrydockKit, not the CSS guidance.
+
+## Where Drydock Lives in This Project
+
+Find it first; never guess token or component names from memory.
+
+- **Installed package** (`node_modules/drydock-design-system/`): components and types in `dist/`, the stylesheet `drydock.css`, the token names in `generated/tailwind.theme.css`, the values per brand and theme in `generated/drydock.css`, the composite text styles in `styles/utilities.css`, the token sources in `tokens/`. README.md is the install guide.
+- **A checkout of the Drydock repo**: the same files at the root (`generated/`, `tokens/`, `src/drydock.css`, `src/styles/`), components under `src/Components/UI/`, Storybook stories next to each component.
+- **A Builder brand bundle** in the project: read its `LLM-INSTRUCTIONS.md` and `manifest.json` before touching the brand.
+
+If the project has neither, install the package: `npm install https://drydock.design/package/drydock-design-system.tgz` plus the peers `react@19 react-dom@19 @base-ui/react @phosphor-icons/react`, and `@import "drydock-design-system/drydock.css"` from the main CSS. The README covers the rest.
+
+## Interaction States Are Not Optional
+
+**Every clickable or interactive element must have a hover state.** Buttons, links, nav items, tabs, chips, selectable rows and cards, icon buttons, menu triggers, the logo, anything with `onClick`, a `Link` or `cursor: pointer`. Treat a missing hover state as a bug.
+
+Cover the full state set where it applies: hover (always), focus-visible (keyboard), selected / pressed / open (use the Base UI data attributes: `data-pressed`, `data-open`, `data-selected`, `data-highlighted`), disabled (reduced opacity + `cursor-not-allowed`), and every state the Figma page shows.
+
+How: CSS `:hover` rules or Tailwind `hover:` utilities with token values. Neutral chips brighten `surface-transparent-primary-action-10 → -25`; cards brighten their stroke to `primary-action` and gain a shadow. Snappy defaults: a tooltip opens in 300 ms, not 600. Strokes on dark surfaces use `surface-transparent-primary-action-25`, not `stroke-subtle`.
+
+Class names must be literal strings. Tailwind only generates what it can read, so `` `bg-${tone}-action` `` produces nothing; write a map of complete class names instead. Check the production build when in doubt.
+
+## Tokens
+
+Tokens are CSS custom properties prefixed `--dd-`, generated from Figma (`figma-export/ → normalize.mjs → tokens/ → build.mjs → generated/`). Read the generated files for the current names; they change.
+
+- **Colors**: `generated/tailwind.theme.css` maps every color token to a Tailwind name: `bg-primary-action`, `text-text-primary`, `border-stroke-subtle`, `bg-surface-primary-elevation-2`, `text-primary-contrast`, `bg-surface-transparent-primary-action-10`. Tailwind's own palette is disabled.
+- **Spacing**: `px-md`, `gap-xl`, `mx-sm` (brand-scoped, fixed).
+- **Density**: `py-density-md`, `gap-density-sm` (follow `data-density`).
+- **Corners**: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-pill`.
+- **Shadows**: `primary-shadow-{sm,md,lg}`, `paper-shadow-*`, `mist-shadow-*`, `neu-shadow-*`. A Builder brand names its preferred style in `manifest.json`.
+- **Brand × theme values**: `[data-brand="…"][data-theme="…"]` blocks in `generated/drydock.css`.
+
+When implementing a Figma design, confirm the exact tokens with `get_variable_defs` on the node. Never read a color off an exported SVG asset; exports flatten transparent tokens to solid hex.
+
+## Typography
+
+One composite class per text element. It sets font family, size, line height and weight together. Never assemble `font-header text-[20px] leading-6 font-semibold` by hand.
+
+Pattern: `{role}-{size}` or `{role}-{size}-{weight}`. Roles `display`, `header`, `body`, `accent`; sizes from `4xl` down to `xs` (not every role has every size); weights `light`, base, `medium`, `semibold`, `bold`, `extrabold`. Examples: `header-lg-semibold`, `body-xl`, `header-sm-bold`, `display-md-bold`, `accent-sm`. The full list is the `@utility` blocks in `styles/utilities.css`.
+
+Type floor in product UI: `body-lg` (14px). Use `body-xl` (16px) for primary copy. `body-md` and smaller are for exhibits and labels in docs, not for app text.
+
+Tailwind v3 projects port the blocks into `@layer utilities` classes of their own.
+
+## Spacing and Density
+
+Never Tailwind's default scale or raw pixels. The two axes are separate on purpose:
+
+- **Y padding and gaps → density tokens** (`py-density-*`, `gap-density-*`, SwiftUI `.drydockPaddingY(_:)`). They respond to `data-density="tight|normal|loose"`.
+- **X padding → spacing tokens** (`px-*`, SwiftUI `.drydockPaddingX(_:)`). Brand-scoped and density-independent.
+- `p-*` (uniform) only when both axes need the same fixed value. When unsure, split.
+
+## Component Architecture
+
+Every component: class-variance-authority for variants, `cn()` (clsx + tailwind-merge) for composition, `forwardRef`, className passthrough.
+
+```tsx
+import {cva, type VariantProps} from 'class-variance-authority'
+import {cn} from 'drydock-design-system'
+
+const styles = cva(['base classes'], {variants: {...}, compoundVariants: [...], defaultVariants: {...}})
+
+export const Thing = forwardRef<HTMLElement, Props>(({variant, className, ...props}, ref) => (
+    <element ref={ref} className={cn(styles({variant}), className)} {...props} />
+))
+```
+
+### Accessibility: Base UI, Never Radix
+
+Interactive components (menus, tooltips, tabs, dialogs, popovers, toggles, accordions) are built on `@base-ui/react`. Never Radix, never hand-rolled toggles with `useState` and `onBlur` hacks, never manual `aria-*` roles on divs. Base UI provides the keyboard navigation, focus management, roles and announcements; style its parts with Drydock tokens and its data attributes (`data-open`, `data-pressed`, `data-selected`, `data-highlighted`, `data-starting-style`, `data-ending-style`).
+
+Portaled parts (menus, tooltips, dialogs) must land inside the nearest `[data-brand]` scope or the tokens do not resolve. Drydock's components do this with `useTokenScope()`; do the same for anything you portal yourself.
+
+When Base UI has no primitive for a pattern, you own the full APG keyboard and ARIA behavior, and you prove it.
+
+### Icons
+
+`@phosphor-icons/react` only, imported by name: `import {ArrowRightIcon, SunIcon} from '@phosphor-icons/react'` with `size` and `weight` props. Drydock icons default to the Light weight. No custom SVGs for UI icons. Brand marks and logos are SVGs that use `fill="currentColor"` so they take the surrounding text color.
+
+## Existing Components
+
+Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `Toggle`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Read a component's types (or its Storybook page at <https://drydock.design/storybook/>) for the API before using it, and reuse it instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+
+## Brand, Theme and Density
+
+`data-brand` on the root (or a subtree) selects the brand: `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyfeboat`, `swaytide`, or a Builder brand's slug. `data-theme="light|dark"`, `data-density="tight|normal|loose"` on the same element or below it. Commercial brand fonts are never in the package: a brand that uses one falls back until the project licenses and self-hosts the face.
+
+## Copy
+
+Titles and button labels in Title Case (modal and card titles, page and section titles). Body copy, captions and labels in sentence case. Label anything non-obvious; no cryptic glyphs.
+
+## SwiftUI / iOS / macOS (DrydockKit)
+
+For native UI use **DrydockKit** (the `DrydockKit/` Swift package in the Drydock repo). It mirrors the tokens exactly, generated from `tokens/` by `generate-drydock-swift.mjs`.
+
+Source of truth for symbol names: `Sources/DrydockKit/Generated/Colors.swift` (`DrydockColors`), `Spacing.swift` / `Corners.swift` (`DrydockSpace`, `DrydockCorner`), `Typography.swift` (`DrydockTextStyle`, 98 compound styles), `Theme/*.swift` and the README.
+
+```swift
+import DrydockKit
+
+ContentView()
+    .drydockTheme(.deadbyte, .dark)   // == data-brand / data-theme
+    .drydockDensity(.normal)          // == data-density
+
+@Environment(\.drydockTheme) private var theme
+
+Text("Hi")
+    .drydockText(.headerLg)                      // compound text style
+    .foregroundStyle(theme.colors.textPrimary)   // semantic color token
+    .drydockPaddingY(.md)                        // y-axis → density token
+    .drydockPaddingX(.md)                        // x-axis → spacing token
+    .clipShape(RoundedRectangle(cornerRadius: theme.corner(.md)))
+```
+
+Always the compound text styles via `.drydockText(_:)`; always `.drydockPaddingX` / `.drydockPaddingY` (or `.drydockPadding(x:y:)`), never raw `.padding(_:)` for token-controlled spacing. Call `DrydockKit.registerFonts()` once at launch. If `swift test` reports no `XCTest` module, prefix `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`. After token changes: `node generate-drydock-swift.mjs --verify`; never edit `Generated/*.swift` by hand.
+
+## Rules
+
+1. No hardcoded colors, spacing, radii or font values. Tokens only, on both platforms.
+2. No composed text styles. One composite class (or `DrydockTextStyle`) per element.
+3. Y padding is density, X padding is spacing.
+4. Interactive components build on Base UI. Never Radix. No custom accessibility.
+5. No inline styles except for token variables with no Tailwind mapping (`style={{color: 'var(--dd-secondary-action)'}}`).
+6. Icons from Phosphor. Logos with `fill="currentColor"`.
+7. Every interactive element has a hover state, and the other states it needs.
+8. Confirm Figma tokens with `get_variable_defs`; read the generated files for current names.
+9. Title Case titles and button labels; 14px type floor in product UI.
+10. The project owner's explicit instruction overrides any rule here.

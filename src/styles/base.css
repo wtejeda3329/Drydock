@@ -1,0 +1,18 @@
+/* Drydock — base rules that travel with the stylesheet (not tokens): the hover variant and the page ground. */
+
+/* `hover:` utilities also apply when an element carries `data-hover` — lets
+   Storybook / docs render hover states statically without touching components. */
+@custom-variant hover {
+    @media (hover: hover) {
+        &:hover {
+            @slot;
+        }
+    }
+    &[data-hover] {
+        @slot;
+    }
+}
+
+html, body {
+    background-color: var(--dd-surface-primary-elevation-1);
+}

@@ -1,5 +1,7 @@
 import figmaBase from '../../../figma-export/Drydock.tokens.json'
 import tailwindTheme from '../../../generated/tailwind.theme.css?raw'
+import installDoc from '../../../docs/DRYDOCK-INSTALL.md?raw'
+import skillDoc from '../../../skills/drydock-design-system/SKILL.md?raw'
 import oflText from './fonts/OFL.txt?raw'
 import apacheText from './fonts/Apache-2.0.txt?raw'
 import {buildBrandCss, contrast, deriveBrand, figmaName, humanize, type BrandFile} from './derive'
@@ -204,6 +206,8 @@ components, spacing, type scale and behavior stay Drydock's; the colors, typefac
 ## What's inside
 
 - \`LLM-INSTRUCTIONS.md\` — paste this to your coding agent to install Drydock with this brand in a project, or to import the brand into Figma.
+- \`DRYDOCK-INSTALL.md\` — how to install and use Drydock itself (the package, the stylesheet, the components, the tokens); the same file is the package README.
+- \`SKILL.md\` — the Drydock agent skill. Copy it to \`.claude/skills/drydock-design-system/SKILL.md\` (Claude Code) or paste it as instructions, so an agent builds with Drydock's tokens, text styles and components.
 - \`tokens/brand.json\` — the brand in Drydock's token format. Drop it into \`tokens/brands/\` of a Drydock checkout and run \`node build.mjs\`.
 - \`tokens/figma-variables.json\` — the same brand as a Figma variables file (W3C design-tokens format), for import into the Drydock Figma library as a new brand mode.
 - \`drydock-${slug}.css\` — the generated \`[data-brand="${slug}"][data-theme]\` blocks, ready to load after Drydock's own stylesheet.
@@ -245,8 +249,9 @@ You are setting up the Drydock Design System for this project with a custom bran
 
 ## 1. Install Drydock
 
-1. Add the Drydock package or vendored copy to the project (React 19, Tailwind v4, Base UI). If the project already uses Drydock, skip to step 2.
-2. Make sure the app imports Drydock's stylesheet (\`src/drydock.css\` → it imports \`generated/drydock.css\` and \`generated/tailwind.theme.css\`). If the project is on Tailwind v4 and has no theme map, add \`tailwind.theme.css\` from this folder after Drydock's CSS.
+1. If the project already uses Drydock, skip to step 2. Otherwise follow \`DRYDOCK-INSTALL.md\` in this folder: \`npm install https://drydock.design/package/drydock-design-system.tgz\` with the peers \`react@19 react-dom@19 @base-ui/react @phosphor-icons/react\`, then \`@import "drydock-design-system/drydock.css"\` from the main CSS (Tailwind v4), or import \`drydock-design-system/drydock.compiled.css\` without Tailwind.
+2. Install the agent skill: copy \`SKILL.md\` from this folder to \`.claude/skills/drydock-design-system/SKILL.md\` (Claude Code) or keep it open as instructions. It is the usage manual for tokens, text styles, density, hover states and the Base UI conventions.
+3. If the project vendors a Drydock checkout instead, make sure the app imports \`src/drydock.css\` (it imports \`generated/drydock.css\` and \`generated/tailwind.theme.css\`). On Tailwind v4 without a theme map, add \`tailwind.theme.css\` from this folder after Drydock's CSS.
 
 ## 2. Add the brand
 
@@ -289,6 +294,8 @@ export async function buildExport(state: BuilderState) {
         entries.push({name: 'logo.svg', data: svg})
     }
     entries.push({name: 'ACCESSIBILITY.md', data: accessibilityReport(brand, state)})
+    entries.push({name: 'DRYDOCK-INSTALL.md', data: installDoc})
+    entries.push({name: 'SKILL.md', data: skillDoc})
     const {fonts, bundled, commercial} = brandFonts(state)
     if (bundled.length) {
         entries.push({name: 'fonts.css', data: fontsCss(state)})

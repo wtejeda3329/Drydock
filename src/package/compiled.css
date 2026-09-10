@@ -1,0 +1,11 @@
+/* Drydock — source of the compiled stylesheet (vite.css.config.ts). Scans only the components and helpers, and
+   safelists every composite text style so they are all present for a project that does not run Tailwind. */
+@import "tailwindcss" source(none);
+@source "../Components";
+@source "../lib";
+@import "./safelist.css";
+@import "../../generated/drydock.css";
+@import "../../generated/tailwind.theme.css";
+@import "../styles/base.css";
+@import "../styles/fonts.css";
+@import "../styles/utilities.css";

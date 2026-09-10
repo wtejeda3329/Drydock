@@ -1,7 +1,7 @@
 {
   "name": "drydock-design-system",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.1.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -10,7 +10,10 @@
     "preview": "vite preview",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "verify": "node scripts/verify/run.mjs"
+    "verify": "node scripts/verify/run.mjs",
+    "build:package": "node scripts/build-package.mjs",
+    "build:site": "node scripts/build-site.mjs",
+    "deploy": "node scripts/build-site.mjs && wrangler deploy"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -50,6 +53,7 @@
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.48.0",
     "vite": "^7.3.1",
-    "vitest": "^4.0.18"
+    "vitest": "^4.0.18",
+    "wrangler": "^4.130.0"
   }
 }

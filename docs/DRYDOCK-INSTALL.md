@@ -1,0 +1,139 @@
+# Drydock — Install and Use
+
+Drydock is a nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components built on Base UI with Tailwind v4. The site is <https://drydock.design>; the component reference (Storybook) is <https://drydock.design/storybook/>. This file ships as the package README and inside every Builder brand bundle.
+
+## Requirements
+
+- React 19 and React DOM 19.
+- Tailwind v4, recommended. A compiled stylesheet is included for projects without Tailwind (step 2).
+- `@base-ui/react` and `@phosphor-icons/react`, installed next to the package (peer dependencies).
+
+## 1. Install the Package
+
+```sh
+npm install https://drydock.design/package/drydock-design-system.tgz
+npm install react@19 react-dom@19 @base-ui/react @phosphor-icons/react
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+The tarball is versioned too: `https://drydock.design/package/drydock-design-system-<version>.tgz`. From a checkout of the Drydock repo, `npm run build:package` writes the same tarball to `dist-package/`.
+
+## 2. Load the Stylesheet
+
+**With Tailwind v4** (Vite: the `@tailwindcss/vite` plugin; Next.js: `@tailwindcss/postcss`), import Drydock from your main CSS file:
+
+```css
+@import "drydock-design-system/drydock.css";
+```
+
+That is the whole Tailwind setup. The stylesheet imports Tailwind itself, registers the package's component sources so the classes they use are generated, and loads the tokens for every brand and theme, the open-license fonts and the composite text styles. Put your own `@source` and `@theme` rules after it. Tailwind's default color palette is turned off; only Drydock's tokens exist.
+
+**Without Tailwind**, import the compiled stylesheet once from your entry file:
+
+```js
+import 'drydock-design-system/drydock.compiled.css'
+```
+
+It carries Tailwind's preflight, the tokens, every utility the components use and every composite text style. For your own layout, use the custom properties directly: `color: var(--dd-text-primary)`, `padding: var(--dd-space-md)`.
+
+## 3. Set the Brand, Theme and Density
+
+Put the three attributes on the root element (or on any subtree: the tokens are scoped, and portaled popups land inside the nearest `data-brand` scope on their own).
+
+```html
+<html data-brand="drydock" data-theme="dark" data-density="normal">
+```
+
+| Brand | `data-brand` |
+|---|---|
+| Drydock | `drydock` |
+| DD Mono Sharp | `dd-mono-sharp` |
+| CombJelly | `combjelly` |
+| DeadByte | `deadbyte` |
+| Lyfeboat | `lyfeboat` |
+| Swaytide | `swaytide` |
+
+`data-theme` is `dark` or `light`. `data-density` is `tight`, `normal` or `loose`, and it goes on the same element as `data-brand` or below it. A brand made in the Builder (step 8) adds its own `data-brand` value.
+
+## 4. Use the Components
+
+```tsx
+import {Button, TextField, Modal} from 'drydock-design-system'
+import {ArrowRightIcon} from '@phosphor-icons/react'
+
+<Button hierarchy="primary" size="md" trailingIcon={ArrowRightIcon}>Continue</Button>
+```
+
+Every component ships with TypeScript types, so the props show in your editor; the declarations live under `node_modules/drydock-design-system/dist/`. Storybook documents each one with its variants and states.
+
+| Family | Components |
+|---|---|
+| Actions | `Button`, `IconButton`, `Chip`, `FilterRow` |
+| Inputs | `TextField`, `VerificationCode`, `SearchBar`, `Toggle` |
+| Selections | `Menu`, `MenuItem`, `Dropdown` |
+| Tabs | `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Tabs` |
+| Surfaces | `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip` |
+| Notifications | `Snackbar`, `AlertBanner`, `AlertDialogue` |
+| Navigation | `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav` |
+| Loading | `Loader`, `LightLoader` |
+| Brand | `DrydockLogo`, `IsoColumnSvg`, `CJLights` and its variants |
+
+Helpers: `cn()` (clsx + tailwind-merge) and `useTokenScope()` for anything you portal yourself.
+
+Interactive components are built on Base UI. They carry the keyboard behavior, focus management and ARIA roles already, and expose state through data attributes (`data-open`, `data-pressed`, `data-selected`, `data-highlighted`) that you can style.
+
+## 5. Use the Tokens
+
+Use the Tailwind utilities that the theme map defines. `generated/tailwind.theme.css` in the package lists every name; `generated/drydock.css` holds the values per brand and theme.
+
+- Colors: `bg-primary-action`, `text-text-primary`, `border-stroke-subtle`, `bg-surface-primary-elevation-2`, `text-primary-contrast`.
+- Spacing, on the X axis: `px-md`, `gap-xl`, `mx-sm`.
+- Density, on the Y axis: `py-density-md`, `gap-density-sm`. These follow `data-density`.
+- Corners: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-pill`.
+- Shadows: `primary-shadow-{sm,md,lg}`, `paper-shadow-*`, `mist-shadow-*`, `neu-shadow-*`.
+- Text: one composite class per element. It sets family, size, line height and weight together: `display-lg-bold`, `header-md-semibold`, `body-xl`, `body-lg-medium`, `accent-sm`. `styles/utilities.css` lists them all.
+
+House rules, the ones the components already follow:
+
+- Never a raw hex, pixel or font value. Everything comes from a token.
+- Vertical padding and gaps use the density tokens; horizontal padding uses the plain spacing tokens.
+- Every clickable element has a hover state.
+- In product UI the type floor is `body-lg` (14px); `body-xl` (16px) for primary copy.
+- Titles and button labels in Title Case; body copy in sentence case.
+
+## 6. Fonts
+
+The package self-hosts the open-license faces the brands use, and the stylesheet declares them: Alice, Space Grotesk, IBM Plex Sans, Raleway, Open Sans and Oxanium (SIL Open Font License) and IBM 3270 (BSD). Nothing to configure.
+
+Commercial faces are never included. A brand that uses one falls back to the next family in the stack until you license the face and add your own `@font-face` under the same family name.
+
+| Brand | Display | Header | Body | Accent |
+|---|---|---|---|---|
+| Drydock | Refrigerator Deluxe † | Helvetica ‡ | IBM Plex Sans | Paris Script † |
+| DD Mono Sharp | Refrigerator Deluxe † | Helvetica ‡ | IBM Plex Sans | Paris Script † |
+| CombJelly | Alice | Space Grotesk | IBM Plex Sans | Paris Script † |
+| DeadByte | Snowbell † | IBM 3270 Semi-Condensed | Oxanium | Paris Script † |
+| Lyfeboat | Raleway | Raleway | Open Sans | Hamilton Script † |
+| Swaytide | Futura † | Space Grotesk | Open Sans | Charlotte † |
+
+† Commercial, not included. ‡ A system font on Apple platforms; elsewhere it falls back to the stack.
+
+## 7. With an AI Agent
+
+The package includes the Drydock agent skill at `skills/drydock-design-system/SKILL.md`. Copy it into your project as `.claude/skills/drydock-design-system/SKILL.md` for Claude Code, or paste its contents as instructions for Cursor or Codex. It tells the agent how to find token names, which text classes exist, the density rule, the hover rule and the Base UI conventions, so it builds with Drydock instead of around it.
+
+## 8. A Brand From the Builder
+
+The Builder at <https://drydock.design/playground> designs a new brand on top of Drydock and downloads a bundle: the brand's stylesheet, its tokens in Drydock's format and as Figma variables, its open-license fonts, an accessibility report, this file and the skill. Its `LLM-INSTRUCTIONS.md` walks an agent through installing Drydock and adding the brand.
+
+## 9. Tailwind v3
+
+Use `generated/tailwind.preset.cjs` in your `presets` array, load `generated/drydock.css`, and port the `@utility` blocks in `styles/utilities.css` into an `@layer utilities` block of your own stylesheet.
+
+## 10. SwiftUI
+
+DrydockKit, a Swift package in the Drydock repository, mirrors every token for iOS and macOS with the same brand, theme and density switches and the same compound text styles.
+
+## Versions
+
+`package.json` in the package records the Drydock commit it was built from (`drydock.commit`) and when (`drydock.builtAt`).

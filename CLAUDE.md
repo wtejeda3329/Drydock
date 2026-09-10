@@ -320,14 +320,13 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 | `DrydockKit/Sources/DrydockKit/Generated/Density.swift` | Density → brand token references (tight/normal/loose) — generated from `tokens/density/` |
 | `DrydockKit/Sources/DrydockKit/Theme/FontAlias.swift` | Brand display-name → PostScript-name map for `Font.custom`. Add new brand fonts here. |
 
-## Roadmap — the final step before deployment: make Drydock installable
+## Installable Package and Deployment (done 2026-09-09; was the roadmap's final step)
 
-Tej, 2026-09-09. After the current site + Builder polish, and before anything is deployed:
-
-1. **Make Drydock installable.** A library build (an index that exports the components, `src/drydock.css`, `generated/`, `tokens/`), packaged and published — npm (public) or a public GitHub repo; the package name and channel are Tej's call. Commercial brand fonts never ship in the package.
-2. **Refine the skills and helpers.** The Drydock agent skill (`skills/drydock-design-system/SKILL.md`) is the usage manual; refine it and add whatever else helps people build beautiful, unique, functional apps with Drydock and LLMs.
-3. **Put all of that in the Playground export.** `DRYDOCK-INSTALL.md` + the skill travel with every brand bundle, so a coding agent can install and use Drydock itself, not just the brand (Codex's handoff test caught this gap).
-4. **Deploy Storybook and the site** (Cloudflare, like Tej's other apps) so the export's links resolve.
+- **Package**: `npm run build:package` → `dist-package/drydock-design-system-<version>.tgz` (scripts/build-package.mjs: vite.lib.config.ts builds `src/index.ts` to per-module ESM in `dist/` with React / Base UI / Phosphor / cva / clsx / tailwind-merge external, tsconfig.lib.json emits the .d.ts beside them, vite.css.config.ts compiles `src/package/compiled.css` to `drydock.compiled.css` for projects without Tailwind, safelisting every `@utility`). It ships `drydock.css` (imports tailwindcss + `@source "./dist"` + tokens + fonts + utilities), `styles/`, `fonts/` (open-license faces only — commercial faces never ship), `generated/` (preset as `.cjs`), `tokens/`, `skills/`, README = `docs/DRYDOCK-INSTALL.md`. Name (`drydock-design-system`), license (`UNLICENSED` placeholder) and npm publishing are Tej's calls; the tarball channel needs neither.
+- **Stylesheet layout**: `src/drydock.css` is now imports only — `src/styles/base.css` (hover variant + page ground), `fonts.css` (open faces), `fonts-commercial.css` (site only), `utilities.css` (the composite text styles, shadows, gradients).
+- **Site**: `npm run build:site` (scripts/build-site.mjs) assembles `dist/` = the Vite site + `/storybook/` (storybook build) + `/package/` (the tarball, a `<name>.tgz` latest alias and `index.json`); `npm run deploy` builds and runs `wrangler deploy` (wrangler.jsonc: assets-only Worker `drydock`, SPA fallback). Live at https://drydock.wtejeda3329.workers.dev; custom domain `drydock.design` (the Cloudflare zone; drydock.com is not Tej's).
+- **Skill**: `skills/drydock-design-system/SKILL.md` is the source of truth (Base UI, never Radix; package and checkout paths). The maintainer keeps a copy in his own Claude Code skills folder. Every Builder export bundles `DRYDOCK-INSTALL.md` + `SKILL.md`.
+- **Proof**: a fresh Vite + React 19 + Tailwind v4 project installing the tarball type-checks, builds and renders (scratchpad `consumer/`); re-run that after changing the package.
 
 ## Copy
 

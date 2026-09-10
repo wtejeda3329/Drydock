@@ -1,0 +1,79 @@
+/* Drydock — commercial typefaces, site only (never shipped in the package): Refrigerator Deluxe (Drydock, DD Mono Sharp
+   display), Snowbell (DeadByte display), Futura (Swaytide display), Hamilton Script (Lyfeboat accent), Paris Script
+   (accent for Drydock, DD Mono Sharp, CombJelly, DeadByte), Charlotte (Swaytide accent), Excon (Roo). A product using one of
+   these brands licenses and self-hosts the face itself, or swaps in an open one. */
+
+/* Refrigerator Deluxe */
+@font-face {
+    font-family: 'Refrigerator Deluxe';
+    src: url('../Assets/Fonts/Refrigerator Deluxe Light.otf') format('opentype');
+    font-weight: 300;
+}
+
+@font-face {
+    font-family: 'Refrigerator Deluxe';
+    src: url('../Assets/Fonts/Refrigerator Deluxe.otf') format('opentype');
+    font-weight: 400;
+}
+
+@font-face {
+    font-family: 'Refrigerator Deluxe';
+    src: url('../Assets/Fonts/Refrigerator Deluxe Bold.otf') format('opentype');
+    font-weight: 700;
+}
+
+@font-face {
+    font-family: 'Refrigerator Deluxe';
+    src: url('../Assets/Fonts/Refrigerator Deluxe Extrabold.otf') format('opentype');
+    font-weight: 800;
+}
+
+@font-face {
+    font-family: 'Refrigerator Deluxe';
+    src: url('../Assets/Fonts/Refrigerator Deluxe Heavy.otf') format('opentype');
+    font-weight: 900;
+}
+
+/* Snowbell */
+@font-face {
+    font-family: 'Snowbell';
+    src: url('../Assets/Fonts/Snowbell.ttf') format('truetype');
+    font-weight: 400;
+}
+
+/* Futura */
+@font-face {
+    font-family: 'Futura';
+    src: url('../Assets/Fonts/Futura.ttc') format('collection');
+    font-weight: 400;
+}
+
+/* Hamilton Script */
+@font-face {
+    font-family: 'Hamilton Script';
+    src: url('../Assets/Fonts/HamiltonScript.otf') format('opentype');
+    font-weight: 400;
+}
+
+/* Paris Script */
+@font-face {
+    font-family: 'Paris Script';
+    src: url('../Assets/Fonts/ParisScript-Regular.otf') format('opentype');
+    font-weight: 400;
+}
+
+/* Charlotte */
+@font-face {
+    font-family: 'Charlotte';
+    src: url('../Assets/Fonts/Charlotte.otf') format('opentype');
+    font-weight: 400;
+}
+
+/* Excon Variable (Roo brand) */
+@font-face {
+    font-family: 'Excon Variable';
+    src: url('../Assets/Fonts/Excon-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-display: swap;
+    font-style: normal;
+}

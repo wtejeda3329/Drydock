@@ -1,0 +1,32 @@
+#!/usr/bin/env node
+/**
+ * Assembles dist/ for deployment (`npm run build:site`; `npm run deploy` then runs `wrangler deploy`):
+ *   dist/                the site (tsc -b && vite build)
+ *   dist/storybook/      the component reference (storybook build)
+ *   dist/package/        the installable package: <name>-<version>.tgz, <name>.tgz (latest) and index.json
+ */
+import {cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
+import {execSync} from 'node:child_process'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const run = (cmd) => execSync(cmd, {cwd: root, stdio: 'inherit'})
+const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
+
+run('node scripts/build-package.mjs')
+run('npx tsc -b && npx vite build')
+run('npx storybook build --quiet')
+
+const dist = path.join(root, 'dist')
+rmSync(path.join(dist, 'storybook'), {recursive: true, force: true})
+cpSync(path.join(root, 'storybook-static'), path.join(dist, 'storybook'), {recursive: true})
+
+const tgz = readdirSync(path.join(root, 'dist-package')).find((f) => f.endsWith('.tgz'))
+if (!tgz) throw new Error('no package tarball in dist-package/')
+mkdirSync(path.join(dist, 'package'), {recursive: true})
+cpSync(path.join(root, 'dist-package', tgz), path.join(dist, 'package', tgz))
+cpSync(path.join(root, 'dist-package', tgz), path.join(dist, 'package', `${pkg.name}.tgz`))
+const built = JSON.parse(readFileSync(path.join(root, 'dist-package/package.json'), 'utf8'))
+writeFileSync(path.join(dist, 'package/index.json'), JSON.stringify({name: pkg.name, version: pkg.version, latest: `${pkg.name}.tgz`, file: tgz, drydock: built.drydock}, null, 2) + '\n')
+console.log(`\nsite → dist/ (storybook at /storybook/, package at /package/${tgz})`)
