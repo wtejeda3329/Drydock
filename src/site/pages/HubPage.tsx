@@ -1,3 +1,4 @@
+import {Suspense} from 'react'
 import {usePageTitle} from '../components/usePageTitle'
 import {Navigate, useParams} from 'react-router-dom'
 import {AnimatedEllipsis} from '../components/AnimatedEllipsis'
@@ -31,9 +32,9 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
             tabs={pages}
             current={page.value}
             tabsLabel={label}
-            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <Graphic /> : undefined}}
+            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <Suspense fallback={<div className="min-h-[420px] w-full rounded-lg bg-surface-primary-elevation-2" aria-hidden />}><Graphic /></Suspense> : undefined}}
         >
-            {Content ? <Content /> : (
+            {Content ? <Suspense fallback={null}><Content /></Suspense> : (
             <>
             <PageSection title={`${page.title} overview`}>
                 <p>

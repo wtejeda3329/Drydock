@@ -19,7 +19,7 @@ import {DockStack} from '../../Components/DDWebsiteComponents/DockStack.tsx'
 import {Wavider} from '../../Components/DDWebsiteComponents/Wavider.tsx'
 import DrydockLayeredD from "../../Components/DDWebsiteComponents/DrydockLayeredD.tsx"
 import {LayeredDGrid} from '../../Assets/images/LayeredD/LayeredDGrid.tsx'
-import sailBlur from '../../Assets/images/jpegs and pngs/SailBlur.png'
+import sailBlur from '../../Assets/images/jpegs and pngs/SailBlur.webp' // the 2917px PNG beside it is the source (16 MB); this is its 1600px WebP (385 KB)
 
 export default function HomePage() {
     usePageTitle()
@@ -199,7 +199,7 @@ export default function HomePage() {
                     </NavLink>
 
                     <NavLink
-                        to="/anchors"
+                        to="/components"
                         className="relative overflow-hidden bg-surface-primary-elevation-3 rounded-lg px-5xl py-density-15xl flex flex-4 items-center gap-md no-underline text-text-primary group">
                         <div
                             className="absolute inset-0 rounded-lg bg-surface-transparent-primary-action-10 opacity-0 group-hover:opacity-100 transition delay-75 duration-300"/>
@@ -224,7 +224,7 @@ export default function HomePage() {
 
 
                 <NavLink
-                    to="/anchors"
+                    to="/playground"
                     className="flex-2 relative overflow-hidden bg-surface-primary-elevation-4 rounded-lg px-5xl py-density-15xl flex items-center gap-md no-underline text-text-primary group">
                     <div
                         className="absolute inset-0 rounded-lg bg-surface-transparent-primary-action-10 opacity-0 group-hover:opacity-100 transition delay-75 duration-300"/>
