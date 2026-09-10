@@ -95,6 +95,8 @@ export function initAnalytics(opts: {pageviews: 'manual' | 'history_change'; app
         site_commit: __DRYDOCK_COMMIT__,
     })
     window.addEventListener('resize', () => posthog.register({viewport: viewportClass()}))
+    // On an internal device the instance is reachable from the console (window.__ddPosthog) for debugging.
+    if (readInternalFlag()) (window as unknown as {__ddPosthog?: typeof posthog}).__ddPosthog = posthog
     window.addEventListener('error', (e) => track('client_error', {message: String(e.message).slice(0, 200), page: location.pathname, stack_head: String(e.error?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
     window.addEventListener('unhandledrejection', (e) => track('client_error', {message: String((e.reason && e.reason.message) || e.reason).slice(0, 200), page: location.pathname, stack_head: String(e.reason?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
     ready = true
