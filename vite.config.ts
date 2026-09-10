@@ -29,7 +29,7 @@ const cloudflareBeacon = () => ({
     transformIndexHtml(html: string) {
         const token = process.env.VITE_CF_BEACON_TOKEN
         if (!token) return html
-        return html.replace('</head>', `    <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
+        return html.replace('</head>', `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
     },
 })
 
