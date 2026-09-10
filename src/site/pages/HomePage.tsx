@@ -1,3 +1,4 @@
+import {usePageTitle} from '../components/usePageTitle'
 import {useState} from 'react'
 import {NavLink} from 'react-router-dom'
 import {
@@ -21,6 +22,7 @@ import {LayeredDGrid} from '../../Assets/images/LayeredD/LayeredDGrid.tsx'
 import sailBlur from '../../Assets/images/jpegs and pngs/SailBlur.png'
 
 export default function HomePage() {
+    usePageTitle()
     const [layeredDExpanded, setLayeredDExpanded] = useState(false)
     const [openAccordion, setOpenAccordion] = useState<number | null>(null)
 

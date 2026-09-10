@@ -1,5 +1,6 @@
 import {NavLink, Outlet, useLocation} from 'react-router-dom'
-import {AnchorIcon, DiamondsFourIcon, HouseIcon, SlidersHorizontalIcon} from '@phosphor-icons/react'
+import {AnchorIcon, ArrowSquareOutIcon, DiamondsFourIcon, HouseIcon, SlidersHorizontalIcon} from '@phosphor-icons/react'
+import {Button} from '../Components/UI/Button/Button'
 import {DrydockLogo} from '../Components/Brand/DrydockLogo'
 import {IsoColumnSvg} from '../Components/Brand/IsoColumnSvg'
 import {IsoNavItems} from '../Components/DDWebsiteComponents/IsoNavItems.tsx'
@@ -19,6 +20,9 @@ const NAV_ITEMS = [
     {to: '/components', label: 'Components', icon: DiamondsFourIcon},
     {to: '/playground', label: 'Playground', icon: SlidersHorizontalIcon},
 ]
+
+/** The component reference, built into the site under /storybook/ (scripts/build-site.mjs). */
+const STORYBOOK_URL = '/storybook/'
 
 /** Header height = the TopNav component (96). */
 const HEADER_HEIGHT = 96
@@ -74,11 +78,19 @@ export default function Layout() {
                                     {label}
                                 </NavSideDrawerItem>
                             ))}
+                            <NavSideDrawerItem render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" />}>Storybook</NavSideDrawerItem>
                         </NavSideDrawer>
                     </div>
                     </>
                 }
-                actions={<SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} className="hidden md:flex" />}
+                actions={
+                    <div className="hidden items-center gap-md md:flex">
+                        <Button hierarchy="tertiary" size="sm" trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" />}>
+                            Storybook
+                        </Button>
+                        <SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} />
+                    </div>
+                }
             >
                 {builder &&
                     NAV_ITEMS.map(({to, label}) => (

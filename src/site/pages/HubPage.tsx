@@ -1,3 +1,4 @@
+import {usePageTitle} from '../components/usePageTitle'
 import {Navigate, useParams} from 'react-router-dom'
 import {AnimatedEllipsis} from '../components/AnimatedEllipsis'
 import {PageSection} from '../components/PageSection'
@@ -20,6 +21,7 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     const {tab} = useParams()
     const {label, pages} = HUBS[hub]
     const page: HubPageDef | undefined = pages.find((p) => p.value === tab)
+    usePageTitle(page?.title, page && label)
     if (page === undefined) return <Navigate to={`/${hub}/${pages[0]!.value}`} replace />
     const Content = CONTENT[`${hub}/${page.value}`]
     const Graphic = GRAPHICS[`${hub}/${page.value}`]

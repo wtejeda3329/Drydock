@@ -75,7 +75,6 @@ const pkg = {
     type: 'module',
     license: 'MIT',
     author: 'Will Tejeda',
-    repository: {type: 'git', url: 'https://github.com/wtejeda3329/Drydock.git'},
     keywords: ['design-system', 'react', 'tailwind', 'base-ui', 'design-tokens', 'drydock'],
     sideEffects: ['**/*.css'],
     main: './dist/index.js',

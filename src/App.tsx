@@ -4,6 +4,7 @@ import Layout from './site/Layout'
 import HomePage from './site/pages/HomePage'
 import HubPage from './site/pages/HubPage'
 import BuilderPage from './site/builder/BuilderPage'
+import NotFoundPage from './site/pages/NotFoundPage'
 import {ANCHOR_PAGES, COMPONENT_PAGES} from './site/pages/hubs'
 
 export default function App() {
@@ -17,6 +18,7 @@ export default function App() {
                     <Route path="components" element={<Navigate to={`/components/${COMPONENT_PAGES[0]!.value}`} replace/>}/>
                     <Route path="components/:tab" element={<HubPage hub="components"/>}/>
                     <Route path="playground" element={<BuilderPage/>}/>
+                    <Route path="*" element={<NotFoundPage/>}/>
                 </Route>
             </Routes>
         </BrowserRouter>

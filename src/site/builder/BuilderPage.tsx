@@ -1,3 +1,4 @@
+import {usePageTitle} from '../components/usePageTitle'
 import {useState} from 'react'
 import {useOutletContext} from 'react-router-dom'
 import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PencilSimpleIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
@@ -25,6 +26,7 @@ const NEEDS_CHANGE = 'Make a change to your brand first — pick a color, a type
  * follow the picks.
  */
 export default function BuilderPage() {
+    usePageTitle('Design System Builder')
     const prefs = useOutletContext<SitePrefs>()
     const [state, set] = useBuilder()
     // First visit: the welcome dialogue opens on its own; afterwards the ? reopens it.
