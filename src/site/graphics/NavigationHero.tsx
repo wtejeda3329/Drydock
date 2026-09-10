@@ -1,4 +1,4 @@
-import {BombIcon, CompassRoseIcon, DownloadSimpleIcon, TrophyIcon} from '@phosphor-icons/react'
+import {CompassRoseIcon, DownloadSimpleIcon, TrophyIcon} from '@phosphor-icons/react'
 import {useCallback, useEffect, useRef, useState, type PointerEvent} from 'react'
 import {IsoNavigationSvg} from '../../Components/DDWebsiteComponents/IsoNavigationSvg'
 import {Button} from '../../Components/UI/Button/Button'
@@ -6,6 +6,7 @@ import {Modal, ModalCard} from '../../Components/UI/Modal/Modal'
 import {AlertDialogueCard} from '../../Components/UI/Notifications/AlertDialogue'
 import {cn} from '../../lib/cn'
 import {BOAT, BoatLayer} from './BoatLayer'
+import {NeptuneXEyesIcon} from './NeptuneXEyesIcon'
 import {CARD_H, CARD_W, ComponentsHero} from './ComponentsHero'
 import {OCEAN, OceanField} from './OceanField'
 import dust2 from './textures/dust-scratches-2.jpg'
@@ -19,7 +20,7 @@ import dust2 from './textures/dust-scratches-2.jpg'
  *            the top left to the bottom right and must be dodged; the counter reads x/50; every stage (three of
  *            them) the current runs faster and the containers, the DRYDOCK pattern and the water change palette —
  *            secondary → primary → tertiary; the boat and the grain keep their own colors
- *   wrecked  a hit stops the game: the error Alert Dialogue, "Wrecked at x/50", Try Again
+ *   wrecked  a hit stops the game: the error Alert Dialogue with Tej's Neptune-with-X-eyes icon, "Wrecked at x/50", Try Again
  *   won      50 dodges open a full-screen modal showing the isometric navigation, with the package download (see
  *            isoNavPackage.ts); the unlock is remembered, so the rules card offers the download afterwards
  *
@@ -230,7 +231,7 @@ export function NavigationHero({className}: {className?: string}) {
                         {mode === 'wrecked' ? (
                             <AlertDialogueCard
                                 reason="error"
-                                icon={BombIcon}
+                                icon={NeptuneXEyesIcon}
                                 title={`Wrecked at ${dodges}/${GOAL}`}
                                 description="The current is unforgiving. Steer around the containers and clear fifty to unlock the isometric navigation."
                                 cancel={unlocked ? {label: 'Download the Package', onClick: download} : undefined}
