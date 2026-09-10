@@ -1,5 +1,5 @@
 /// <reference types="vitest/config" />
-import {defineConfig} from 'vite';
+import {defineConfig, loadEnv} from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite'
 
@@ -23,15 +23,20 @@ try {
 
 const drydockVersion = (JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8')) as {version: string}).version
 
-/** Cloudflare Web Analytics: the cookieless beacon, only when its site token is in the environment (VITE_CF_BEACON_TOKEN). */
-const cloudflareBeacon = () => ({
-    name: 'drydock-cloudflare-beacon',
-    transformIndexHtml(html: string) {
-        const token = process.env.VITE_CF_BEACON_TOKEN
-        if (!token) return html
-        return html.replace('</head>', `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
-    },
-})
+/** Cloudflare Web Analytics: the cookieless beacon, only when its site token is set (VITE_CF_BEACON_TOKEN in .env or the environment). */
+const cloudflareBeacon = () => {
+    let token: string | undefined
+    return {
+        name: 'drydock-cloudflare-beacon',
+        configResolved(config: {mode: string; root: string}) {
+            token = process.env.VITE_CF_BEACON_TOKEN || loadEnv(config.mode, config.root, 'VITE_').VITE_CF_BEACON_TOKEN
+        },
+        transformIndexHtml(html: string) {
+            if (!token) return html
+            return html.replace('</head>', `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
+        },
+    }
+}
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
