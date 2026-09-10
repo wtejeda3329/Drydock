@@ -85,6 +85,13 @@ type CJLightsProps = {
     style?: CSSProperties
 }
 
+/**
+ * A pill's color when no `fills` are passed: the brand's own light (`--dd-cj-light-N`, declared for every brand but
+ * CombJelly in src/styles/base.css from its action / accent / splash tokens) with CombJelly's fixed color as the
+ * fallback — so CJ Lights stay CombJelly's on CombJelly and light up in the brand's palette everywhere else (Tej 2026-09-10).
+ */
+export const brandLight = (i: number, own: string) => `var(--dd-cj-light-${i + 1}, ${own})`
+
 export const CJLights = ({className, style, fills}: CJLightsProps) => (
     <div className={cn("overflow-hidden", className)} style={style}>
         <style>{keyframes}</style>
@@ -107,13 +114,13 @@ export const CJLights = ({className, style, fills}: CJLightsProps) => (
                         d={pill.d}
                         fill={pill.fill}
                         style={{
-                            fill: fills?.[i],
+                            fill: fills?.[i] ?? brandLight(i, pill.fill),
                             animation: 'cj-glow-pulse 2.5s ease-in-out infinite',
                             animationDelay: `${i * 80}ms`,
                         }}
                     />
                     {/* sharp foreground pill */}
-                    <path d={pill.d} fill={pill.fill} style={fills ? {fill: fills[i]} : undefined} />
+                    <path d={pill.d} fill={pill.fill} style={{fill: fills?.[i] ?? brandLight(i, pill.fill)}} />
                 </g>
             ))}
         </svg>

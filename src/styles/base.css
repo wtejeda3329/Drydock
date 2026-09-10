@@ -16,3 +16,27 @@
 html, body {
     background-color: var(--dd-surface-primary-elevation-1);
 }
+
+/* CJ Lights in every brand but CombJelly: the 18 pills take the brand's own tokens (primary / secondary / tertiary
+   hover → action → accent, then splash 1–3 at 100 / 80 / 60 %). CombJelly declares none, so its pills keep their own
+   colors. Explicit `fills` on the component override both. */
+[data-brand]:not([data-brand="combjelly"]) {
+    --dd-cj-light-1: var(--dd-primary-action-hover);
+    --dd-cj-light-2: var(--dd-primary-action);
+    --dd-cj-light-3: var(--dd-primary-accent);
+    --dd-cj-light-4: var(--dd-secondary-action-hover);
+    --dd-cj-light-5: var(--dd-secondary-action);
+    --dd-cj-light-6: var(--dd-secondary-accent);
+    --dd-cj-light-7: var(--dd-tertiary-action-hover);
+    --dd-cj-light-8: var(--dd-tertiary-action);
+    --dd-cj-light-9: var(--dd-tertiary-accent);
+    --dd-cj-light-10: var(--dd-splash-1);
+    --dd-cj-light-11: color-mix(in srgb, var(--dd-splash-1) 80%, transparent);
+    --dd-cj-light-12: color-mix(in srgb, var(--dd-splash-1) 60%, transparent);
+    --dd-cj-light-13: var(--dd-splash-2);
+    --dd-cj-light-14: color-mix(in srgb, var(--dd-splash-2) 80%, transparent);
+    --dd-cj-light-15: color-mix(in srgb, var(--dd-splash-2) 60%, transparent);
+    --dd-cj-light-16: var(--dd-splash-3);
+    --dd-cj-light-17: color-mix(in srgb, var(--dd-splash-3) 80%, transparent);
+    --dd-cj-light-18: color-mix(in srgb, var(--dd-splash-3) 60%, transparent);
+}

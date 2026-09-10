@@ -1,3 +1,4 @@
+import {brandLight} from './CJLights'
 import {type CSSProperties, useState} from 'react'
 import {cn} from '../../../lib/cn'
 
@@ -96,7 +97,7 @@ export const CJLightsInteractive = ({className, style, fills}: CJLightsInteracti
                                 d={pill.d}
                                 fill={pill.fill}
                                 style={{
-                                    fill: fills?.[i],
+                                    fill: fills?.[i] ?? brandLight(i, pill.fill),
                                     ...getGlowStyle(i, hovered),
                                     transition: 'all 250ms cubic-bezier(0.33, 1, 0.68, 1)',
                                 }}
@@ -105,7 +106,7 @@ export const CJLightsInteractive = ({className, style, fills}: CJLightsInteracti
                                 d={pill.d}
                                 fill={pill.fill}
                                 style={{
-                                    fill: fills?.[i],
+                                    fill: fills?.[i] ?? brandLight(i, pill.fill),
                                     opacity: getPillOpacity(i, hovered),
                                     transition: 'opacity 250ms cubic-bezier(0.33, 1, 0.68, 1)',
                                 }}

@@ -1,3 +1,4 @@
+import {brandLight} from './CJLights'
 import type {CSSProperties} from 'react'
 import {cn} from '../../../lib/cn'
 
@@ -77,12 +78,12 @@ export const CJLightsWave = ({className, style, fills}: CJLightsWaveProps) => (
                         d={pill.d}
                         fill={pill.fill}
                         style={{
-                            fill: fills?.[i],
+                            fill: fills?.[i] ?? brandLight(i, pill.fill),
                             animation: 'cj-wave-glow 2.5s ease-in-out infinite',
                             animationDelay: `${i * 80}ms`,
                         }}
                     />
-                    <path d={pill.d} fill={pill.fill} style={fills ? {fill: fills[i]} : undefined} />
+                    <path d={pill.d} fill={pill.fill} style={{fill: fills?.[i] ?? brandLight(i, pill.fill)}} />
                 </g>
             ))}
         </svg>

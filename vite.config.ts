@@ -31,8 +31,9 @@ const cloudflareBeacon = () => {
         configResolved(config: {mode: string; root: string}) {
             token = process.env.VITE_CF_BEACON_TOKEN || loadEnv(config.mode, config.root, 'VITE_').VITE_CF_BEACON_TOKEN
         },
-        transformIndexHtml(html: string) {
-            if (!token) return html
+        transformIndexHtml(html: string, ctx: {filename: string}) {
+            // the site's index.html only — Storybook's iframe goes through this Vite config too, and its page views are PostHog's
+            if (!token || path.resolve(ctx.filename) !== path.join(dirname, 'index.html')) return html
             return html.replace('</head>', `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
         },
     }

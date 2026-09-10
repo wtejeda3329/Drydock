@@ -1,3 +1,4 @@
+import {brandLight} from './CJLights'
 import type {CSSProperties} from 'react'
 import {cn} from '../../../lib/cn'
 
@@ -38,7 +39,7 @@ export const CJLightsStatic = ({className, style, fills}: CJLightsStaticProps) =
             style={{width: '100%', height: 'auto'}}
         >
             {pills.map((pill, i) => (
-                <path key={i} d={pill.d} fill={pill.fill} style={fills ? {fill: fills[i]} : undefined} />
+                <path key={i} d={pill.d} fill={pill.fill} style={{fill: fills?.[i] ?? brandLight(i, pill.fill)}} />
             ))}
         </svg>
     </div>
