@@ -3,6 +3,13 @@
   "name": "drydock",
   "main": "worker/index.ts",
   "compatibility_date": "2026-09-01",
+  // The site's domain (the Cloudflare zone drydock.design); wrangler manages the DNS records and certificates.
+  "routes": [
+    {"pattern": "drydock.design", "custom_domain": true},
+    {"pattern": "www.drydock.design", "custom_domain": true}
+  ],
+  // The workers.dev address stays on as a fallback and for the analytics history that started there.
+  "workers_dev": true,
   // Static site: the Vite build, plus Storybook under /storybook/ and the installable package under /package/
   // (scripts/build-site.mjs assembles dist/). Any non-asset path falls back to index.html for the SPA router.
   // The Worker script runs only for /package/* (it counts tarball downloads) and on the daily cron (npm downloads);
