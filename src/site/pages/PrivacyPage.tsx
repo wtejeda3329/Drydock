@@ -3,7 +3,7 @@ import {PageSection} from '../components/PageSection'
 import {usePageTitle} from '../components/usePageTitle'
 import {isInternal} from '../analytics'
 
-/** What the site measures and what it never keeps. Linked from the 404 page and the Builder's export dialog. */
+/** What the site measures and what it never keeps. Reachable by its address only (Tej: no links to it in the site). */
 export default function PrivacyPage() {
     usePageTitle('Privacy')
     const internal = isInternal()

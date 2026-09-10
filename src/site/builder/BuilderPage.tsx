@@ -3,7 +3,7 @@ import {subscribeBuilderAnalytics} from './analytics'
 import {getSavedBrands} from './siteBrands'
 import {usePageTitle} from '../components/usePageTitle'
 import {useEffect, useState} from 'react'
-import {useOutletContext, NavLink} from 'react-router-dom'
+import {useOutletContext} from 'react-router-dom'
 import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PencilSimpleIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
@@ -167,7 +167,6 @@ export default function BuilderPage() {
                         <li><span className="text-text-primary">In Figma:</span> import tokens/figma-variables.json into the Drydock library as a new brand mode.</li>
                     </ul>
                     <p className="body-lg text-text-tertiary">Your picks stay in this browser until you reset them.</p>
-                <p className="body-md text-text-tertiary">The site records that an export happened and which styles it used, never your brand name or logo. <NavLink to="/privacy" className="underline hover:text-text-secondary">Privacy</NavLink></p>
                 </div>
             </Modal>
             {/* Figma 3490:6498: the builder's own bar under the top nav */}
