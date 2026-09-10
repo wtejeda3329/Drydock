@@ -1,8 +1,9 @@
-import {CompassRoseIcon, DownloadSimpleIcon, TrophyIcon} from '@phosphor-icons/react'
+import {BombIcon, CompassRoseIcon, DownloadSimpleIcon, TrophyIcon} from '@phosphor-icons/react'
 import {useCallback, useEffect, useRef, useState, type PointerEvent} from 'react'
 import {IsoNavigationSvg} from '../../Components/DDWebsiteComponents/IsoNavigationSvg'
 import {Button} from '../../Components/UI/Button/Button'
 import {Modal, ModalCard} from '../../Components/UI/Modal/Modal'
+import {AlertDialogueCard} from '../../Components/UI/Notifications/AlertDialogue'
 import {cn} from '../../lib/cn'
 import {BOAT, BoatLayer} from './BoatLayer'
 import {CARD_H, CARD_W, ComponentsHero} from './ComponentsHero'
@@ -15,11 +16,11 @@ import dust2 from './textures/dust-scratches-2.jpg'
  *
  *   rules    a card over the graphic explains the game; Play starts it
  *   playing  the pointer (mouse, or a thumb on mobile) steers the boat; shipping containers ride the current from
- *            the top left to the bottom right and must be dodged; the counter reads x/25; every stage (three of
+ *            the top left to the bottom right and must be dodged; the counter reads x/50; every stage (three of
  *            them) the current runs faster and the containers, the DRYDOCK pattern and the water change palette —
  *            secondary → primary → tertiary; the boat and the grain keep their own colors
- *   wrecked  a hit stops the game: "Wrecked at x/25", Try Again
- *   won      25 dodges open a full-screen modal showing the isometric navigation, with the package download (see
+ *   wrecked  a hit stops the game: the error Alert Dialogue, "Wrecked at x/50", Try Again
+ *   won      50 dodges open a full-screen modal showing the isometric navigation, with the package download (see
  *            isoNavPackage.ts); the unlock is remembered, so the rules card offers the download afterwards
  *
  * The ocean: a seamless DRYDOCK field built from the template illustration's letters (OceanField — one row per
@@ -28,11 +29,11 @@ import dust2 from './textures/dust-scratches-2.jpg'
  * turbulence, a subtle ripple. The scene is laid out in the card's 620×500 units and cover-scaled to the card. The loop runs on
  * requestAnimationFrame and paints the boat, containers, water and ripple directly (no React renders per frame).
  */
-const GOAL = 25
+const GOAL = 50
 const STAGES = [
-    {until: 9, palette: 'secondary', speed: 190, spawnMs: 800},
-    {until: 17, palette: 'primary', speed: 250, spawnMs: 620},
-    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 480},
+    {until: 17, palette: 'secondary', speed: 190, spawnMs: 560},
+    {until: 34, palette: 'primary', speed: 250, spawnMs: 420},
+    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 320},
 ] as const
 const stageOf = (dodges: number) => (dodges < STAGES[0].until ? 0 : dodges < STAGES[1].until ? 1 : 2)
 /** Literal class names per stage — Tailwind only generates what it can read. */
@@ -49,7 +50,10 @@ const BOAT_SCALE = 0.42
 const BOAT_ANCHOR = {x: 0.5, y: 0.8}
 const HULL = {rx: 72, ry: 31, dy: -8} // the hull footprint: an isometric ellipse; a container touching the bow or stern counts
 const CRATE = {a: 26, r: 19}
-const BOUNDS = {minX: 70, maxX: 550, minY: 230, maxY: 462}
+/** The boat body's reach from its anchor, in card units (the export's shadow bleed excluded). */
+const BOAT_REACH = {left: BOAT.bodyW * BOAT_ANCHOR.x * BOAT_SCALE, right: BOAT.bodyW * (1 - BOAT_ANCHOR.x) * BOAT_SCALE, top: BOAT.bodyH * BOAT_ANCHOR.y * BOAT_SCALE, bottom: BOAT.bodyH * (1 - BOAT_ANCHOR.y) * BOAT_SCALE}
+/** The boat sails to within this many screen pixels of the card's edges (Tej 2026-09-09). */
+const EDGE_PX = 12
 const RIPPLE = {w: 340, h: 220}
 const UNLOCK_KEY = 'drydock-iso-nav-unlocked'
 
@@ -176,9 +180,11 @@ export function NavigationHero({className}: {className?: string}) {
 
     const onPointer = (e: PointerEvent<HTMLDivElement>) => {
         const box = scene.current; if (!box || !g.current.running) return
-        const r = box.getBoundingClientRect()
-        g.current.tx = Math.min(BOUNDS.maxX, Math.max(BOUNDS.minX, ((e.clientX - r.left) / r.width) * CARD_W))
-        g.current.ty = Math.min(BOUNDS.maxY, Math.max(BOUNDS.minY, ((e.clientY - r.top) / r.height) * CARD_H))
+        // the scene is cover-scaled, so it can overflow the visible card; clamp the boat to the card (the game layer's box)
+        const r = box.getBoundingClientRect(), v = e.currentTarget.getBoundingClientRect(), k = r.width / CARD_W, edge = EDGE_PX / k
+        const left = (v.left - r.left) / k, right = (v.right - r.left) / k, top = (v.top - r.top) / k, bottom = (v.bottom - r.top) / k
+        g.current.tx = Math.min(right - edge - BOAT_REACH.right, Math.max(left + edge + BOAT_REACH.left, (e.clientX - r.left) / k))
+        g.current.ty = Math.min(bottom - edge - BOAT_REACH.bottom, Math.max(top + edge + BOAT_REACH.top, (e.clientY - r.top) / k))
     }
     const palette = STAGES[stage].palette
     const stageClass = STAGE_CLASSES[palette]
@@ -186,7 +192,7 @@ export function NavigationHero({className}: {className?: string}) {
     const shadow = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
 
     return (
-        <ComponentsHero backdrop="none" decorative={false} className={cn('transition-colors duration-700', stageClass.bg, mode === 'playing' && 'cursor-none touch-none select-none', className)}>
+        <ComponentsHero backdrop="none" decorative={false} layer="cover" className={cn('transition-colors duration-700', stageClass.bg, mode === 'playing' && 'cursor-none touch-none select-none', className)}>
             <div className="absolute inset-0" onPointerMove={onPointer} onPointerDown={onPointer} role="application" aria-label="Dodge the Shipping Containers — a mini-game">
                 {/* the scene, in card units, cover-scaled */}
                 <div ref={scene} aria-hidden className={cn('dd-ocean absolute left-1/2 top-1/2 origin-top-left transition-colors duration-700', stageClass.ink)} style={{width: CARD_W, height: CARD_H, transform: `translate(calc(${-CARD_W / 2}px * var(--bgn)), calc(${-CARD_H / 2}px * var(--bgn))) scale(var(--bgn))`}}>
@@ -214,29 +220,39 @@ export function NavigationHero({className}: {className?: string}) {
                         </defs>
                     </svg>
                     <div ref={field} className="pointer-events-none absolute inset-0" />
-                    <BoatLayer ref={boat} className="pointer-events-none absolute left-0 top-0 overflow-visible" style={{width: BOAT.w * BOAT_SCALE, height: BOAT.h * BOAT_SCALE, filter: shadow}} />
+                    <BoatLayer ref={boat} data-boat className="pointer-events-none absolute left-0 top-0 overflow-visible" style={{width: BOAT.w * BOAT_SCALE, height: BOAT.h * BOAT_SCALE, filter: shadow}} />
                 </div>
-                <div className={cn('absolute right-md top-md header-2xl-bold tabular-nums transition-colors duration-700', stageClass.ink)} aria-hidden>{Math.min(dodges, GOAL)}/{GOAL}</div>
+                <div className={cn('absolute right-md top-md z-10 header-2xl-bold tabular-nums transition-colors duration-700', stageClass.ink)} aria-hidden>{Math.min(dodges, GOAL)}/{GOAL}</div>
                 <p className="sr-only" aria-live="polite" aria-atomic>{mode === 'playing' ? `${Math.min(dodges, GOAL)} of ${GOAL} dodged` : ''}</p>
 
                 {(mode === 'rules' || mode === 'wrecked') && (
                     <div className="absolute inset-0 flex items-center justify-center bg-surface-scrim-medium p-md">
-                        <ModalCard
-                            width="narrow"
-                            icon={CompassRoseIcon}
-                            title={mode === 'wrecked' ? `Wrecked at ${dodges}/${GOAL}` : 'Dodge the Shipping Containers'}
-                            description={mode === 'wrecked'
-                                ? 'The current is unforgiving. Steer around the containers and clear twenty-five to unlock the isometric navigation.'
-                                : 'Steer the boat with your mouse, or your thumb, and dodge twenty-five shipping containers riding the current. The water gets faster every stage. Clear them all and you unlock the isometric navigation.'}
-                            confirm={unlocked ? undefined : {label: mode === 'wrecked' ? 'Try Again' : 'Play', onClick: start}}
-                            footer={unlocked ? (
-                                <>
-                                    <Button hierarchy="tertiary" size="md" leadingIcon={DownloadSimpleIcon} onClick={download}>Download the Package</Button>
-                                    <Button hierarchy="primary" size="md" onClick={start}>{mode === 'wrecked' ? 'Try Again' : 'Play Again'}</Button>
-                                </>
-                            ) : undefined}
-                            className="max-w-full"
-                        />
+                        {mode === 'wrecked' ? (
+                            <AlertDialogueCard
+                                reason="error"
+                                icon={BombIcon}
+                                title={`Wrecked at ${dodges}/${GOAL}`}
+                                description="The current is unforgiving. Steer around the containers and clear fifty to unlock the isometric navigation."
+                                cancel={unlocked ? {label: 'Download the Package', onClick: download} : undefined}
+                                confirm={{label: 'Try Again', onClick: start}}
+                                className="max-w-[598px]"
+                            />
+                        ) : (
+                            <ModalCard
+                                width="narrow"
+                                icon={CompassRoseIcon}
+                                title="Dodge the Shipping Containers"
+                                description="Steer the boat with your mouse, or your thumb, and dodge fifty shipping containers riding the current. The water gets faster every stage. Clear them all and you unlock the isometric navigation."
+                                confirm={unlocked ? undefined : {label: 'Play', onClick: start}}
+                                footer={unlocked ? (
+                                    <>
+                                        <Button hierarchy="tertiary" size="md" leadingIcon={DownloadSimpleIcon} onClick={download}>Download the Package</Button>
+                                        <Button hierarchy="primary" size="md" onClick={start}>Play Again</Button>
+                                    </>
+                                ) : undefined}
+                                className="max-w-full"
+                            />
+                        )}
                     </div>
                 )}
             </div>
@@ -247,7 +263,7 @@ export function NavigationHero({className}: {className?: string}) {
                 width="wide"
                 icon={TrophyIcon}
                 title="You Unlocked the Isometric Navigation"
-                description="Twenty-five dodges, clean. This is Drydock's isometric navigation — the column on the left of this site — and it's yours to use in any Drydock project."
+                description="Fifty dodges, clean. This is Drydock's isometric navigation — the column on the left of this site — and it's yours to use in any Drydock project."
                 cancel={{label: 'Close'}}
                 confirm={{label: 'Download the Package', onClick: download}}
             >

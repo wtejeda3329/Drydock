@@ -21,7 +21,8 @@ import {Texture} from './Texture'
  * Layout: the background is laid out in the card's 620×500 units and scaled to COVER the real card (`--bg` px per
  * unit, centred), so the slice of drydock and grain matches Figma at any card size. The page layer gets its own
  * 620×500 box scaled to FIT (`--s`), so a page's graphic is never cropped; position its parts in card units with
- * `cu()`. The template itself is static — motion belongs to each page's layer.
+ * `cu()`. A page that draws the whole card itself (the Navigation game) takes `layer="cover"`: its children then fill
+ * the real card edge to edge instead of the fit box. The template itself is static — motion belongs to each page's layer.
  */
 export const CARD_W = 620
 export const CARD_H = 500
@@ -30,7 +31,7 @@ export const CARD_H = 500
 export const cu = (n: number | string) => `calc((${n}) * var(--s))`
 const bg = (n: number) => `calc(${n} * var(--bg))`
 
-export function ComponentsHero({children, className, drydockClassName, backdrop = 'diagonal', decorative = true}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string; /** Which drydock illustration sits behind the page layer ('none': the page draws its own, e.g. the Navigation game's ocean). */ backdrop?: 'diagonal' | 'vertical' | 'none'; /** Pass false when the page layer is a real UI (the Navigation game) so it isn't hidden from assistive tech. */ decorative?: boolean}) {
+export function ComponentsHero({children, className, drydockClassName, backdrop = 'diagonal', decorative = true, layer = 'fit'}: {children?: ReactNode; className?: string; /** Extra classes on the drydock layer, for pages that animate it. */ drydockClassName?: string; /** Which drydock illustration sits behind the page layer ('none': the page draws its own, e.g. the Navigation game's ocean). */ backdrop?: 'diagonal' | 'vertical' | 'none'; /** Pass false when the page layer is a real UI (the Navigation game) so it isn't hidden from assistive tech. */ decorative?: boolean; /** 'fit': children sit in the 620×500 fit box; 'cover': children fill the real card edge to edge. */ layer?: 'fit' | 'cover'}) {
     const root = useRef<HTMLDivElement>(null)
     const [scales, setScales] = useState({bg: 1, s: 1})
     useEffect(() => {
@@ -63,12 +64,10 @@ export function ComponentsHero({children, className, drydockClassName, backdrop 
                     </div>
                 </div>
             )}
-            {/* the page layer: the same 620×500 comp, scaled to fit */}
-            {children && (
-                <div className="relative" style={{width: cu(CARD_W), height: cu(CARD_H)}}>
-                    {children}
-                </div>
-            )}
+            {/* the page layer: the same 620×500 comp, scaled to fit — or the whole card */}
+            {children && (layer === 'cover'
+                ? <div className="absolute inset-0">{children}</div>
+                : <div className="relative" style={{width: cu(CARD_W), height: cu(CARD_H)}}>{children}</div>)}
         </div>
     )
 }
