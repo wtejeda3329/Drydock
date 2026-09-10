@@ -1,4 +1,4 @@
-import {Meta, Canvas} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, ArgTypes} from '@storybook/addon-docs/blocks';
 import * as CascadeStories from './CJLights.stories';
 import * as WaveStories from './CJLightsWave.stories';
 import * as StaticStories from './CJLightsStatic.stories';
@@ -8,13 +8,10 @@ import * as InteractiveStories from './CJLightsInteractive.stories';
 
 # CJ Lights
 
-A CombJelly brand asset — 18 colored pills representing the brand's color spectrum. The design is directly derived from the bioluminescent light rows on a real comb jelly (ctenophore). The cascade animation in particular replicates how their cilia scatter light in shimmering, sequential waves along their bodies. Available in three variants for different contexts.
+A CombJelly brand asset — 18 colored pills representing the brand's color spectrum. The design is directly derived from the bioluminescent light rows on a real comb jelly (ctenophore). The cascade animation in particular replicates how their cilia scatter light in shimmering, sequential waves along their bodies. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.
 
 ```tsx
-import {CJLights} from '@drydock/Components/Brand/CJLights/CJLights'
-import {CJLightsWave} from '@drydock/Components/Brand/CJLights/CJLightsWave'
-import {CJLightsStatic} from '@drydock/Components/Brand/CJLights/CJLightsStatic'
-import {CJLightsInteractive} from '@drydock/Components/Brand/CJLights/CJLightsInteractive'
+import {CJLights, CJLightsWave, CJLightsInteractive, CJLightsStatic, CJLightsInline} from 'drydock-design-system'
 ```
 
 ---
@@ -88,6 +85,77 @@ A compact, single-color variant with 6 pills used inside CombJelly buttons durin
 
 ---
 
+## Usage Guidelines
+
+### When to Use
+
+- Under the CombJelly brand, wherever the brand wants its signature: a page loader or splash screen (Cascade), a
+  divider between sections (Wave), a playful divider or navigation moment (Interactive), print and reduced motion
+  (Static).
+- As the loading state of CombJelly buttons and loaders — automatic through the `.dd-loader-cj` / `.dd-loader-default`
+  brand rules in `drydock.css`; nothing to wire.
+
+### When Not to Use
+
+- On any other brand, use the [Light Loader](?path=/docs/components-universal-loading-light-loader--docs) — the same
+  strip on brand tokens.
+- For an ordinary wait inside a component, use the standard [Loader](?path=/docs/components-universal-loading--docs);
+  the Light Loader is only for a brand it fits, otherwise the standard loader gets the job done.
+- To show progress: no variant expresses how far along a task is. Pair a strip with a
+  [Loader](?path=/docs/components-universal-loading--docs)'s `label` and `caption` that say what is happening.
+- When the user has asked for reduced motion, use `CJLightsStatic`; the animated variants do not check the media
+  query themselves.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep the spectrum: the 18 fills are the CombJelly brand. Pass `fills` only for a brand that owns its own 18-color order (that is what the Light Loader does). | Don't recolor a few pills or reorder them by hand; the strip is the brand's gradient. |
+| Size by width — every strip scales to its container (`className="w-full max-w-[520px]"`). | Don't set a height on the 18-pill strips; only `CJLightsInline` is sized by height (39:10). |
+| Use Cascade for a full-page wait, with a label beside it. | Don't run Cascade inside a small card; a 4.8s loop in a corner distracts. |
+| Use Wave as an ambient divider — a gentle 3s cycle. | Don't stack several Wave strips on one screen. |
+| Use Interactive where the pointer is the point; it is decoration, so nothing may depend on hovering it. | Don't attach navigation or actions to individual pills; they have no keyboard or touch path. |
+| Swap in Static under `prefers-reduced-motion` and in print stylesheets. | Don't leave the animated strips running for users who asked for less motion. |
+| Let the glow work in dark mode; `.cj-glow` hides itself under `data-theme="light"`. | Don't add a glow of your own for light mode; it is off there on purpose. |
+
+## Content
+
+- The strips carry no text. When a strip stands for loading, the words sit beside it — a label in Title Case
+  ("Transaction in Progress") and a caption in sentence case, as `Loader` does.
+
+## Accessibility
+
+The strips are decorative SVGs with no role, no text and no `aria-hidden` of their own; each component takes only
+`className`, `style` and (except Inline) `fills`. `Loader` and `Button loading` already wrap the inline strip in a
+`role="status"` with a name, so the automatic brand swap needs nothing from you.
+
+You must:
+
+- Wrap a decorative strip in an `aria-hidden` element so screen readers skip an unnamed graphic.
+- When a strip stands for loading on its own, put it inside a `role="status"` with a visible or visually hidden
+  label, or use `Loader`, which does that.
+- Render `CJLightsStatic` under `prefers-reduced-motion: reduce`; none of the animated variants checks it.
+- Never make `CJLightsInteractive` the only way to reach something: it reacts to `onMouseEnter` alone, with no
+  keyboard or touch equivalent — fine for decoration, disqualifying for controls.
+
+State for styling: none. The only hook is the `.cj-glow` class on the blurred duplicate of each pill, which the
+stylesheet hides in the light theme.
+
+## Related
+
+- [Light Loader](?path=/docs/components-universal-loading-light-loader--docs) — the same strip on brand tokens.
+- [Loading](?path=/docs/components-universal-loading--docs) — the standard loader that becomes CJ Lights on CombJelly.
+- [CJ Lights Loader](?path=/story/components-brand-specific-cj-lights-loader--default) — the inline strip's stories.
+- [Button](?path=/docs/components-universal-button-button--docs) — swaps its spinner for the inline strip while `loading`.
+
+---
+
 ## Props
 
 All variants accept `className` and `style` for sizing and layout control. The SVG scales responsively to fill its container width.
+
+---
+
+## API Reference
+
+<ArgTypes of={CascadeStories} />

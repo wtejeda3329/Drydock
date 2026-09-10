@@ -102,7 +102,7 @@ export default function TabsContent() {
                     title="Classic Tabs"
                     elevation={3}
                     intro={
-                        <p className="body-3xl">The Classic Tabs component is a more familiar version of tabs, but the gradient underline selected state still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. Classic Tabs come in three sizes — small, medium and large — and the underline slides between tabs as the selection moves.</p>
+                        <p className="body-3xl">The Classic Tabs component is a more familiar version of tabs, but the sliding underline that marks the selected tab still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. Classic Tabs come in three sizes — small, medium and large — and the underline slides between tabs as the selection moves.</p>
                     }
                 >
                     <div className="w-full overflow-x-auto scrollbar-none">

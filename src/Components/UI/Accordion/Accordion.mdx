@@ -1,0 +1,197 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as AccordionStories from './Accordion.stories';
+
+<Meta of={AccordionStories} />
+
+# Accordion
+
+Drydock's accordion is designed in code: two smaller pieces side by side — a pill holding a Phosphor Light icon and
+the title, and a circle holding a + — `space-xl` (24px) apart, with the whole row clickable. On hover the two
+"connect" through an organic connector that scales in from the center between them, and all three step up one
+surface elevation. Once clicked, the connector disappears again and the pill expands into a card with a tighter
+corner, the body indented under the title, and the + rotated into a ×. The connector and the clamped sizes are
+deliberate; the Figma **Accordion** set (State × Size) is the reference for the three states and three sizes, not a
+parity target.
+
+Underneath is Base UI `Accordion`, which provides the heading / `aria-expanded` button / `region` semantics, the
+keyboard, and the panel height transition.
+
+```tsx
+import {Accordion} from 'drydock-design-system'
+
+const [open, setOpen] = useState<number | null>(null)
+
+<Accordion
+  icon={WavesIcon}
+  title="Depth & Character"
+  size="lg"
+  elevation={2}
+  isOpen={open === 0}
+  onToggle={() => setOpen(open === 0 ? null : 0)}
+>
+  <p>…</p>
+</Accordion>
+```
+
+The accordion is controlled: `isOpen` and `onToggle` are both required, and a group is whatever state you hold — one
+open index for a single-open group (the Group story), a set for several open at once.
+
+## Playground
+
+<Canvas of={AccordionStories.Default} />
+<Controls of={AccordionStories.Default} />
+
+---
+
+## States
+
+| State | Pill | Connector | Circle |
+|---|---|---|---|
+| Default | Icon + title on `surface-primary-elevation-{n}`; the radius is half the closed height | Hidden | + on the same surface, as tall as the pill |
+| Hover | Steps up to elevation `n + 1` | Scales in from the center, bridging the gap | Steps up with the pill |
+| Expanded | Becomes a card (`corner-sm` / `md` / `xl` by size) with the body indented under the title | Hidden | Rounded square with the same corner; the + rotates 45° into a × |
+
+Padding never changes between states. The pill radius at rest is the rendered radius (half the closed height), not
+the 500px `corner-pill` token: a transition from 500px is invisible until the last few pixels, so measuring keeps
+corners and height in lockstep while the card opens. The circle always matches the pill's closed height, so when the
+title's line box makes the pill taller the circle grows with it. Elevation 5 has no step above it, so its hover is a
+10 % `primary-action` tint over the surface. The connector renders from the `lg` breakpoint up; below it the surfaces
+still step up on hover. `forceHover` holds the hover state for static exhibits.
+
+---
+
+## Sizes
+
+Figma Small / Medium / Large. Each size sets the minimum row, the padding, the icon and + sizes, the title and body
+styles, and the expanded corner.
+
+| Size | Minimum row | Padding (y × x) | Icon / + | Title | Body | Expanded corner |
+|---|---|---|---|---|---|---|
+| `sm` | 48 | `space-sm` × `space-md` | 20 / 20 | `header-sm-medium` (16) | `body-lg` (14) | `corner-sm` |
+| `md` | 70 | `space-lg` × `space-4xl` | 28 / 28 | `header-md-medium` (20) | `body-xl` (16) | `corner-md` |
+| `lg` | 124 (128 at normal density) | `space-5xl` × `space-4xl` | 48 / 40 | `header-2xl-medium` (32) | `body-2xl` (18) | `corner-xl` |
+
+The icon and title sit `space-xs` apart, and the body keeps the title's indent (icon width + `space-xs`) so the copy
+reads as part of the same item. Small suits dense lists and settings, Medium is the standard, Large is for a few
+prominent sections.
+
+<Canvas of={AccordionStories.Small} />
+<Canvas of={AccordionStories.Medium} />
+<Canvas of={AccordionStories.Large} />
+
+---
+
+## Elevation
+
+`elevation` (1–5) picks the base surface, `surface-primary-elevation-{n}`; hover uses the next one up. A group can
+stagger elevations for depth.
+
+<Canvas of={AccordionStories.Group} />
+<Canvas of={AccordionStories.Elevation2} />
+<Canvas of={AccordionStories.Elevation3} />
+<Canvas of={AccordionStories.Elevation4} />
+<Canvas of={AccordionStories.Elevation5} />
+
+---
+
+## Motion
+
+Every transition is 500 ms ease-in-out: the connector's center-outward scale, the + rotating into ×, and the corners,
+gap and panel height animating together. Base UI measures the panel into `--accordion-panel-height`, and the
+`data-starting-style` / `data-ending-style` attributes take it from and to 0 with the opacity.
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- For content a user may want but doesn't need — details, settings groups, long answers — so the page stays short
+  until they ask. Use it for FAQ answers, "more about this" sections and grouped settings.
+- For a few prominent sections on a feature or marketing page (Large, the Group story), where the hover connection is
+  part of the brand's character.
+- For dense lists and sidebars (Small), where each row should stay a single line until opened.
+
+### When Not to Use
+
+- For the one thing the page is about. Never hide the primary content; put it on the page, in a
+  [Card](?path=/docs/components-universal-card--docs) if it needs a container.
+- For switching between views of the same content, use [Tabs](?path=/docs/components-universal-tabs-classictabbar--docs)
+  or a [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs); an accordion adds height,
+  a tab bar swaps in place.
+- For navigation, use [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) or
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs).
+- For choosing options, use a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs),
+  [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) or a group of
+  [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) rows.
+- For a task that needs the page held behind a scrim, use a [Modal](?path=/docs/components-universal-modal-drawer-modal--docs)
+  or [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep titles to one line and lead with the key noun; a closed title truncates with an ellipsis and only wraps once open. | Front-load a title with words that get cut off in the pill. |
+| Hold the group's state yourself: one open index for a single-open group, a set when several may stay open. Both `isOpen` and `onToggle` are required. | Expect the accordion to remember its own state; it has none. |
+| Stagger `elevation` down a group (2 → 5) for depth, and leave headroom for the hover step. | Put every accordion on elevation 5; hover has nowhere to go and falls back to the 10 % tint. |
+| Match the size to the job: `sm` for dense lists and sidebars, `md` as the standard, `lg` for a few prominent sections. | Stack many Large accordions; at 124–128px a row, a handful fills a screen. |
+| Give every accordion a Phosphor Light icon that says what is inside; it is the scan cue down a group. | Reuse one icon down the whole group. |
+| Put text, lists, links or a short form in the panel; it opens to fit whatever sits inside it. | Nest an accordion inside a panel. |
+| Give the row room: `gap-density-xl` between accordions and a column up to about 900px (the stories). | Squeeze a Large accordion into a column narrower than its pill, circle and 24px gap need. |
+| Let the whole row toggle, as built. | Put another control in the title; the title is a single button. |
+
+---
+
+## Content
+
+- Titles in Title Case, a noun phrase, one line: "Depth & Character", "Brand Flexibility & Customization".
+- Body copy in sentence case at the size's body scale (`body-lg` / `body-xl` / `body-2xl`) in `text-secondary`. Start
+  with the answer; separate paragraphs with `mb-density-md` as the stories do.
+- Nothing labels the + or the ×: the circle is decoration, and the title is the button's name.
+
+---
+
+## Accessibility
+
+Base UI `Accordion` provides: an `<h3>` heading (`Accordion.Header`) wrapping a `<button>` trigger with
+`aria-expanded` and `aria-controls`, a body `region` labeled by that trigger, Enter and Space to toggle, and the panel
+kept mounted (`keepMounted`) and hidden while closed so the height transition has something to measure.
+
+Drydock adds: the whole row toggles on click (a pointer convenience; clicks on the trigger itself are left to Base UI
+so nothing toggles twice), the circle and its + are `aria-hidden` echoes of the trigger, and the hover step-up is
+pointer state (`onMouseEnter`), so touch goes straight from closed to open.
+
+What you do: keep the title meaningful, since it is the button's accessible name; keep the `<h3>` in a sensible
+outline (a group sits under an `<h2>`); and hold `isOpen` so assistive tech sees `aria-expanded` change. The 500 ms
+transitions have no reduced-motion guard; wrap the accordion in a `motion-reduce:` rule of your own if the product
+honors it.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to the next / previous accordion's trigger |
+| Enter / Space | Toggle the focused accordion |
+
+Each accordion is its own Base UI root with a single item, so Arrow keys and Home / End — which move between items of
+one root — have nothing to move between; Tab is how a group is traversed.
+
+State for styling: Base UI sets `data-open` on the item, header and panel while open, `data-panel-open` on the trigger,
+and `data-starting-style` / `data-ending-style` on the panel during the height transition; `--accordion-panel-height`
+carries the measured height. The hover elevation and the connector are inline state, not data attributes; `forceHover`
+renders them statically.
+
+---
+
+## Related
+
+- [Card](?path=/docs/components-universal-card--docs) — the container for content that should stay visible
+- [Tabs](?path=/docs/components-universal-tabs-classictabbar--docs) and [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — switching views in place
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) and [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) — content that needs the page held
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) — a list of choices
+
+---
+
+## API Reference
+
+<ArgTypes of={AccordionStories} />

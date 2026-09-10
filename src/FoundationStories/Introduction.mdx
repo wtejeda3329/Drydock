@@ -62,16 +62,35 @@ Each layer can override the one below it. Brand tokens override breakpoint defau
 | **Lyfeboat** | Raleway | Raleway | Open Sans | Clean, modern |
 | **Swaytide** | Futura | Space Grotesk | Open Sans | Bold, geometric |
 | **Drydock** | Refrigerator Deluxe | Helvetica | IBM Plex Sans | Industrial, sharp |
-| **DeadByte** | Snowbell | IBM 3270 | Oxanium | Retro, digital |
-| **DD-Mono-Sharp** | Refrigerator Deluxe | Helvetica | IBM Plex Sans | Minimal, sharp corners |
+| **DeadByte** | Snowbell | IBM 3270 Semi-Condensed | Oxanium | Retro, digital |
+| **DD Mono Sharp** | Refrigerator Deluxe | Helvetica | IBM Plex Sans | Minimal, sharp corners |
 
 ---
 
 ## Using This Storybook
 
-- **Switch brands** using the Brand toolbar at the top to see how components adapt
-- **Switch themes** between Light and Dark
-- **Switch density** between Tight, Normal, and Loose to see vertical spacing change
-- Browse **Anchors** for the foundations: breakpoints, colors, icons, shadows & blurs, spacing & corners, typography
-- Browse **Components → Universal** for interactive component demos with controls (mirrors the Figma Components pages, alphabetically)
-- Browse **Components → Brand Specific** for brand-specific pieces (CJ Lights, Drydock logo, Iso Nav)
+- **Switch brands** with the Brand toolbar at the top to see how every component adapts.
+- **Switch themes** between Light and Dark, and **density** between Tight, Normal and Loose to watch the vertical rhythm change.
+- **Anchors** hold the foundations: breakpoints, colors, icons, shadows and blurs, spacing and corners, typography.
+- **Components → Universal** documents each component the way the Figma Components pages are organized, alphabetically. Every page has a playground with controls, the full variant matrix, usage guidelines, do-and-don't recommendations, content rules, accessibility notes and the API.
+- **Components → Brand Specific** holds the pieces that belong to one brand: CJ Lights, the Drydock logo, the Iso Nav.
+
+---
+
+## Installing Drydock
+
+The components, tokens and stylesheets in this Storybook ship as one package:
+
+```sh
+npm install drydock-design-system react@19 react-dom@19 @base-ui/react @phosphor-icons/react
+```
+
+```css
+@import "drydock-design-system/drydock.css";
+```
+
+```tsx
+import {Button, Modal} from 'drydock-design-system'
+```
+
+The package README walks through the stylesheet, the root attributes (`data-brand`, `data-theme`, `data-density`), the fonts and the tokens, and includes the Drydock agent skill so a coding agent builds with the system rather than around it. The site at [drydock.design](https://drydock.design) has the longer-form guides and the Builder, which derives a new brand from Drydock's primitives and exports it as a ready-to-install bundle.

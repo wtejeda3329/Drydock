@@ -39,7 +39,7 @@ import {
  * `density-md` vertical padding. The search bar is the Search Bar
  * component at sm / md / lg / lg inside `xs` / `xs` / `sm` / `md` side
  * padding with `density-2xs` (Display `density-xs`) under it. Figma's width is 247 (Display 300) — pass `className="w-full"`
- * to fill a container; popups match their trigger instead.
+ * to fill a container; a Dropdown popup matches its trigger width, a Menu popup keeps this width.
  */
 export const menuSurfaceStyles = cva(
     [

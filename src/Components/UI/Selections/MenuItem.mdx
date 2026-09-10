@@ -12,7 +12,7 @@ Selected × Pill. It is used on its own (Figma's Pill variant), inside a
 inside a [`Dropdown`](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
 
 ```tsx
-import {MenuItem, MenuItemGroup} from '@drydock/components/UI/Selections/MenuItem'
+import {MenuItem, MenuItemGroup} from 'drydock-design-system'
 
 <MenuItem selected={open} onSelectedChange={setOpen}>Open Markets</MenuItem>
 
@@ -29,7 +29,7 @@ import {MenuItem, MenuItemGroup} from '@drydock/components/UI/Selections/MenuIte
 
 ---
 
-## What it is depends on where it sits
+## What It Is Depends on Where It Sits
 
 The row's look is fixed here; its semantics come from its host, all on Base UI:
 
@@ -38,8 +38,9 @@ The row's look is fixed here; its semantics come from its host, all on Base UI:
 | Standalone | `Checkbox` — `role="checkbox"` + hidden input | `Toggle` — `aria-pressed` | needs a `MenuItemGroup` |
 | In a `MenuItemGroup` | — | `Radio` in a `RadioGroup` (trailing check) | `Radio` in a `RadioGroup` |
 | In a `Menu` | `Menu.CheckboxItem` (stays open) | `Menu.Item` — fires `onSelect`, closes | `Menu.RadioItem` (in a group) |
-| In a `Dropdown` | `Combobox.Item` (`multiple`) | `Combobox.Item` | `Combobox.Item` (`type="radio"`) |
+| In a `Dropdown` | `Select.Item` (`multiple`) | `Select.Item` | `Select.Item` (`type="radio"`) |
 
+A `searchable` Dropdown runs on Base UI Combobox instead of Select, so its rows are `Combobox.Item` in every column.
 Every host part reports its state through one `data-on` attribute, which is all the styles read. Hosts also set the
 size and drop the pill corners; standalone rows default to `pill`.
 
@@ -84,6 +85,87 @@ Rows are `px-md py-density-sm gap-2xs`; Display widens to `px-xl gap-xs`.
 ## Matrix
 
 <Canvas of={MenuItemStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- As the row of every list you pick from: inside a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs)
+  popup, a `MenuSurface` and a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+  The host sets its size, squares its corners and supplies its semantics — you write the same `MenuItem` in each.
+- On its own, as a pill control: a settings list of checkbox rows, a filter card, or a `MenuItemGroup` of radio rows
+  (pick a league).
+- A single pressable pill that reads as a row: `type="single"` outside a group is a Base UI Toggle with `aria-pressed`.
+
+### When Not to Use
+
+- For one on / off setting, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) —
+  a switch says it faster than a checkbox row.
+- To pick one of many values in a form, use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+- For compact filters in a row, use a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) in a
+  [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
+- To switch the sections of a page, use [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) or
+  [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs); for one of a few values in place,
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For a standalone action, use a [Button](?path=/docs/components-universal-button-button--docs) — `onSelect` as an
+  action belongs inside a `Menu`.
+- For rows with their own subtext or controls, use a [Card](?path=/docs/components-universal-card--docs) or an
+  [Accordion](?path=/docs/components-universal-accordion--docs); a MenuItem is one glyph and one label.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Choose the type by the question: `checkbox` for "any of these", `radio` in a `MenuItemGroup` for "exactly one", `single` for an action or for one-of-many with a trailing check. | Don't use `radio` outside a `MenuItemGroup` — alone it can't be one-of-many. |
+| Let the host set `size` and `pill`; set them only on standalone rows. | Don't override `size` row by row inside a Menu, MenuSurface or Dropdown. |
+| Give every row plain text: when `children` is an icon plus text, pass `label` so filtering, the `value` fallback and assistive tech still get the name. | Don't make a row from an icon alone. |
+| Put an optional leading icon in the label's ink, Light weight, one size per row size (Figma's menu example uses 20 at `sm`). | Don't put a second control — a switch, a button — inside a row; the row is one target. |
+| Use `value` for identity when labels repeat, change or are translated. | Don't let two rows in a group share a `value`. |
+| Keep disabled rows in place (40 % opacity, still readable) so the list doesn't reflow. | Don't remove a row to disable it. |
+| Drive selection one way: `selected` + `onSelectedChange` when the state lives elsewhere, `defaultSelected` otherwise. | Don't pass both `selected` and `defaultSelected`. |
+
+## Content
+
+- One short line, sentence case for options: "Email me about new markets", "Live only". Action rows inside a `Menu`
+  are Title Case verbs, as button labels are: "Open Markets".
+- Lead with the distinguishing word — the label is the typeahead and filter target.
+- Parallel grammar within a group: all nouns ("Volume", "Newest") or all phrases ("Sort by volume", "Sort by newest").
+- A short reason may follow a disabled option in parentheses: "SMS (coming soon)".
+- No trailing punctuation and no wrapping — the row grows, the text does not.
+
+## Accessibility
+
+**Base UI provides, by host.** Standalone `checkbox` renders `Checkbox` (`role="checkbox"`, `aria-checked`, a hidden
+input that posts `value` with a form). In a `MenuItemGroup` the rows are `Radio` in a `RadioGroup` (`role="radiogroup"`
+and `role="radio"`, a roving tabindex, arrow keys that move and select, a hidden input). Standalone `single` renders
+`Toggle` — a `button` with `aria-pressed`. Inside a `Menu` the rows are `menuitem` / `menuitemcheckbox` /
+`menuitemradio`; inside a `Dropdown` they are `option`s with `aria-selected` in a `listbox`. Glyphs are `aria-hidden`;
+the label text is the accessible name.
+
+**You provide.** `aria-label` or `aria-labelledby` on a `MenuItemGroup` without a visible heading; `label` when
+`children` is not text; `name` on a group that posts with a form; `disabled` through the prop, never by styling. The
+hover, highlight and focus-visible states are built in.
+
+| Key | Action |
+|---|---|
+| Tab | Moves between standalone rows; a `MenuItemGroup` is one tab stop |
+| Space | Toggles a checkbox row or a standalone `single` row |
+| ↓ / ↑ and → / ← | Inside a `MenuItemGroup`: move to the next / previous row and select it |
+| Inside a host | The host's keys — see [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) and [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) |
+
+**State for styling.** `data-on` on every row (Drydock's one attribute for checked / selected / pressed — all the
+styles read), `data-highlighted` (a host's keyboard or pointer highlight, drawn with the Hover fill), `data-disabled`.
+Base UI's own attributes are there too if you need them: `data-checked` / `data-unchecked` on a checkbox row,
+`data-pressed` on a standalone single row, `data-selected` on a Dropdown option.
+
+## Related
+
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) — the popup and the inline surface that host the row.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) — the row as a select option.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) — one on / off setting.
+- [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) and [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — compact, visible filters.
 
 ---
 

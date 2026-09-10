@@ -59,9 +59,9 @@ function ControlledExample() {
     return (
         <div style={{display: "grid", gap: 12, justifyItems: "start"}}>
             <Button hierarchy="secondary" onClick={() => setOpen(true)}>
-                Rename watchlist
+                Rename Watchlist
             </Button>
-            <Modal open={open} onOpenChange={setOpen} title="Rename watchlist" cancel={{label: "Cancel"}} confirm={{label: "Save", onClick: () => setSaved(name)}}>
+            <Modal open={open} onOpenChange={setOpen} title="Rename Watchlist" cancel={{label: "Cancel"}} confirm={{label: "Save", onClick: () => setSaved(name)}}>
                 <TextField label="Name" value={name} onValueChange={setName} placeholder="My markets" />
             </Modal>
             <span className="body-lg text-text-secondary">saved: {saved ?? "—"}</span>

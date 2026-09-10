@@ -9,14 +9,14 @@ A centered confirmation built with `cva` and `cn` on Base UI `AlertDialog`, mirr
 **Notification/AlertDialogue** set one-to-one: Reason (Info · Error · Warning · Success).
 
 ```tsx
-import {AlertDialogue} from '@drydock/components/UI/Notifications/AlertDialogue'
+import {AlertDialogue} from 'drydock-design-system'
 
 <AlertDialogue
   trigger={<Button hierarchy="secondary" destructive>Delete</Button>}
   reason="error"
-  title="Delete this watchlist?"
+  title="Delete This Watchlist?"
   description="The markets in it stay where they are; only the list goes."
-  cancel={{label: "Keep it"}}
+  cancel={{label: "Keep It"}}
   confirm={{label: "Delete", onClick: remove}}
 />
 ```
@@ -37,8 +37,9 @@ A 598px card with `corner-md`, `px-xl py-density-5xl` and the reason surface wit
 is `stroke-subtle` for Info and `stroke-neutral-subtle` for the status reasons. Stacked and centered with `gap-xs`:
 
 - the reason icon at 48 — Info · Bug · Warning · Trophy, Light, in the reason ink;
-- the title (`header-md-semibold`) and caption (`body-md`) block, `pt-density-xs pb-density-md`;
-- two generic Small buttons `gap-md` apart — secondary for `cancel`, primary for `confirm`;
+- the title (`header-md-semibold`) and caption (`body-lg`) block, `pt-density-xs pb-density-md`;
+- two generic Small buttons `gap-md` apart — secondary for `cancel`, primary for `confirm`; the confirm is the
+  destructive primary for `reason="error"` or `confirm.destructive` (Tej 2026-09-08);
 - a generic 48px circle × inset `sm` from the top and right edges (`dismissible`).
 
 <Canvas of={AlertDialogueStories.Reasons} />
@@ -58,6 +59,91 @@ is `stroke-subtle` for Info and `stroke-neutral-subtle` for the status reasons. 
 ## Matrix
 
 <Canvas of={AlertDialogueStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Before an action the user cannot take back — deleting a watchlist, closing a position, discarding edits — as
+  `reason="error"`, so the confirm renders as the destructive primary.
+- To make sure a consequence is understood before continuing: a fee, a lock-up, a market about to close
+  (`reason="warning"`).
+- To report a result the user must acknowledge before the flow goes on: `reason="success"` with `cancel={false}`
+  and a single "Got It".
+- Whenever the system needs the user to make a decision — the answer is one of two buttons.
+
+### When Not to Use
+
+- For a confirmation that needs no response, use a
+  [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+- For a notice that belongs to the page, use an
+  [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs).
+- When the dialog needs a form, a list or more than two choices, use a
+  [Modal](?path=/docs/components-universal-modal-drawer-modal--docs).
+- For content the user browses and leaves, use a
+  [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs).
+- As "Are you sure?" on every routine action — the second click becomes reflex and the guard stops working. Keep it
+  for the irreversible; make the routine undoable with a Snackbar's Undo.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use `reason="error"` for destructive confirmations; the confirm turns into the destructive primary on its own (`confirm.destructive` forces it for other reasons). | Don't switch the destructive styling off with `destructive: false` on an error confirm; the red button is the warning. |
+| Ask the question in the title and answer it in the buttons: "Delete This Watchlist?" → Keep It / Delete. | Don't label the buttons Yes / No or OK / Cancel; each label states what happens. |
+| Keep the default Cancel; drop it (`cancel={false}`) only when the dialogue merely informs and has one confirm. | Don't remove Cancel from a destructive dialogue; Escape and the × are not a visible safe way out. |
+| Keep the description to one or two sentences that say what the action does and does not affect. | Don't explain policy in the caption; link to it from the page instead. |
+| Rely on the inert scrim: it does not close the dialogue, so an accidental tap cannot dismiss a question. | Don't treat a close (`onOpenChange(false)`) as a confirmation; only `confirm.onClick` confirms. |
+| Open it from the control that starts the action (`trigger`), so focus returns there afterwards. | Don't open it on page load or on a timer; a question without a cause reads as an error. |
+| Use `AlertDialogueCard` for docs and static exhibits only. | Don't render `AlertDialogueCard` as a live dialog; it has no trap, no role and no scrim. |
+
+## Content
+
+- The title is a question or the action itself, in Title Case and under six words: "Delete This Watchlist?",
+  "Trade Placed".
+- The description is sentence case, one or two sentences: what happens, and what does not — "The 12 markets in it
+  stay where they are; only the list goes."
+- Button labels are verbs in Title Case. The confirm repeats the action ("Delete", "Close Position"); the cancel
+  names the safe outcome ("Keep It") or stays "Cancel". A single acknowledgement is "Got It".
+- The × is labeled "Close" (`dismissLabel`).
+- No exclamation marks, no blame, no jargon. One decision per dialogue.
+
+## Accessibility
+
+Base UI `AlertDialog` provides the dialog semantics: `role="alertdialog"`, modal, named by `AlertDialog.Title` and
+described by `AlertDialog.Description`; a focus trap with initial focus on the first button; Escape and every
+`AlertDialog.Close` (cancel, confirm, ×) close it; the scrim is inert; focus returns to the trigger. The popup
+portals into the nearest `[data-brand]` scope of the trigger (`useTokenScope`) — a controlled, trigger-less
+dialogue finds it through `TokenScopeMarker`.
+
+You must:
+
+- Pass a `trigger` that forwards its ref and spreads props (every Drydock control does), or control `open` from a
+  real button so focus has somewhere to return.
+- Keep the title meaningful — it is the dialog's accessible name — and keep a `description` for the consequence; it
+  is what `aria-describedby` reads.
+- Give every button a label that says what it does; "OK" tells a screen-reader user nothing.
+- Never mount `AlertDialogueCard` as a dialog of your own.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Cycle through Cancel, Confirm and the × (focus is trapped) |
+| Enter / Space | Activate the focused button |
+| Escape | Close without confirming |
+
+State for styling: the popup carries `data-slot="alert-dialogue"`, `data-open` / `data-closed` and
+`data-starting-style` / `data-ending-style` (the scale and fade); the backdrop carries the same open / closed /
+starting / ending attributes; the trigger gets `data-popup-open` while it is open.
+
+## Related
+
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) — the dialog for content and forms.
+- [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) — the panel for browsing.
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) — a result that needs no answer.
+- [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs) — a notice that stays on the page.
+- [Button](?path=/docs/components-universal-button-button--docs) — the generic and destructive buttons it uses.
 
 ---
 

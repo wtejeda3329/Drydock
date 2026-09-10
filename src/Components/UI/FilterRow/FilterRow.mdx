@@ -10,8 +10,7 @@ mirroring the Figma **Filter Row** component (Size: Xs · Small · Medium · Lar
 arrow keys move between chips, Space / Enter toggles, and `disabled` disables the whole row.
 
 ```tsx
-import {FilterRow} from '@drydock/components/UI/FilterRow'
-import {Chip} from '@drydock/components/UI/Chip'
+import {Chip, FilterRow} from 'drydock-design-system'
 
 <FilterRow defaultValue={["Tooltips"]} onValueChange={setFilters}>
   <Chip value="Tooltips">Tooltips</Chip>
@@ -84,6 +83,81 @@ The row is a single non-wrapping line (Figma clips it). It doesn't scroll on its
 ## Matrix
 
 <Canvas of={FilterRowStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A persistent filter set over a list or grid, where one or several facets can be on at once (`selection="multiple"`, the default) and the selected chips show a × to clear.
+- A sort or view picker with one choice on at a time (`selection="single"`).
+- A row floating over scrolling content: `elevated` (the default) hands the mist shadow to each chip so the row reads as controls over the page.
+
+### When Not to Use
+
+- One chip on its own: use [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs).
+- Views that swap the content beneath them: use [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs) or [Classic Tab Bar](?path=/docs/components-universal-tabs-classictabbar--docs); a Filter Row narrows a list, it doesn't switch pages.
+- More options than fit on one line, or options that change often: use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) with `multiple`, or a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) surface with its search bar.
+- A single on / off setting: use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- Actions: a row of [Button](?path=/docs/components-universal-button-button--docs)s.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Label the group (`aria-label="Filters"`, `"Sort"`) so the row has a name. | Ship an unlabeled group; screen readers announce "group" and nothing more. |
+| Use `multiple` for facets that combine and `single` for a sort. In `single` mode, handle an empty `value` (clicking the selected chip clears it) by falling back to a default, and turn off `dismissible` when something must always be on. | Show the × on a sort row; it promises a clear that leaves the list unsorted. |
+| Give each chip a stable `value` (an id) and let the row own selection through `value` / `onValueChange` (always a `string[]`). | Rely on the label fallback for labels that get translated or edited, or pass `selected` to the chips. |
+| Set one `size` on the row and match it to the surface: `lg` / `md` beside buttons of the same size, `sm` / `xs` for dense rows. | Override `size` on individual chips inside the row; the heights, icons and × stop lining up. |
+| Keep the default `elevated` when the row floats over content, and pass `elevated={false}` on a plain surface. | Elevate a row inside a card or a form. |
+| Put the most used filters first and keep the row to what fits its container; wrap it in `overflow-x-auto` with padding for the shadows when it can exceed the width. | Let the row wrap to a second line; it is a single non-wrapping line, as in Figma. |
+| Reflect the row's state in the results ("12 results") so clearing a chip has visible feedback. | Change the list silently. |
+
+---
+
+## Content
+
+- Chip labels are short nouns, one to three words: "Open", "Urgent", "Assigned to me". Chips never wrap, so a long label widens the pill.
+- The group's `aria-label` names the set: "Filters", "Sort".
+- `value`s are identifiers, not display text: they travel to the URL, state and analytics, and survive a label change.
+- The × needs no label of its own: the chip announces "pressed" and toggles as a whole.
+
+---
+
+## Accessibility
+
+Base UI `ToggleGroup` gives the row `role="group"`, makes it a single tab stop with roving focus, moves focus with the arrow keys, and keeps each chip a native `<button aria-pressed>`; `disabled` on the row disables every chip. `selection="single"` is a group where at most one value is pressed; unlike a radio group, the pressed chip can be pressed again to clear it. Keyboard focus draws the chip's `primary-action` outline through `focus-visible`.
+
+What the consumer does:
+
+- Name the row with `aria-label` or `aria-labelledby` (a visible "Filter by" heading).
+- Announce what the selection did with a polite live region on the results summary.
+- In `single` mode, decide what an empty selection means and fall back to a default when something must always be on.
+- Keep the row reachable when it overflows: an `overflow-x-auto` wrapper lets the browser scroll the focused chip into view.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus into and out of the row (one tab stop) |
+| ArrowLeft / ArrowRight | Move focus to the previous / next chip |
+| Home / End | Move focus to the first / last chip |
+| Enter, Space | Toggle the focused chip |
+
+State for styling: each chip's `data-pressed` and `data-disabled` (with the native `:disabled` pseudo-class), and `data-hover` on a chip to render its hover state statically in an exhibit.
+
+---
+
+## Related
+
+- [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs): the chips this row groups.
+- [Button](?path=/docs/components-universal-button-button--docs): actions instead of filters.
+- [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs): exclusive views of the same content.
+- [Classic Tab Bar](?path=/docs/components-universal-tabs-classictabbar--docs): pages of content.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs): many options in a popup.
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs): a menu surface with a search bar.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs): a single on / off setting.
 
 ---
 

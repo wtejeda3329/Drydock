@@ -31,15 +31,15 @@ export default function ChipsContent() {
                                 <Chip elevated={false}>Default</Chip>
                                 <Chip elevated={false} {...({'data-hover': ''} as object)}>Hover</Chip>
                                 <Chip elevated={false} defaultSelected>Selected</Chip>
-                                <Chip elevated={false} defaultSelected {...({'data-hover': ''} as object)}>Selected hover</Chip>
+                                <Chip elevated={false} defaultSelected {...({'data-hover': ''} as object)}>Selected Hover</Chip>
                                 <Chip elevated={false} disabled>Disabled</Chip>
-                                <Chip elevated={false} disabled defaultSelected>Selected, disabled</Chip>
+                                <Chip elevated={false} disabled defaultSelected>Selected, Disabled</Chip>
                             </div>
                         </Labelled>
                         <Labelled label="Icons — leading, trailing, the trailing × while selected, and the mist shadow over content">
                             <div className="flex flex-wrap items-center justify-center gap-xl">
-                                <Chip elevated={false} leadingIcon={TargetIcon}>Leading icon</Chip>
-                                <Chip elevated={false} trailingIcon={CaretDownIcon}>Trailing icon</Chip>
+                                <Chip elevated={false} leadingIcon={TargetIcon}>Leading Icon</Chip>
+                                <Chip elevated={false} trailingIcon={CaretDownIcon}>Trailing Icon</Chip>
                                 <Chip elevated={false} defaultSelected dismissible>Dismissible</Chip>
                                 <Chip elevated leadingIcon={FunnelIcon}>Elevated</Chip>
                             </div>

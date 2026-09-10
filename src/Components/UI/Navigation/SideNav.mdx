@@ -10,7 +10,7 @@ height): Large Tool Tabs on `surface-elevation-0`, a rule under them, the Drydoc
 72 × 72 sidebar toggle at the very bottom.
 
 ```tsx
-import {SideNav, SideNavItem} from '@drydock/components/UI/Navigation/SideNav'
+import {SideNav, SideNavItem} from 'drydock-design-system'
 
 <SideNav>
   <SideNavItem icon={HouseIcon} href="/" active>Home</SideNavItem>
@@ -56,6 +56,81 @@ toggle is a button with `aria-expanded`; `expanded` / `onExpandedChange` control
 ## Matrix
 
 <Canvas of={SideNavStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- When there is complex navigation or a high quantity of primary destinations — more than a TopNav row holds, or
+  destinations that want an icon beside the name.
+- For app-like products where the navigation stays put while the content scrolls: dashboards, tools, admin screens.
+- When users should choose how much room the navigation takes: the rail expands and collapses at user preference,
+  and collapsed it is 96px of icons that show their labels as tooltips.
+
+### When Not to Use
+
+- For three to five plain links on a site, use the [TopNav](?path=/docs/components-universal-navigation-topnav--docs).
+- On a phone, use the [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) for the primary
+  destinations or the [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) for the full list.
+- For the Drydock site's own navigation, use the [Iso Nav](?path=/docs/components-brand-specific-iso-nav--docs); this
+  is the universal rail, not the site's one-off.
+- For switching views within one page, use a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) or a
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Give every item a Phosphor icon (Light, rendered at 40); collapsed, the icon is the item. | Don't give neighbors look-alike icons; collapsed they must tell apart at a glance. |
+| Keep it collapsible (the default) and remember the user's choice with `expanded` / `onExpandedChange`. | Don't set `collapsible={false}` on a long rail; the site's rule is that the rail collapses at user preference. |
+| Mount it full height (`h-full` in a full-height parent) next to content on `surface-primary-elevation-1`, as the stories do, so the elevation-0 rail reads as a rail. | Don't drop it into a short box; the toggle sits at the very bottom and the footer art is capped by the height left. |
+| Mark one item `active` and drive it from the route. | Don't mark none; the `surface-primary-elevation-4` block is how the user knows where they are. |
+| Order items by frequency of use, top down, and keep to what fits above the rule. | Don't overflow the rail; it clips (`overflow-hidden`) rather than scrolls. |
+| Replace the cube through `footer` with your product's mark, or pass `false`. | Don't add a brand mark at the top; the cube at the bottom is the brand, and there is no slot above the items (Figma). |
+| Trust the label reveal: labels fold away, icons stay at x = 28. | Don't animate the icons or the rail's padding yourself; the whole point is that nothing but the labels moves. |
+
+## Content
+
+- Labels are nouns in Title Case, one or two words, under sixteen characters: "Home", "Anchors", "Components",
+  "Settings". They do not wrap, and collapsed they are clipped, not shortened.
+- Collapsed, the label becomes the tooltip verbatim, so write labels that stand alone.
+- The toggle's names are set: "Collapse Navigation" / "Expand Navigation". The landmark is "Primary" (`aria-label`
+  to rename).
+
+## Accessibility
+
+The rail is a `nav` landmark named "Primary" (pass `aria-label` to rename it) of real anchors: the active item has
+`aria-current="page"`, icons are `aria-hidden`, and `render` keeps the semantics on a router link. The label stays in
+the DOM when collapsed (folded to zero width, not `display: none`), so every link keeps its name, and a Base UI
+Tooltip repeats it on the right on hover and on focus. The toggle is an IconButton with `aria-label` and
+`aria-expanded`, its own tooltip on the right, and the divider is a `role="separator"`.
+
+You must:
+
+- Give it a different `aria-label` when another "Primary" navigation shares the screen (a TopNav above it).
+- Give it a full-height parent; a rail that overflows its box hides the toggle from everyone.
+- Keep `active` in sync with the route.
+- Pass a `render` element that forwards its ref and spreads props (a router `NavLink` does).
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move through the items, then the toggle |
+| Enter | Follow the focused link |
+| Enter / Space | Toggle the rail from the sidebar button |
+
+State for styling: `data-expanded` on the `nav` while expanded; `data-active` on the current item (beside
+`aria-current`); `aria-expanded` on the toggle; `data-hover` renders the hover state statically in docs.
+
+## Related
+
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — when a row of links is enough.
+- [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) and [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) — the mobile forms.
+- [Iso Nav](?path=/docs/components-brand-specific-iso-nav--docs) — the Drydock site's own rail.
+- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) — the item's anatomy and states.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs) — the collapsed labels.
+- [Drydock Logo](?path=/docs/components-brand-specific-drydock-logo--docs) — the default footer.
 
 ---
 

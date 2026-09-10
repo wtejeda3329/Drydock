@@ -43,7 +43,7 @@ function CornerBox({token}: {token: string}) {
 export default function SpacingContent() {
     return (
         <>
-            <PageSection title="One scale for everything">
+            <PageSection title="One Scale for Everything">
                 <p>Spacing, corner radii and component sizes all step along the same four-point progression, from a hairline to whole page gutters. Because a brand picks its values from that one scale, padding inside a button and the gap between two cards always feel related.</p>
                 <Principles
                     items={[
@@ -58,7 +58,7 @@ export default function SpacingContent() {
                 </Callout>
             </PageSection>
 
-            <PageSection title="Spacing scale">
+            <PageSection title="Spacing Scale">
                 <p>Live from the tokens for the current brand and breakpoint.</p>
                 <DemoCard contentClassName="flex-col flex-nowrap items-stretch gap-density-xs">
                     {SPACING_KEYS.map((k) => <SpaceBar key={k} token={k} />)}

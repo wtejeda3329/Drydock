@@ -73,7 +73,7 @@ export const Docked: Story = {
     render: () => (
         <div>
             <div className="flex h-[64px] items-center border-b border-stroke-subtle bg-surface-elevation-0 px-xl header-sm-semibold">App bar</div>
-            <AlertBanner reason="error" title="We couldn't reach the exchange" description="Prices may be stale. Retrying automatically." action={{label: "Retry now"}} />
+            <AlertBanner reason="error" title="We couldn't reach the exchange" description="Prices may be stale. Retrying automatically." action={{label: "Retry Now"}} />
         </div>
     ),
 };

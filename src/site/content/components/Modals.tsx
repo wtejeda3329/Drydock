@@ -19,7 +19,7 @@ export default function ModalsContent() {
                     <li><strong className="font-bold text-text-primary">The body</strong> should have whatever information or other interactions necessary for the modal.</li>
                     <li><strong className="font-bold text-text-primary">The footer</strong> should have any actions required — generic buttons, so the dialog reads the same on every brand.</li>
                 </ul>
-                <p>On mobile, the modal should appear in 1 of three ways depending on the content and purpose of a given modal; a center modal (like desktop), a quick bottom sheet, or a full screen modal.</p>
+                <p>On mobile, the modal should appear in 1 of three ways depending on the content and purpose of a given modal; a center modal (like desktop), a quick bottom sheet, or a side panel; a bottom sheet can grow to almost the full screen for longer content.</p>
             </div>
 
             <div className="flex w-full flex-col gap-density-5xl">
@@ -31,7 +31,7 @@ export default function ModalsContent() {
                     <Well>
                         <Labelled label="Center modal">
                             <Modal
-                                trigger={<Button>Open the modal</Button>}
+                                trigger={<Button>Open the Modal</Button>}
                                 icon={FishIcon}
                                 title="Modal Header"
                                 description="Modal content… Pretty much anything can go here."
@@ -41,9 +41,9 @@ export default function ModalsContent() {
                         </Labelled>
                         <Labelled label="Wide, no scrim dismissal">
                             <Modal
-                                trigger={<Button hierarchy="secondary">Open a wide modal</Button>}
+                                trigger={<Button hierarchy="secondary">Open a Wide Modal</Button>}
                                 width="wide"
-                                title="Choose a plan"
+                                title="Choose a Plan"
                                 description="This one only closes from its own controls — clicking the scrim does nothing."
                                 disablePointerDismissal
                                 cancel={{label: 'Not now'}}
@@ -60,10 +60,10 @@ export default function ModalsContent() {
                 >
                     <Well>
                         <Labelled label="Bottom sheet">
-                            <Drawer trigger={<Button hierarchy="secondary">Open a bottom sheet</Button>} icon={FishIcon} title="Drawer Title" description="Quick choices live here." cancel={{label: 'Cancel'}} confirm={{label: 'Action'}} />
+                            <Drawer trigger={<Button hierarchy="secondary">Open a Bottom Sheet</Button>} icon={FishIcon} title="Drawer Title" description="Quick choices live here." cancel={{label: 'Cancel'}} confirm={{label: 'Action'}} />
                         </Labelled>
                         <Labelled label="Right panel">
-                            <Drawer side="right" trigger={<Button hierarchy="secondary">Open a side panel</Button>} title="Details" description="A scrolling panel for longer content." cancel={false} confirm={{label: 'Done'}} />
+                            <Drawer side="right" trigger={<Button hierarchy="secondary">Open a Side Panel</Button>} title="Details" description="A scrolling panel for longer content." cancel={false} confirm={{label: 'Done'}} />
                         </Labelled>
                     </Well>
                 </SectionCard>
@@ -76,10 +76,10 @@ export default function ModalsContent() {
                     <Well>
                         <Labelled label="Destructive confirmation">
                             <AlertDialogue
-                                trigger={<Button destructive>Delete workspace</Button>}
+                                trigger={<Button destructive>Delete Workspace</Button>}
                                 reason="error"
                                 icon={WarningIcon}
-                                title="Delete this workspace?"
+                                title="Delete This Workspace?"
                                 description="Everything in it goes with it. This can't be undone."
                                 cancel={{label: 'Keep it'}}
                                 confirm={{label: 'Delete', destructive: true}}

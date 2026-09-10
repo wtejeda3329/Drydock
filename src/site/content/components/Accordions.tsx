@@ -6,7 +6,7 @@ import {Labelled, SectionCard, Well} from '../shared'
 const SIZES = [
     ['sm', 'Small', '48px row, 20px icon, 16px title — for dense lists and settings.'],
     ['md', 'Medium', '70px row, 28px icon, 20px title — the standard size for most use cases.'],
-    ['lg', 'Large', '124px row, 40px icon, 24px title — for a few prominent sections.'],
+    ['lg', 'Large', '124px row, 48px icon, 32px title — for a few prominent sections.'],
 ] as const
 
 /** Components → Accordions. Copy from Figma (3341:6069); the three sizes are live — hover for the connector, click to expand. */
@@ -30,7 +30,7 @@ export default function AccordionsContent() {
                             <Labelled key={size} align="start" label={`${label} — ${note}`}>
                                 <div className="w-full">
                                     <Accordion icon={HandHeartIcon} title="Accordion Title" size={size} elevation={4} isOpen={open === size} onToggle={() => setOpen((current) => (current === size ? null : size))}>
-                                        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. The body keeps the title's indent so the copy reads as part of the same item.</p>
+                                        <p>The panel opens to fit whatever sits inside it: a paragraph, a list, a form. The body keeps the title's indent so the copy reads as part of the same item, and the connector on the left ties the two together.</p>
                                     </Accordion>
                                 </div>
                             </Labelled>

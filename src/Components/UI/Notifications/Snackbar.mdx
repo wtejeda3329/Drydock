@@ -10,17 +10,17 @@ Reason (Info · Error · Warning · Success). Transient toasts run on Base UI `T
 placed inline.
 
 ```tsx
-import {SnackbarProvider, useSnackbar, Snackbar} from '@drydock/components/UI/Notifications/Snackbar'
+import {SnackbarProvider, useSnackbar, Snackbar} from 'drydock-design-system'
 
 // once, around the app (inside the [data-brand] scope)
 <SnackbarProvider>{app}</SnackbarProvider>
 
 // anywhere below it
 const snackbar = useSnackbar()
-snackbar.show({reason: "success", title: "Trade placed", description: "You'll be notified when it settles.", action: {label: "View", onClick: openTrade}})
+snackbar.show({reason: "success", title: "Trade Placed", description: "You'll be notified when it settles.", action: {label: "View", onClick: openTrade}})
 
 // or inline, for a persistent message
-<Snackbar reason="warning" title="Markets are closed" onDismiss={hide} />
+<Snackbar reason="warning" title="Markets Are Closed" onDismiss={hide} />
 ```
 
 ## Playground
@@ -40,9 +40,9 @@ snackbar.show({reason: "success", title: "Trade placed", description: "You'll be
 | `success` | `surface-success` | `surface-success-inverted` | Trophy |
 
 Every reason carries the Mist Shadow lg (drop shadows, backdrop blur and the inner glow). Icons are Phosphor Light
-at 24 in the reason ink; pass `icon` to swap one. The title is `header-md-semibold`, the caption `body-md` (12px is
-a Figma-sanctioned type-floor exception here). The action is a generic tertiary Small `Button`; the × is a generic
-tertiary 48px circle `IconButton`.
+at 24 in the reason ink; pass `icon` to swap one. The title is `header-md-semibold`, the caption `body-lg` (14px —
+Figma drew it at 12, but body copy sits on the type floor system-wide; Tej 2026-09-08). The action is a generic
+tertiary Small `Button`; the × is a generic tertiary 48px circle `IconButton`.
 
 <Canvas of={SnackbarStories.Reasons} />
 <Canvas of={SnackbarStories.TitleOnly} />
@@ -71,6 +71,92 @@ fade out over 300ms.
 ## Matrix
 
 <Canvas of={SnackbarStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- To confirm that something the user just did went through — a market saved, a trade placed, an export finished —
+  without interrupting what they are doing. Snackbars are the passing kind: they appear after a trigger event and
+  clear themselves.
+- To offer one short follow-up on that event: Undo after a save, View after a trade, Retry after a failed upload.
+- For a passing status the user should see now — "Market closes in 5 minutes" as `reason="warning"` — including one
+  that must stay until read (`timeout: 0`).
+- Inline, as `<Snackbar>`, when the message has one home in the layout rather than the stack: the saved state of a
+  settings panel, the note under an empty list.
+
+### When Not to Use
+
+- For a notice that belongs to the page and stays until it is read — maintenance tonight, a trial ending, prices
+  that may be stale — use an [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs).
+- When the user has to make a decision, use an
+  [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs) (a modal); a toast can be
+  missed and cannot hold an answer.
+- When the message needs an input, a list or more than one action, use a
+  [Modal](?path=/docs/components-universal-modal-drawer-modal--docs).
+- For the wait before the result, use a [Loader](?path=/docs/components-universal-loading--docs).
+- For a field that failed validation, use the
+  [Text Field](?path=/docs/components-universal-text-fields-text-field--docs)'s own `error`.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Pick the reason by what happened: `success` for a completed action, `error` for a failure, `warning` for something the user should know before it bites, `info` for everything else. | Don't use `error` for emphasis or `success` as a greeting; the color and icon are the signal. |
+| Keep the provider's defaults — 5000ms and a `limit` of three — and let Base UI drop the oldest toast when the limit is hit. | Don't raise `limit` to show more; five pills stacked at the bottom of the screen are a wall. |
+| Fire one toast per event, and reuse its `id` to update it in place ("Uploading" → "Uploaded"). | Don't fire a toast per keystroke, poll or render; identical toasts stack. |
+| Reserve `timeout: 0` for a message the user must not miss (a market closing, a session ending); the × is always there as the way out. | Don't make a success toast sticky; it has done its job in five seconds. |
+| Use `priority: "high"` for an error that blocks the user — it is announced assertively and rendered as an `alertdialog`. | Don't mark routine confirmations `high`; screen readers interrupt for every one. |
+| Offer at most one action, as a verb: Undo, View, Retry, Deposit. | Don't put Cancel or Close in the action slot; the × already dismisses. |
+| Mount one `SnackbarProvider` around the app, inside the `[data-brand]` scope, at `bottom-center` (Figma). | Don't nest a provider per page; the stack is app-wide and a stack that moves between pages disorients. |
+| Reach for the inline `<Snackbar>` when the message has a permanent place in the layout. | Don't pin an inline `Snackbar` to a corner with your own `position: fixed`; that is the provider's job. |
+
+## Content
+
+- The title is the message itself, so it reads as a sentence: one clause, one idea, sentence case ("Saved to your library", "Upload failed"). Title Case is for titles and button labels; a notification's title is a message, and the dialogue's title is the one that takes Title Case.
+- The description is optional and adds the one detail that helps next, in sentence case, one sentence: "You'll be
+  notified when it settles." Leave it out when the title says everything.
+- Actions are verbs in Title Case, one or two words: Undo, View, Retry Now. Never "OK", "Yes" or "Click here".
+- Say what happened, then what the user can do about it. No apologies, no exclamation marks, no error codes.
+- The × is labeled "Dismiss" (`dismissLabel`); keep any replacement a verb.
+- One idea per snackbar. Two things happened, two toasts — or one banner.
+
+## Accessibility
+
+Base UI `Toast` provides the toast semantics. The stack is a `role="region"` viewport named "Notifications" with
+`aria-live="polite"`; every toast is a `role="dialog"` (`alertdialog` when `priority: "high"`) named by its title and
+described by its caption. Timers pause while a toast is hovered or focused, F6 moves keyboard focus into the stack,
+toasts swipe to dismiss on touch and pointer, and focus returns to where it was when the last toast closes. The
+action and the × are real Buttons with their hover states and labels.
+
+You must:
+
+- Render the provider inside the `[data-brand]` scope so the `--dd-*` tokens resolve on the toasts.
+- Pass `priority: "high"` for blocking errors and leave everything else polite.
+- For the inline `<Snackbar>`, which is `role="status"`, pass `role="alert"` when an error must interrupt, and give it
+  `onDismiss` so the × renders — an inline error with no × has no way out.
+- Keep the action's label a short verb; it is the button's accessible name.
+
+| Key | Action |
+|---|---|
+| F6 | Move focus into the toast stack; F6 again returns it |
+| Tab / Shift+Tab | Move between the action and the × of each toast |
+| Enter / Space | Activate the focused action or × |
+| Escape | Close the focused toast |
+
+State for styling: each toast root carries `data-type` (the reason), `data-expanded`, `data-limited`, `data-swiping`,
+`data-swipe-direction`, and `data-starting-style` / `data-ending-style` for the rise and fade. The inline `Snackbar`
+exposes no state; its look is the `reason` variant of `snackbarStyles`.
+
+## Related
+
+- [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs) — the same row, edge to edge and persistent.
+- [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs) — when the user must answer.
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) — for inputs and longer content.
+- [Button](?path=/docs/components-universal-button-button--docs) and [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — the generic action and ×.
+- [Loading](?path=/docs/components-universal-loading--docs) — the wait before the result.
 
 ---
 

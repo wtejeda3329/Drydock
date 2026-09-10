@@ -10,7 +10,7 @@ One box per digit, built on Base UI `OTP Field` and mirroring the Figma **Verifi
 Filled · Disabled).
 
 ```tsx
-import {VerificationCode} from '@drydock/components/UI/TextField/VerificationCode'
+import {VerificationCode} from 'drydock-design-system'
 
 <VerificationCode label="Secure code" digits={6} onComplete={verify} />
 ```
@@ -25,7 +25,7 @@ the browser's one-time-code autofill is wired up. The group is labeled by `label
 
 ---
 
-## Sizes · digits
+## Sizes and Digits
 
 Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the Primary Shadow xs. The placeholder "0"
 and the digit use the display face.
@@ -62,6 +62,80 @@ a slot is focused so only the caret shows. Disabled is 40% opacity.
 ## Matrix
 
 <Canvas of={VerificationCodeStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A one-time code the user copies from an SMS, an email or an authenticator app: 4 or 6 digits, one box each, handed off through `onComplete` the moment the last digit lands.
+- A PIN, with `mask` so the digits stay hidden.
+- A step whose only input is the code; the display-size digits are built for a screen of their own.
+
+### When Not to Use
+
+- Codes with letters, dashes or another length: `digits` is 4 or 6 and the slots are numeric. Use [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) with `inputMode` and `autoComplete="one-time-code"`.
+- Passwords and long numbers (card numbers, account ids): use [Text Field](?path=/docs/components-universal-text-fields-text-field--docs).
+- Anything the user types rather than transcribes: [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) or [Search Bar](?path=/docs/components-universal-search-bar--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Match `digits` to the code you send. | Ask for six when the message carries four. |
+| Verify on `onComplete` (or `autoSubmit` inside a form) and show the result through `error`. | Make the user press a "Verify" button after the last digit. |
+| On a failed code set `error` with a reason and reset `value` to `""` so retyping starts at the first slot. | Flash the slots red and keep the wrong digits in place. |
+| Say where the code went in `helper` ("Enter the 6-digit code we sent you.") and put a "Resend Code" tertiary [Button](?path=/docs/components-universal-button-button--docs) beside it. | Leave the user guessing which inbox to check, or with no way to get another code. |
+| Use `mask` for a PIN. | Mask a one-time code; seeing it helps, and it is spent after one use. |
+| Pick the size from the screen: `md` by default, `lg` when the code is the whole screen, `sm` inside a dialog. Slots are a fixed 84px wide and don't shrink, so six digits need well over 500px; keep six-digit codes on wide layouts. | Shrink the slots or let the row overflow a phone-width container. |
+| Always pass a `label` ("Verification code"). | Ship the group unnamed. |
+
+---
+
+## Content
+
+- The label is sentence case: "Verification code", "Secure code", "PIN".
+- `helper` says where the code went and how many digits: "Enter the 6-digit code we sent you." One sentence, period.
+- `error` says what happened and what to do: "That code didn't match. Try again." Then a resend action nearby.
+- There is no placeholder to write; each empty slot shows "0" in the display face and hides it while focused.
+- Digits only. Never ask the user to type the dash; it is drawn between the two groups of three.
+
+---
+
+## Accessibility
+
+Base UI `OTP Field` renders the slots as a `role="group"` labeled by the field's label (`aria-labelledby`) and described by `helper` or `error` (`aria-describedby`, plus `aria-invalid` when there is an error). Each slot is a numeric input (`inputmode="numeric"`, `autocomplete="one-time-code"`, so iOS and Android offer the code from the SMS); typing advances, Backspace clears and retreats, the arrow keys and Home / End move, Delete clears, and a pasted code fills every slot. The dash is `aria-hidden`. `disabled` dims the slots and removes them from the tab order.
+
+What the consumer does:
+
+- Pass `label` (the group has no name otherwise) and `helper`.
+- Treat `error` as described text, not an announcement: when verification fails, set `error` and move focus back into the code (reset `value` to `""`) or announce it in a Snackbar.
+- Offer a resend and don't expire the code silently; say when it expired.
+- Don't wrap the group in another `<label>`; the Field label is already wired.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from the code |
+| 0 to 9 | Fill the focused slot and advance |
+| Backspace | Clear the focused slot; on an empty slot, move back |
+| Delete | Clear the focused slot |
+| ArrowLeft / ArrowRight | Move to the previous / next slot |
+| Home / End | Move to the first / last slot |
+| ⌘V / Ctrl+V | Paste a whole code across the slots |
+
+State for styling: each slot's `data-filled`, `data-disabled` and `data-invalid`; `data-focused` is group-level in Base UI (every slot carries it while any has focus), so the focused ring reads native `:focus`. The field root exposes `data-invalid` and `data-disabled` for the label and the message.
+
+---
+
+## Related
+
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs): the labeled input whose label and hint styles this reuses.
+- [Search Bar](?path=/docs/components-universal-search-bar--docs): the text field shaped for search.
+- [Button](?path=/docs/components-universal-button-button--docs): the resend action beside the code.
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs): announcing a verification result.
 
 ---
 

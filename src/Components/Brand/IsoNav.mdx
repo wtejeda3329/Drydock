@@ -1,5 +1,6 @@
 import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
 import * as IsoNavStories from './IsoNav.stories';
+import * as IsoColumnStories from './IsoColumnSvg.stories';
 
 <Meta of={IsoNavStories} />
 
@@ -10,7 +11,7 @@ Playground × State: Default · Hover · Active) and **_IsoNavigation**, the col
 the four labels are SVG paths traced from Figma in isometric perspective, so the items are fixed.
 
 ```tsx
-import {IsoNav, IsoNavigation} from '@drydock/components/Brand/IsoNav/IsoNav'
+import {IsoNav, IsoNavigation} from 'drydock-design-system'
 
 <IsoNav active="anchors" items={[{item: "home", render: <NavLink to="/" />}, …]} />
 <IsoNavigation active="anchors" />   // column + items, as the site lays them out
@@ -47,9 +48,101 @@ follow the shape rather than the bounding box.
 
 ---
 
+## Iso Column
+
+`IsoColumnSvg` (also exported as `IsoColumn`) is the isometric column the items sit on — Figma's **_IsoNavigation**,
+268px wide: three faces and the cube mark on the front face, the same drawing as `DrydockLogo variant="mark"`
+through `logoPaths.ts`. It is traced in a 279 × 955 viewBox and stretches to the viewport: on mount and on every
+resize it takes `window.innerHeight`, subtracts `topBarHeight` (default 56) and the bottom `bottomOffsetVh` percent
+(default 10), converts what is left into viewBox units at its 268px rendered width (× 279 / 268), and moves the
+three bottom vertices of the side and front faces down by the difference — the top face and the mark never move.
+The viewBox height never drops below the traced 955: a zero-height frame (a docs iframe measuring) used to yield a
+negative viewBox. It takes `className` and `style` for placement.
+
+The faces are painted with tokens rather than `currentColor`, so the column retints with the brand and theme: the
+top face `surface-primary-elevation-3`, the side `surface-primary-elevation-1` with a `surface-primary-elevation-4`
+stroke, the front `surface-primary-elevation-2`, and the mark `primary-action`.
+
+The site (`src/site/Layout.tsx`) mounts it on desktop widths (`lg:` and up) in a fixed, pointer-inert `aside` 400px
+wide down the left edge: a blurred parallelogram shadow (`surface-elevation-0` at 20 %, `blur(26px)`, at
+`top: calc(95vh - 24px - 80px)`) under the column's foot, the column at `left: 24` / `top: 24` with
+`bottomOffsetVh={5}` and `topBarHeight={24}`, then the router-bound items at `left: 68` / `top: 234`, 213 wide, with
+pointer events switched back on; `main` pads `312px` on the left to clear it. `IsoNavigation` reproduces the column
+and the items at those offsets (without the shadow) for any app.
+
+<Canvas of={IsoColumnStories.Default} />
+
+---
+
 ## Matrix
 
 <Canvas of={IsoNavStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- As the Drydock site's own primary navigation: the four fixed destinations — Home, Anchors, Components,
+  Playground — on the isometric column, on desktop widths.
+- On a Drydock-branded surface that wants the site's identity (documentation, a Drydock product's own hub) where
+  those four destinations are the whole map.
+
+### When Not to Use
+
+- For any other product or brand, use the [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) or the
+  [TopNav](?path=/docs/components-universal-navigation-topnav--docs); the labels are traced paths and cannot say
+  anything else.
+- Below desktop widths, where the site hides it, use the [TopNav](?path=/docs/components-universal-navigation-topnav--docs)
+  with a [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs).
+- For more or different destinations, use the [SideNav](?path=/docs/components-universal-navigation-sidenav--docs).
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use it under the Drydock brand only; the fills are tokens, but the drawing is Drydock's. | Don't mount it inside another brand's `[data-brand]` scope as generic navigation; brand pieces stay in their brand. |
+| Keep the four items in the site's order; `items` re-binds `href`, `render` and `onClick`, not the drawing. | Don't try to add a fifth item; `IsoNavLabelKey` is the four traced labels. |
+| Pass `label` when a route is called something else ("Playground" → "Builder") so the accessible name matches the page. | Don't leave the name at the title-cased key when the destination has a different title. |
+| Drive `active` from the route so exactly one item carries `aria-current`. | Don't set `active` on none; the rest state is the 60 % label and nothing else. |
+| Compose with `IsoNavigation`, or use the site's offsets (column at 24 / 24, items at 68 / 234, `width` 213), so the items sit on the column's face. | Don't change `width` without moving the items; they are drawn for the 268px column. |
+| Keep the 123px overlap and the clip-path; hover and click follow the parallelogram. | Don't add margins or gaps between items; the slanted edges must meet. |
+
+## Content
+
+- The labels are fixed artwork: Home, Anchors, Components, Playground, in Title Case as traced.
+- `label` sets the accessible name; keep it in Title Case and matching the page's title.
+- The landmark is "Primary" (`aria-label` to rename).
+
+## Accessibility
+
+The stack is a `nav` landmark named "Primary" (pass `aria-label` to rename it) of real anchors: each item has an
+`aria-label` (from `label`, or the item's title-cased key), the active one `aria-current="page"`, and the SVG art is
+`aria-hidden`. Keyboard focus paints the hover state (`focus-visible` fills the parallelogram at 10 % and the label
+at full ink), and `render` keeps the semantics on a router link.
+
+You must:
+
+- Rename one landmark when another "Primary" navigation shares the page — the site's TopNav does.
+- Give `label` a name that matches the destination's title.
+- Pass a `render` element that forwards its ref and spreads props (a router `NavLink`).
+- Keep `active` in sync with the route.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move between the items |
+| Enter | Follow the focused link |
+
+State for styling: `data-active` on the current item (beside `aria-current`); the `.iso-bg` and `.iso-label` class
+hooks on the two paths; `data-hover` renders the hover state statically in docs.
+
+## Related
+
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the universal rail.
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — the header the site pairs it with.
+- [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the site's navigation below desktop widths.
+- [Drydock Logo](?path=/docs/components-brand-specific-drydock-logo--docs) — the mark on the column's face.
 
 ---
 

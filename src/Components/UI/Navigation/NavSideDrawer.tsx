@@ -58,7 +58,7 @@ export type NavSideDrawerProps = {
 
 export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, children, footer, className}: NavSideDrawerProps) {
     const [container, triggerRef] = useTokenScope()
-    const triggerEl = trigger === undefined ? <IconButton hierarchy="tertiary" size="sm" icon={ListIcon} aria-label="Open navigation" /> : trigger
+    const triggerEl = trigger === undefined ? <IconButton hierarchy="tertiary" size="sm" icon={ListIcon} aria-label="Open Navigation" /> : trigger
     return (
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
             {triggerEl ? <Dialog.Trigger ref={triggerRef} render={triggerEl} /> : <TokenScopeMarker markerRef={triggerRef} />}

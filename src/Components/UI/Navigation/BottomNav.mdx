@@ -10,7 +10,7 @@ The mobile tab bar, mirroring the Figma **Navigation/BottomNav** (393 × 52 tab 
 component leaves that to the OS and pads for the safe area instead (`safeArea`).
 
 ```tsx
-import {BottomNav, BottomNavItem} from '@drydock/components/UI/Navigation/BottomNav'
+import {BottomNav, BottomNavItem} from 'drydock-design-system'
 
 <BottomNav>
   <BottomNavItem icon={HouseIcon} href="/" active>Home</BottomNavItem>
@@ -23,7 +23,7 @@ side padding and spreads the items. An item stacks the icon (24, Light; Fill whe
 label with `density-3xs` between: `text-disabled` at rest, `text-primary` on hover, `primary-action` when active. A
 `nav` of links with `aria-current="page"`.
 
-## Safe area
+## Safe Area
 
 With `safeArea` (default) the bar pads its bottom by `env(safe-area-inset-bottom)` — the surface keeps running under
 the home indicator on a phone, the row stays where it is. Two things to know:
@@ -40,7 +40,7 @@ the home indicator on a phone, the row stays where it is. Two things to know:
 
 ---
 
-## Behaviour
+## Behavior
 
 <Canvas of={BottomNavStories.Controlled} />
 <Canvas of={BottomNavStories.InPhone} />
@@ -50,6 +50,80 @@ the home indicator on a phone, the row stays where it is. Two things to know:
 ## Matrix
 
 <Canvas of={BottomNavStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- As the mobile counterpart to the TopNav — for native apps, and for sites and web apps on a phone, where the primary
+  destinations belong under the thumb.
+- For three to five top-level destinations, each with an icon and a one-word label; Figma spreads four across the
+  393px phone.
+- Pinned to the bottom of the viewport (the In-phone story uses `absolute inset-x-0 bottom-0`), with content
+  scrolling behind the blur.
+
+### When Not to Use
+
+- For more than five destinations: the fifth item becomes a hamburger that opens the
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) with the remaining items.
+- On desktop widths, use the [TopNav](?path=/docs/components-universal-navigation-topnav--docs) or the
+  [SideNav](?path=/docs/components-universal-navigation-sidenav--docs).
+- For switching views within one screen, use a
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) or a
+  [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs).
+- For actions rather than places — compose, filter, add — use a
+  [Button](?path=/docs/components-universal-button-button--docs) or [IconButton](?path=/docs/components-universal-button-iconbutton--docs); a tab bar navigates.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep three to five items. | Don't exceed five; the overflow goes behind a hamburger fifth item that opens the drawer. |
+| Give each item its own Phosphor icon; the active item switches from Light to Fill on its own. | Don't pass a weight or a pre-filled icon; the weight swap is the state. |
+| Mark exactly one item `active` (`primary-action`) and drive it from the route. | Don't leave all items at rest; a bar of `text-disabled` reads as a disabled bar. |
+| Leave `safeArea` on and add `viewport-fit=cover` to the page; set `--dd-safe-area-inset-bottom` only in previews. | Don't draw a home-indicator strip of your own; the OS draws it (Tej 2026-09-07). |
+| Pin it at the bottom and pad the page's content by the bar's height (52px plus the inset). | Don't let the last row of content hide under the bar. |
+| Keep labels to one word; the row is one line and labels never wrap (`whitespace-nowrap`). | Don't drop the labels for icons alone; the label is the item's name. |
+| Use it for places only. | Don't put a "+" action in the middle; a nav is links, and a dialog trigger must be a button. |
+
+## Content
+
+- Labels are one-word nouns in Title Case, under ten characters: "Home", "Markets", "Search", "Account".
+- Name the place, not the verb: "Search", not "Find markets".
+- The landmark is "Primary" (`aria-label` to rename).
+
+## Accessibility
+
+The bar is a `nav` landmark named "Primary" (pass `aria-label` to rename it) of real anchors: the active item has
+`aria-current="page"`, both icon weights are `aria-hidden` (only one renders), the label is the link's name, and
+`render` keeps the semantics on a router link. Every item has a hover state (`text-primary`) and a focus ring
+(`focus-visible`, `primary-action`, offset 4).
+
+You must:
+
+- Add `viewport-fit=cover` to the viewport meta on iOS, or the safe-area padding stays at 0.
+- Give it a different `aria-label` when a TopNav on the same screen is also "Primary".
+- Keep `active` in sync with the route.
+- Keep the items touch-sized: Figma's item is 31 × 44 in a 51px row; widen a narrow item through `className` when a
+  very short label would leave it a sliver.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move between the items |
+| Enter | Follow the focused link |
+
+State for styling: `data-active` on the current item (beside `aria-current`) — the item reads it for the
+`primary-action` ink and `group-data-active` swaps the icon weight; `data-hover` renders the hover state statically
+in docs.
+
+## Related
+
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — the desktop counterpart.
+- [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the overflow behind the fifth item.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the persistent rail on desktop.
+- [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — switching views within a screen.
 
 ---
 

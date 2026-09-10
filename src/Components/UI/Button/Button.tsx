@@ -71,7 +71,7 @@ export const buttonStyles = cva(
             // Corner contraction on hover — primary & secondary only, never pill.
             {hierarchy: ["primary", "secondary"], size: ["lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
             {hierarchy: ["primary", "secondary"], size: "xs", pill: false, className: "hover:rounded-button-sharp"},
-            // iconOnly: equalize padding so the button is a square — 64 / 48 / 44 / 38 (Figma IconButton sizes).
+            // iconOnly: equalize padding so the button is a square — 64 / 48 / 44 / 30 (Figma IconButton sizes; Xs is a fixed 30 since 2026-09-07).
             {iconOnly: true, size: "lg", className: "px-md!"},
             {iconOnly: true, size: "md", className: "px-sm!"},
             // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.

@@ -10,9 +10,9 @@ Figma **Notification/AlertBanner** set one-to-one: Reason (Info · Error · Warn
 corners and a bottom rule, so it docks under a nav bar or at the top of a card and stays until dismissed.
 
 ```tsx
-import {AlertBanner} from '@drydock/components/UI/Notifications/AlertBanner'
+import {AlertBanner} from 'drydock-design-system'
 
-<AlertBanner reason="error" title="We couldn't reach the exchange" description="Prices may be stale." action={{label: "Retry", onClick: retry}} />
+<AlertBanner reason="error" title="We Couldn't Reach the Exchange" description="Prices may be stale." action={{label: "Retry", onClick: retry}} />
 ```
 
 Base UI has no primitive for a static banner, so the semantics live here: Info and Success are `role="status"`
@@ -36,7 +36,7 @@ Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-s
 
 ---
 
-## Behaviour
+## Behavior
 
 <Canvas of={AlertBannerStories.Controlled} />
 <Canvas of={AlertBannerStories.Docked} />
@@ -46,6 +46,82 @@ Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-s
 ## Matrix
 
 <Canvas of={AlertBannerStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- For a message that belongs to the page rather than the moment: a service notice, scheduled maintenance, a trial
+  ending, prices that may be stale. Alert banners are the persistent kind — they run edge to edge until they are
+  read or dismissed.
+- Docked under the app bar or at the top of the card it describes, flush, where the user meets it before the content.
+- When the page's state has changed and the user should know before they act: markets closed, offline, read-only —
+  control `open` so the banner leaves when the condition clears.
+
+### When Not to Use
+
+- For a confirmation of something the user just did — a save, a trade — use a
+  [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs); it clears itself.
+- When the user must decide before continuing, use an
+  [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs).
+- When the notice needs an input or more than one action, use a
+  [Modal](?path=/docs/components-universal-modal-drawer-modal--docs).
+- For a field that failed validation, use the
+  [Text Field](?path=/docs/components-universal-text-fields-text-field--docs)'s own `error`.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Dock it flush — under the nav bar or at the top of the card; it has no radius so it can sit edge to edge. | Don't float it in the middle of content with margins; that is a Snackbar's place. |
+| Show one banner per page; when two conditions apply, show the more severe reason. | Don't stack banners; three rules of color at the top bury the page. |
+| Control it with `open` / `onOpenChange` when the condition can clear on its own (reconnected, upgraded) so the banner leaves with it. | Don't leave "We Couldn't Reach the Exchange" up after the retry succeeds. |
+| Match the reason to the condition: `info` for a notice, `warning` for something coming, `error` for something broken, `success` for a completed state that should stay visible. | Don't use `success` for a passing confirmation; that clears itself as a Snackbar. |
+| Keep `dismissible` (the default) so the user can clear a notice once read, and remember the dismissal for the session when it need not return. | Don't set `dismissible={false}` unless the banner must stay for as long as the condition holds (a read-only mode). |
+| Give it one action, a verb that resolves the condition: Retry Now, Upgrade, Details. | Don't add a second action or a "Dismiss" button; the × does that. |
+| Write the title so it reads without the description; the description carries the one detail. | Don't write a paragraph; the row is one line high at rest. |
+
+## Content
+
+- The title states the condition as a sentence, one clause, sentence case: "Scheduled maintenance tonight from 1 to 2 AM ET", "Your trial ends in 3 days". A banner's title is a message, not a heading, so it does not take Title Case.
+- The description, in sentence case, adds the time, the cause or what to expect — "Trading resumes at 9:30 AM ET." —
+  one sentence, with the time zone when a time is involved.
+- The action is a verb in Title Case, one or two words: Retry Now, Upgrade, Details.
+- One condition per banner. Say what is true now, not what went wrong three steps ago.
+- The × is labeled "Dismiss" (`dismissLabel`).
+
+## Accessibility
+
+Base UI has no static-banner primitive, so the component sets the semantics itself: Info and Success render
+`role="status"` (announced politely), Error and Warning render `role="alert"` (announced assertively); pass `role`
+to override. The action and the × are real Buttons — tab stops, hover states, labels ("Dismiss" through
+`dismissLabel`). The icon is `aria-hidden`; the title and description are plain text inside the live region.
+
+You must:
+
+- Mount the banner when the condition arises, not on every render: a live region announces when it appears, so a
+  banner re-created on each page load announces on each page load.
+- Reserve `error` and `warning` for conditions that justify an interruption; `role="alert"` cuts in.
+- Keep the title meaningful on its own — it is what gets announced first.
+- Give an action a verb label; it is the button's accessible name.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move to the action, then the × |
+| Enter / Space | Activate the focused action or × |
+
+State for styling: none — the banner is either mounted or not (`open`); its look is the `reason` variant of
+`alertBannerStyles`.
+
+## Related
+
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) — the passing kind.
+- [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs) — when the user must answer.
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) — for inputs and longer content.
+- [Card](?path=/docs/components-universal-card--docs) — the banner docks at the top of one.
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — the bar it docks under.
 
 ---
 

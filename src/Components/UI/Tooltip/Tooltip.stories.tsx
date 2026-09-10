@@ -81,11 +81,11 @@ export const OnIconButton: Story = {
     render: () => (
         <TooltipProvider>
             <div style={row}>
-                <IconButton icon={PlusIcon} aria-label="Add item" />
+                <IconButton icon={PlusIcon} aria-label="Add Item" />
                 <IconButton icon={TrashIcon} aria-label="Delete" destructive hierarchy="secondary" />
                 <IconButton icon={CursorClickIcon} aria-label="Select" hierarchy="tertiary" circle tooltipSide="top" />
-                <IconButton icon={PlusIcon} aria-label="Custom copy" tooltip="Adds a row below the current one" />
-                <IconButton icon={PlusIcon} aria-label="No tooltip" tooltip={false} hierarchy="secondary" />
+                <IconButton icon={PlusIcon} aria-label="Custom Copy" tooltip="Adds a row below the current one" />
+                <IconButton icon={PlusIcon} aria-label="No Tooltip" tooltip={false} hierarchy="secondary" />
             </div>
         </TooltipProvider>
     ),
@@ -99,7 +99,7 @@ export const OnToolTabBar: Story = {
                 <ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
                 <ToolTab value="navigation" icon={CompassRoseIcon}>Navigation</ToolTab>
                 <ToolTab value="tabs" icon={TabsIcon}>Tabs</ToolTab>
-                <ToolTab value="icon-only" icon={PlusIcon} aria-label="Icon only" />
+                <ToolTab value="icon-only" icon={PlusIcon} aria-label="Icon Only" />
             </ToolTabBar>
         </div>
     ),

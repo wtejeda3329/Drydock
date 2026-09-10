@@ -62,9 +62,9 @@ export default function CardsContent() {
                             <div className="flex flex-col gap-density-lg px-xl pt-density-xl pb-density-3xl">
                                 <h4 className="header-lg text-center text-text-primary">This is Indeed a Headline</h4>
                                 <ul className="flex list-disc flex-col gap-density-sm pl-xl body-xl text-text-secondary">
-                                    <li>Lorem Ipsum is simply dummy text of the printing and typesetting industry. Lorem Ipsum has been the industry's standard dummy text ever since the 1500s.</li>
-                                    <li>It has survived not only five centuries, but also the leap into electronic typesetting, remaining essentially unchanged. It was popularised in the 1960s with the release of Letraset sheets containing Lorem Ipsum passages.</li>
-                                    <li>Contrary to popular belief, Lorem Ipsum is not simply random text.</li>
+                                    <li>A bespoke card starts from the same glass surface and tokens as every other card, so it belongs to the brand before a single line is written.</li>
+                                    <li>The image, the accent label and the headline are the card's own layout; the corner, the padding and the type scale stay Drydock's.</li>
+                                    <li>Build the composition once and it follows every brand, theme and density on its own.</li>
                                 </ul>
                             </div>
                         </div>

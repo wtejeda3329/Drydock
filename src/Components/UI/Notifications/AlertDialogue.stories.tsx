@@ -9,7 +9,7 @@ const meta: Meta<typeof AlertDialogue> = {
     component: AlertDialogue,
     args: {
         reason: "info",
-        title: "This is an alert dialogue",
+        title: "This Is an Alert Dialogue",
         description: "This is example copy for subtext.",
         cancel: {label: "Action"},
         confirm: {label: "Action"},
@@ -58,9 +58,9 @@ function ControlledExample() {
                 open={open}
                 onOpenChange={setOpen}
                 reason="error"
-                title="Delete this watchlist?"
+                title="Delete This Watchlist?"
                 description="The 12 markets in it stay where they are; only the list goes."
-                cancel={{label: "Keep it", onClick: () => setResult("kept")}}
+                cancel={{label: "Keep It", onClick: () => setResult("kept")}}
                 confirm={{label: "Delete", onClick: () => setResult("deleted")}}
             />
             <span className="body-lg text-text-secondary">result: {result ?? "—"}</span>
@@ -74,14 +74,14 @@ export const Controlled: Story = {
 };
 
 export const ConfirmOnly: Story = {
-    args: {cancel: false, confirm: {label: "Got it"}, reason: "success", title: "Trade placed", description: "You'll be notified when it settles."},
+    args: {cancel: false, confirm: {label: "Got It"}, reason: "success", title: "Trade Placed", description: "You'll be notified when it settles."},
 };
 
 /** The panel without the dialog behavior — `AlertDialogueCard`. */
 export const Card: StoryObj<typeof AlertDialogueCard> = {
     render: () => (
         <div style={{width: 598}}>
-            <AlertDialogueCard reason="warning" title="This is an alert dialogue" description="This is example copy for subtext." cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
+            <AlertDialogueCard reason="warning" title="This Is an Alert Dialogue" description="This is example copy for subtext." cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
         </div>
     ),
 };
@@ -92,7 +92,7 @@ export const Matrix: StoryObj<typeof AlertDialogueCard> = {
     render: () => (
         <div style={{display: "grid", gap: 24, padding: 24, width: 646}}>
             {NOTIFICATION_REASONS.map((reason) => (
-                <AlertDialogueCard key={reason} reason={reason} title="This is an alert dialogue" description="This is example copy for subtext." cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
+                <AlertDialogueCard key={reason} reason={reason} title="This Is an Alert Dialogue" description="This is example copy for subtext." cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
             ))}
         </div>
     ),

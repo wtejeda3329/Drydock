@@ -10,7 +10,7 @@ A labeled single-line input, built with `cva` and `cn` on Base UI `Field` + `Inp
 Disabled) × Value, with the optional label, label tooltip, leading / trailing icons and helper / error text.
 
 ```tsx
-import {TextField} from '@drydock/components/UI/TextField'
+import {TextField} from 'drydock-design-system'
 
 <TextField label="Email" type="email" placeholder="you@example.com" helper="We'll never share it." />
 ```
@@ -57,7 +57,7 @@ Box padding is `md` × `density-md` with `corner-sm`; Display widens to `xl` pad
 
 ---
 
-## Icons · tooltip · helper and error
+## Icons, Tooltip, Helper and Error
 
 <Canvas of={TextFieldStories.Icons} />
 <Canvas of={TextFieldStories.LabelTooltip} />
@@ -83,6 +83,84 @@ Box padding is `md` × `density-md` with `corner-sm`; Display widens to `xl` pad
 ## Matrix
 
 <Canvas of={TextFieldStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A single line of free text in a form: a name, an email, a password, a URL, an amount.
+- Anywhere the value needs a label, a format hint (`helper`) and a validation message (`error`) that Base UI wires to the input.
+- A field whose `type` matters (`email`, `password`, `tel`, `number`, `url`), so the right keyboard and autofill come up.
+- `size="display"` for a hero form with one field, like an email capture.
+
+### When Not to Use
+
+- Searching: use [Search Bar](?path=/docs/components-universal-search-bar--docs); it has the shortcut, the clear control and the pill.
+- A one-time code or PIN: use [Verification Code](?path=/docs/components-universal-text-fields-verification-code--docs).
+- Choosing from known options: use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+- A yes / no setting: use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs); a check in a list is a [Menu Item](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) with `type="checkbox"`.
+- Paragraphs of text: this is a single-line input. Don't stretch it to hold multi-line content.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Give every field a `label`; when the label is visible elsewhere, pass `aria-label`. | Use the placeholder as the label; it disappears as soon as the user types. |
+| Use the placeholder for an example of the value ("you@example.com") or a short format hint ("At least 8 characters"), and `helper` for anything the user must remember. | Repeat the label in the placeholder ("Email" / "Enter your email"). |
+| Write `error` as what's wrong and how to fix it ("Passwords need a number."), and validate on blur or submit. | Show "Invalid input", or flag a field red while the user is still typing. |
+| Keep `helper` to one line; `error` replaces it in place, so the layout holds. | Write a paragraph under the field. |
+| Pick one size per form: `md` by default, `sm` in dense tables and toolbars, `lg` in spacious forms, `display` for a single hero field. | Mix sizes in one form. |
+| Use a leading `icon` to identify the data (envelope for email, lock for password). Trailing icons are decorative (`aria-hidden`); for a real control, like show / hide password, put an [Icon Button](?path=/docs/components-universal-button-iconbutton--docs) beside the field. | Expect the trailing icon to be clickable, or put an interactive element inside the box. |
+| Use `tooltip` for a why the label can't hold ("We only use this to send your receipt."). | Hide required instructions in the tooltip; they belong in `helper`. |
+| Pass through `type`, `name`, `required`, `autoComplete` and `inputMode`; browsers and password managers use them. | Set `invalid` without an `error` message; a red box with no reason is guessing. |
+
+---
+
+## Content
+
+- Labels are short nouns in sentence case with no colon: "Email", "Display name", "Card number".
+- Placeholders show an example value or a short format hint, in sentence case, with no period: "you@example.com", "At least 8 characters". They vanish on typing, so anything the user must remember goes in `helper`.
+- Helper text is one sentence in sentence case, ending with a period: "We'll never share it."
+- Error messages say what's wrong and what to do, in one line, sentence case, with a period: "Passwords need a number." No "Error:" prefix; the icon and the color say that.
+- A tooltip is one sentence that explains why: "We only use this to send your receipt."
+- The component adds no asterisk. When a form mixes required and optional fields, mark the optional ones in the label: "Phone (optional)".
+
+---
+
+## Accessibility
+
+Base UI `Field` wires the parts: `Field.Label` is a `<label>` for the input, `helper` (`Field.Description`) and `error` (`Field.Error`) are linked through `aria-describedby`, and an invalid field sets `aria-invalid` on the input. The root exposes `data-focused`, `data-invalid`, `data-disabled`, `data-filled`, `data-dirty`, `data-touched` and `data-valid`. The label's info icon is a focusable `role="img"` named "More information" whose [Tooltip](?path=/docs/components-universal-tooltip--docs) opens on hover, focus and click. Icons in the box are `aria-hidden`. `disabled` disables the input and dims the whole field.
+
+What the consumer does:
+
+- Provide the label (`label`, or `aria-label` for a field labeled elsewhere).
+- Set `type`, `autoComplete`, `inputMode` and `name`; they drive keyboards, autofill and form posting.
+- Error text is read when the field is described, not announced when it appears. After a failed submit, move focus to the first invalid field (Base UI marks it `data-invalid`) or announce the failure in a live region or a Snackbar.
+- Don't disable the submit button while the form is invalid; show the errors instead.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus through the label's info icon (when `tooltip` is set), then the input |
+| Enter | Submit the enclosing form |
+| Escape | Close the label tooltip |
+
+State for styling: the field root's `data-focused` / `data-invalid` / `data-disabled` / `data-filled` (the box reads them through `group-data-*`), plus `data-focused` and `data-hover` on the box through `boxProps` to render Active and Hover statically in an exhibit.
+
+---
+
+## Related
+
+- [Verification Code](?path=/docs/components-universal-text-fields-verification-code--docs): one box per digit, on the same Field.
+- [Search Bar](?path=/docs/components-universal-search-bar--docs): the text field shaped for search.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs): the same label, tooltip and helper on a pick list.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs): behind the label's info icon.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs): a yes / no setting.
+- [Icon Button](?path=/docs/components-universal-button-iconbutton--docs): a control beside the field.
+- [Button](?path=/docs/components-universal-button-button--docs): the form's submit.
 
 ---
 

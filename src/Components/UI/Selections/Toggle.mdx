@@ -9,7 +9,7 @@ An on / off switch built with `cva` and `cn` on Base UI `Switch`, mirroring the 
 On × State (Default · Hover · Disabled) × Size (Medium · Large).
 
 ```tsx
-import {Toggle} from '@drydock/components/UI/Selections/Toggle'
+import {Toggle} from 'drydock-design-system'
 
 <Toggle aria-label="Live odds" checked={live} onCheckedChange={setLive} />
 <Toggle label="Email me about new markets" />
@@ -63,6 +63,76 @@ The track is a pill with `3xs` padding; the thumb keeps a 4px inset at both ends
 ## Matrix
 
 <Canvas of={ToggleStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A single setting that is on or off and takes effect the moment it flips: notifications, dark mode, autoplay, live odds. For a single on / off choice, a switch says it faster than a menu.
+- Settings lists, one toggle per row with a `label`.
+- A boolean in a form: `name` and `value` post through the hidden input.
+
+### When Not to Use
+
+- An option that only applies after the user presses Save: use a [Menu Item](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) with `type="checkbox"`; a switch promises an immediate effect.
+- Choosing one of several: a [Menu Item](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) radio group, a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) or a [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- Narrowing content: use [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) or [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
+- An action ("Refresh", "Send"): use [Button](?path=/docs/components-universal-button-button--docs).
+- An on / off item inside a menu: the [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) host renders checkbox rows.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Label the thing that is on ("Notifications", "Dark mode"); the thumb position says whether it is. | Change the label with the state ("Turn off notifications"), or add "On" / "Off" text beside it. |
+| Apply the change immediately, and revert it (with a Snackbar) if saving fails. | Pair toggles with a Save button; that is a checkbox list. |
+| Give it a name: `label` for a visible one wired to the track, or `aria-label` when the row already shows the text. There is no label in Figma, so one of the two is on you. | Ship a bare toggle. |
+| Use `md` in settings lists and rows, `lg` when the switch is the main control of a screen or fingers are the pointer. | Mix sizes in one list. |
+| Keep the label on one side for the whole list: `labelSide="end"` (the default) in a settings list, `start` when the switches align to a right-hand column. | Alternate sides row by row. |
+| Say why a toggle is disabled, in the label or a caption ("Managed by policy"). | Disable it without a reason. |
+| Post the value through `name` / `value` inside a form. | Mirror the state into a hidden input of your own. |
+
+---
+
+## Content
+
+- Labels are noun phrases in sentence case, on one line: "Dark mode", "Reduce motion", "Email me about new markets".
+- No verbs like "Enable" or "Turn on", no question marks, no trailing punctuation.
+- The label doesn't describe the state; if a state needs explaining, put it in a caption under the row.
+- `aria-label` follows the same rule as `label` ("Notifications"); it is the same name spoken instead of shown.
+
+---
+
+## Accessibility
+
+Base UI `Switch` renders a `role="switch"` element with `aria-checked` (and `aria-required` / `aria-readonly` when set), a hidden `<input type="checkbox">` that posts with the form, and Space and Enter to flip it. `data-checked` / `data-unchecked` / `data-disabled` sit on both the track and the thumb; `disabled` takes it out of the tab order. Keyboard focus draws the `primary-action` outline through `focus-visible`. With `label` the component renders a `<label>` around the track and the text, so clicking the text flips the switch and the name is read with the state.
+
+What the consumer does:
+
+- Provide the name (`label`, `aria-label` or `aria-labelledby`), and don't nest the toggle in another `<label>`.
+- If flipping the switch changes something elsewhere on the page, make that change visible; when it fails, announce the failure and revert the switch.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from the switch |
+| Space, Enter | Flip the switch |
+
+State for styling: `data-checked` and `data-unchecked` on the track and the thumb, `data-disabled`, and `data-hover` to render the hover state statically in an exhibit.
+
+---
+
+## Related
+
+- [Menu Item](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs): the checkbox and radio rows.
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs): on / off items inside a popup.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs): one of several, attached to a field.
+- [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs): a toggle that narrows content.
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs): several such chips.
+- [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs): exclusive views.
 
 ---
 

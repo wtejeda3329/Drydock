@@ -12,7 +12,7 @@ vertical padding; `body-md-semibold` title (12px — a sanctioned type-floor exc
 supporting text in secondary inverted ink.
 
 ```tsx
-import {Tooltip, TooltipProvider} from '@drydock/components/UI/Tooltip'
+import {Tooltip, TooltipProvider} from 'drydock-design-system'
 
 <Tooltip content="Save">
   <Button hierarchy="secondary">Hover me</Button>
@@ -30,7 +30,7 @@ The tooltip opens 300ms into a hover (Drydock doesn't make its users wait or gue
 
 ---
 
-## Arrow · side · align
+## Arrow, Side and Align
 
 Figma's arrow variants map to `side` × `align`. The default is Figma's "Bottom center": the tooltip sits above the
 target with the arrow pointing down. The side flips automatically when the tooltip would collide with the viewport.
@@ -49,7 +49,7 @@ target with the arrow pointing down. The side flips automatically when the toolt
 
 ---
 
-## Supporting text
+## Supporting Text
 
 <Canvas of={TooltipStories.SupportingText} />
 
@@ -61,7 +61,7 @@ target with the arrow pointing down. The side flips automatically when the toolt
 
 ---
 
-## Built in: anything without a label
+## Built In: Anything Without a Label
 
 Controls that have no visible label show one on hover automatically, so sighted users see the label the control
 would have had:
@@ -95,6 +95,98 @@ Wrap a toolbar or bar in `TooltipProvider`: once one tooltip has opened, moving 
 ## Matrix
 
 <Canvas of={TooltipStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+Be generous with tooltips, especially for a non-technical user base. Users are unlikely to be upset by seeing too
+many, but they will be frustrated if they don't know what something in the interface is. Drydock's rule: anything
+without a visible label shows its label as a tooltip — icon buttons, collapsed tabs, a collapsed side nav — and it
+shows quickly.
+
+### When to Use
+
+- On every control without a visible label: icon buttons, icon-only and collapsed tabs, the collapsed side nav. The
+  built-ins cover Drydock's own controls; wrap anything else of yours.
+- On an info glyph beside a label, for one sentence of explanation the label can't hold; `openOnClick`, since the
+  glyph has no other action and touch has no hover. The Text Field's `tooltip` prop does this for you.
+- To spell out a truncated or abbreviated label, or to add a keyboard shortcut to a labeled control.
+- With `supporting` when the label wants a second line ("Sync status" over "Last synced 2 minutes ago").
+
+### When Not to Use
+
+- For anything the user must read to finish the task — a format, a requirement, an error — use the Text Field's
+  `helper` and `error` ([Text Field](?path=/docs/components-universal-text-fields-text-field--docs)); a tooltip
+  disappears, and assistive tech never hears it.
+- For actions, use a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs); for a task, a
+  [Modal](?path=/docs/components-universal-modal-drawer-modal--docs). A tooltip cannot be focused or clicked into.
+- For feedback that something happened, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+- On a control whose visible label already says it: pass `tooltip={false}` to an
+  [IconButton](?path=/docs/components-universal-button-iconbutton--docs) that sits beside its label; the active
+  ToolTab already shows nothing.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep the title to a few words and `supporting` to one sentence; every tooltip wraps at 326px, the Figma frame. | Write a paragraph. The popup is 12px type and it is gone when the pointer moves on. |
+| Keep the 300 ms default and wrap toolbars in `TooltipProvider` so the neighbors open instantly. | Raise `delay` to hide a tooltip that feels noisy; if it is noisy, the control needs a visible label. |
+| Prefer `side="bottom"` for icons in a top bar or toolbar, as the built-ins do, and let Base UI flip and shift it. | Pin a side that will collide; a tooltip chosen against the viewport edge flips on every open. |
+| Make the trigger's accessible name say what the tooltip says (`aria-label` on an IconButton). | Put anything in a tooltip that lives nowhere else. Base UI adds no ARIA to the popup, so its text is never announced. |
+| Use `openOnClick` on info glyphs, which have no other action, so touch users can open them. | Use `openOnClick` on a button that does something; the click is swallowed by the tooltip. |
+| Use `disabled` to silence a tooltip conditionally, `tooltip={false}` on a labeled IconButton. | Expect a tooltip on a disabled button to open: a native disabled button emits no pointer or focus events. Pass `focusableWhenDisabled` to the Button when the explanation matters. |
+| Keep `arrow` on so the tooltip points at its target, especially where several targets sit close together. | Hold tooltips `open` in product UI; `open` is for exhibits like the Matrix. |
+
+---
+
+## Content
+
+- `content` is a label in sentence case, one to four words, no period: "Add item", "Delete", "Sync status". Name the
+  action or the thing, never "Click to…".
+- `supporting` is one full sentence in sentence case with a period.
+- The title alone is one line by design; with `supporting`, the popup wraps at 326px.
+- A tooltip reminds the user what an unlabeled control is or adds one line to a label. Anything they need in order to
+  act — requirements, formats, consequences — belongs in helper text or on the page.
+
+---
+
+## Accessibility
+
+Base UI `Tooltip` provides: opening on hover after `delay` and immediately on keyboard focus, closing on pointer
+leave, on Escape and when the trigger is pressed (except with `openOnClick`, where the press is the opening gesture),
+collision handling (flip and shift), and instant opening across a `TooltipProvider` once one tooltip is showing. Base
+UI treats the tooltip as a visual hint and adds no ARIA to the popup on purpose; Drydock sets `role="tooltip"` on it.
+The trigger's own accessible name carries the label for assistive tech, so nothing is announced twice.
+
+What you do: give the trigger an accessible name — text, or `aria-label` — that matches the tooltip; pass a child that
+forwards its ref and spreads props; use `openOnClick` only on a trigger with no other action, because the click is
+prevented and stopped; and give touch users a visible label where hover does not exist. The popup fades and scales
+over 150 ms; `data-instant` drops the transition when a provider opens a neighbor instantly. There is no
+reduced-motion guard; add `motion-reduce:transition-none` through `className` if the product honors it.
+
+| Key | Action |
+|---|---|
+| Tab | Focus the trigger; the tooltip opens at once |
+| Escape | Close the tooltip |
+| Shift+Tab / Tab away | Leave the trigger; the tooltip closes |
+
+State for styling: the popup carries `data-open`, `data-starting-style` / `data-ending-style` for the enter and exit
+transition, `data-instant` when it opened without delay, and `data-side` / `data-align` for where it landed; the
+arrow carries `data-side` (the component rotates it per side) and `data-uncentered` when shifted; the trigger
+carries `data-popup-open`. The popup is also tagged `data-slot="tooltip"`.
+
+---
+
+## Related
+
+- [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — shows its label as a tooltip by default
+- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — collapsed tabs show theirs
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — collapsed items show theirs to the right
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the info glyph, and where required copy goes instead
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) — when the hint should be an action
 
 ---
 

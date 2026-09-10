@@ -90,7 +90,7 @@ export const RadioGroup: Story = {
 
 export const IconTrigger: Story = {
     render: (args) => (
-        <Menu {...args} trigger={<IconButton hierarchy="tertiary" icon={DotsThreeIcon} aria-label="More actions" tooltip={false} />}>
+        <Menu {...args} trigger={<IconButton hierarchy="tertiary" icon={DotsThreeIcon} aria-label="More Actions" tooltip={false} />}>
             <MenuItem onSelect={() => console.log("rename")}>Rename</MenuItem>
             <MenuItem onSelect={() => console.log("duplicate")}>Duplicate</MenuItem>
             <MenuItem onSelect={() => console.log("archive")}>Archive</MenuItem>

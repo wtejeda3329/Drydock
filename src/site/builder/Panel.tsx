@@ -272,7 +272,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                             ) : (
                                 <>
                                     <p className="body-xl text-text-tertiary">Drop an SVG here</p>
-                                    <Button hierarchy="secondary" size="sm" leadingIcon={UploadSimpleIcon} onClick={() => fileInput.current?.click()}>Upload logo</Button>
+                                    <Button hierarchy="secondary" size="sm" leadingIcon={UploadSimpleIcon} onClick={() => fileInput.current?.click()}>Upload Logo</Button>
                                 </>
                             )}
                         </div>

@@ -6,7 +6,6 @@ import {WavesIcon, SparkleIcon, SlidersHorizontalIcon, BrowserIcon} from '@phosp
 const meta: Meta<typeof Accordion> = {
     title: 'Components/Universal/Accordion',
     component: Accordion,
-    tags: ['autodocs'],
     parameters: {
         docs: {
             description: {

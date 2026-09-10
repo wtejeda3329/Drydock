@@ -16,8 +16,7 @@ mirroring the Figma **Menu** set (Size: Small · Medium · Large · Display). Tw
   by label as you type.
 
 ```tsx
-import {Menu, MenuSurface} from '@drydock/components/UI/Selections/Menu'
-import {MenuItem, MenuItemGroup} from '@drydock/components/UI/Selections/MenuItem'
+import {Menu, MenuSurface, MenuItem, MenuItemGroup} from 'drydock-design-system'
 
 <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Markets</Button>}>
   <MenuItem onSelect={openMarkets}>Open Markets</MenuItem>
@@ -43,7 +42,7 @@ use [`Dropdown searchable`](?path=/docs/components-universal-selections-dropdown
 
 ---
 
-## Item kinds
+## Item Kinds
 
 <Canvas of={MenuStories.CheckboxItems} />
 <Canvas of={MenuStories.RadioGroup} />
@@ -55,7 +54,7 @@ use [`Dropdown searchable`](?path=/docs/components-universal-selections-dropdown
 
 `corner-lg`, `stroke-subtle` outline, `surface-primary-elevation-1` fill with the Mist Shadow md (drop shadows,
 backdrop blur and the 16px inner glow). Items sit edge to edge with `density-3xs` between them (`density-xs` at Large
-and Display). Minimum width 247 (Display 300); a popup matches its trigger's width.
+and Display). Minimum width 247 (Display 300); a Dropdown's popup matches its trigger's width instead.
 
 | Size | Vertical padding | Item gap | Search bar | Search side padding | Under the search bar |
 |---|---|---|---|---|---|
@@ -72,6 +71,100 @@ and Display). Minimum width 247 (Display 300); a popup matches its trigger's wid
 ## Matrix
 
 <Canvas of={MenuStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A short list of actions behind one control — an overflow [`IconButton`](?path=/docs/components-universal-button-iconbutton--docs)
+  (⋯), a [`Button`](?path=/docs/components-universal-button-button--docs) with a trailing caret, a row's contextual
+  actions. Plain items fire `onSelect` and close the menu.
+- A few options that belong to that control: `type="checkbox"` rows that stay open while they are toggled ("Live only"),
+  or a `MenuItemGroup` for one-of-many (sort order). Actions, a checkbox item and a radio group can share one popup.
+- A settings panel or a filter card that stays on the page: a `MenuSurface` of standalone rows, with `search` once the
+  list is long enough to scan.
+- The surface under a Dropdown's popup — the Dropdown is built on it, so its rows, sizes and motion match.
+
+### When Not to Use
+
+- To pick one of many values from a form, use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) —
+  its trigger shows the choice and it posts with the form.
+- For a searchable popup list, use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs)
+  with `searchable` — a `menu` role can't hold a text input.
+- For one on / off setting, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- For filters that should stay visible, use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs)
+  of Chips.
+- To switch the sections of a page, use [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) or
+  [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs); to pick one of a few values in place, use
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For a single action, use a [Button](?path=/docs/components-universal-button-button--docs) — don't hide one action
+  behind a menu.
+- For anything that needs confirmation or input, use a [Modal](?path=/docs/components-universal-modal-drawer-modal--docs)
+  or an [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs).
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep a popup to roughly three to eight items; past that, move the list inline as a `MenuSurface` with `search`, or make it a `Dropdown searchable`. | Don't nest menus inside menus or ask users to scroll a popup of dozens of actions. |
+| Order items by frequency or task and put the destructive action last, in `text-status-error` (Figma's overflow example ends with "Destructive Item"). | Don't bury an irreversible action among everyday ones without moving it last and marking it. |
+| Open from a control that says what is inside: a Button with a trailing `CaretDownIcon`, or an IconButton with an `aria-label` such as "More actions". | Don't open a menu from a `div` or a plain text link — the trigger must forward its ref and props (every Drydock control does). |
+| Let the item type carry the behavior: plain items act and close, `type="checkbox"` rows stay open, a `MenuItemGroup` makes one-of-many rows. | Don't fake persistence with `onClick` handlers or by juggling `open`. |
+| Match the menu's `size` to its trigger — `sm` from Small and Xs buttons, `md` / `lg` from larger ones, `display` for marketing surfaces. The host sizes every row. | Don't set `size` on individual rows inside a menu. |
+| Leave `side="bottom"` and `align="start"` unless the trigger sits at an edge; Base UI flips and shifts the popup when there is no room. | Don't hard-code a side that lands the popup over the trigger's own content. |
+| Use `MenuSurface` (with `className="w-full"` to fill a container) when the rows are the page's content — a settings list, a filter card. | Don't use a popup `Menu` for options the user should always see. |
+| Set `modal` only when the menu must be finished before anything else is touched. | Don't trap focus for an ordinary action menu. |
+
+## Content
+
+- Action items are verbs or verb phrases in Title Case, as button labels are: "Open Markets", "Duplicate", "Delete".
+- Option rows (checkbox and radio) are sentence case: "Live only", "Sort by newest".
+- One short line per row — rows don't wrap. Lead with the distinguishing word: the label is the typeahead target and,
+  when `value` is omitted, the row's identity.
+- Order by frequency or task; destructive last.
+- Name the trigger for what the menu holds: "Markets", "Sort", or `aria-label="More actions"` on an overflow IconButton.
+- `MenuSurface` search placeholder: a short sentence-case prompt — "Search", "Search palettes…".
+- No helper text or descriptions inside a row; one label per row.
+
+## Accessibility
+
+**Base UI provides.** `Menu` renders a `role="menu"` popup; plain items are `menuitem`, `type="checkbox"` items are
+`menuitemcheckbox` with `aria-checked`, and rows in a `MenuItemGroup` are `menuitemradio` inside a `group`. The trigger
+gets `aria-haspopup="menu"` and `aria-expanded`; focus moves into the menu on open, roves with the arrow keys and
+returns to the trigger on close; typeahead, Escape and click-outside are built in; `modal` traps focus. `MenuSurface`
+has no menu role — its rows are the real controls (checkbox, radio group, toggle) described on the
+[MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) page, and the search bar is a
+plain input filtering them.
+
+**You provide.** An accessible name on the trigger (an IconButton needs `aria-label`); an `aria-label` or
+`aria-labelledby` on every `MenuItemGroup` without a visible heading; a text label per row (`label` when `children`
+is not a string); a `[data-brand]` ancestor for the trigger — the popup portals into the nearest one so the `--dd-*`
+tokens resolve — and `isolation: isolate` on the app root so it stacks above the page.
+
+| Key | Action |
+|---|---|
+| Enter, Space, ↓ (on the trigger) | Opens the menu and highlights the first item |
+| ↑ (on the trigger) | Opens the menu and highlights the last item |
+| ↓ / ↑ | Move the highlight |
+| Home / End | First / last item |
+| Letters | Jump to the item that starts with them (typeahead) |
+| Enter / Space | Activate the highlighted row: a plain item fires `onSelect` and closes; a checkbox or radio row toggles and stays open |
+| Escape | Close and return focus to the trigger |
+
+**State for styling.** Rows: `data-on` (Drydock's one attribute for checked / selected — the only one the styles
+read), `data-highlighted` (keyboard or pointer highlight, drawn with the Hover fill), `data-disabled`. Trigger:
+`data-popup-open`, `data-pressed`. Popup: `data-starting-style` / `data-ending-style` for the enter / exit motion.
+
+## Related
+
+- [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) — the row, and what it is in each host.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) — the surface as a select, with `searchable`.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) — one on / off setting.
+- [IconButton](?path=/docs/components-universal-button-iconbutton--docs) and [Button](?path=/docs/components-universal-button-button--docs) — the triggers.
+- [Search Bar](?path=/docs/components-universal-search-bar--docs) — the bar `MenuSurface search` renders.
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — visible multi-select filters.
 
 ---
 

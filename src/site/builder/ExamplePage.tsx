@@ -68,7 +68,7 @@ export function ExamplePage({state}: {state: BuilderState}) {
                 {state.logo ? <BrandMark logo={state.logo} label={`${name} logo`} className="h-[40px] max-w-[240px] self-start text-primary-action" /> : <DrydockLogo variant="mark" className="h-[40px] w-auto self-start text-primary-action" />}
                 <h2 className="display-lg-bold text-text-primary">{name}</h2>
                 <div className="flex flex-col gap-density-xs">
-                    <p className="header-xl-medium text-text-primary">Checkout your new design system at a glance</p>
+                    <p className="header-xl-medium text-text-primary">Check out your new design system at a glance</p>
                     <p className="body-xl text-text-secondary">This is just an example of what your fonts, styles, and brand will feel like with your new design system.</p>
                 </div>
             </div>
@@ -76,7 +76,7 @@ export function ExamplePage({state}: {state: BuilderState}) {
             <div className="flex flex-col gap-density-md rounded-md bg-surface-primary-elevation-3 px-xl py-density-xl primary-shadow-2xl">
                 <div className="flex flex-col gap-5xl md:flex-row">
                     <div className={cn(pie, 'items-center')}>
-                        <h3 className="header-lg-semibold text-center text-text-primary">This is a Card with Your Styles!</h3>
+                        <h3 className="header-lg-semibold text-center text-text-primary">This Is a Card in Your Styles</h3>
                         <div className="relative size-[220px] max-w-full">
                             {/* The Cards page's Neu ring (thick arcs, surface-colored cutouts where they overlap) in the brand's action colors. */}
                             <NeuChart fills={['var(--dd-tertiary-action)', 'var(--dd-secondary-action)', 'var(--dd-primary-action)']} className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
@@ -93,7 +93,7 @@ export function ExamplePage({state}: {state: BuilderState}) {
                         </ul>
                     </div>
                     <div className={pie}>
-                        <h3 className="header-lg-semibold text-center text-text-primary">This is a Another!</h3>
+                        <h3 className="header-lg-semibold text-center text-text-primary">This Is Another One</h3>
                         <p className="body-xl text-text-secondary">This is some random text to fill space. Check out your color palette below. Do the colors feel good together? Do they have harmony?</p>
                         {(['primary', 'secondary', 'tertiary'] as const).map((role) => (
                             <div key={role} className="flex flex-col gap-density-2xs">
@@ -125,7 +125,7 @@ export function ExamplePage({state}: {state: BuilderState}) {
 
                 <div className={cn('flex flex-col gap-density-md rounded-md bg-surface-primary-elevation-1 px-xl py-density-xl', shadow.lg)}>
                     <div className="flex flex-col gap-density-md">
-                        <h3 className="header-lg-semibold text-text-primary">Want to see more to make sure everything looks right?</h3>
+                        <h3 className="header-lg-semibold text-text-primary">Want to See More?</h3>
                         <div className="flex flex-col gap-density-md body-3xl text-text-primary">
                             <p>You can click the “Add Brand to Site” button at the top of this page and it will actually temporarily add your brand as another theme to the site. Then, you can check out all of the different components across the site and really test how your design system could look in action.</p>
                             <p>Before you’re done, don’t forget to export your tokens so that you can use them in code and in Figma!</p>

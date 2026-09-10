@@ -9,7 +9,7 @@ A pill search input built with `cva` and `cn` on Base UI `Input`, mirroring the 
 one-to-one: State (Default · Hover · Active · Filled) × Size (Small · Medium · Large).
 
 ```tsx
-import {SearchBar} from '@drydock/components/UI/SearchBar'
+import {SearchBar} from 'drydock-design-system'
 
 <SearchBar placeholder="Search markets..." onSubmit={runSearch} />
 ```
@@ -32,7 +32,7 @@ import {SearchBar} from '@drydock/components/UI/SearchBar'
 
 The pill always sits on the 10% primary fill (`surface-transparent-primary-action-10`). The shortcut badge is `surface-elevation-3` with a `surface-transparent-neutral-10` outline and `corner-2xs`. The
 clear control is a bare Light × in a small pill hit area (4px padding, 8px at Large); it takes the tertiary
-IconButton hover fill (`surface-transparent-primary-action-10`) and shows a "Clear search" tooltip.
+IconButton hover fill (`surface-transparent-primary-action-10`) and shows a "Clear Search" tooltip.
 
 <Canvas of={SearchBarStories.States} />
 <Canvas of={SearchBarStories.Filled} />
@@ -81,6 +81,82 @@ The badge is display only — pass the label that matches the platform, or `shor
 ## Matrix
 
 <Canvas of={SearchBarStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Searching a large or open-ended set (markets, docs, users) from the top of a page or the navigation, where a ⌘K shortcut is expected.
+- Filtering a long list as the user types, through `onValueChange`, with the results updating below.
+- A search that runs on Enter, through `onSubmit`.
+
+### When Not to Use
+
+- Typing data into a form: use [Text Field](?path=/docs/components-universal-text-fields-text-field--docs), which has a label, helper and error.
+- Filtering the rows of a menu or a dropdown: the [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) surface has its own search bar (`search`) and [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) filters with `searchable`.
+- Narrowing a list by known facets: use [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
+- Choosing from a short, fixed list: use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use one search bar per page with the shortcut badge; it listens for ⌘K / Ctrl+K on the window. | Bind two bars on one page; pass `bindShortcut={false}` (and `shortcut={false}`) to the secondary one. |
+| Show the shortcut the platform uses (`"⌘K"` on macOS, `"Ctrl K"` elsewhere); the badge is display only. | Show a badge the bar doesn't honor; when `bindShortcut` is off, hide the badge too. No guessing. |
+| Name the scope in the placeholder: "Search markets…", "Search the docs…". | Leave "Search" alone when the scope is unclear, or put instructions in the placeholder. |
+| Pick the size from the surface: `sm` (34px) inside menus and toolbars, `md` (40px) in navigation and page headers, `lg` (46px) in a hero. | Use `sm` where fingers are the pointer. |
+| Use `onSubmit` for a query that runs on Enter and `onValueChange` for live filtering; debounce anything that hits the network. | Fire a request on every keystroke. |
+| Keep `clearable` (the default): the × and Escape both clear and return focus to the input. | Add a clear button of your own beside the bar. |
+| Let the bar fill its container and cap the width (the site uses 520 to 620px). | Stretch it across a wide content column, or fix it narrower than its placeholder. |
+| Pass `aria-label` when the placeholder isn't a good name; it falls back to the placeholder. | Rely on `role="search"` alone to name the bar. |
+
+---
+
+## Content
+
+- The placeholder is a prompt that names the scope, in sentence case: "Search markets…", "Search the docs…". Keep it short enough to fit the `sm` bar.
+- There is no label above the bar; `aria-label` names it ("Search", "Search markets").
+- The shortcut badge is a label, not a key combination to parse: "⌘K", "Ctrl K".
+- The clear control is labeled "Clear Search" and shows the same text as its tooltip; there is nothing to write.
+- Result counts, empty states and errors live in the results below the bar, not in the bar.
+
+---
+
+## Accessibility
+
+The pill is a `role="search"` landmark around a Base UI `Input` of `type="search"`, named by `aria-label` (the placeholder by default). The magnifying glass and the `<kbd>` badge are `aria-hidden`. The clear control is a Base UI `Button` labeled "Clear search" with a matching tooltip; it is `tabIndex={-1}`, so it stays out of the tab order and Escape is the keyboard way to clear (the button remains clickable and reachable by touch and a screen reader's cursor). `disabled` disables the input and sets `data-disabled` on the pill. Focus inside draws the `primary-action` outline on the pill through `focus-within`.
+
+What the consumer does:
+
+- Give each bar a unique accessible name when a page has more than one.
+- Bind ⌘K once per page (`bindShortcut` is on whenever a shortcut badge shows).
+- Announce results: a polite live region with the count ("8 markets") after `onSubmit` or a live filter.
+- Native input props (`name`, `autoComplete`, `id`) pass through; set them when the bar sits in a form.
+
+| Key | Action |
+|---|---|
+| ⌘K / Ctrl+K | Focus the bar from anywhere on the page and select its text (while a shortcut is bound) |
+| Enter | Call `onSubmit` with the current value |
+| Escape | Clear the value; blur an already-empty bar |
+| Tab / Shift+Tab | Move focus to and from the input (the clear control is skipped) |
+
+State for styling: `data-filled` while there is a value, `data-disabled`, `focus-within` while the input has focus (`data-focused` through `rootProps` renders it statically), and `data-hover` through `rootProps` for the hover state in an exhibit.
+
+---
+
+## Related
+
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs): the labeled input for forms.
+- [Verification Code](?path=/docs/components-universal-text-fields-verification-code--docs): one box per digit.
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs): narrowing by known facets.
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs): the menu surface with a search bar inside.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs): a searchable pick list.
+- [Icon Button](?path=/docs/components-universal-button-iconbutton--docs): the hover treatment the clear control borrows.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs): the "Clear search" label.
 
 ---
 

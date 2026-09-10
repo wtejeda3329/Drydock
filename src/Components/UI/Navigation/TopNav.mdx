@@ -10,7 +10,7 @@ backdrop blur with a bottom rule and `9xl` side padding — the Drydock wordmark
 `primary-action`), `7xl` later the section links `xl` apart, and a call to action (a secondary Small Button) at the end.
 
 ```tsx
-import {TopNav, TopNavItem} from '@drydock/components/UI/Navigation/TopNav'
+import {TopNav, TopNavItem} from 'drydock-design-system'
 
 <TopNav actions={<Button hierarchy="secondary" size="sm">Call to Action</Button>}>
   <TopNavItem href="/products" active>Products</TopNavItem>
@@ -32,11 +32,85 @@ default (Figma draws `secondary-accent`, which Tej ruled out for now), `subtle`,
 
 ---
 
-## Behaviour
+## Behavior
 
 <Canvas of={TopNavStories.Controlled} />
 <Canvas of={TopNavStories.Minimal} />
 <Canvas of={TopNavStories.Rules} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- As the header of an app or site on desktop widths: the brand at the start, a handful of section links, one call to
+  action at the end. Figma draws five links and a secondary Small Button.
+- When the primary destinations are few enough to read in one row — the top nav is the simple navigation element
+  that lets users pick their location within an app or a site.
+- With `actions` for the controls that belong to every page: the call to action, an avatar, a theme toggle.
+
+### When Not to Use
+
+- When too many items become necessary for top-level navigation, or they want icons and grouping, use the
+  [SideNav](?path=/docs/components-universal-navigation-sidenav--docs).
+- On a phone, where the row of links does not fit, keep the header and move the links into a
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) behind a hamburger.
+- For the primary destinations on a phone, use the [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs).
+- For switching views within a page, use a [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs);
+  the TopNav omits the underline precisely so its links are not mistaken for a page's tabs.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep three to five links of one or two words each; the row is one line and never wraps. | Don't add a sixth link or hide sections behind a menu in the header; move to a SideNav. |
+| Mark exactly one link `active`; it carries `aria-current="page"` and the `text-primary` ink. | Don't leave every link at rest, or mark two; the current place must read at a glance. |
+| Swap the anchor for your router's link with `render={<NavLink to="…" />}` and drive `active` from the route. | Don't wrap a `TopNavItem` in a `Link`; nested anchors are invalid HTML. |
+| Make the brand a link home when the header is the site's (`brand={<a aria-label="Drydock home">…</a>}`, as the Minimal story does). | Don't rely on the wordmark alone to name the link; the SVG carries no text. |
+| Keep the default `rule="neutral-subtle"`, or choose one token per product and keep it on every page. | Don't change the rule per page; the header is the one constant. |
+| Put one call to action in `actions` as a Small Button, plus at most a couple of labeled icon buttons. | Don't fill `actions` with a toolbar; that belongs in the page. |
+| Let the header sit on `surface-elevation-0` over the content; the 6px blur is for content scrolling under it. | Don't stack a second row of links under it; that is a tab bar's job. |
+
+## Content
+
+- Nav labels are nouns in Title Case, one or two words, ideally under twelve characters: "Products", "Pricing",
+  "Resources". They name places, not actions.
+- The call to action is a verb phrase in Title Case ("Get Started"); Figma's "Call to Action" is a placeholder.
+- `navLabel` names the landmark ("Primary" by default); change it only to tell two navigations apart.
+- A brand link's `aria-label` names the destination ("Drydock home"), not the image.
+
+## Accessibility
+
+The component renders a `header` with a `nav` landmark named by `navLabel` (default "Primary"); the links are real
+anchors, the active one with `aria-current="page"`, and `render` keeps those semantics on a router link. Every link
+has the Classic Tab's hover state and focus ring; icon buttons in `actions` show their `aria-label` as a tooltip.
+
+You must:
+
+- Give the landmark a distinct `navLabel` when a screen has more than one navigation (a SideNav also calls itself
+  "Primary" by default).
+- Name the brand link (`aria-label`), and give every icon-only action an `aria-label`.
+- Keep `active` in sync with the route, so the announced "current page" is the current page.
+- Give any custom control you place in `actions` a hover state and a focus ring; Drydock's Buttons bring their own.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move through the brand link, each section link, then the actions |
+| Enter | Follow the focused link |
+| Enter / Space | Activate a focused action button |
+
+State for styling: `data-active` on the current link (beside `aria-current`); `data-hover` renders the hover state
+statically in docs and tests.
+
+## Related
+
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — when the row is not enough.
+- [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the same links on a phone.
+- [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) — the mobile counterpart.
+- [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) — the type the links borrow.
+- [Drydock Logo](?path=/docs/components-brand-specific-drydock-logo--docs) — the default brand slot.
+- [Button](?path=/docs/components-universal-button-button--docs) and [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — what goes in `actions`.
 
 ---
 

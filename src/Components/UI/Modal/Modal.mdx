@@ -9,11 +9,11 @@ A centered dialog on the [Card](?path=/docs/components-universal-card--docs) gla
 Base UI `Dialog`, mirroring the Figma **Modal** set: Width (Narrow · Normal · Wide — 400 / 600 / 800).
 
 ```tsx
-import {Modal} from '@drydock/components/UI/Modal/Modal'
+import {Modal} from 'drydock-design-system'
 
 <Modal
   trigger={<Button>Rename</Button>}
-  title="Rename watchlist"
+  title="Rename Watchlist"
   cancel={{label: "Cancel"}}
   confirm={{label: "Save", onClick: save}}
 >
@@ -64,6 +64,103 @@ pure glass, like the Figma symbol on a page.
 ## Matrix
 
 <Canvas of={ModalStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+A modal interrupts the user's workflow, so use one only when it is completely necessary.
+
+### When to Use
+
+- To complete a short, focused task without losing their place: rename something, fill one or two fields (the
+  Controlled story), pick a plan.
+- To confirm an action that is destructive or irreversible when the confirmation needs more than a one-line question —
+  a summary of what goes, a field to type the name, a choice to make first. The one-line question is the Alert
+  Dialogue's job.
+- To show something the user asked to see in full, on top of the page they came from, when it fits without scrolling.
+
+### When Not to Use
+
+- For a yes / no question that must be answered before continuing, use
+  [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs): `alertdialog`, reason-colored,
+  and the scrim does not dismiss it.
+- For quick choices and pickers on a phone, use the [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs)
+  bottom sheet.
+- For long, scrolling content — terms, details, a settings panel — use a
+  [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) side panel. The Modal's body does not scroll.
+- For feedback on something that already happened, use
+  [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) or
+  [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs); nothing to confirm, nothing to
+  interrupt.
+- For navigation, use [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs).
+- For content that can simply live on the page, use a [Card](?path=/docs/components-universal-card--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Reserve the interruption for a decision or a short task the user cannot make in place. | Open a modal for information a Card or an Alert Banner can carry inline. |
+| Pick the narrowest width the content fits: `narrow` (400) for one field or a short message, `normal` (600, the default) for most tasks, `wide` (800) for two columns or a table. | Use `wide` for a one-line message; the empty glass reads as unfinished. |
+| Keep the header's title and × — every modal has both; the icon is optional. Keep the scrim dismissal on and reserve `disablePointerDismissal` for a form the user has typed into, where a stray click would lose their work. | Take away every way out. Escape always closes the dialog anyway, so a modal is never a wall; a question that must be answered is an Alert Dialogue. |
+| Give the footer a secondary `cancel` and a primary `confirm`, with `destructive: true` on a confirm that deletes. | Put a third button in the footer. A third choice belongs in the body, or the task belongs on a page. |
+| Keep the body short enough to fit the viewport with the header and footer: one form, one decision. | Put a 30-row list or a wizard in a modal; the panel is centered, and its body does not scroll. |
+| Open it from a real control passed as `trigger` (or a Drydock control of your own with `open` / `onOpenChange`), so focus has somewhere to return. | Open a modal on page load or on a timer; the user did not ask, and there is nothing to return focus to. |
+| Put the first line of body copy in `description`, so it is announced with the title. | Repeat the title in the description. |
+| Finish one modal before starting another. | Stack a modal on a modal. Base UI can nest dialogs, but two scrims mean the task wanted a page. |
+
+---
+
+## Content
+
+- Titles in Title Case, one line at `header-md-semibold`, naming the task or the thing: "Rename Watchlist", "Choose a
+  Plan".
+- `description` is one sentence in sentence case that says what the modal is for; it is the dialog's accessible
+  description, so it should add to the title, not repeat it.
+- Body copy in sentence case at `body-lg`, the 14px floor. Form labels and helper text follow the Text Field rules.
+- Button labels are Title Case verbs that finish the sentence "I want to…": "Save", "Continue", "Delete Workspace". Never
+  "Yes", "No" or "OK". The cancel label is "Cancel" or "Not Now", and it is always the safe choice.
+- `dismissLabel` names the × for assistive tech and its tooltip. The default "Close" is right almost everywhere.
+
+---
+
+## Accessibility
+
+Base UI `Dialog` provides: `role="dialog"` with `aria-modal`, `aria-labelledby` pointing at the `title` and
+`aria-describedby` at the `description`, focus moved into the dialog on open and trapped there, page scroll locked
+behind the scrim, Escape and the scrim click to close (the scrim is inert with `disablePointerDismissal`), and focus
+returned to the trigger on close. The × and the footer buttons are `Dialog.Close` parts, so they close it the same way.
+
+What you do: pass a real `title` (it is required) and a `description` when there is body copy; open the modal from a
+real control, because without a `trigger` focus returns to whatever was focused before it opened; keep every control in
+the body a Drydock control so the trap has tabbable elements. While a confirm is pending, render a
+[Button](?path=/docs/components-universal-button-button--docs) with `loading` in a custom `footer` — it sets
+`aria-busy`, disables itself and keeps its size. The panel fades and scales over 300 ms with no reduced-motion guard;
+add `motion-reduce:transition-none` through `className` if the product honors it.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus through the dialog's controls; focus stays inside |
+| Escape | Close the modal |
+| Enter / Space | Activate the focused button (×, Cancel, Confirm) |
+
+State for styling: the popup and the backdrop carry `data-open` while open, and `data-starting-style` /
+`data-ending-style` during the enter and exit transitions (the fade and scale read them); a nested dialog adds
+`data-nested`, and its parent `data-nested-dialog-open`; the trigger carries `data-popup-open`. The panel is also
+tagged `data-slot="modal"`.
+
+---
+
+## Related
+
+- [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) — the same card anchored to an edge
+- [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs) — the question that must be answered
+- [Card](?path=/docs/components-universal-card--docs) — the glass the panel is made of
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) — feedback that needs no answer
+- [Button](?path=/docs/components-universal-button-button--docs) — the footer's generic buttons
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the field in a short form
 
 ---
 

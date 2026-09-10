@@ -281,8 +281,10 @@ export const MenuItemGroup = forwardRef<HTMLDivElement, MenuItemGroupProps>(
         const inner = <MenuItemGroupContext.Provider value={{type}}>{children}</MenuItemGroupContext.Provider>
         if (host?.Group) {
             const Group = host.Group
+            // The host's group (Menu.RadioGroup, …) still needs its accessible name when there is no visible heading.
+            const {"aria-label": ariaLabel, "aria-labelledby": ariaLabelledby} = props
             return (
-                <Group value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled} className={cn("contents", className)}>
+                <Group value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled} className={cn("contents", className)} aria-label={ariaLabel} aria-labelledby={ariaLabelledby}>
                     {inner}
                 </Group>
             )

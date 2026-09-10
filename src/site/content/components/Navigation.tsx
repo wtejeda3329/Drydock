@@ -122,7 +122,7 @@ export default function NavigationContent() {
                     </SectionCard>
 
                     <SectionCard
-                        title="Navigation Drawer (for mobile)"
+                        title="Navigation Drawer for Mobile"
                         demo={
                             <div className="flex w-full flex-wrap items-start gap-3xl">
                                 {/* Closed: the real drawer — tap the hamburger. */}

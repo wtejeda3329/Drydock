@@ -100,7 +100,7 @@ Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`,
 
 ## Copy
 
-Titles and button labels in Title Case (modal and card titles, page and section titles). Body copy, captions and labels in sentence case. Label anything non-obvious; no cryptic glyphs.
+Titles and button labels in Title Case (modal and dialogue titles, card titles, page and section titles, nav labels, the accessible names of icon-only controls). Body copy, captions, form labels, helper text and notification messages in sentence case; product data keeps its own casing. Label anything non-obvious; no cryptic glyphs.
 
 ## SwiftUI / iOS / macOS (DrydockKit)
 

@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
+import {Children, type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
 import {cn} from '../../../lib/cn'
 import {RenderAs} from '../../../lib/renderAs'
 import {DrydockLogo} from '../../Brand/DrydockLogo'
@@ -76,7 +76,7 @@ export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, ac
             {...props}
         >
             {mark && <div className="flex shrink-0 items-center">{mark}</div>}
-            {children != null && (
+            {Children.toArray(children).length > 0 && (
                 <nav aria-label={navLabel} className="flex min-w-0 items-center gap-xl self-stretch">
                     {children}
                 </nav>

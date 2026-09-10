@@ -45,7 +45,7 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
                     Storybook — the source of truth — rather than describing them.
                 </p>
             </PageSection>
-            <PageSection title="Second section">
+            <PageSection title="Second Section">
                 <p>Sections repeat `density-22xl` apart; lists, tables and live component demos all live in this column.</p>
             </PageSection>
             </>

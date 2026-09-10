@@ -167,9 +167,9 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 {hasValue && clearable ? (
                     // Zero-height wrapper: trailing controls overlay the padding instead of growing the row (Figma clips them the same way).
                     <span className="flex h-0 shrink-0 items-center">
-                        <Tooltip content="Clear search" side="bottom">
+                        <Tooltip content="Clear Search" side="bottom">
                             <BaseButton
-                                aria-label="Clear search"
+                                aria-label="Clear Search"
                                 onClick={clear}
                                 tabIndex={-1}
                                 className={cn(

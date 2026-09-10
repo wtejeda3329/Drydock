@@ -7,7 +7,7 @@ import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
  * IconButton — the Figma `IconButton` component set
  * (Hierarchy × State × Size × Destructive × Generic × Circle).
  *
- * A square Button with a single icon and no label: 64 / 48 / 44 / 38 px for
+ * A square Button with a single icon and no label: 64 / 48 / 44 / 30 px for
  * lg / md / sm / xs. `circle` is Figma's Circle variant (fully round, never
  * contracts on hover). `aria-label` is required — there is no visible text —
  * and doubles as a `Tooltip` on hover / focus, so sighted users see the label

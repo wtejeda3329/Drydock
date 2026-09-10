@@ -7,11 +7,11 @@ import * as LoaderStories from './Loader.stories';
 
 The standard `Loader`, mirroring the Figma **Loading** page's `Loader` (292 × 77): a spinning Phosphor SpinnerGap at
 32 with an optional `label` (`header-sm-medium`) and `caption` (`body-lg`) stacked flush under it — and on the CombJelly brand the
-[CJ Lights strip](?path=/docs/components-brand-specific-cj-lights-loader--docs) in the spinner's place, the same swap
+[CJ Lights strip](?path=/docs/components-brand-specific-cj-lights-overview--docs) in the spinner's place, the same swap
 `Button` makes while `loading`, driven by the brand rules in `drydock.css`, so a loader never needs to know the brand.
 
 ```tsx
-import {Loader} from '@drydock/components/UI/Loader/Loader'
+import {Loader} from 'drydock-design-system'
 
 <Loader label="Transaction in Progress" caption="Please don't close this window until it finishes." />
 <Loader size="sm" srLabel="Loading markets" />
@@ -44,7 +44,7 @@ spinner takes `primary-action` and defaults to `lg` (Figma's 32); alone it takes
 
 ---
 
-## In context
+## In Context
 
 <Canvas of={LoaderStories.InContext} />
 
@@ -53,6 +53,84 @@ spinner takes `primary-action` and defaults to `lg` (Figma's 32); alone it takes
 ## Matrix
 
 <Canvas of={LoaderStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+Drydock has two loaders: this standard spinning loader, and the Light Loader, which is more expressive and has
+variations of its own. The standard loader gets the job done just fine; the Light Loader is for brands it fits.
+
+### When to Use
+
+- For any wait long enough to notice: a fetch, a save, a section of the page still on its way.
+- Inside a control or a container: a `Button` with `loading` (built in), or a `sm` spinner beside "Loading markets…"
+  in a [Card](?path=/docs/components-universal-card--docs) body (the In Context story).
+- For a page- or section-level wait that needs explaining: `label` and `caption`, Figma's "Transaction in Progress"
+  over "Please don't close this window until it finishes."
+- At `xl` (48) for a first load or a full-page wait.
+
+### When Not to Use
+
+- Inside a button, use [Button](?path=/docs/components-universal-button-button--docs) `loading`; it places the
+  spinner, sets `aria-busy`, disables itself and keeps its exact size.
+- For a brand moment — a splash screen, a page transition, an ambient divider — on a brand it fits, use the
+  [Light Loader](?path=/docs/components-universal-loading-light-loader--docs).
+- For something that has finished or failed, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs)
+  or [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs); a loader only says "not yet".
+- For a wait shorter than the eye registers, use nothing; see the thresholds below.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Show it after about 300 ms of waiting, and once shown keep it up for at least 500 ms so it never flickers. | Flash a spinner for a request that usually returns at once. |
+| Add a `label` when the wait runs past a few seconds, and a `caption` when the user must not leave. | Leave a page-level spinner unexplained. |
+| Match the size to the slot: `xs`–`lg` are the Button icon sizes (14 / 20 / 24 / 32), `xl` (48) is page-level. | Scale it with `className`; pick a size. |
+| Let a bare spinner take the parent's ink (`text-current`); a labeled one is `primary-action` on its own. | Color a loader as a status. Red says something failed; a loader says nothing has yet. |
+| Pass `spinnerOnly` in square slots — an avatar, a 1:1 tile — where the 39:10 CJ Lights strip would stretch. | Force `spinnerOnly` everywhere; on CombJelly the swap is the brand. |
+| Name what is loading: a visible `label`, or an `srLabel` like "Loading markets" when several loaders share a page. | Leave every loader announcing the default "Loading". |
+| Replace the loader with the content the moment it arrives. | Leave a loader beside stale content, or overlay one on content the user can still read. |
+
+---
+
+## Content
+
+- `label` in Title Case, a short present-tense phrase at `header-sm-medium`: "Transaction in Progress", "Placing Trade".
+- `caption` in sentence case, one full sentence with a period, telling the user what to do or not do: "Please don't
+  close this window until it finishes."
+- `srLabel` in sentence case, "Loading" plus what: "Loading markets". No ellipsis; it is read, not shown.
+- Text beside a bare spinner is sentence case with an ellipsis: "Loading markets…".
+
+---
+
+## Accessibility
+
+The component provides: `role="status"` with `aria-live="polite"`, named by the visible `label` or by a visually
+hidden `srLabel` (default "Loading") so assistive tech announces the wait once; the spinner icon is `aria-hidden`.
+
+What you do: set `aria-busy` on the region whose content is loading (a `Button` with `loading` does this for itself;
+a [Card](?path=/docs/components-universal-card--docs) or a page section is yours to mark); keep one live region per
+wait — the props spread onto the root, so a loader inside a container that already announces can pass
+`aria-live="off"`; and make the `srLabel` specific when several loaders are on screen. The spin is Tailwind's
+`animate-spin` with no reduced-motion guard; a continuous rotation is generally tolerated, but the CJ Lights swap is a
+larger motion, so pass `spinnerOnly` or swap to the static Light Loader under `prefers-reduced-motion` if the product
+honors it.
+
+The loader is not interactive: nothing to focus, no keyboard. There are no state data attributes; the brand swap is
+CSS, `.dd-loader-default` hidden and `.dd-loader-cj` shown under `[data-brand="combjelly"]`.
+
+---
+
+## Related
+
+- [Light Loader](?path=/docs/components-universal-loading-light-loader--docs) — the expressive strip on brand tokens
+- [CJ Lights](?path=/docs/components-brand-specific-cj-lights-overview--docs) — the CombJelly spectrum the swap uses
+- [Button](?path=/docs/components-universal-button-button--docs) — `loading` places this spinner for you
+- [Card](?path=/docs/components-universal-card--docs) — a card while its content loads
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) — when the wait is over
 
 ---
 

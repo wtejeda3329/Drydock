@@ -9,9 +9,9 @@ The [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) card as a
 on Base UI `Dialog`, mirroring the Figma **Drawer** set (Size: Phone — 400 wide).
 
 ```tsx
-import {Drawer} from '@drydock/components/UI/Drawer/Drawer'
+import {Drawer} from 'drydock-design-system'
 
-<Drawer trigger={<Button>Sort</Button>} title="Sort by" confirm={{label: "Done"}} cancel={false}>
+<Drawer trigger={<Button>Sort</Button>} title="Sort By" confirm={{label: "Done"}} cancel={false}>
   <MenuItemGroup type="single" value={sort} onValueChange={setSort}>…</MenuItemGroup>
 </Drawer>
 ```
@@ -33,6 +33,102 @@ none).
 <Canvas of={DrawerStories.Sides} />
 <Canvas of={DrawerStories.Controlled} />
 <Canvas of={DrawerStories.Scrolling} />
+
+---
+
+## Usage Guidelines
+
+The bottom sheet is the mobile-friendly modal: the same header, body and footer, sliding up from the bottom edge. On
+mobile a modal appears as a center modal, a quick bottom sheet, or a full-screen modal, depending on its content and
+purpose; the Drawer is the bottom sheet.
+
+### When to Use
+
+- For quick choices on a phone — a sort order, a filter, a picker of `MenuItem` rows (the Controlled story) — where a
+  centered dialog would be out of the thumb's reach.
+- As the mobile form of a short, focused task the desktop shows in a Modal.
+- For long, scrolling content beside the page: terms, details, a settings panel. A `left` / `right` side panel fills
+  the height and scrolls its body while the header and footer stay put (the Scrolling story).
+- For inspecting one item from a list without leaving the list: a `right` panel next to it.
+
+### When Not to Use
+
+- For a short task or confirmation on desktop, use [Modal](?path=/docs/components-universal-modal-drawer-modal--docs);
+  centered is where the eye is.
+- For a question that must be answered before continuing, use
+  [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs).
+- For app navigation, use [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — a left
+  sheet of links that closes on pick — or a persistent [SideNav](?path=/docs/components-universal-navigation-sidenav--docs).
+- For a single choice on desktop, use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs)
+  or [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs); a sheet is the mobile pattern.
+- For feedback that needs no answer, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Default to the bottom sheet on phones; it is Figma's Drawer. Use `left` / `right` for panels that sit beside desktop content. | Use a bottom sheet for a long task on a wide desktop layout; a side panel or a Modal fits the reach and the reading width better. |
+| Let the body scroll on its own: it is the scroll container, capped at the viewport minus `3xl` on a bottom sheet and the full height on a side panel. | Nest another scroll container inside the body, or set a height on it. |
+| Treat `handle` as a visual cue only: there is no drag to dismiss, and the ×, the scrim and Escape close the sheet. | Add the handle and expect users to swipe the sheet away. |
+| Use `cancel={false}` and a single "Done" `confirm` for a picker whose selection applies as it is made (the Controlled story). | Offer Cancel when there is nothing to revert. |
+| Keep the 400px width and design the content as one column; the panel caps itself at the viewport minus `3xl`. | Widen a side panel through `className` for a table; a `wide` Modal or a page is the right size. |
+| Leave `dismissible` on so the × is there — the header always has a title and a close button. | Rely on the scrim alone. On a phone there is no Escape key. |
+| Open it from a real control passed as `trigger` (or your own with `open` / `onOpenChange`) so focus returns to it. | Open a drawer on page load. |
+| Use `side="right"` for detail and inspection panels next to a list, `left` when the panel reads like navigation. | Put the page's primary content in a drawer. |
+
+---
+
+## Content
+
+- Titles in Title Case, one line at `header-md-semibold`: "Sort By", "Details", "Terms". A bottom sheet's title shares
+  the row with the icon and the ×, so keep it to a few words.
+- `description` is one sentence in sentence case that says what the sheet is for; it is announced as the dialog's
+  description.
+- Body copy in sentence case at `body-lg`, the 14px floor. `MenuItem` labels are sentence case ("Closing soon").
+- Button labels are Title Case verbs: "Done" for a picker, "Accept" for terms, "Save" for a form, "Delete Workspace"
+  with `destructive: true`. Never "Yes", "No" or "OK".
+- `dismissLabel` names the ×; the default "Close" is right almost everywhere.
+
+---
+
+## Accessibility
+
+Base UI `Dialog` provides: `role="dialog"` with `aria-modal`, `aria-labelledby` pointing at the `title` and
+`aria-describedby` at the `description`, focus moved into the sheet on open and trapped there, page scroll locked
+behind the scrim, Escape and the scrim click to close (the scrim is inert with `disablePointerDismissal`), and focus
+returned to the trigger on close. The × and the footer buttons are `Dialog.Close` parts.
+
+What you do: pass a real `title` (required) and a `description` when there is body copy; open the drawer from a real
+control, because without a `trigger` focus returns to whatever was focused before it opened; give a `MenuItemGroup` in
+the body an `aria-label` as the Controlled story does. A pending confirm is a
+[Button](?path=/docs/components-universal-button-button--docs) with `loading` in a custom `footer`, which sets
+`aria-busy` and disables itself. The sheet slides in over 300 ms (`transition-[translate]`) with no reduced-motion
+guard; add `motion-reduce:transition-none` through `className` if the product honors it. The `handle` is
+`aria-hidden` decoration.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus through the sheet's controls; focus stays inside |
+| Escape | Close the drawer |
+| Enter / Space | Activate the focused button (×, Cancel, Confirm) |
+| Arrow keys | Move through a `MenuItemGroup` in the body (the group's own keyboard) |
+
+State for styling: the popup and the backdrop carry `data-open` while open, and `data-starting-style` /
+`data-ending-style` during the enter and exit transitions (the slide reads them: `translate-y-full` for the bottom
+sheet, `-translate-x-full` / `translate-x-full` for the sides); the trigger carries `data-popup-open`. The panel is also
+tagged `data-slot="drawer"`.
+
+---
+
+## Related
+
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) — the same card, centered
+- [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the left sheet for navigation
+- [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) — the rows of a picker sheet
+- [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs) — the question that must be answered
+- [Card](?path=/docs/components-universal-card--docs) — the glass the sheet is made of
 
 ---
 

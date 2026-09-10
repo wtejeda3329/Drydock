@@ -129,7 +129,7 @@ export type ModalProps = {
     onOpenChange?: (open: boolean) => void
     /** Figma Width — 400 / 600 / 800. */
     width?: ModalWidth
-    /** 40px icon disc before the title. */
+    /** 32px icon disc before the title. */
     icon?: Icon
     title: ReactNode
     /** Read to assistive tech as the dialog's description; also the first body line. */

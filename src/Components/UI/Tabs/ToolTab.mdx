@@ -12,8 +12,7 @@ Size (Large · Medium · Small). Icon and label share one ink: `surface-transpar
 tab as a square tile, icon over label (see Vertical below).
 
 ```tsx
-import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
-import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
+import {Tabs, TabPanel, ToolTab} from 'drydock-design-system'
 ```
 
 A ToolTab always lives in a tab list: a [`ToolTabBar`](?path=/docs/components-universal-tabs-tooltabbar--docs)
@@ -105,6 +104,86 @@ The complete Figma set — 4 states × 3 sizes, with icon + label, icon only, an
 statically via `data-hover`.
 
 <Canvas of={ToolTabStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- As the tab inside a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) (a floating tray) or a
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) (a segment) — the host hands it
+  size, stretch and whether its label shows only while active.
+- When each tab has a strong icon: a tool palette, a toolbar of modes, a set of sections with recognizable glyphs.
+- Icon-only in a toolbar — the label shows in a [Tooltip](?path=/docs/components-universal-tooltip--docs) on hover
+  and focus, automatically.
+- Vertical tiles (icon over label) for rails and palettes, stacked by `ToolTabBar orientation="vertical"`.
+
+### When Not to Use
+
+- On its own, outside a list — it is a `Tabs.Tab`; give it a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs)
+  or a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For quiet text tabs with less height, use a [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) in a
+  [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs).
+- For a filter that can be on together with others, use a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs)
+  in a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
+- For an action with an icon, use a [Button](?path=/docs/components-universal-button-button--docs) or an
+  [IconButton](?path=/docs/components-universal-button-iconbutton--docs).
+- For one on / off state, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- For a navigation item, use [SideNav](?path=/docs/components-universal-navigation-sidenav--docs), whose items use the
+  Large Tool Tab look as links.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Prefer icon plus label. Go icon-only in toolbars where the glyphs are unambiguous — the tooltip carries the label, preferring the bottom side. | Don't ship icon-only tabs to touch layouts: there is no hover for the tooltip, so labels should be used when possible. |
+| Pass one Phosphor icon through `icon`; the tab sizes it (40 / 32 / 20) and sets the Light weight. | Don't pass a pre-sized or differently weighted icon; use `iconWeight` to change a whole set. |
+| Use `trailingIcon` sparingly — a caret, a status glyph — and never on a Vertical tile. | Don't stack two decorative icons on one tab. |
+| Give icon-only tabs an `aria-label` (TypeScript requires it); it is the tooltip text too. | Don't make the tooltip say something other than the accessible name. |
+| Keep labels short in a `labels="active"` bar — the active label unfolds over 300ms and the bar re-flows around it. | Don't put long labels in a collapsing bar. |
+| Let the bar set `size` and `orientation`; pass them only for a tab previewed outside a bar. | Don't mix sizes or orientations in one bar. |
+| Keep disabled tabs in place at 40% opacity in `text-disabled`; they stay focusable. | Don't disable most of a bar. |
+| Use `tooltip={false}` only when the label is visible somewhere else beside the tab. | Don't turn off tooltips in an icon-only toolbar. |
+
+## Content
+
+- Labels in Title Case, one or two words, nouns: "Buttons", "Navigation", "Tab Item".
+- `aria-label` on an icon-only tab is the label the tab would have had; the tooltip repeats it exactly.
+- Vertical tiles: one word — the tile is a fixed square (124 / 100 / 86) and the label does not wrap.
+- No counts or punctuation.
+
+## Accessibility
+
+**Base UI provides.** `ToolTab` is a Base UI `Tabs.Tab`: a `button` with `role="tab"`, `aria-selected`,
+`aria-controls` to its `TabPanel`, and a roving tabindex. In a `labels="active"` bar a collapsed label stays in the
+DOM (a 0fr grid column), so screen readers still read it while sighted users get the tooltip; the tooltip popup adds
+no ARIA of its own — the tab's name carries the label. Disabled tabs stay focusable (`data-disabled`).
+
+**You provide.** `aria-label` when there is no label; a bar with an `aria-label` around the tab; a `TabPanel` per
+value when the tabs switch content; a `[data-brand]` ancestor, so the tooltip — which portals into the nearest one —
+gets its tokens.
+
+| Key | Action |
+|---|---|
+| Tab | Into the list (the active tab), then out to the active panel |
+| ← / → (↑ / ↓ in a vertical bar) | Move focus to the previous / next tab, wrapping at the ends |
+| Home / End | First / last tab |
+| Enter / Space | Activate the focused tab (immediately on focus in a SegmentedControl) |
+| Escape | Close an open tooltip |
+
+**State for styling.** `data-active` (the ink and, outside an indicator bar, the `surface-primary-elevation-4`
+fill), `data-disabled`, `data-orientation`, `data-activation-direction`; `data-hover` renders the hover state
+statically, as the Matrix does.
+
+## Related
+
+- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the tray that hosts it.
+- [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — the tab as an equal-width segment.
+- [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) — the quiet, underlined alternative.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs) — what a hidden label shows in.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the Large Tool Tab look as navigation.
+- [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — an icon that acts instead of selecting.
 
 ---
 

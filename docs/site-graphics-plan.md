@@ -1,4 +1,4 @@
-# Drydock.com — hero graphics plan (Anchors first)
+# Drydock.design — hero graphics plan (Anchors first)
 
 Drafted 2026-09-09 from the Figma site frames (the DD Site section) and Tej's Figma comments
 (pulled 2026-09-09; the animation column quotes them). Where a graphic has no comment, the animation is a proposal and

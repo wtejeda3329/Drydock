@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {EnvelopeIcon, EyeIcon, MagnifyingGlassIcon} from '@phosphor-icons/react';
+import {CalendarBlankIcon, EnvelopeIcon, MagnifyingGlassIcon} from '@phosphor-icons/react';
 import {TextField} from './TextField';
 
 const col = {display: "grid", gap: 24, justifyItems: "start"} as const;
@@ -72,8 +72,8 @@ export const Icons: Story = {
     render: (args) => (
         <div style={col}>
             <div style={{width: 247}}><TextField {...args} label="Leading" icon={MagnifyingGlassIcon} placeholder="Search" /></div>
-            <div style={{width: 247}}><TextField {...args} label="Trailing" trailingIcon={EyeIcon} type="password" placeholder="Password" /></div>
-            <div style={{width: 247}}><TextField {...args} label="Both" icon={EnvelopeIcon} trailingIcon={EyeIcon} type="email" placeholder="you@example.com" /></div>
+            <div style={{width: 247}}><TextField {...args} label="Trailing" trailingIcon={CalendarBlankIcon} placeholder="Pick a date" /></div>
+            <div style={{width: 247}}><TextField {...args} label="Both" icon={EnvelopeIcon} trailingIcon={CalendarBlankIcon} type="email" placeholder="you@example.com" /></div>
         </div>
     ),
 };

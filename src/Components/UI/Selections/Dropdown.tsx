@@ -125,6 +125,9 @@ export type DropdownProps = {
     iconClassName?: string
     disabled?: boolean
     required?: boolean
+    /** Accessible name for the trigger when there is no visible `label` (a labelled dropdown is named by its label). */
+    "aria-label"?: string
+    "aria-labelledby"?: string
     name?: string
     open?: boolean
     defaultOpen?: boolean
@@ -374,10 +377,13 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             menuClassName,
             popupSide = "bottom",
             popupAlign = "start",
-            triggerProps,
+            triggerProps: triggerPropsIn,
+            "aria-label": ariaLabel,
+            "aria-labelledby": ariaLabelledby,
         },
         ref,
     ) => {
+        const triggerProps = ariaLabel || ariaLabelledby ? {"aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, ...triggerPropsIn} : triggerPropsIn
         const [container, scopeRef] = useTokenScope()
         const [internal, setInternal] = useState<DropdownValue>(defaultValue ?? (multiple ? [] : null))
         const current = value === undefined ? internal : value

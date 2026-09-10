@@ -10,7 +10,7 @@ one-to-one: State (Default · Hover · Selected · SelectedHover) × Size (Large
 Every color, radius, and font comes from `--dd-*` tokens.
 
 ```tsx
-import {Chip} from '@drydock/components/UI/Chip'
+import {Chip} from 'drydock-design-system'
 ```
 
 For a group of chips that share selection, use [`FilterRow`](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
@@ -157,6 +157,82 @@ the `data-hover` attribute (any element with `data-hover` gets its `hover:` styl
 ```tsx
 <Chip className="mt-lg">Custom</Chip>
 ```
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A compact, tappable tag the user switches on and off: a topic to follow, a category to include, a saved filter.
+- One filter or facet standing alone. A `leadingIcon` (`FunnelIcon`, `StarIcon`) says what kind; a trailing `CaretDownIcon` says it opens a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs).
+- Tags in dense rows and inside cards at `sm` or `xs`; `lg` and `md` sit beside buttons of the same size.
+- Controls floating over scrolling content, with `elevated` for the mist shadow so they read as controls, not labels.
+
+### When Not to Use
+
+- Several chips that share one selection: use [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs), which owns the value, sizes the chips and adds the trailing ×.
+- A one-off action ("Apply", "Save"): a chip holds state and announces it as pressed; use [Button](?path=/docs/components-universal-button-button--docs).
+- A single setting that is on or off: use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- Switching between views of the same content: use [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- A long list of options to choose from: use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) with `multiple`.
+- A purely decorative label that nothing happens on: a chip is always a toggle button. Render styled text instead.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Label the chip with the thing it selects ("Tooltips", "Assigned to me"). | Label it with a verb ("Apply Filter"); the chip is a state, not an action. |
+| Size to the neighbors: `lg` and `md` beside buttons of the same size, `sm` and `xs` for dense rows and tags inside cards. | Use `xs` (26px tall) as a touch target on its own. |
+| Use a leading icon to categorize and a trailing caret when the chip opens a menu. | Pair `trailingIcon` with `dismissible`; the × replaces the trailing icon while selected. |
+| Turn on `dismissible` when the selection is a filter the user will want to clear. | Treat the × as a second button; the whole chip toggles, the × is a cue. |
+| Keep standalone chips flat (the default) on plain surfaces and use `elevated` only when they float over content. | Elevate a chip inside a card or a form; the mist shadow is for chips over scrolling content. |
+| Inside a Filter Row give each chip a `value` and let the row own selection. | Pass `selected` or `onSelectedChange` to a chip inside a row; they are ignored there. |
+| Keep a disabled chip in place at 40% opacity. | Remove chips as they become unavailable, so the row reflows. |
+
+---
+
+## Content
+
+- Labels are short nouns or noun phrases, one to three words. Chips never wrap (`whitespace-nowrap`) and never shrink, so a long label widens the pill.
+- A chip that names a piece of UI or a category takes Title Case like a button label ("Leading Icon", "Tooltips"); a chip whose label is a value from the product's data (a filter such as "Assigned to me", a tag the user typed) keeps that data's casing.
+- The label doesn't change with the state; the fill and the × say "selected".
+- No counts, punctuation or instructions in the label. A count belongs in a caption beside the chip.
+
+---
+
+## Accessibility
+
+Base UI `Toggle` renders a native `<button>` with `aria-pressed`, so the selected state is announced, Enter and Space toggle it, and `disabled` removes it from the tab order. Inside a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) the same button joins a Base UI `ToggleGroup`: the row is one tab stop, arrow keys move between chips, and each chip still reports its own pressed state. Keyboard focus draws the `primary-action` outline through `focus-visible`.
+
+What the consumer does:
+
+- The visible label is the accessible name. A chip with only an icon needs `aria-label`.
+- Don't put the state in the label ("Selected"); `aria-pressed` carries it.
+- When toggling a chip changes what's on the page (a filtered list), tell the user what happened with a polite live region on the results ("12 results") rather than silence.
+- Give a row of standalone chips a labeled container, or use a Filter Row with `aria-label`.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from the chip (in a Filter Row: into and out of the row) |
+| Enter, Space | Toggle the chip |
+| ArrowLeft / ArrowRight | In a Filter Row: move focus to the previous / next chip |
+| Home / End | In a Filter Row: move focus to the first / last chip |
+
+State for styling: `data-pressed` while selected (the styles read it together with `:hover`), the native `:disabled` pseudo-class (Base UI mirrors it as `data-disabled`), and `data-hover` to render the hover state statically in an exhibit.
+
+---
+
+## Related
+
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs): chips that share one selection.
+- [Button](?path=/docs/components-universal-button-button--docs): an action instead of a state.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs): a single on / off setting.
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs): what a chip with a trailing caret opens.
+- [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs): exclusive views of the same content.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs): many options in a popup.
 
 ---
 

@@ -9,7 +9,7 @@ The generic glass container built with `cva` and `cn`, mirroring the Figma **Car
 relevant states from this base".
 
 ```tsx
-import {Card, CardTitle, CardBody, CardCaption} from '@drydock/components/UI/Card/Card'
+import {Card, CardTitle, CardBody, CardCaption} from 'drydock-design-system'
 
 <Card>
   <CardTitle>This is also a Headline</CardTitle>
@@ -54,7 +54,7 @@ focus ring and disabled at 40 %.
 
 ---
 
-## Bespoke cards
+## Bespoke Cards
 
 <Canvas of={CardStories.Bespoke} />
 
@@ -63,6 +63,98 @@ focus ring and disabled at 40 %.
 ## Matrix
 
 <Canvas of={CardStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- To group a title, a few lines of body and an optional caption into one unit on the page: a market, a setting, a
+  summary, a metric.
+- For grids and lists of like items, where every item needs the same corner, padding, shadow and type. The base gives
+  them the same proportions for free.
+- When the whole unit is the action — tapping anywhere opens or navigates (Figma's "Call to Action" card): `interactive`,
+  and `render={<a href="…" />}` when it is a link.
+- As the starting point for a bespoke card. The glass surface plus `CardTitle`, `CardBody` and `CardCaption` are the
+  pieces the site's image, chart and action cards are built from.
+
+### When Not to Use
+
+- For a panel that floats over a scrim, use [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) or
+  [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs). The bare glass is a 10 % tint and greys out
+  under the scrim; the dialogs add the opaque overlay base.
+- For sections the user opens and closes, use [Accordion](?path=/docs/components-universal-accordion--docs).
+- For a passing status message, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) or
+  [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs).
+- For a single action with a label, use [Button](?path=/docs/components-universal-button-button--docs). A card that
+  holds one button and nothing else is a button with padding.
+- For picking one of several options, use [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs)
+  rows or a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) row; cards are not radio buttons.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep the title the top, most prominent text: `CardTitle` first, then `CardBody`. | Put body copy or a caption above the title. |
+| Place buttons and calls to action consistently at the bottom right of every card in an app. | Move the actions around from card to card. |
+| Make a clickable card `interactive` so it gets the hover lift and focus ring, and keep every clickable card in the app looking like it. | Ship a static card that looks exactly like an interactive one beside it; the user cannot tell which one responds. |
+| Keep an `interactive` card free of nested controls; render an inner "Go" as `render={<span />}` like the Bespoke story does. | Put a `Button` inside `Card interactive`. A button inside a button is invalid HTML and breaks the keyboard. |
+| Give a grid of cards more room than usual: loosen the `gap-density-*` between them when it feels dense. | Shrink the card's own `px-xl py-density-md` to fit more in. |
+| Size the column, not the card: the card is `w-full` and takes its width from the container (the stories use a 400px wrapper). | Set a fixed width on the card itself. |
+| Build bespoke cards on the same tokens: `corner-md`, the `stroke-subtle` hairline, the Mist Shadow, the composite text styles. | Invent a radius, a shadow or a font size for one card. |
+| Use `CardCaption` for a few words of metadata (a date range, a status) in the top-right corner. | Give the caption a sentence; it is positioned absolutely and runs into the title. |
+
+---
+
+## Content
+
+- Titles in Title Case ("Complete Your Weekly Survey"), and short enough to hold one line at `header-lg-semibold` in the
+  card's column.
+- Body copy in sentence case at `body-lg`, the 14px floor. Keep it to a few lines: the body is tertiary to the title and
+  the action, and it is the part least likely to be read.
+- Captions in sentence case, a few words, no period.
+- An interactive card's accessible name is all of its text, so keep the content short and lead with the title. If the
+  card is an image with no text, give it an `aria-label`.
+- Button labels inside bespoke cards are Title Case verbs ("Go", "Buy"), like every Drydock button.
+
+---
+
+## Accessibility
+
+A static `Card` is a `div`; `CardTitle` renders an `<h3>`, so keep the page's heading outline in mind (a grid of cards
+sits under an `<h2>`).
+
+`interactive` renders a Base UI `Button`: a real `<button>` (or an `<a>` through `render`) that is focusable, activates
+with Enter and Space, shows the 2px `primary-action` focus ring at `focus-visible`, and drops to 40 % opacity with
+`pointer-events: none` when `disabled` (a disabled card leaves the tab order). The hover state is built in; a bespoke
+clickable card assembled from `glassSurface` must add its own.
+
+What you do: give the card meaningful text (its accessible name is its content), or an `aria-label`; the props spread
+onto the button. For a card that is loading, set `aria-busy` on it and put a
+[Loader](?path=/docs/components-universal-loading--docs) in the body (the In Context story). The hover transition is
+300 ms with no reduced-motion guard; add `motion-reduce:transition-none` through `className` if the product honors it.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to the next / previous interactive card |
+| Enter / Space | Activate it (follow the link when rendered as one) |
+
+State for styling: the native `disabled` attribute carries the disabled look (`disabled:` utilities), `:focus-visible`
+draws the ring, and `data-hover` renders the hover state statically — the Matrix story uses it — because Drydock's
+`hover:` variant also matches `[data-hover]`.
+
+---
+
+## Related
+
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) — the same glass over a scrim, centered
+- [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) — the same glass as a sheet
+- [Accordion](?path=/docs/components-universal-accordion--docs) — collapsible sections
+- [Button](?path=/docs/components-universal-button-button--docs) and [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — the actions a card carries
+- [Loading](?path=/docs/components-universal-loading--docs) — a card while its content loads
 
 ---
 

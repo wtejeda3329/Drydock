@@ -9,7 +9,7 @@ The Figma **IconButton** component set: a square `Button` with a single icon and
 Hierarchy × State × Size × Destructive × Generic × Circle.
 
 ```tsx
-import {IconButton} from '@drydock/components/UI/IconButton'
+import {IconButton} from 'drydock-design-system'
 
 <IconButton icon={PlusIcon} aria-label="Add" />
 <IconButton icon={ShareNetworkIcon} aria-label="Share" hierarchy="secondary" circle />
@@ -50,9 +50,9 @@ and keyboard focus, so sighted users see the label the button would have had. It
 when that would collide. Pass `tooltip` to show different copy, `tooltipSide` to move it, or `tooltip={false}` to opt out.
 
 ```tsx
-<IconButton icon={PlusIcon} aria-label="Add item" />
-<IconButton icon={PlusIcon} aria-label="Add item" tooltip="Adds a row below" tooltipSide="bottom" />
-<IconButton icon={PlusIcon} aria-label="Add item" tooltip={false} />
+<IconButton icon={PlusIcon} aria-label="Add Item" />
+<IconButton icon={PlusIcon} aria-label="Add Item" tooltip="Adds a row below" tooltipSide="bottom" />
+<IconButton icon={PlusIcon} aria-label="Add Item" tooltip={false} />
 ```
 
 ---
@@ -66,6 +66,69 @@ when that would collide. Pass `tooltip` to show different copy, `tooltipSide` to
 Every variant, with hover rendered statically via `data-hover`.
 
 <Canvas of={IconButtonStories.Matrix} />
+
+## Usage Guidelines
+
+### When to Use
+
+- The icon says it all and the action is common enough to be recognized without words: close (×), add (+), search, share, more (⋯), settings.
+- Toolbars, table rows and card corners where a labeled button won't fit, and the label can live in the tooltip instead.
+- The trigger of an overflow [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) ("More Actions").
+- `circle` when the neighbors are round: pills, chips, a search bar, or a control floating over content.
+
+### When Not to Use
+
+- The action needs words to be understood, or is the primary action of a view: use [Button](?path=/docs/components-universal-button-button--docs) with a label.
+- A state the user switches on and off (favorite, mute): an Icon Button fires an action and doesn't announce a pressed state. Use [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) for a labeled toggle or [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) for a setting.
+- Navigation: use [Tool Tab](?path=/docs/components-universal-tabs-tooltab--docs) in a tool bar, or the navigation components, which are links.
+- Clearing a search: [Search Bar](?path=/docs/components-universal-search-bar--docs) carries its own clear control.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Name the action in `aria-label` ("Close", "Add Item", "Share"); it is the accessible name and the tooltip. | Name the icon ("X", "Plus") or leave a generic label ("Button"). |
+| Keep the default tooltip. Anything without a visible label shows its label as a tooltip, preferring the bottom side. | Pass `tooltip={false}` unless the label is visible right beside the button. |
+| Pick an icon with one meaning in your product, and use the same icon for the same action everywhere. | Use an abstract glyph and count on the tooltip to explain it. |
+| Match the size to the labeled buttons beside it: `md` (48px) next to Medium buttons, `sm` (44px) in toolbars, `lg` (64px) in hero layouts. | Use `xs` (30px) where fingers are the pointer; it is for dense desktop rows. |
+| Use `tertiary` for toolbars and rows, `secondary` or a `circle` for a control floating over content, and `primary` for at most one icon button per view. | Line up several primary icon buttons; they compete the way primary buttons do. |
+| Keep one shape per group: all `circle` or all square. | Mix circles and squares in one toolbar. |
+| Reserve `destructive` for delete and remove, with the `aria-label` saying so ("Delete Row"). | Make "Close" destructive; red means data loss. |
+| Use `loading` for an in-flight action; the spinner replaces the icon at the same size. | Swap the icon for a spinner yourself. |
+
+## Content
+
+- `aria-label` is the button's label: Title Case, verb first, like any button label ("Close", "Add Item", "Copy Link"). It is what screen readers read and what the tooltip shows.
+- One to three words. A longer explanation goes in `tooltip` ("Adds a row below the selection"), in sentence case, while `aria-label` stays the short name.
+- When the same icon repeats in a list, make each label specific: "Delete Row 3", or "Favorite (Large)" as the site's demo does.
+- No trailing punctuation and no keyboard shortcut in the name; a shortcut can be part of the `tooltip`.
+
+## Accessibility
+
+Underneath is the same Base UI `Button` as [Button](?path=/docs/components-universal-button-button--docs): a native `<button type="button">`, so Enter and Space, the tab stop and the disabled semantics are the browser's; `loading` sets `aria-busy` and disables it. The [Tooltip](?path=/docs/components-universal-tooltip--docs) opens on hover and on keyboard focus after 300ms and closes on Escape; the popup carries no ARIA of its own on purpose, because the trigger's `aria-label` already is the accessible name, so nothing is read twice. Keyboard focus draws the `primary-action` outline through `focus-visible`.
+
+What the consumer does:
+
+- Pass a real `aria-label` (TypeScript requires it) and keep it in sync when the action changes ("Mute" / "Unmute").
+- Give a group of icon buttons a labeled container (a toolbar heading, or `aria-label` on the wrapper) so a screen reader user knows what the row is for.
+- Announce the result of the action where it will be heard (a Snackbar, or focus moved to the new content).
+- Don't disable the tooltip without a visible label next to the button.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from the button; focus opens the tooltip |
+| Enter, Space | Activate the button |
+| Escape | Close the tooltip |
+
+State for styling: the native `:disabled` pseudo-class, `aria-busy` while loading, `data-popup-open` on the button while its tooltip is showing, and `data-hover` to render the hover state statically in an exhibit.
+
+## Related
+
+- [Button](?path=/docs/components-universal-button-button--docs): the labeled button this wraps.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs): where the label goes.
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs): the overflow menu an icon button opens.
+- [Search Bar](?path=/docs/components-universal-search-bar--docs): has its own clear control.
+- [Tool Tab](?path=/docs/components-universal-tabs-tooltab--docs): the icon tile for navigation and tool switching.
 
 ## API Reference
 

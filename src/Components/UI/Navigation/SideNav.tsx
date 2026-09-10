@@ -136,7 +136,7 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                                     size="lg"
                                     circle
                                     icon={SidebarSimpleIcon}
-                                    aria-label={isExpanded ? "Collapse navigation" : "Expand navigation"}
+                                    aria-label={isExpanded ? "Collapse Navigation" : "Expand Navigation"}
                                     aria-expanded={isExpanded}
                                     tooltipSide="right"
                                     onClick={toggle}

@@ -11,9 +11,7 @@ Base UI `Tabs.List`, so it comes with `role="tablist"`, arrow-key focus movement
 activation.
 
 ```tsx
-import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
-import {ToolTabBar} from '@drydock/components/UI/Tabs/ToolTabBar'
-import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
+import {Tabs, TabPanel, ToolTabBar, ToolTab} from 'drydock-design-system'
 
 <Tabs defaultValue="buttons">
   <ToolTabBar>
@@ -60,7 +58,7 @@ The bar sizes every tab. Figma's bar uses Large.
 
 ---
 
-## With panels · controlled · disabled
+## With Panels, Controlled and Disabled
 
 Inside `<Tabs>` the bar drives `TabPanel`s. On its own it is a value picker with `value` / `onValueChange`.
 A disabled tab stays focusable, so keyboard users can discover it, but it can't be activated.
@@ -71,7 +69,7 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 
 ---
 
-## Over content
+## Over Content
 
 <Canvas of={ToolTabBarStories.OverContent} />
 
@@ -80,6 +78,83 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 ## Matrix
 
 <Canvas of={ToolTabBarStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- The primary tab component of a page — switching major sections with icon-led tabs. A solid choice when there are
+  many tab items: the label shows on the active tab only and the rest collapse to icons.
+- A toolbar of icon-only tabs for tools or modes; collapsed and icon-only tabs show their label in a
+  [Tooltip](?path=/docs/components-universal-tooltip--docs).
+- Floating over content — a canvas, a map, a media view — with the mist shadow and backdrop blur.
+- A labeled bar that fills its container: `labels="always"` with `stretch`.
+- A rail of Vertical tiles: `orientation="vertical"`.
+
+### When Not to Use
+
+- For quiet text tabs in a flat strip, use a [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) —
+  it takes less height and is the natural secondary to this bar.
+- To pick one of a few values in place, use a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For filters — the third layer — use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) of Chips.
+- For app navigation, use [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) (its items already use
+  the Large Tool Tab look), [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) or
+  [TopNav](?path=/docs/components-universal-navigation-topnav--docs).
+- For a second bar under the first, use the other tab component for that layer, never two Tool Tab Bars.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use the default `labels="active"` when the bar has many tabs; `labels="always"` for two to five tabs whose labels should all be read at a glance. | Don't use `labels="active"` or an icon-only bar on touch-first layouts — there is no hover for the tooltip. |
+| Build an icon-only toolbar only from recognizable icons, each tab with an `aria-label`. | Don't mix icon-only and labeled tabs in one bar. |
+| Pair `stretch` with `labels="always"` so the labeled tabs grow to fill the width. | Don't stretch a collapsing bar. |
+| Pick the size once: Figma's bar is `lg`; `md` for dense tools; `sm` for compact toolbars (the site drops the tray padding with `className="p-0"` at Small). | Don't mix sizes in one bar. |
+| Let the tray carry its own Mist Shadow md and blur, whether over content or on a plain surface. | Don't add another shadow, blur or background. |
+| Wrap the bar in `Tabs` with `TabPanel`s when the tabs switch content; use it alone as a value picker otherwise. | Don't render panels by hand. |
+| Give the bar an `aria-label`. | Don't rely on the tabs to name the bar. |
+| Use `orientation="vertical"` for tiles in a rail; ↑ / ↓ move focus and every tile keeps its label. | Don't expect `labels="active"` to collapse vertical tiles — they are fixed squares. |
+
+## Content
+
+- Tab labels in Title Case, one or two words and similar in length — the active label unfolds and the bar re-flows
+  around it.
+- The bar's `aria-label` is a sentence-case noun phrase: "Primary tabs", "Toolbar".
+- Icon-only tabs: `aria-label` is the label; the tooltip repeats it.
+- Order by workflow; the default tab first when possible.
+
+## Accessibility
+
+**Base UI provides.** A `Tabs.List` with `role="tablist"` (`aria-orientation="vertical"` for tiles), tabs with
+`role="tab"`, `aria-selected` and `aria-controls`, a roving tabindex, arrow keys that wrap, Home / End. The bar
+wraps its tabs in a `TooltipProvider`, so the collapsed labels' tooltips are grouped — the second opens instantly.
+Collapsed labels remain in the DOM for screen readers. Disabled tabs stay focusable.
+
+**You provide.** An `aria-label` on the bar; `aria-label` on icon-only tabs; `Tabs` with a `TabPanel` per value
+when the tabs switch content; a `[data-brand]` ancestor, so the tooltips — portaled into the nearest one — resolve
+their tokens.
+
+| Key | Action |
+|---|---|
+| Tab | Into the bar (the active tab), then out to the active panel |
+| ← / → (↑ / ↓ when `orientation="vertical"`) | Move focus to the previous / next tab, wrapping at the ends |
+| Home / End | First / last tab |
+| Enter / Space | Activate the focused tab (immediately on focus with `activateOnFocus`) |
+| Escape | Close an open tooltip |
+
+**State for styling.** Tabs: `data-active`, `data-disabled`, `data-activation-direction`; the list:
+`data-orientation`, `data-activation-direction`. The active label unfolds from `group-data-active`.
+
+## Related
+
+- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) — the tab inside, including the Vertical tile.
+- [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — the same tabs as an equal-width value picker.
+- [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) — the other tab component; one is primary, the other secondary.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs) — what collapsed labels show in.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the Large Tool Tab look as navigation.
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — the final level of narrowing.
 
 ---
 

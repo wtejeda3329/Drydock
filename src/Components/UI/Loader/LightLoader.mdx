@@ -1,27 +1,137 @@
-import {Meta, Canvas} from '@storybook/addon-docs/blocks';
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
 import * as LightLoaderStories from './LightLoader.stories';
 
 <Meta of={LightLoaderStories} />
 
 # Light Loader
 
-The [CJ Lights](?path=/docs/components-brand-specific-cj-lights--docs) strip on **brand tokens**, so any brand can adopt
-the expressive loader. CombJelly keeps its own spectrum through the `CJLights` components; these wrappers swap only the
-18 fills, in six hue groups of three: the primary, secondary and tertiary action colors (hover → action → accent), then
-splash 1–3 at 100 / 80 / 60 %.
+The [CJ Lights](?path=/docs/components-brand-specific-cj-lights-overview--docs) strip on **brand tokens**, so any brand
+can adopt the expressive loader. Inspired by the natural lights of comb jellies, it is a strip of eighteen colored pills
+animated the way a ctenophore's cilia scatter light. CombJelly keeps its own spectrum through the `CJLights`
+components; these wrappers swap only the 18 fills, in six hue groups of three: the primary, secondary and tertiary
+action colors (hover → action → accent), then splash 1–3 at 100 / 80 / 60 %. Switch the brand in the toolbar to see it
+retint.
 
 ```tsx
-import {LightLoader, LightLoaderWave, LightLoaderInteractive, LightLoaderStatic} from '@drydock/components/UI/Loader/LightLoader'
+import {LightLoader, LightLoaderWave, LightLoaderInteractive, LightLoaderStatic} from 'drydock-design-system'
 
 <LightLoader className="w-[520px]" />
 <LightLoaderWave className="w-full" />
 ```
 
-Every variant takes `className` and `style` and scales to its container's width. `CJLights*` components also accept
-`fills` directly if a brand wants its own 18-color order.
+Every variant takes `className` and `style` and scales to its container's width. The `CJLights*` components also
+accept `fills` directly if a brand wants its own 18-color order; `lightLoaderFills` is the token order these wrappers
+use.
+
+## Playground
+
+<Canvas of={LightLoaderStories.Cascade} />
+<Controls of={LightLoaderStories.Cascade} />
+
+---
+
+## Variants
+
+Four ways to animate the same strip. A fifth, compact form — `CJLightsInline`, six pills in the current ink — is what a
+`Button` shows while `loading` on a brand that adopts the strip; it lives with the CJ Lights components.
+
+| Variant | Animation | Use it for |
+|---|---|---|
+| `LightLoader` (Cascade) | Pills sweep in from the right and exit to the left, staggered | Page loaders, splash screens, transitions |
+| `LightLoaderWave` | A stadium-wave ripple; each pill rises and brightens, then settles | Ambient dividers between content sections |
+| `LightLoaderInteractive` | Hover lifts a pill and its neighbours like pulling up a string | Navigation, interactive dividers, playful brand moments |
+| `LightLoaderStatic` | None | Print, static layouts, reduced motion |
 
 <Canvas of={LightLoaderStories.Cascade} />
 <Canvas of={LightLoaderStories.Wave} />
 <Canvas of={LightLoaderStories.Interactive} />
 <Canvas of={LightLoaderStories.Static} />
+
+---
+
+## Palette
+
+The token order behind the 18 pills.
+
 <Canvas of={LightLoaderStories.Palette} />
+
+---
+
+## Usage Guidelines
+
+The Light Loader should only be used if it fits the brand: it is a more expressive, non-typical loading visual.
+Otherwise the standard loader gets the job done just fine.
+
+### When to Use
+
+- For page loaders, splash screens and transitions on a brand with the personality for it: Cascade.
+- As an ambient divider between content sections: Wave.
+- For navigation and interactive dividers, where hovering the strip is a playful brand moment: Interactive.
+- For print, static layouts and reduced-motion contexts: Static.
+
+### When Not to Use
+
+- For the everyday wait in a control, a card or a section, use the standard
+  [Loader](?path=/docs/components-universal-loading--docs); it also carries a `label` and `caption`, which the strip
+  does not.
+- Inside a button, use [Button](?path=/docs/components-universal-button-button--docs) `loading`; the brand rules swap
+  in the inline strip where the brand adopts it.
+- In a square slot, use the [Loader](?path=/docs/components-universal-loading--docs) with `spinnerOnly`; the 39:10
+  strip would stretch.
+- On a brand it does not fit, use the [Loader](?path=/docs/components-universal-loading--docs).
+- For feedback that the wait is over, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Pick one variant per context: Cascade for a wait, Wave for ambience, Interactive where hover means something, Static where motion is unwanted. | Run Cascade as decoration; it reads as "loading". |
+| Size it through `className` or `style` on its container — `w-full`, `max-w-[520px]` — and let the strip keep its aspect. | Set a height alone; the SVG is width-driven and its height follows. |
+| Let it take the brand tokens; on CombJelly the `CJLights*` components carry the brand spectrum on their own. | Pass hand-picked hex `fills`; a brand that needs its own order passes tokens to `CJLights`. |
+| Pair a page-level Cascade with a line of your own copy once the wait runs long; the strip has no `label` or `caption`. | Leave a splash screen wordless past a few seconds. |
+| Swap to Static under `prefers-reduced-motion`. | Animate 18 pills, on a 4.8 s cycle with a pulsing glow, for someone who asked for less motion. |
+| Keep Interactive a brand moment on something users hover anyway, like a navigation divider. | Make the Interactive strip carry a function; it is not a control. |
+| Use one strip per view. | Stack Cascade above Wave; two strips moving at once compete. |
+
+---
+
+## Content
+
+- The strip carries no text. A label or caption sits outside it and follows the standard Loader's rules: a Title Case
+  label ("Transaction in Progress"), a sentence-case caption with a period.
+- In copy, the name is "Light Loader", Title Case.
+
+---
+
+## Accessibility
+
+The strips are decorative SVGs: they render a `div` and an `svg` with no role, name or live region, and accept only
+`className` and `style`. The semantics are yours.
+
+What you do: when the strip stands for a wait, wrap it in an element with `role="status"` and a visually hidden label
+("Loading markets"), and set `aria-busy` on the region being loaded; when it is a divider or a brand moment, wrap it in
+`aria-hidden` so assistive tech skips it. Interactive is hover-only with no keyboard path, which is fine only while it
+does nothing but delight. None of the variants checks `prefers-reduced-motion`; render `LightLoaderStatic` instead
+when it matches.
+
+The strip is not interactive in the control sense: nothing to focus, no keyboard. There are no state data attributes;
+where the standard loader stands in for the strip, the brand swap is CSS — `.dd-loader-default` hidden and
+`.dd-loader-cj` shown under `[data-brand="combjelly"]` — and the site pairs a `LightLoader` with its `CJLights`
+twin the same way.
+
+---
+
+## Related
+
+- [Loading](?path=/docs/components-universal-loading--docs) — the standard loader, with label and caption
+- [CJ Lights](?path=/docs/components-brand-specific-cj-lights-overview--docs) — the CombJelly spectrum and the inline form
+- [Button](?path=/docs/components-universal-button-button--docs) — `loading` shows the inline strip on brands that adopt it
+- [Card](?path=/docs/components-universal-card--docs) — a container while its content loads
+
+---
+
+## API Reference
+
+<ArgTypes of={LightLoaderStories} />

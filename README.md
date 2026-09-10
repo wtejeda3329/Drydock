@@ -1,95 +1,87 @@
 # Drydock Design System
 
-A multi-brand, token-driven design system. Figma tokens are normalized into `tokens/`,
-then `build.mjs` generates the web output and `generate-drydock-swift.mjs` generates the
-native output:
+A nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components built on Base UI with Tailwind v4. The same tokens ship to SwiftUI through DrydockKit.
 
-```
-figma-export/ → normalize.mjs → tokens/ ─┬─ build.mjs                 → generated/drydock.css + tailwind.theme.css + tailwind.preset.js  (web)
-                                          └─ generate-drydock-swift.mjs → DrydockKit/ (Swift)                                                (native)
-                                             (both resolve through drydock-tokens.mjs, so they can never disagree)
-```
+- Site: <https://drydock.design>
+- Component reference (Storybook): <https://drydock.design/storybook/>
+- Package: `npm install drydock-design-system` (see [docs/DRYDOCK-INSTALL.md](docs/DRYDOCK-INSTALL.md), the package README)
+- License: MIT, copyright Will Tejeda. Keep the notice with every copy.
 
-`tokens/` is fully derived from the Figma export — edit variables in Figma, re-export, then run
-`node normalize.mjs && node build.mjs && node generate-drydock-swift.mjs --verify`.
+## Using Drydock in a Project
 
-- **Web:** React 19 + Tailwind v4 + Storybook. See `CLAUDE.md` for the token pipeline and component conventions.
-- **Native:** [`DrydockKit/`](DrydockKit/README.md) — SwiftUI port of the tokens with verified 2460/2460 parity to the CSS. Run `node generate-drydock-swift.mjs --verify` after token changes.
-
-Brands: CombJelly, Lyfeboat, Swaytide, Drydock, DeadByte, DD-Mono-Sharp. Themes: light, dark. Density: tight, normal, loose.
-
----
-
-## React + TypeScript + Vite (template notes)
-
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
-
-Currently, two official plugins are available:
-
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```sh
+npm install drydock-design-system react@19 react-dom@19 @base-ui/react @phosphor-icons/react
+npm install -D tailwindcss @tailwindcss/vite
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```css
+/* your main CSS */
+@import "drydock-design-system/drydock.css";
 ```
+
+```html
+<html data-brand="drydock" data-theme="dark" data-density="normal">
+```
+
+```tsx
+import {Button} from 'drydock-design-system'
+```
+
+The install guide covers the compiled stylesheet for projects without Tailwind, the brands and their fonts, the tokens, the Tailwind v3 preset and the agent skill (`skills/drydock-design-system/SKILL.md`).
+
+## Working on Drydock
+
+```sh
+npm install
+npm run dev              # the site on :5173
+npm run storybook        # the component reference on :6006
+npm run lint
+npm run verify           # builds Storybook and runs the Playwright sweeps (scripts/verify/)
+```
+
+### Tokens
+
+Tokens are exported from Figma and never edited by hand:
+
+```
+figma-export/ → node normalize.mjs → tokens/ ─┬─ node build.mjs                  → generated/drydock.css, tailwind.theme.css, tailwind.preset.js
+                                               └─ node generate-drydock-swift.mjs → DrydockKit/Sources/DrydockKit/Generated/*.swift
+```
+
+After a Figma export: `node normalize.mjs && node build.mjs && node generate-drydock-swift.mjs --verify`. Both generators resolve through `drydock-tokens.mjs`, so web and native cannot disagree. `CLAUDE.md` documents the token layers, the CSS output and every component's rulings.
+
+### Layout
+
+| Path | What |
+|---|---|
+| `tokens/` | Primitives, brands, themes, breakpoints, density (derived from `figma-export/`) |
+| `generated/` | The built CSS, the Tailwind v4 theme map and the v3 preset |
+| `src/styles/` | The hover variant and page ground, the open-license and commercial fonts, the composite text styles |
+| `src/Components/UI/` | The components, each with its stories and MDX docs |
+| `src/Components/Brand/` | Brand pieces: the logo, Iso Nav, CJ Lights |
+| `src/site/` | drydock.design: the hub pages, the hero graphics, the Builder |
+| `src/index.ts` | The package entry |
+| `DrydockKit/` | The SwiftUI port |
+| `docs/` | The install guide and working notes |
+| `skills/` | The Drydock agent skill |
+
+### Package and Release
+
+```sh
+npm run build:package    # dist-package/drydock-design-system-<version>.tgz
+npm run verify:package   # installs that tarball into a fresh Vite + React + Tailwind project and renders it
+npm run release -- patch # bump, build, verify, changelog, tag, publish, deploy, push (asks for the npm 2FA code)
+```
+
+Release notes go under `## Unreleased` in `CHANGELOG.md` before running the release. Versions on npm are immutable.
+
+### Site Deploy
+
+```sh
+npm run build:site       # dist/ = the site + /storybook/ + /package/
+npm run deploy           # build:site + wrangler deploy (Cloudflare Worker "drydock")
+```
+
+## Brands
+
+Drydock, DD Mono Sharp, CombJelly, DeadByte, Lyfeboat and Swaytide. Themes light and dark. Density tight, normal and loose. The Builder on the site derives new brands from the same primitives and exports them as a bundle.

@@ -10,7 +10,7 @@ top (`pt-density-xl px-md`) and, `xs` below it, a stack of Small Classic Tabs as
 on `surface-elevation-0` with the Paper Shadow lg. Built on Base UI `Dialog`.
 
 ```tsx
-import {NavSideDrawer, NavSideDrawerItem} from '@drydock/components/UI/Navigation/NavSideDrawer'
+import {NavSideDrawer, NavSideDrawerItem} from 'drydock-design-system'
 
 <NavSideDrawer brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}>
   <NavSideDrawerItem href="/" active>Home</NavSideDrawerItem>
@@ -33,6 +33,84 @@ the cube D (`<DrydockLogo variant="mark" />`, Figma's 40 × 35 mark).
 ## Behavior
 
 <Canvas of={NavSideDrawerStories.Controlled} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- On a phone, where there is not enough room to keep the TopNav's links persistently: the header keeps the brand and
+  a hamburger, and the list of nav items moves into this sheet.
+- For the rest of the destinations when a BottomNav's five slots are not enough — the fifth item opens the drawer
+  with the remaining items.
+- When the links are the same ones the desktop header shows: it is the same navigation, folded.
+
+### When Not to Use
+
+- On desktop widths, use the [TopNav](?path=/docs/components-universal-navigation-topnav--docs) or the
+  [SideNav](?path=/docs/components-universal-navigation-sidenav--docs).
+- For the three to five primary destinations under the thumb, use the
+  [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs).
+- For content that is not navigation — filters, a form, details — use a
+  [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs).
+- For a list of actions on one object, use a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs).
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Mirror the TopNav: same links, same order, same labels. | Don't add links here that the desktop header lacks, or the reverse. |
+| Put the cube in the brand slot (`DrydockLogo variant="mark"`, 40 × 35). | Don't put the full wordmark there; the slot is 35 high in a 300px sheet. |
+| Keep the default hamburger trigger ("Open Navigation"), or pass `trigger={false}` and control `open` / `onOpenChange` from a real button (a BottomNav's fifth item). | Don't build a second opener for the same drawer; one trigger, and it must be a button. |
+| Mark the current page `active`; it reads by ink alone, with no underline (Tej 2026-09-07). | Don't add an underline or a bar to the active link; that is a tab's mark. |
+| Rely on the built-in close on pick: each item is a `Dialog.Close`. | Don't reopen the drawer in a route effect or keep it open after navigation. |
+| Use `footer` for secondary things: sign-in, a theme toggle, the version. | Don't put a second set of primary links in the footer. |
+| Show the trigger only below the breakpoint where the TopNav's links return. | Don't offer the drawer and the header links at the same width. |
+
+## Content
+
+- Link labels are the TopNav's: nouns in Title Case, one or two words.
+- The trigger is named "Open Navigation" and the sheet "Navigation"; keep any replacement trigger's `aria-label` a
+  verb phrase.
+- Footer copy is short — one line per item.
+
+## Accessibility
+
+Base UI `Dialog` provides the sheet: a modal `role="dialog"` named "Navigation" with a focus trap, Escape and scrim
+to close, and focus return to the trigger. Inside, the links sit in a `nav` landmark named "Primary"; each is a
+`Dialog.Close` rendered as an anchor with `aria-current="page"` when `active`, so picking one navigates and closes.
+The popup portals into the nearest `[data-brand]` scope of the trigger (`useTokenScope`); a trigger-less drawer finds
+it through `TokenScopeMarker`.
+
+You must:
+
+- Pass a `trigger` that forwards its ref and spreads props (Drydock's IconButton and Button do); with
+  `trigger={false}`, open it from a real button so focus can return.
+- Pass a `render` element that forwards its ref and spreads props (a router `NavLink`); it receives the close
+  handler.
+- Keep the brand mark named — `DrydockLogo` is "Drydock" by default — or pass `title=""` when the name sits next to it.
+- Keep `active` in sync with the route.
+
+| Key | Action |
+|---|---|
+| Enter / Space | Open the drawer from the trigger |
+| Tab / Shift+Tab | Cycle through the links and the footer (focus is trapped) |
+| Enter | Follow the focused link and close |
+| Escape | Close |
+
+State for styling: the popup carries `data-slot="nav-side-drawer"`, `data-open` / `data-closed` and
+`data-starting-style` / `data-ending-style` (the slide); the backdrop the same open / closed / starting / ending
+attributes; the trigger `data-popup-open`; each link `data-active` (beside `aria-current`).
+
+## Related
+
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — the header it folds.
+- [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) — the primary destinations on a phone.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the persistent rail on desktop.
+- [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) — the sheet for content.
+- [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) — the type the links borrow.
+- [Drydock Logo](?path=/docs/components-brand-specific-drydock-logo--docs) — the brand slot.
 
 ---
 

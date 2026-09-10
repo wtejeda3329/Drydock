@@ -5,21 +5,22 @@ import * as DropdownStories from './Dropdown.stories';
 
 # Dropdown
 
-A pill select built with `cva` and `cn` on Base UI `Combobox`, mirroring the Figma **Dropdown** set one-to-one:
-State (Default · Hover · Single-Value · Multi-Value · Active) × Size (Small · Medium · Large · Display), with the
-optional label, label tooltip and leading icon. Open, it shows the
+A pill select built with `cva` and `cn` on Base UI `Select` — `Combobox` when `searchable` — mirroring the Figma
+**Dropdown** set one-to-one: State (Default · Hover · Single-Value · Multi-Value · Active) × Size (Small · Medium ·
+Large · Display), with the optional label, label tooltip and leading icon. Open, it shows the
 [`Menu`](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) surface with
 [`MenuItem`](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) rows and an optional search bar.
 
 ```tsx
-import {Dropdown} from '@drydock/components/UI/Selections/Dropdown'
+import {Dropdown} from 'drydock-design-system'
 
 <Dropdown label="Category" options={categories} value={category} onValueChange={setCategory} />
 <Dropdown label="Categories" options={categories} multiple searchable value={picked} onValueChange={setPicked} />
 ```
 
 The trigger is a `button` with `aria-expanded` / `aria-haspopup`; the list is a `listbox`. Arrow keys move, typing
-in the search bar filters `options` (Base UI's own filter), Enter picks, Escape closes. `multiple` turns the rows into
+jumps to a match, Enter picks, Escape closes. `searchable` switches the engine to Base UI Combobox: the popup opens
+with the search bar focused and typing filters `options` (Base UI's own filter). `multiple` turns the rows into
 checkboxes and keeps the popup open while picking.
 
 ## Playground
@@ -58,7 +59,7 @@ checkboxes and keeps the popup open while picking.
 
 ---
 
-## Selection modes
+## Selection Modes
 
 <Canvas of={DropdownStories.Multiple} />
 <Canvas of={DropdownStories.Searchable} />
@@ -67,7 +68,7 @@ checkboxes and keeps the popup open while picking.
 
 ---
 
-## Label, tooltip, icon, helper
+## Label, Tooltip, Icon and Helper
 
 <Canvas of={DropdownStories.LabelTooltipAndIcon} />
 <Canvas of={DropdownStories.Disabled} />
@@ -77,6 +78,100 @@ checkboxes and keeps the popup open while picking.
 ## Matrix
 
 <Canvas of={DropdownStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Picking one of many values in a form or a settings row, where the trigger should show the current choice: a region,
+  a category, a palette.
+- Picking several of many (`multiple`): the trigger reads "N Selected" and the popup stays open while you pick.
+- Long lists — roughly more than eight to ten options — with `searchable`, which puts the search bar at the top of the
+  popup and filters as you type.
+- A choice that needs a `label`, a label `tooltip`, `helper` text or a leading `icon`; Base UI Field wires them to
+  the trigger.
+- Rich rows — `render`, `style`, `dividerBefore` — such as a typeface picker or brand swatches; `popupSide="left"` /
+  `"right"` opens beside the trigger when the list needs more height than the space below.
+
+### When Not to Use
+
+- For actions, use a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs).
+- For two to five values worth seeing at once, use a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs);
+  for visible multi-select filters, a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) of Chips.
+- For one on / off setting, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- For free text, use a [Text Field](?path=/docs/components-universal-text-fields-text-field--docs); to search a page,
+  a [Search Bar](?path=/docs/components-universal-search-bar--docs).
+- To switch the sections of a page, use [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) or
+  [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs).
+- For a short list of options that should stay visible, use a `MenuSurface` or a `MenuItemGroup` of
+  [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs)s.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Give it a `label`; Base UI Field wires it to the trigger, so the name survives once a value replaces the placeholder. | Don't rely on the placeholder as the field's only name. |
+| Write the placeholder as a prompt — "Pick a palette", "Choose a region" (the default is "Select"). | Don't repeat the label in the placeholder. |
+| Turn on `searchable` once the list passes roughly eight to ten options or the names look alike; say what to do in `emptyMessage`. | Don't add a search bar to a five-option list. |
+| Use `multiple` for "any of these"; keep "N Selected" or use `formatMultiple` for a domain noun ("3 palettes"). | Don't use `multiple` for values that exclude each other — that is the default single, or `type="radio"`. |
+| Size with the neighbours: `sm` in dense forms and toolbars, `md` beside a Medium Text Field, `display` in hero settings. The popup rows follow. | Don't mix sizes in one form row. |
+| Keep the popup under the trigger at the trigger's width (the default); use `popupSide="left"` / `"right"` with `menuClassName` only for tall, rich lists such as a typeface picker. | Don't set `popupSide="top"` by default — Base UI flips only when there is no room below. |
+| Group long lists with `dividerBefore` at real boundaries (user-made items after the shipped ones) and keep each group ordered. | Don't put a divider between every row. |
+| Explain a `disabled` dropdown in `helper` ("Set by your organization."). | Don't hide a disabled field or leave it unexplained. |
+
+## Content
+
+- Label: a short noun in sentence case, no colon — "Region", "Palette".
+- Placeholder: a sentence-case prompt — "Pick a palette", "Choose a region"; "Select" is the default.
+- Options: sentence case, unique, one line, parallel grammar, ordered by usage or alphabetically. Give every option a
+  text `label` even when `render` draws more — it is what the trigger shows, what search matches and what assistive
+  tech reads.
+- Helper: one sentence with a period — "You can change this later."
+- Tooltip: what the field is for, not the label again — "Where your markets are listed."
+- Multi-value: "N Selected" by default; `formatMultiple` for a domain word.
+- The search placeholder "Search" and the empty message "No results" are the defaults; keep replacements as short.
+
+## Accessibility
+
+**Base UI provides.** By default, the Select engine: a `button` trigger with `aria-haspopup="listbox"` and
+`aria-expanded`, a `role="listbox"` popup (`aria-multiselectable` when `multiple`) of `role="option"` rows with
+`aria-selected`, a roving highlight, typeahead, and a hidden input so `name` and `required` work in a form. With
+`searchable`, the Combobox engine: the popup opens with a `role="combobox"` input focused, wired to the listbox through
+`aria-controls` and `aria-expanded`; filtering is Base UI's, and `Combobox.Empty` shows `emptyMessage` when nothing
+matches. Either way `label` reaches the trigger through Field (`aria-labelledby`), `helper` becomes its description
+(`aria-describedby`), and the `tooltip` icon is focusable and opens on click as well as hover. Base UI keeps the Select
+popup mounted but hidden when closed — test `aria-expanded`, not the DOM.
+
+**You provide.** A `label` — or, when the design has none, a `placeholder` that names the choice, since it is the
+trigger's text until a value is picked; unique `value`s; a text `label` per option even with `render`; a `[data-brand]`
+ancestor for the trigger (the popup portals into the nearest one so the `--dd-*` tokens resolve) and
+`isolation: isolate` on the app root.
+
+| Key | Action |
+|---|---|
+| Enter, Space, ↓ or ↑ (closed) | Opens the popup; `searchable` opens it with the search bar focused |
+| Letters | Jump to the option that starts with them: open, moves the highlight; closed, changes the value (Select only) |
+| Typing (`searchable`) | Filters the options; ↓ / ↑ move through the matches |
+| ↓ / ↑ | Move the highlight |
+| Home / End | First / last option (Select) |
+| Enter | Picks the highlighted option; single closes, `multiple` stays open |
+| Escape | Closes without changing the value |
+
+**State for styling.** Trigger: `data-popup-open` (the Active outline and the flipped caret), `data-filled` (the
+value ink), `data-disabled`, `data-pressed`, plus Base UI's `data-placeholder`, `data-focused` and
+`data-popup-side`. Rows: `data-on`, `data-highlighted`, `data-disabled`. Popup: `data-starting-style` /
+`data-ending-style` for the enter / exit motion.
+
+## Related
+
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) — the surface the popup is made of, and actions instead of values.
+- [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) — the rows.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) — one on / off setting.
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the same label, tooltip and helper anatomy for free text.
+- [Search Bar](?path=/docs/components-universal-search-bar--docs) — the bar a `searchable` popup renders.
+- [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) and [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — a few values, all visible.
 
 ---
 

@@ -1,0 +1,118 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as DrydockLogoStories from './DrydockLogo.stories';
+
+<Meta of={DrydockLogoStories} />
+
+# Drydock Logo
+
+The Drydock logo as an inline SVG in two variants: the **wordmark** (default) — the full "Drydock" lettering in a
+900 × 212 viewBox — and the **mark** (`variant="mark"`), the isometric cube D: Figma's 40 × 35 `DrydockLogo` instance
+the navigation carries, the same drawing the Iso Nav column shows on its face (shared through `logoPaths.ts`). Both
+fill with `currentColor`, so color them with any text token (`text-text-primary`, `text-primary-action`, …) and size
+them with a width or a height; `preserveAspectRatio` keeps the art left-aligned in a wider box.
+
+```tsx
+import {DrydockLogo} from 'drydock-design-system'
+
+<DrydockLogo className="h-[40px] w-auto text-primary-action" />                       // the TopNav's brand slot
+<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />        // the NavSideDrawer's brand slot
+<DrydockLogo variant="mark" title="" preserveAspectRatio="xMinYMax meet" className="w-full text-primary-action" />   // the SideNav's footer
+```
+
+## Playground
+
+<Canvas of={DrydockLogoStories.Default} />
+<Controls of={DrydockLogoStories.Default} />
+
+---
+
+## Wordmark
+
+The default. The lettering keeps its 900 : 212 proportion at any width; the TopNav renders it 170 × 40 in
+`primary-action`.
+
+<Canvas of={DrydockLogoStories.Sizes} />
+
+---
+
+## Mark
+
+The cube D — the brand slot of `NavSideDrawer` (40 × 35), the art at the bottom of `SideNav` (left-aligned with
+`preserveAspectRatio="xMinYMax meet"`, filling the rail's width), the face of the Iso Nav column.
+
+<Canvas of={DrydockLogoStories.Mark} />
+
+---
+
+## Colors
+
+Any text token: the ink follows `currentColor`.
+
+<Canvas of={DrydockLogoStories.Colors} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Wherever Drydock signs a surface: the TopNav's brand slot (the wordmark), the NavSideDrawer's brand slot and the
+  SideNav's footer (the mark), a footer, a loading screen.
+- The wordmark when there is room for the name — 120px wide and up, the smallest the Sizes story shows.
+- The mark when the space is small or square — a 35 to 40px slot — or when the name already sits beside it.
+
+### When Not to Use
+
+- On another brand's surface: a product on `deadbyte`, `combjelly` or a Builder brand passes its own art into the
+  same slots (`brand` on the [TopNav](?path=/docs/components-universal-navigation-topnav--docs) and
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs), `footer` on the
+  [SideNav](?path=/docs/components-universal-navigation-sidenav--docs)). Brand pieces stay in their brand.
+- As an icon inside a control — use a Phosphor icon through
+  [IconButton](?path=/docs/components-universal-button-iconbutton--docs); the mark is a logo, not a glyph.
+- As a repeated texture or watermark; it appears once per surface.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Color it with a text token (`text-primary-action` in the navigation, `text-text-primary` on a page); it inherits `currentColor`. | Don't hardcode a fill or apply a gradient; one flat token per placement. |
+| Size along one axis (`h-[40px] w-auto`, or `style={{width}}`) and let the viewBox keep the proportion. | Don't set a width and a height that fight the ratio; the art letterboxes inside the box. |
+| Use `preserveAspectRatio="xMinYMax meet"` when the box is wider than the drawing and the art must sit on the left, as the SideNav's footer does. | Don't rely on the default centering in a flexible box when the art must line up with the items beside it. |
+| Keep the wordmark 120px wide or more; below that, use the mark. | Don't shrink the wordmark to favicon sizes; the counters close. |
+| Name it once: the mark is `role="img"` "Drydock" by default; pass `title=""` where a label already names it (the SideNav footer does). | Don't leave two names side by side — a named mark inside a link labeled "Drydock home" reads twice. |
+| Put it on a flat surface with enough contrast for the token you chose (`primary-action` on `surface-elevation-0`, as the navigation does). | Don't set it over a photo or a busy gradient; a flat mark needs a flat ground. |
+
+## Content
+
+- The logo carries no text of its own. The mark's accessible name is `title` (default "Drydock"); a link around the
+  wordmark needs an `aria-label` that names the destination ("Drydock home").
+- Any label next to it spells the brand "Drydock" — one word, capital D.
+
+## Accessibility
+
+The mark renders `role="img"` with `aria-label` set to `title` ("Drydock" by default), and `aria-hidden` when
+`title=""`, so a decorative placement is skipped. The wordmark is named the same way, so both variants announce
+"Drydock" on their own; inside a link, name the link too (`aria-label="Drydock home"`) so the destination reads.
+
+You must:
+
+- Name the link around a wordmark (`aria-label="Drydock home"` on the anchor, as the TopNav's Minimal story does),
+  or hide a decorative wordmark with `aria-hidden` on its wrapper.
+- Give any link around the logo a hover state and a focus ring; the SVG has none of its own.
+- Pass `title=""` on a mark that sits beside its name (a nav footer, a caption) and keep the default where the mark
+  is the only name.
+
+The logo is not interactive: no keyboard table, no state attributes.
+
+## Related
+
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — the wordmark's brand slot.
+- [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the mark's brand slot.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the mark as the footer.
+- [Iso Nav](?path=/docs/components-brand-specific-iso-nav--docs) — the mark on the column's face.
+
+---
+
+## API Reference
+
+<ArgTypes of={DrydockLogoStories} />

@@ -30,7 +30,7 @@ You unlocked it by dodging the cargo. This is the site's isometric navigation, p
 | \`IsoNavigation/IsoNavPaths.ts\` | The vector paths for the labels and the item background |
 | \`IsoNavigation/logoPaths.ts\` | The Drydock mark that sits on the column |
 | \`IsoNavigation/IsoNavigationSvg.tsx\` | A static version of the whole column (279×955), for previews |
-| \`IsoNavigation/Example.tsx\` | How drydock.com mounts it: a fixed 400px column on the left, desktop only |
+| \`IsoNavigation/Example.tsx\` | How drydock.design mounts it: a fixed 400px column on the left, desktop only |
 
 ## Requirements
 
@@ -50,14 +50,14 @@ The labels are vectors, not live text, so they keep their isometric extrusion. T
 
 ## License
 
-Part of Drydock (drydock.com). Use it in your Drydock projects; keep this notice with the files.
+Part of Drydock (drydock.design). Use it in your Drydock projects; keep this notice with the files.
 `
 
 const EXAMPLE = `import {IsoColumnSvg} from './IsoColumnSvg'
 import {IsoNavItems} from './IsoNavItems'
 
 /**
- * How drydock.com mounts the isometric navigation: a fixed 400px column on the left, desktop only (lg and up), with
+ * How drydock.design mounts the isometric navigation: a fixed 400px column on the left, desktop only (lg and up), with
  * the shadow under the column, the column itself and the items laid over it. The numbers are the column's own
  * geometry (a 268px-wide column, the items start 234px down and 44px in).
  */

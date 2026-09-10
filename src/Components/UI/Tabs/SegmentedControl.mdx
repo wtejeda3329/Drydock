@@ -15,8 +15,7 @@ It is a Base UI `Tabs.List`. Because a segmented control is usually a value pick
 immediately (`activateOnFocus` defaults to true).
 
 ```tsx
-import {SegmentedControl} from '@drydock/components/UI/Tabs/SegmentedControl'
-import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
+import {SegmentedControl, ToolTab} from 'drydock-design-system'
 
 <SegmentedControl size="sm" value={range} onValueChange={setRange}>
   <ToolTab value="day">Day</ToolTab>
@@ -45,7 +44,7 @@ import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
 
 ---
 
-## With panels · controlled · flat · disabled
+## With Panels, Controlled, Flat and Disabled
 
 <Canvas of={SegmentedControlStories.WithPanels} />
 <Canvas of={SegmentedControlStories.Controlled} />
@@ -57,6 +56,79 @@ import {ToolTab} from '@drydock/components/UI/Tabs/ToolTab'
 ## Matrix
 
 <Canvas of={SegmentedControlStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Narrowing a view to one of a few values — the site's Layer 3: a time range (Day / Week / Month), a unit, a sort
+  order, a view mode.
+- When every option should be visible at once and the choice should take effect immediately; the arrow keys switch
+  the value as they move.
+- Alone as a value picker (`value` / `onValueChange`), or in `Tabs` with panels when each segment shows different
+  content.
+- Over content with the mist shadow (the default), or flat on a plain surface (`elevated={false}`).
+
+### When Not to Use
+
+- To switch the sections of a page, use a [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs)
+  or a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — Layers 1 and 2.
+- For more than about five options, or long labels, use a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+- For several values selected at once, use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) of Chips.
+- For one on / off setting, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- For actions, use [Button](?path=/docs/components-universal-button-button--docs)s.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep two to five segments with short, similar labels — segments share the width equally, so the longest label sets the fit. | Don't put six or more options, or labels of very different lengths, in one control. |
+| Start with a selection (`defaultValue`) — a picker with nothing chosen reads as broken. | Don't start with `value={null}`. |
+| Use labels, or icon plus label; icon-only only when the icons are universal (the tooltip covers them). | Don't mix icon-only and labeled segments. |
+| Cap the width with `className` (the site uses `max-w-[420px]` to `max-w-[640px]`); the control is full width by default. | Don't let it stretch across a wide page. |
+| Choose the size by context: `sm` in dense toolbars (no inner padding, the active pill fills the control), `md` by default, `lg` in hero settings. | Don't mix sizes in one row of controls. |
+| Keep `elevated` over content; pass `elevated={false}` on a Card or another plain surface. | Don't stack the mist shadow on a surface that already has one. |
+| Keep `activateOnFocus` on — this is a value picker; turn it off only when switching is expensive. | Don't turn it off for cheap panels and make users press Enter. |
+| Place it directly above the content it narrows, with an `aria-label` naming the value ("Range", "Sort"). | Don't leave it unnamed or far from what it controls. |
+
+## Content
+
+- Segment labels in Title Case, ideally one word, parallel: "Day", "Week", "Month"; "Newest", "Oldest". A clear
+  symbol is fine: "A → Z".
+- The control's `aria-label` is a sentence-case noun: "Range", "Sort order".
+- Order naturally — ascending (Day → Month), alphabetical, or by frequency.
+
+## Accessibility
+
+**Base UI provides.** A `Tabs.List` with `role="tablist"`; segments are `role="tab"` buttons with `aria-selected`
+and `aria-controls`; a roving tabindex; arrow keys that move focus and, with `activateOnFocus` (on by default),
+select; wrapping at the ends; Home / End. The sliding pill is `aria-hidden` — the state lives on the segment.
+Disabled segments stay focusable.
+
+**You provide.** An `aria-label`; a `defaultValue` or `value`; `Tabs` with a `TabPanel` per value when the
+segments switch content; `aria-label` on any icon-only segment.
+
+| Key | Action |
+|---|---|
+| Tab | Into the control (the selected segment), then out |
+| ← / → | Move to the previous / next segment and select it, wrapping at the ends |
+| Home / End | First / last segment |
+| Enter / Space | Select the focused segment when `activateOnFocus` is off |
+
+**State for styling.** Segments: `data-active`, `data-disabled`, `data-activation-direction`; the list:
+`data-orientation`. The pill reads Base UI's `--active-tab-left`, `--active-tab-width`, `--active-tab-top` and
+`--active-tab-height`.
+
+## Related
+
+- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) — the segment.
+- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the same tabs as a floating tray.
+- [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) — the section switcher above it.
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — several values at once.
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) — many values, one shown.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) — one on / off setting.
 
 ---
 

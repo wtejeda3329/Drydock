@@ -46,7 +46,7 @@ function ControlledExample() {
     const [active, setActive] = useState("Products");
     return (
         <div style={{display: "grid", gap: 16}}>
-            <TopNav actions={<><IconButton hierarchy="tertiary" size="sm" icon={MoonIcon} aria-label="Toggle theme" /><IconButton hierarchy="tertiary" size="sm" circle icon={UserCircleIcon} aria-label="Account" /></>}>
+            <TopNav actions={<><IconButton hierarchy="tertiary" size="sm" icon={MoonIcon} aria-label="Toggle Theme" /><IconButton hierarchy="tertiary" size="sm" circle icon={UserCircleIcon} aria-label="Account" /></>}>
                 {SECTIONS.map((link) => (
                     <TopNavItem key={link} href={`#${link.toLowerCase()}`} active={active === link} onClick={(e) => { e.preventDefault(); setActive(link); }}>
                         {link}
@@ -65,7 +65,7 @@ export const Controlled: Story = {
 
 /** Brand only, no links — a minimal app bar. `brand` swaps the wordmark (here a link home). */
 export const Minimal: Story = {
-    render: () => <TopNav brand={<a href="#" aria-label="Drydock home" className="flex"><DrydockLogo className="h-[40px] w-auto text-primary-action" /></a>} actions={<Button size="sm">Get started</Button>} />,
+    render: () => <TopNav brand={<a href="#" aria-label="Drydock home" className="flex"><DrydockLogo className="h-[40px] w-auto text-primary-action" /></a>} actions={<Button size="sm">Get Started</Button>} />,
 };
 
 /** `rule` picks the bottom rule's stroke token per product; `false` drops it. */

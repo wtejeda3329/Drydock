@@ -40,7 +40,7 @@ export default function LoadingContent() {
                 <SectionCard
                     title="Standard Loader"
                     elevation={2}
-                    intro={<p className="body-3xl">A spinning gap in the brand's action color. Five sizes match the icon sizes of the buttons it stands in for, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
+                    intro={<p className="body-3xl">A spinning gap in the brand's action color. Four of its five sizes match the icon sizes of the buttons it stands in for, the fifth is for a page, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
                 >
                     <Well>
                         <Labelled label="Sizes — xs through xl, in pixels">

@@ -39,7 +39,7 @@ export type DrawerProps = {
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     side?: DrawerSide
-    /** 40px icon disc before the title. */
+    /** 32px icon disc before the title. */
     icon?: Icon
     title: ReactNode
     description?: ReactNode

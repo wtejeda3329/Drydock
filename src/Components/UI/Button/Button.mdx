@@ -9,7 +9,7 @@ A theme-aware button built with `cva` and `cn`, mirroring the Figma **Button** c
 Hierarchy × State × Size × Destructive × Generic × Pill. Every color, radius, and font comes from `--dd-*` tokens.
 
 ```tsx
-import {Button} from '@drydock/components/UI/Button'
+import {Button} from 'drydock-design-system'
 ```
 
 Renders a Base UI `Button`: pass `render={<a href="…" />}` to get a link with button styling, and
@@ -125,7 +125,7 @@ import {PlusIcon, ArrowRightIcon, TrashIcon} from '@phosphor-icons/react'
 
 ## Icon Only
 
-`iconOnly` renders a square button (64 / 48 / 44 / 38px) with just an icon. `aria-label` is required and enforced by
+`iconOnly` renders a square button (64 / 48 / 44 / 30px) with just an icon. `aria-label` is required and enforced by
 TypeScript. Prefer the `IconButton` component, which wraps this and adds Figma's `circle` variant.
 
 <Canvas of={ButtonStories.IconOnly} />
@@ -199,6 +199,87 @@ The complete Figma set: 3 families × 2 shapes × 3 hierarchies × 4 states × 4
 <Button className="mt-lg shadow-lg">Custom</Button>
 <Button hierarchy="tertiary" render={<a href="/docs" />}>Read the docs</Button>
 ```
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A labeled action: submit a form, save changes, open a dialog, move to the next step. The label says what happens when it is pressed.
+- The one action you want taken in a view is `primary`; the alternative beside it is `secondary`; quiet, low-emphasis actions like "Cancel" or "Learn More" are `tertiary`.
+- Actions that delete or can't be undone are `destructive`, in any hierarchy.
+- Buttons on a brand-colored surface (a modal footer, a `primary-action` band) are `generic`, so the dialog reads the same on every brand.
+- A link that must read as a button (a hero call to action) keeps its `<a>` through `render={<a href="…" />}`.
+- `pill` when the neighbors are pills: chips, the search bar, a segmented control.
+
+### When Not to Use
+
+- The icon says it all and there is no room for a label: use [Icon Button](?path=/docs/components-universal-button-iconbutton--docs), which carries the label as a tooltip.
+- A state the user switches on and off: a button fires an action and holds no state. Use [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) for a selectable tag or [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) for a setting.
+- Switching between views of the same content: use [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs) or [Classic Tab Bar](?path=/docs/components-universal-tabs-classictabbar--docs).
+- Several actions behind one control: put them in a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) opened from a secondary button or an icon button.
+- Choosing a value from a list: use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+- Navigation between pages inside copy is a plain link; navigation bars are [Top Nav](?path=/docs/components-universal-navigation-topnav--docs) and its siblings.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use one `primary` per view, and pair it with a `secondary` or `tertiary` for the alternative ("Save" / "Cancel"). | Put two primary buttons side by side; the second one becomes secondary. |
+| Pick one size for a row of buttons and match it to the surrounding type: `lg` in hero and display layouts, `md` in forms and cards, `sm` in toolbars and card footers, `xs` (a fixed 30px) in dense rows. | Mix sizes in one row, or use `xs` as a touch target. |
+| Use a leading icon to reinforce the label and a trailing icon to point onward (`ArrowRightIcon` on "Continue"). | Add an icon that only decorates, or drop the label because the icon seems clear; that is an Icon Button. |
+| Keep the label the same while `loading`; the button already holds its exact size and disables itself. | Swap the label for "Saving…" or unmount the button mid-request, so the layout jumps. |
+| Reserve `destructive` for actions that delete or can't be undone, and confirm the irreversible ones through an Alert Dialogue. | Make the destructive action the primary of a form that mostly saves, or combine `destructive` with `generic` (destructive wins and the generic look is lost). |
+| Use `fullWidth` for a single stacked action on a narrow layout: a sign-in form, a bottom sheet. | Stretch several buttons full width in one row. |
+| Prefer an enabled button plus a clear validation message to a disabled one; when a button must stay disabled, keep it discoverable with `focusableWhenDisabled`. | Disable the primary with no way to learn why. |
+| Keep links as links: `render={<a href="…" />}` for navigation styled as a button. | Wrap a Button in an `<a>`, or navigate from `onClick`. |
+
+---
+
+## Content
+
+- Labels are in Title Case, Drydock-wide: "Save Changes", "Download the Package", "Learn More".
+- Lead with the verb and name the object when it isn't obvious from context: "Delete Project", "Remove Member", "Send Invite". Avoid "OK", "Yes" and "Submit" when a specific verb exists.
+- One to three words. Labels never wrap (`whitespace-nowrap`), so a long label widens the button instead.
+- No trailing punctuation. An ellipsis ("Export…") only when the action opens a step that needs more input before anything happens.
+- The label stays the same while `loading`; the spinner is the feedback.
+- `iconOnly` buttons take their label from `aria-label`, in the same Title Case; the Icon Button shows it as a tooltip.
+
+---
+
+## Accessibility
+
+Base UI `Button` renders a native `<button type="button">` by default, so Enter and Space, the tab stop and the disabled semantics are the browser's. With `render` it swaps the element, adds `role="button"` where the element isn't one, and keeps it focusable; a link stays a link (Enter follows it). `disabled` removes the button from the tab order; `focusableWhenDisabled` keeps it focusable and announced as disabled (`aria-disabled`, `data-disabled`) instead. `loading` sets `aria-busy` and disables the button. Keyboard focus draws the `primary-action` outline through `focus-visible`; pointer clicks don't.
+
+What the consumer does:
+
+- Give every button a name: the visible label, or `aria-label` when `iconOnly` (TypeScript requires it).
+- Don't rely on the red alone to say "destructive"; the label says "Delete".
+- Announce the result of an action somewhere the user will hear it: a Snackbar, a status message, or focus moved to the new content. `aria-busy` marks the wait, it doesn't announce it.
+- Set `type="submit"` on the form's primary so Enter in a field submits; the default is a plain `button`.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from the button |
+| Enter, Space | Activate the button |
+
+State for styling: the native `:disabled` pseudo-class (and `data-disabled` when `focusableWhenDisabled`), `aria-busy` while loading, `:hover` and `:focus-visible`, plus `data-hover` to render the hover state statically in an exhibit.
+
+---
+
+## Related
+
+- [Icon Button](?path=/docs/components-universal-button-iconbutton--docs): the square, icon-only button with its label in a tooltip.
+- [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs): a toggle in a pill.
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs): an on / off switch.
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs): several actions behind one button.
+- [Tooltip](?path=/docs/components-universal-tooltip--docs): the label of any control without a visible one.
+- [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs): confirmation for destructive actions.
+- [Loading](?path=/docs/components-universal-loading--docs): the spinner the loading state uses.
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs): where generic buttons live.
 
 ---
 

@@ -13,9 +13,7 @@ bar is clipped, as in Figma. The active underline is a Base UI `Tabs.Indicator` 
 The tab group is a Base UI `Tabs.List`: `role="tablist"`, arrow keys move focus, Home / End, Enter / Space activates.
 
 ```tsx
-import {Tabs, TabPanel} from '@drydock/components/UI/Tabs/Tabs'
-import {ClassicTabBar} from '@drydock/components/UI/Tabs/ClassicTabBar'
-import {ClassicTab} from '@drydock/components/UI/Tabs/ClassicTab'
+import {Tabs, TabPanel, ClassicTabBar, ClassicTab} from 'drydock-design-system'
 
 <Tabs defaultValue="trending">
   <ClassicTabBar>
@@ -34,14 +32,14 @@ import {ClassicTab} from '@drydock/components/UI/Tabs/ClassicTab'
 
 ---
 
-## Sizes · alignment
+## Sizes and Alignment
 
 <Canvas of={ClassicTabBarStories.Sizes} />
 <Canvas of={ClassicTabBarStories.AlignStart} />
 
 ---
 
-## With panels · controlled · disabled
+## With Panels, Controlled and Disabled
 
 <Canvas of={ClassicTabBarStories.WithPanels} />
 <Canvas of={ClassicTabBarStories.Controlled} />
@@ -52,6 +50,78 @@ import {ClassicTab} from '@drydock/components/UI/Tabs/ClassicTab'
 ## Matrix
 
 <Canvas of={ClassicTabBarStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Switching the major sections of a page, or the subsections within one — a familiar, quiet strip that takes less
+  height than a Tool Tab Bar.
+- With `TabPanel`s inside `Tabs`, or alone as a value picker with `value` / `onValueChange`.
+- As the secondary tab component on a page whose primary is a
+  [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs), or as the primary with the ToolTabBar as
+  secondary — pick one arrangement and keep it across the product so users aren't confused.
+
+### When Not to Use
+
+- For a third level of switching, use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs)
+  of Chips — more than two sets of tabs means the context is narrow enough for filters.
+- For icon-led tabs, a toolbar, or a bar floating over content, use a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs).
+- For a value picker whose arrow keys should switch immediately, use a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For site navigation, use [TopNav](?path=/docs/components-universal-navigation-topnav--docs); for a drawer's links,
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — its items are Small Classic Tabs
+  without the underline.
+- For a second bar directly under the first, use the other tab component for that layer, never two Classic Tab Bars.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Run one bar full width at the top of the region it controls; the strip is `surface-primary-elevation-1` with a `stroke-neutral-subtle` baseline. | Don't float it or stack two Classic Tab Bars. |
+| Keep two to six tabs; the bar clips anything wider, as in Figma. | Don't rely on scrolling — more sections call for a ToolTabBar with `labels="active"`. |
+| Keep `align="center"` for page sections (Figma); use `align="start"` when the bar heads a left-aligned layout or a table. | Don't mix alignments across one page. |
+| Pick one `size` for the bar — Figma's bar is `sm`; `lg` suits a primary layer. | Don't size individual tabs. |
+| Wrap the bar in `Tabs` with a `TabPanel` per value so `aria-controls` and focus line up. | Don't render panels by hand next to a standalone bar. |
+| Leave `activateOnFocus` off when panels are heavy — Enter / Space activates; turn it on for cheap panels. | Don't turn it on for panels that fetch on activation. |
+| Give the bar an `aria-label` ("Market sections"). | Don't leave two bars on one page unnamed. |
+| Let density set the vertical rhythm — tabs are `py-density-md`, so `data-density="tight"` compacts a dense tool. | Don't add vertical padding through `className`. |
+
+## Content
+
+- Tab labels in Title Case, one or two words, parallel nouns; the bar's `aria-label` is a sentence-case noun phrase.
+- Order by workflow or importance, with the default tab first when it is also the most common.
+- Keep the label set fixed; a tab is not renamed when it becomes active.
+
+## Accessibility
+
+**Base UI provides.** A `Tabs.List` with `role="tablist"`; tabs are `role="tab"` buttons with `aria-selected` and
+`aria-controls`; `TabPanel`s are `role="tabpanel"` labelled by their tab; a roving tabindex, arrow keys that wrap
+(`loopFocus`, on by default), Home / End. The sliding underline is `aria-hidden` — the state lives on the tab.
+Disabled tabs stay focusable.
+
+**You provide.** An `aria-label` on the bar; `Tabs` with a `TabPanel` per value when the tabs switch content
+(`keepMounted` keeps a hidden panel in the DOM); a text label per tab.
+
+| Key | Action |
+|---|---|
+| Tab | Into the bar (the active tab), then out to the active panel |
+| ← / → | Move focus to the previous / next tab, wrapping at the ends |
+| Home / End | First / last tab |
+| Enter / Space | Activate the focused tab (immediately on focus with `activateOnFocus`) |
+
+**State for styling.** On each tab: `data-active`, `data-disabled`, `data-activation-direction`; on the list:
+`data-orientation`, `data-activation-direction`. The indicator reads Base UI's `--active-tab-left` and
+`--active-tab-width`.
+
+## Related
+
+- [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) — the tab inside.
+- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the other tab component; one is primary, the other secondary.
+- [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — the value picker below both.
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — the final level of narrowing.
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs) and [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the Classic Tab look as navigation.
 
 ---
 
