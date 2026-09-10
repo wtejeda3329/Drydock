@@ -43,14 +43,14 @@ const STAGE_CLASSES = {
 } as const
 /** The current: the flipped field's letter axis, top left → bottom right. */
 const FLOW = {x: 0.866, y: 0.5}
-/** One scroll period along the current (the field wraps on it). */
-const PERIOD = OCEAN.period
+/** The distance the current travels before the flow counter wraps (each row wraps on its own multiple of its letter pitch). */
+const PERIOD = 1440
 const BOAT_SCALE = 0.42
 const BOAT_ANCHOR = {x: 0.5, y: 0.8}
 const HULL = {rx: 72, ry: 31, dy: -8} // the hull footprint: an isometric ellipse; a container touching the bow or stern counts
 const CRATE = {a: 26, r: 19}
 const BOUNDS = {minX: 70, maxX: 550, minY: 230, maxY: 462}
-const RIPPLE = {w: 300, h: 190}
+const RIPPLE = {w: 340, h: 220}
 const UNLOCK_KEY = 'drydock-iso-nav-unlocked'
 
 type Mode = 'rules' | 'playing' | 'wrecked' | 'won'
@@ -78,6 +78,7 @@ export function NavigationHero({className}: {className?: string}) {
     const boat = useRef<SVGSVGElement>(null)
     const water = useRef<SVGGElement>(null)
     const rippleWater = useRef<SVGGElement>(null)
+    const rowEls = useRef<SVGGElement[]>([])
     const grain = useRef<HTMLDivElement>(null)
     const ripple = useRef<HTMLDivElement>(null)
     const rippleInner = useRef<HTMLDivElement>(null)
@@ -92,12 +93,14 @@ export function NavigationHero({className}: {className?: string}) {
         const s = g.current
         const ax = (BOAT.bleedX + BOAT.bodyW * BOAT_ANCHOR.x) * BOAT_SCALE, ay = (BOAT.bleedY + BOAT.bodyH * BOAT_ANCHOR.y) * BOAT_SCALE
         if (boat.current) boat.current.style.transform = `translate(${(s.x - ax).toFixed(1)}px, ${(s.y - ay).toFixed(1)}px)`
-        // the current: the field scrolls one period along its (unflipped) axis and wraps — flipped, that reads as
-        // top left → bottom right; the grain rides along in screen space
+        // the current: every row of the field scrolls along its (unflipped) axis and wraps on its own pitch — flipped,
+        // that reads as top left → bottom right; the grain rides along in screen space
         const d = s.flow * PERIOD
-        const scroll = `translate(${(-d * OCEAN.u[0]).toFixed(1)} ${(-d * OCEAN.u[1]).toFixed(1)})`
-        if (water.current) water.current.setAttribute('transform', scroll)
-        if (rippleWater.current) rippleWater.current.setAttribute('transform', scroll)
+        if (!rowEls.current.length) rowEls.current = [...(water.current?.querySelectorAll<SVGGElement>('[data-ocean-row]') ?? []), ...(rippleWater.current?.querySelectorAll<SVGGElement>('[data-ocean-row]') ?? [])]
+        for (const row of rowEls.current) {
+            const off = d % OCEAN.rowWrap[Number(row.dataset.oceanRow)]!
+            row.setAttribute('transform', `translate(${(-off * OCEAN.u[0]).toFixed(1)} ${(-off * OCEAN.u[1]).toFixed(1)})`)
+        }
         if (grain.current) grain.current.style.backgroundPosition = `${(d * FLOW.x).toFixed(1)}px ${(d * FLOW.y).toFixed(1)}px`
         // the ripple window follows the boat and shows the same water, displaced
         if (ripple.current && rippleInner.current) {
@@ -116,7 +119,7 @@ export function NavigationHero({className}: {className?: string}) {
             const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
             last = now
             const speed = s.running ? STAGES[stageOf(s.dodges)].speed : 40
-            s.flow = (s.flow + (speed * dt) / PERIOD) % 1
+            s.flow = (s.flow + (speed * dt) / PERIOD) % 1000
             if (!s.running) paint()
             raf = requestAnimationFrame(tick)
         }
@@ -206,7 +209,7 @@ export function NavigationHero({className}: {className?: string}) {
                                 <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="3" result="noise">
                                     <animate attributeName="baseFrequency" dur="7s" values="0.012 0.02;0.016 0.026;0.012 0.02" repeatCount="indefinite" />
                                 </feTurbulence>
-                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="9" xChannelSelector="R" yChannelSelector="G" />
+                                <feDisplacementMap in="SourceGraphic" in2="noise" scale="18" xChannelSelector="R" yChannelSelector="G" />
                             </filter>
                         </defs>
                     </svg>
