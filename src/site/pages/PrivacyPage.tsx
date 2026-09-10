@@ -9,7 +9,8 @@ export default function PrivacyPage() {
     const internal = isInternal()
     return (
         <div className="px-md py-density-12xl md:pr-4xl md:pl-md">
-            <PageSection title="Privacy">
+            <PageSection>
+                <h1 className="header-xl-bold text-text-primary">Privacy</h1>
                 <div className="flex flex-col gap-density-lg body-xl text-text-secondary">
                     <p className="text-text-primary">drydock.design measures how it is used so it can get better. It does that without cookies, without a consent banner, and without knowing who you are.</p>
                     <ul className="flex list-disc flex-col gap-density-sm pl-xl">
