@@ -8,6 +8,7 @@
  *   generated/, tokens/   the token pipeline's outputs and sources (the Tailwind v3 preset as .cjs)
  *   skills/          the Drydock agent skill
  *   README.md        docs/DRYDOCK-INSTALL.md
+ *   LICENSE          MIT (Will Tejeda) — the copyright notice must travel with every copy
  * Run: node scripts/build-package.mjs  →  dist-package/drydock-design-system-<version>.tgz
  */
 import {cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
@@ -63,6 +64,7 @@ cpSync(path.join(root, 'generated/tailwind.preset.js'), path.join(out, 'generate
 cpSync(path.join(root, 'tokens'), path.join(out, 'tokens'), {recursive: true})
 cpSync(path.join(root, 'skills'), path.join(out, 'skills'), {recursive: true})
 cpSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), path.join(out, 'README.md'))
+cpSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE'))
 
 // 4. package.json
 const pkg = {
@@ -71,7 +73,10 @@ const pkg = {
     description: 'Drydock — a nautical design system: tokens for six brands in light and dark, and React components on Base UI + Tailwind v4.',
     homepage: 'https://drydock.design',
     type: 'module',
-    license: 'UNLICENSED',
+    license: 'MIT',
+    author: 'Will Tejeda',
+    repository: {type: 'git', url: 'https://github.com/wtejeda3329/Drydock.git'},
+    keywords: ['design-system', 'react', 'tailwind', 'base-ui', 'design-tokens', 'drydock'],
     sideEffects: ['**/*.css'],
     main: './dist/index.js',
     module: './dist/index.js',
