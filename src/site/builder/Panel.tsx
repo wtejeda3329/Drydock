@@ -295,9 +295,11 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     </div>
                     <div className="flex flex-col gap-density-md">
                         <p className="header-sm text-text-secondary">Want more control over all of the colors?</p>
-                        <Tooltip content="Coming soon — map every semantic token to any palette step yourself. Until then, edit tokens/brand.json in the export.">
-                            <span className="inline-flex"><Button hierarchy="secondary" size="md" disabled className="pointer-events-none">Advanced Color Mapping</Button></span>
-                        </Tooltip>
+                        {/* Not built yet: the state is said out loud rather than left in a hover tooltip (Tej 2026-09-10). */}
+                        <div className="flex flex-col items-start gap-density-xs">
+                            <Button hierarchy="secondary" size="md" disabled className="pointer-events-none">Advanced Color Mapping</Button>
+                            <p className="body-lg text-text-tertiary"><span className="text-text-secondary">Coming soon.</span> It will map every semantic token to any palette step. Until then, edit <span className="text-text-secondary">tokens/brand.json</span> in your export to do it by hand.</p>
+                        </div>
                     </div>
                 </TabPanel>
 
@@ -316,9 +318,11 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     </div>
                     <div className="flex flex-col gap-density-md">
                         <p className="header-sm text-text-secondary">Don’t see a font you like?</p>
-                        <Tooltip content="Coming soon — the menu already carries Drydock's faces plus an open-license library. Your export's instructions tell your agent how to host the ones you picked.">
-                            <span className="inline-flex"><Button hierarchy="secondary" size="md" leadingIcon={UploadSimpleIcon} disabled className="pointer-events-none">Upload Fonts</Button></span>
-                        </Tooltip>
+                        {/* Not built yet: the state is said out loud rather than left in a hover tooltip (Tej 2026-09-10). */}
+                        <div className="flex flex-col items-start gap-density-xs">
+                            <Button hierarchy="secondary" size="md" leadingIcon={UploadSimpleIcon} disabled className="pointer-events-none">Upload Fonts</Button>
+                            <p className="body-lg text-text-tertiary"><span className="text-text-secondary">Coming soon.</span> The menu already carries Drydock&rsquo;s faces plus an open-license library, and your export tells your coding agent how to host the ones you picked.</p>
+                        </div>
                     </div>
                 </TabPanel>
 
