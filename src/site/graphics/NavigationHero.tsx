@@ -18,11 +18,11 @@ import dust2 from './textures/dust-scratches-2.jpg'
  *
  *   rules    a card over the graphic explains the game; Play starts it
  *   playing  the pointer (mouse, or a thumb on mobile) steers the boat; shipping containers ride the current from
- *            the top left to the bottom right and must be dodged; the counter reads x/50; every stage (three of
+ *            the top left to the bottom right and must be dodged; the counter reads x/100; every stage (three of
  *            them) the current runs faster and the containers, the DRYDOCK pattern and the water change palette —
  *            secondary → primary → tertiary; the boat and the grain keep their own colors
- *   wrecked  a hit stops the game: the error Alert Dialogue with Tej's Neptune-with-X-eyes icon, "Wrecked at x/50", Try Again
- *   won      50 dodges open a full-screen modal showing the isometric navigation, with the package download (see
+ *   wrecked  a hit stops the game: the error Alert Dialogue with Tej's Neptune-with-X-eyes icon, "Wrecked at x/100", Try Again
+ *   won      100 dodges open a full-screen modal showing the isometric navigation, with the package download (see
  *            isoNavPackage.ts); the unlock is remembered, so the rules card offers the download afterwards
  *
  * The ocean: a seamless DRYDOCK field built from the template illustration's letters (OceanField — one row per
@@ -31,11 +31,11 @@ import dust2 from './textures/dust-scratches-2.jpg'
  * turbulence, a subtle ripple. The scene is laid out in the card's 620×500 units and cover-scaled to the card. The loop runs on
  * requestAnimationFrame and paints the boat, containers, water and ripple directly (no React renders per frame).
  */
-const GOAL = 50
+const GOAL = 100
 const STAGES = [
-    {until: 17, palette: 'secondary', speed: 190, spawnMs: 560},
-    {until: 34, palette: 'primary', speed: 250, spawnMs: 420},
-    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 320},
+    {until: 34, palette: 'secondary', speed: 190, spawnMs: 280},
+    {until: 67, palette: 'primary', speed: 250, spawnMs: 210},
+    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 160},
 ] as const
 const stageOf = (dodges: number) => (dodges < STAGES[0].until ? 0 : dodges < STAGES[1].until ? 1 : 2)
 /** Literal class names per stage — Tailwind only generates what it can read. */
@@ -202,9 +202,7 @@ export function NavigationHero({className}: {className?: string}) {
     const shadow = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
 
     return (
-        <ComponentsHero backdrop="none" decorative={false} layer="cover" className={cn('transition-colors duration-700', stageClass.bg, mode === 'playing' && 'cursor-none touch-none select-none',
-                // The game is played in this card, so it stands taller than the other heroes' 420 (Tej 2026-09-14).
-                'min-h-[560px] lg:min-h-[640px]', className)}>
+        <ComponentsHero backdrop="none" decorative={false} layer="cover" className={cn('transition-colors duration-700', stageClass.bg, mode === 'playing' && 'cursor-none touch-none select-none', className)}>
             <div className="absolute inset-0" onPointerMove={onPointer} onPointerDown={onPointer} role="application" aria-label="Dodge the Shipping Containers — a mini-game">
                 {/* the scene, in card units, cover-scaled */}
                 <div ref={scene} aria-hidden className={cn('dd-ocean absolute left-1/2 top-1/2 origin-top-left transition-colors duration-700', stageClass.ink)} style={{width: CARD_W, height: CARD_H, transform: `translate(calc(${-CARD_W / 2}px * var(--bgn)), calc(${-CARD_H / 2}px * var(--bgn))) scale(var(--bgn))`}}>
@@ -244,7 +242,7 @@ export function NavigationHero({className}: {className?: string}) {
                                 reason="error"
                                 icon={NeptuneXEyesIcon}
                                 title={`Wrecked at ${dodges}/${GOAL}`}
-                                description="The current is unforgiving. Steer around the containers and clear fifty to unlock the isometric navigation."
+                                description="The current is unforgiving. Steer around the containers and clear one hundred to unlock the isometric navigation."
                                 cancel={unlocked ? {label: 'Download the Package', onClick: download} : undefined}
                                 confirm={{label: 'Try Again', onClick: start}}
                                 className="max-w-[598px]"
@@ -254,7 +252,7 @@ export function NavigationHero({className}: {className?: string}) {
                                 width="narrow"
                                 icon={CompassRoseIcon}
                                 title="Dodge the Shipping Containers"
-                                description="Steer the boat with your mouse, or your thumb, and dodge fifty shipping containers riding the current. The water gets faster every stage. Clear them all and you unlock the isometric navigation."
+                                description="Steer the boat with your mouse, or your thumb, and dodge one hundred shipping containers riding the current. The water gets faster every stage. Clear them all and you unlock the isometric navigation."
                                 confirm={unlocked ? undefined : {label: 'Play', onClick: start}}
                                 footer={unlocked ? (
                                     <>
@@ -275,7 +273,7 @@ export function NavigationHero({className}: {className?: string}) {
                 width="wide"
                 icon={TrophyIcon}
                 title="You Unlocked the Isometric Navigation"
-                description="Fifty dodges, clean. This is Drydock's isometric navigation — the column on the left of this site — and it's yours to use in any Drydock project."
+                description="One hundred dodges, clean. This is Drydock's isometric navigation — the column on the left of this site — and it's yours to use in any Drydock project."
                 cancel={{label: 'Close'}}
                 confirm={{label: 'Download the Package', onClick: download}}
             >
