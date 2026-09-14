@@ -202,7 +202,9 @@ export function NavigationHero({className}: {className?: string}) {
     const shadow = 'drop-shadow(0 4px 3px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 12px 8px var(--dd-shadow-colors-themed-shadow-color)) drop-shadow(0 -12px 12px var(--dd-shadow-colors-themed-shadow-color))'
 
     return (
-        <ComponentsHero backdrop="none" decorative={false} layer="cover" className={cn('transition-colors duration-700', stageClass.bg, mode === 'playing' && 'cursor-none touch-none select-none', className)}>
+        <ComponentsHero backdrop="none" decorative={false} layer="cover" className={cn('transition-colors duration-700', stageClass.bg, mode === 'playing' && 'cursor-none touch-none select-none',
+                // The game is played in this card, so it stands taller than the other heroes' 420 (Tej 2026-09-14).
+                'min-h-[560px] lg:min-h-[640px]', className)}>
             <div className="absolute inset-0" onPointerMove={onPointer} onPointerDown={onPointer} role="application" aria-label="Dodge the Shipping Containers — a mini-game">
                 {/* the scene, in card units, cover-scaled */}
                 <div ref={scene} aria-hidden className={cn('dd-ocean absolute left-1/2 top-1/2 origin-top-left transition-colors duration-700', stageClass.ink)} style={{width: CARD_W, height: CARD_H, transform: `translate(calc(${-CARD_W / 2}px * var(--bgn)), calc(${-CARD_H / 2}px * var(--bgn))) scale(var(--bgn))`}}>
