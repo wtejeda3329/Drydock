@@ -61,7 +61,7 @@ letters: one row per letter, touching, every row's spacing nudged to divide one 
 scroll — the illustration itself isn't periodic), flipped onto the boat's heading and scrolled with the grain as the current, with a
 turbulence-displaced window under the boat as a ripple; isometric containers ride the current top-left → bottom-right; x/100 counter, three stages (34 / 33 / 33 dodges) that speed the
 current and swap the palette of the containers, the pattern and the water — secondary → primary → tertiary — while the boat and grain
-keep their tokens; a hit = "Wrecked at x/100" + Try Again; 100 dodges open a full-screen Modal showing the isometric navigation with a zip
+keep their tokens; a click inside the card pauses and a second resumes; a container never enters where it would seal the last way through (spawnPoint), so no run is unwinnable; a hit = "Wrecked at x/100" + Try Again; 100 dodges open a full-screen Modal showing the isometric navigation with a zip
 download of everything needed to use it in a Drydock project (`isoNavPackage.ts`, built from the live source files); the unlock is
 remembered and the rules card then offers the download + Play Again).
 

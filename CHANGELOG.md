@@ -4,7 +4,7 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-- Navigation game: a hundred containers to clear, spawning about half again as often as before. (Doubled first, then eased back a quarter — some random runs had no way through.)
+- Navigation game: a hundred containers to clear at twice the old spawn rate, and a container never enters where it would seal the last way through, so no run is unwinnable. A click inside the card pauses it; a second click picks it back up.
 - Accessibility: a loading button keeps its name for screen readers (hiding the label for the spinner hid it from assistive tech too), a dropdown's popup is named, a search bar's landmark is named, and `MenuSurface` takes a `searchLabel` for the bar it builds. Names are applied after the props spread so an optional label forwarded as `undefined` cannot blank them.
 - Tests: `npm test` runs every story in a real browser with axe enforced; it was report-only before.
 - Builder: Advanced Color Mapping and Upload Fonts say "Coming soon" in visible copy instead of a hover tooltip, with the workaround spelled out.
