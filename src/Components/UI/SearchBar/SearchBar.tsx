@@ -143,6 +143,10 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 data-filled={hasValue || undefined}
                 data-disabled={disabled || undefined}
                 {...rootProps}
+                // A landmark needs a name of its own: two search bars on one page are otherwise indistinguishable to a
+                // screen reader (axe landmark-unique, 2026-09-14). It takes the same name as its input, and sits after
+                // the spread so an explicit `undefined` can't leave it nameless.
+                aria-label={rootProps?.["aria-label"] ?? inputProps["aria-label"] ?? placeholder}
                 className={cn(searchBarStyles({size}), className, rootProps?.className)}
             >
                 <MagnifyingGlassIcon size={searchBarIconSize[size]} weight="regular" className="shrink-0" aria-hidden />
@@ -156,13 +160,15 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                     onKeyDown={handleKeyDown}
                     disabled={disabled}
                     placeholder={placeholder}
-                    aria-label={inputProps["aria-label"] ?? placeholder}
                     className={cn(
                         "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action",
                         "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
                         inputClassName,
                     )}
                     {...inputProps}
+                    // After the spread: a caller passing `aria-label={undefined}` (a component forwarding an optional
+                    // label, say) must not clobber the placeholder fallback and leave the input unnamed (2026-09-14).
+                    aria-label={inputProps["aria-label"] ?? placeholder}
                 />
                 {hasValue && clearable ? (
                     // Zero-height wrapper: trailing controls overlay the padding instead of growing the row (Figma clips them the same way).

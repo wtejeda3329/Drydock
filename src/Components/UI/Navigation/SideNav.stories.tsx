@@ -82,8 +82,12 @@ export const Controlled: Story = {
 export const Matrix: Story = {
     render: () => (
         <div style={{display: "flex", gap: 40, height: 720, padding: 24, background: "var(--dd-surface-primary-elevation-1)"}}>
+            {/*
+              * An app has one rail, so the component names its `nav` "Primary". This exhibit shows two at once, so
+              * each takes the name of the variant it demonstrates and the two landmarks stay distinguishable.
+              */}
             {[true, false].map((expanded) => (
-                <SideNav key={String(expanded)} defaultExpanded={expanded}>
+                <SideNav key={String(expanded)} defaultExpanded={expanded} aria-label={expanded ? "Primary, Expanded" : "Primary, Collapsed"}>
                     {ITEMS.map((item, i) => (
                         <SideNavItem key={item.label} icon={item.icon} href="#" active={i === 1} {...(i === 2 ? ({"data-hover": ""} as object) : {})}>
                             {item.label}

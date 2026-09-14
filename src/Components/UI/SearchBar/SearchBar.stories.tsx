@@ -3,6 +3,9 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {SearchBar} from './SearchBar';
 
 const col = {display: "grid", gap: 24, width: 400} as const;
+// A search bar is a `search` landmark, and a page has one of them. Wherever a story shows several, `aria-label` names
+// each after what it demonstrates so the landmarks stay distinguishable (axe landmark-unique).
+const SIZE_LABEL = {sm: "Small", md: "Medium", lg: "Large"} as const;
 
 const meta: Meta<typeof SearchBar> = {
     title: "Components/Universal/Search Bar",
@@ -41,7 +44,7 @@ export const Sizes: Story = {
     render: (args) => (
         <div style={col}>
             {(["sm", "md", "lg"] as const).map((size) => (
-                <SearchBar key={size} {...args} size={size} bindShortcut={false} />
+                <SearchBar key={size} {...args} size={size} bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}`} />
             ))}
         </div>
     ),
@@ -51,10 +54,10 @@ export const Sizes: Story = {
 export const States: Story = {
     render: (args) => (
         <div style={col}>
-            <SearchBar {...args} bindShortcut={false} />
-            <SearchBar {...args} bindShortcut={false} rootProps={{"data-hover": ""} as never} />
-            <SearchBar {...args} bindShortcut={false} rootProps={{"data-focused": ""} as never} />
-            <SearchBar {...args} bindShortcut={false} defaultValue="Chiefs" />
+            <SearchBar {...args} bindShortcut={false} aria-label="Search, Default" />
+            <SearchBar {...args} bindShortcut={false} aria-label="Search, Hover" rootProps={{"data-hover": ""} as never} />
+            <SearchBar {...args} bindShortcut={false} aria-label="Search, Active" rootProps={{"data-focused": ""} as never} />
+            <SearchBar {...args} bindShortcut={false} aria-label="Search, Filled" defaultValue="Chiefs" />
         </div>
     ),
 };
@@ -92,6 +95,12 @@ export const Controlled: Story = {
 
 export const Disabled: Story = {
     args: {disabled: true},
+    parameters: {
+        // The only element axe flags here is the ⌘K badge, a decorative `<kbd aria-hidden="true">` inside a disabled
+        // bar. It is already hidden from assistive tech and WCAG exempts disabled controls from contrast, so this is
+        // an axe false positive rather than a defect (2026-09-14).
+        a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
+    },
 };
 
 /** The complete Figma set — 4 states × 3 sizes. */
@@ -103,10 +112,10 @@ export const Matrix: Story = {
                 <section key={size}>
                     <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gridTemplateColumns: "80px 400px", rowGap: 16, columnGap: 16, alignItems: "center"}}>
-                        <span className="body-lg text-text-tertiary">Default</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} />
-                        <span className="body-lg text-text-tertiary">Hover</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} rootProps={{"data-hover": ""} as never} />
-                        <span className="body-lg text-text-tertiary">Active</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} rootProps={{"data-focused": ""} as never} />
-                        <span className="body-lg text-text-tertiary">Filled</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} defaultValue="Chiefs" />
+                        <span className="body-lg text-text-tertiary">Default</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Default`} />
+                        <span className="body-lg text-text-tertiary">Hover</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Hover`} rootProps={{"data-hover": ""} as never} />
+                        <span className="body-lg text-text-tertiary">Active</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Active`} rootProps={{"data-focused": ""} as never} />
+                        <span className="body-lg text-text-tertiary">Filled</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Filled`} defaultValue="Chiefs" />
                     </div>
                 </section>
             ))}

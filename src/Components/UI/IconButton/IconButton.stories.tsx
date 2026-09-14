@@ -73,10 +73,11 @@ export const Destructive: Story = {
     ),
 };
 
+/** Monochrome icons for brand-colored surfaces — same panel rule as the Button's Generic story. */
 export const Generic: Story = {
     args: {generic: true},
     render: (args) => (
-        <div style={{...row, padding: 24, borderRadius: 12}} className="bg-primary-action">
+        <div style={{...row, padding: 24, borderRadius: 12}} className="bg-surface-primary-elevation-4">
             <IconButton {...args} hierarchy="primary" />
             <IconButton {...args} hierarchy="secondary" />
             <IconButton {...args} hierarchy="tertiary" />
@@ -112,15 +113,15 @@ const FAMILIES = [
 
 function MatrixTable({family, circle}: { family: (typeof FAMILIES)[number]; circle: boolean }) {
     const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
-    const head = family.onBrandSurface ? "body-lg-semibold text-text-on-primary" : "body-lg-semibold text-text-secondary";
-    const sub = family.onBrandSurface ? "body-lg text-text-on-primary" : "body-lg text-text-tertiary";
+    const head = "body-lg-semibold text-text-secondary";
+    const sub = "body-lg text-text-tertiary";
     return (
-        <div className={family.onBrandSurface ? "bg-primary-action rounded-md" : "rounded-md border border-stroke-subtle"} style={{padding: 16, overflowX: "auto"}}>
+        <div className={family.onBrandSurface ? "bg-surface-primary-elevation-4 rounded-md" : "rounded-md border border-stroke-subtle"} style={{padding: 16, overflowX: "auto"}}>
             <table style={{borderCollapse: "collapse"}}>
                 <thead>
                     <tr>
-                        <th style={cell} />
-                        <th style={cell} />
+                        <th style={cell}><span className="sr-only">Hierarchy</span></th>
+                        <th style={cell}><span className="sr-only">State</span></th>
                         {SIZES.map((s) => <th key={s} style={{...cell, textAlign: "left"}} className={head}>{s}</th>)}
                     </tr>
                 </thead>

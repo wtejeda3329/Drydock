@@ -1,4 +1,4 @@
-import {useState} from 'react';
+import {Fragment, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {IsoNav, IsoNavItem, IsoNavigation} from './IsoNav/IsoNav';
 import type {IsoNavLabelKey} from './IsoNav/IsoNavPaths';
@@ -61,12 +61,12 @@ export const Matrix: Story = {
             <span className="body-lg text-text-tertiary">Hover</span>
             <span className="body-lg text-text-tertiary">Active</span>
             {ITEMS.map((item) => (
-                <>
-                    <span key={`${item}-label`} className="body-lg text-text-tertiary">{item}</span>
-                    <IsoNavItem key={`${item}-default`} item={item} href="#" first />
-                    <IsoNavItem key={`${item}-hover`} item={item} href="#" first {...({"data-hover": ""} as object)} />
-                    <IsoNavItem key={`${item}-active`} item={item} href="#" first active />
-                </>
+                <Fragment key={item}>
+                    <span className="body-lg text-text-tertiary">{item}</span>
+                    <IsoNavItem item={item} href="#" first />
+                    <IsoNavItem item={item} href="#" first {...({"data-hover": ""} as object)} />
+                    <IsoNavItem item={item} href="#" first active />
+                </Fragment>
             ))}
         </div>
     ),

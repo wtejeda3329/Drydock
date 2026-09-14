@@ -79,11 +79,16 @@ export const Destructive: Story = {
     ),
 };
 
-/** Generic buttons are monochrome (inverted surface ink) for use on brand-colored surfaces. */
+/**
+ * Generic buttons are monochrome: they take the inverted surface ink, so they belong on a brand-colored
+ * surface that flips with the theme — here `surface-primary-elevation-4`, dark in the dark theme and light
+ * in the light theme. The panel is deliberately not `primary-action`: a brand's primary is pale in the dark
+ * theme, where the monochrome ink is white, so the secondary and tertiary labels would not read on it.
+ */
 export const Generic: Story = {
     args: {generic: true},
     render: (args) => (
-        <div style={{...row, padding: 24, borderRadius: 12}} className="bg-primary-action">
+        <div style={{...row, padding: 24, borderRadius: 12}} className="bg-surface-primary-elevation-4">
             <Button {...args} hierarchy="primary">Primary</Button>
             <Button {...args} hierarchy="secondary">Secondary</Button>
             <Button {...args} hierarchy="tertiary">Tertiary</Button>
@@ -182,18 +187,21 @@ const FAMILIES = [
 function MatrixTable({family, pill}: { family: (typeof FAMILIES)[number]; pill: boolean }) {
     const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
     const head = "body-lg-semibold text-text-secondary";
+    // Generic sits on a brand surface whose ink contract matches its own (see the Generic story):
+    // `surface-primary-elevation-4` is dark in the dark theme and light in the light theme, so both the
+    // monochrome buttons and the ordinary text tokens read on it.
     return (
         <div
-            className={family.onBrandSurface ? "bg-primary-action rounded-md" : "rounded-md border border-stroke-subtle"}
+            className={family.onBrandSurface ? "bg-surface-primary-elevation-4 rounded-md" : "rounded-md border border-stroke-subtle"}
             style={{padding: 16, overflowX: "auto"}}
         >
             <table style={{borderCollapse: "collapse"}}>
                 <thead>
                     <tr>
-                        <th style={cell} />
-                        <th style={cell} />
+                        <th style={cell}><span className="sr-only">Hierarchy</span></th>
+                        <th style={cell}><span className="sr-only">State</span></th>
                         {SIZES.map((s) => (
-                            <th key={s} style={{...cell, textAlign: "left"}} className={family.onBrandSurface ? "body-lg-semibold text-text-on-primary" : head}>
+                            <th key={s} style={{...cell, textAlign: "left"}} className={head}>
                                 {s}
                             </th>
                         ))}
@@ -204,11 +212,11 @@ function MatrixTable({family, pill}: { family: (typeof FAMILIES)[number]; pill: 
                         STATES.map((st, i) => (
                             <tr key={`${h}-${st.label}`}>
                                 {i === 0 && (
-                                    <th rowSpan={STATES.length} style={{...cell, textAlign: "left", verticalAlign: "top"}} className={family.onBrandSurface ? "body-lg-semibold text-text-on-primary" : head}>
+                                    <th rowSpan={STATES.length} style={{...cell, textAlign: "left", verticalAlign: "top"}} className={head}>
                                         {h}
                                     </th>
                                 )}
-                                <td style={cell} className={family.onBrandSurface ? "body-lg text-text-on-primary" : "body-lg text-text-tertiary"}>
+                                <td style={cell} className="body-lg text-text-tertiary">
                                     {st.label}
                                 </td>
                                 {SIZES.map((s) => (

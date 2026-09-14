@@ -85,6 +85,8 @@ export type MenuSurfaceProps = Omit<ComponentProps<"div">, "children"> & {
     type?: MenuItemType
     /** Show the search bar; a string sets its placeholder. Rows whose label doesn't contain the query are hidden. */
     search?: boolean | string
+    /** Accessible name for that search bar and its landmark, when the placeholder alone wouldn't tell two surfaces apart. */
+    searchLabel?: string
     searchValue?: string
     onSearchChange?: (query: string) => void
     /** Custom filter. Default: case-insensitive "contains". */
@@ -95,7 +97,7 @@ export type MenuSurfaceProps = Omit<ComponentProps<"div">, "children"> & {
 const defaultFilter = (label: string, query: string) => label.toLowerCase().includes(query.trim().toLowerCase())
 
 export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
-    ({size = "sm", type = "checkbox", search, searchValue, onSearchChange, filter = defaultFilter, className, children, ...props}, ref) => {
+    ({size = "sm", type = "checkbox", search, searchLabel, searchValue, onSearchChange, filter = defaultFilter, className, children, ...props}, ref) => {
         const [internal, setInternal] = useState("")
         const query = searchValue ?? internal
         const setQuery = (next: string) => {
@@ -113,6 +115,7 @@ export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
                             size={slot.size}
                             shortcut={false}
                             placeholder={typeof search === "string" ? search : "Search"}
+                            aria-label={searchLabel}
                             value={query}
                             onValueChange={setQuery}
                         />

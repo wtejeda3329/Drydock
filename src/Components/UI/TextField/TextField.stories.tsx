@@ -128,7 +128,7 @@ export const Matrix: Story = {
                         <table style={{borderCollapse: "collapse"}}>
                             <thead>
                                 <tr>
-                                    <th />
+                                    <th><span className="sr-only">State</span></th>
                                     {SIZES.map((s) => (
                                         <th key={s} style={{padding: "8px 12px", textAlign: "left"}} className="body-lg-semibold text-text-secondary">{s}</th>
                                     ))}

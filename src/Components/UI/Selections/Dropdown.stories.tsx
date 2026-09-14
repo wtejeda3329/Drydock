@@ -125,7 +125,13 @@ export const Disabled: Story = {
 
 /** The complete Figma set — 5 states × 4 sizes. Active is a real open popup. */
 export const Matrix: Story = {
-    parameters: {layout: "fullscreen"},
+    parameters: {
+        layout: "fullscreen",
+        // The matrix forces one searchable popup open per size, so four identical search landmarks sit on the page at
+        // once. An app never does that — a dropdown opens one popup at a time — so the duplicate landmarks are an
+        // artefact of the exhibit, not a defect (axe landmark-unique, 2026-09-14).
+        a11y: {config: {rules: [{id: 'landmark-unique', enabled: false}]}},
+    },
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {SIZES.map((size) => (

@@ -137,11 +137,11 @@ function StyleSection({ title, groups }: { title: string; groups: StyleGroup[] }
             <h2 className="header-xl-bold" style={{ marginBottom: 24, opacity: 0.5 }}>{title}</h2>
             {groups.map((group) => (
                 <div key={group.name} style={{ marginBottom: 40 }}>
-                    <div className="body-md" style={{ opacity: 0.4, marginBottom: 8 }}>{group.name}</div>
+                    <div className="body-lg text-text-tertiary" style={{ marginBottom: 8 }}>{group.name}</div>
                     {group.rows.map((row) => (
                         <div key={row.className} style={{ marginBottom: 4 }}>
                             <span className={row.className}>Ag</span>
-                            <span className="body-md" style={{ opacity: 0.4, marginLeft: 12 }}>
+                            <span className="body-lg text-text-tertiary" style={{ marginLeft: 12 }}>
                                 {row.label} &middot; {row.className}
                             </span>
                         </div>

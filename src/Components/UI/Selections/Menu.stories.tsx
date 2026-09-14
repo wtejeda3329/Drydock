@@ -131,7 +131,7 @@ export const Matrix: StoryObj<typeof MenuSurface> = {
             {SIZES.map((size) => (
                 <section key={size}>
                     <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
-                    <MenuSurface size={size} search="Search markets...">
+                    <MenuSurface size={size} search="Search markets..." searchLabel={`Search markets, ${size}`}>
                         {MARKETS.map((name, i) => (
                             <MenuItem key={name} defaultSelected={i === 2}>
                                 {name}

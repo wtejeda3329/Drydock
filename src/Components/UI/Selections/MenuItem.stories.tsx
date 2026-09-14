@@ -140,7 +140,8 @@ export const Matrix: Story = {
                         <table style={{borderCollapse: "separate", borderSpacing: 16}}>
                             <thead>
                                 <tr>
-                                    <th />
+                                    {/* The corner cell heads the column of state names; it is blank by design, so it carries its name for screen readers only. */}
+                                    <th><span className="sr-only">State</span></th>
                                     {SIZES.flatMap((size) => [
                                         <th key={`${size}-pill`} className="body-lg text-text-tertiary" style={{fontWeight: 400, textAlign: "left"}}>{size} · pill</th>,
                                         <th key={`${size}-row`} className="body-lg text-text-tertiary" style={{fontWeight: 400, textAlign: "left"}}>{size} · row</th>,

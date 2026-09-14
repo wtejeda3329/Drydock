@@ -97,7 +97,7 @@ function MatrixTable({icons}: { icons: boolean }) {
             <table style={{borderCollapse: "collapse"}}>
                 <thead>
                     <tr>
-                        <th style={cell} />
+                        <th style={cell}><span className="sr-only">State</span></th>
                         {SIZES.map((s) => (
                             <th key={s} style={{...cell, textAlign: "left"}} className="body-lg-semibold text-text-secondary">{s}</th>
                         ))}

@@ -92,10 +92,13 @@ A monochrome button built from the inverted surface tokens (`surface-elevation-0
 for use on brand-colored surfaces where a primary-colored button would disappear. Destructive and generic are
 mutually exclusive; destructive wins if both are set.
 
+Its ink follows the theme, so put it on a surface that follows the theme too. A brand's elevation surfaces do;
+`primary-action` does not, and on a brand whose primary is light in dark mode the white ink lands on pale green.
+
 <Canvas of={ButtonStories.Generic} />
 
 ```tsx
-<div className="bg-primary-action p-lg">
+<div className="bg-surface-primary-elevation-4 p-lg">
   <Button generic>Primary</Button>
   <Button generic hierarchy="secondary">Secondary</Button>
 </div>

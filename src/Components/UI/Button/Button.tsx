@@ -147,6 +147,10 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {loading ? (
                     <>
                         <span aria-hidden className="contents invisible">{content}</span>
+                        {/* That copy holds the size but not the name — `visibility: hidden` takes it out of the
+                            accessibility tree too — so the label is repeated for screen readers (axe button-name,
+                            2026-09-14). An icon-only button is named by its required `aria-label`. */}
+                        {!iconOnly && children != null && <span className="sr-only">{children}</span>}
                         <span className="absolute inset-0 flex items-center justify-center">
                             {iconOnly ? (
                                 // Icon-only buttons are squares: the CJ Lights strip (39:10) would

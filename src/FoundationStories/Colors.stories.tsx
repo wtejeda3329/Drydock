@@ -99,7 +99,7 @@ function SectionTitle({children}: { children: ReactNode }) {
 function SubSection({title, children}: { title: string; children: ReactNode }) {
     return (
         <div style={{marginBottom: 32}}>
-            <h3 className="header-md-semibold" style={{marginBottom: 12, color: "var(--dd-text-secondary)"}}>{title}</h3>
+            <h2 className="header-md-semibold" style={{marginBottom: 12, color: "var(--dd-text-secondary)"}}>{title}</h2>
             {children}
         </div>
     );

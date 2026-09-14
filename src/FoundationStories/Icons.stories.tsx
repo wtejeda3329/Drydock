@@ -28,7 +28,7 @@ function IconsPage() {
         <div>
             <h1 className="display-lg-bold" style={{marginBottom: 8}}>Icons (Phosphor)</h1>
             <p className="body-lg" style={{color: 'var(--dd-text-secondary)', marginBottom: 8, maxWidth: 720}}>
-                Drydock uses <a href="https://phosphoricons.com" style={{color: 'var(--dd-text-link)'}}>Phosphor</a> exclusively.
+                Drydock uses <a href="https://phosphoricons.com" className="text-text-link underline hover:text-text-primary">Phosphor</a> exclusively.
                 Import named icons from <code>@phosphor-icons/react</code>; they inherit <code>currentColor</code>, so color them with text tokens.
                 Buttons size icons 32 / 24 / 20 / 14 for lg / md / sm / xs.
             </p>

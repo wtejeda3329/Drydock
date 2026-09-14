@@ -1,5 +1,11 @@
 # Verification harness
 
+`npm test` runs the Storybook test project: every story rendered in a real browser (Playwright Chromium), its play
+function executed, and **axe run against it — an accessibility violation fails the run** (`a11y: {test: "error"}` in
+`.storybook/preview.tsx`). A story that exhibits a documented design decision axe disagrees with disables that one rule
+in its own `parameters`, with a comment saying which decision and when it was flagged. First run on a machine needs
+`npx playwright install chromium`.
+
 Playwright (system Chrome) checks against the static Storybook build. `npm run verify` builds Storybook,
 serves it on :8123, and runs the two sweeps; pass script names to add the per-page checks:
 

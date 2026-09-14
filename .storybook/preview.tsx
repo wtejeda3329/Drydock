@@ -19,7 +19,8 @@ const preview: Preview = {
             },
         },
         a11y: {
-            test: "todo",
+            // Axe runs on every story in `vitest --project=storybook` and a violation fails the run.
+            test: "error",
         },
     },
     globalTypes: {

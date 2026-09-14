@@ -231,6 +231,8 @@ type EngineProps = {
     leading: ReactNode
     caret: ReactNode
     popupClassName: string
+    /** The popup renders as a dialog, which must be named (axe aria-dialog-name). */
+    popupLabel: string
     side: NonNullable<DropdownProps["popupSide"]>
     align: NonNullable<DropdownProps["popupAlign"]>
     searchPlaceholder: string
@@ -260,7 +262,7 @@ function DropdownSelect(p: EngineProps) {
             </Select.Trigger>
             <Select.Portal container={p.container}>
                 <Select.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} alignItemWithTrigger={false} className="z-50 outline-none">
-                    <Select.Popup data-slot="dropdown" className={p.popupClassName}>
+                    <Select.Popup data-slot="dropdown" aria-label={p.popupLabel} className={p.popupClassName}>
                         {p.popupHeader != null && <div className={menuSearchSlot[p.size].className}>{p.popupHeader}</div>}
                         <MenuItemHostContext.Provider value={p.host}>
                             <Select.List className={LIST_CLASS}>
@@ -311,9 +313,9 @@ function DropdownCombobox(p: EngineProps) {
             </Combobox.Trigger>
             <Combobox.Portal container={p.container}>
                 <Combobox.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} className="z-50 outline-none">
-                    <Combobox.Popup data-slot="dropdown" className={p.popupClassName}>
+                    <Combobox.Popup data-slot="dropdown" aria-label={p.popupLabel} className={p.popupClassName}>
                         <div className={slot.className}>
-                            <div role="search" className={searchBarStyles({size: slot.size})}>
+                            <div role="search" aria-label={p.searchPlaceholder} className={searchBarStyles({size: slot.size})}>
                                 <MagnifyingGlassIcon size={searchBarIconSize[slot.size]} weight="regular" className="shrink-0" aria-hidden />
                                 <Combobox.Input
                                     placeholder={p.searchPlaceholder}
@@ -447,6 +449,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             ),
             // Under/over the trigger the popup takes the trigger's width; beside it, the surface's own. Either way it never
             // outgrows the viewport: Base UI's --available-height caps it and the list scrolls.
+            // The popup is a dialog: name it after whatever names the control itself.
+            popupLabel: [typeof label === 'string' ? label : undefined, ariaLabel, typeof placeholder === 'string' ? placeholder : undefined].find(Boolean) ?? 'Options',
             popupClassName: cn(menuSurfaceStyles({size}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
             side: popupSide,
             align: popupAlign,

@@ -330,6 +330,13 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 - **Release** (Tej, from his own Terminal because npm asks for the 2FA code): write notes under `## Unreleased` in CHANGELOG.md, commit, then `npm run release -- patch|minor|major|<version>` (scripts/release.mjs: preflight → bump → build → verify → changelog → commit + tag → publish → deploy → push; prints how to resume if a step fails). Source maps stay out of the package (private repo).
 - **Site chrome**: header + drawer link to `/storybook/`; per-page `document.title` via `usePageTitle`; `NotFoundPage` on the `*` route (the Worker's SPA fallback serves index.html, the router shows the 404); `index.html` carries description / OG / Twitter tags with `public/og.png` (a 1200×630 render of the homepage hero, scratchpad og.mjs — a designed image can replace it) and `public/robots.txt`.
 
+## Tests
+
+- `npm test` → `vitest run --project=storybook`: every story rendered in Playwright Chromium, play functions run, and **axe enforced** (`a11y: {test: "error"}` in `.storybook/preview.tsx` — it was `"todo"`, i.e. report-only, until 2026-09-14). Needs `npx playwright install chromium` once per machine.
+- `npm run verify` → builds Storybook and runs the Playwright sweeps (`scripts/verify/`): every story × 2 brand/theme pairs and every docs page, for console errors, unnamed controls and images without alt.
+- `npm run verify:analytics` and `npm run verify:package` cover the site's event wiring and the installable package.
+- **Rule for a11y exceptions**: never silence axe to hide a defect. A story may disable one rule in its own `parameters.a11y.config.rules` only when it exhibits a documented design decision or an artefact of the exhibit itself (a matrix forcing four popups open at once), and the comment must name the decision and the date it was flagged to Tej.
+
 ## Analytics (2026-09-09; plan in the "Drydock Analytics Plan" artifact)
 
 - **One module**: `src/site/analytics.ts` — PostHog in cookieless mode (`persistence: 'memory'`, DNT honored, no autocapture, no replay, `person_profiles: 'never'`, IP discarded), a typed `AnalyticsEvents` map (add an event there first), `track()`, `pageview()` (the site's router sends page views: `Layout.tsx`), `setCommon()` (brand / theme / density follow the switchers), `initAnalytics()`. A no-op without `VITE_POSTHOG_KEY` (+ optional `VITE_POSTHOG_HOST`) in `.env`; `VITE_CF_BEACON_TOKEN` adds the Cloudflare Web Analytics beacon at build (vite.config.ts). `?internal=1` marks a device internal (`dd-internal` in localStorage; every event carries `internal`).
