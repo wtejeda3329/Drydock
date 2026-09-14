@@ -33,9 +33,9 @@ import dust2 from './textures/dust-scratches-2.jpg'
  */
 const GOAL = 100
 const STAGES = [
-    {until: 34, palette: 'secondary', speed: 190, spawnMs: 280},
-    {until: 67, palette: 'primary', speed: 250, spawnMs: 210},
-    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 160},
+    {until: 34, palette: 'secondary', speed: 190, spawnMs: 373},
+    {until: 67, palette: 'primary', speed: 250, spawnMs: 280},
+    {until: GOAL, palette: 'tertiary', speed: 320, spawnMs: 213},
 ] as const
 const stageOf = (dodges: number) => (dodges < STAGES[0].until ? 0 : dodges < STAGES[1].until ? 1 : 2)
 /** Literal class names per stage — Tailwind only generates what it can read. */

@@ -4,10 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+- Navigation game: a hundred containers to clear, spawning about half again as often as before. (Doubled first, then eased back a quarter — some random runs had no way through.)
 - Accessibility: a loading button keeps its name for screen readers (hiding the label for the spinner hid it from assistive tech too), a dropdown's popup is named, a search bar's landmark is named, and `MenuSurface` takes a `searchLabel` for the bar it builds. Names are applied after the props spread so an optional label forwarded as `undefined` cannot blank them.
 - Tests: `npm test` runs every story in a real browser with axe enforced; it was report-only before.
 - Builder: Advanced Color Mapping and Upload Fonts say "Coming soon" in visible copy instead of a hover tooltip, with the workaround spelled out.
-- Site: the Navigation hero is taller, since the game is played inside it.
 - Builder: a custom brand's stroke follows its own primary. It is a composed token, so the value the Builder set was ignored and every custom brand drew its inputs, dropdowns, cards and menu edges in the starting brand's color. Brands saved in the switcher correct themselves; re-export any bundle downloaded before this.
 - CJ Lights are brand-aware: CombJelly keeps its own colors, every other brand's pills take that brand's tokens (`--dd-cj-light-1…18` in `styles/base.css`); explicit `fills` still override.
 - Site: the homepage's sail image is a 394 KB WebP instead of a 16 MB PNG; hub pages, hero graphics and the Builder load on demand, so a first visit downloads a quarter of the script it used to; the homepage's Components and Builder cards link to their own pages.
