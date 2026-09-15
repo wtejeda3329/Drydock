@@ -4,17 +4,36 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-- Buttons, chips and interactive cards dim when they are disabled but stay focusable. Base UI swaps the native attribute for `aria-disabled` in that case, so the `:disabled` selector alone stopped matching and the control read as live.
-- Modals cap to the viewport that is actually on screen and scroll in the body only, so a tall one no longer runs under mobile Safari's bars or feels like a box inside a box.
-- Tooltips open on a tap wherever the pointer is coarse; on a touch screen they never opened at all.
-- Accordion titles wrap instead of truncating, and an accordion in a narrow container steps down to the size that fits, measured off itself rather than the viewport.
-- Navigation game: a hundred containers to clear at twice the old spawn rate, and a container never enters where it would seal the last way through, so no run is unwinnable. A click inside the card pauses it; a second click picks it back up.
-- Accessibility: a loading button keeps its name for screen readers (hiding the label for the spinner hid it from assistive tech too), a dropdown's popup is named, a search bar's landmark is named, and `MenuSurface` takes a `searchLabel` for the bar it builds. Names are applied after the props spread so an optional label forwarded as `undefined` cannot blank them.
-- Tests: `npm test` runs every story in a real browser with axe enforced; it was report-only before.
-- Builder: Advanced Color Mapping and Upload Fonts say "Coming soon" in visible copy instead of a hover tooltip, with the workaround spelled out.
-- Builder: a custom brand's stroke follows its own primary. It is a composed token, so the value the Builder set was ignored and every custom brand drew its inputs, dropdowns, cards and menu edges in the starting brand's color. Brands saved in the switcher correct themselves; re-export any bundle downloaded before this.
-- CJ Lights are brand-aware: CombJelly keeps its own colors, every other brand's pills take that brand's tokens (`--dd-cj-light-1…18` in `styles/base.css`); explicit `fills` still override.
-- Site: the homepage's sail image is a 394 KB WebP instead of a 16 MB PNG; hub pages, hero graphics and the Builder load on demand, so a first visit downloads a quarter of the script it used to; the homepage's Components and Builder cards link to their own pages.
+**If you update, read this first.** CJ Lights now take their colors from the brand they sit in. CombJelly keeps its own
+palette; under every other brand the pills paint in that brand's tokens instead. Pass `fills` to pin them.
+
+### Components
+
+- A disabled control dims even when it keeps focus. Base UI swaps the native attribute for `aria-disabled` in that case, so the `:disabled` selector alone stopped matching and Buttons, Chips and interactive Cards painted as if they were live.
+- Modals cap to the viewport that is actually on screen and scroll in the body only, so a tall one no longer runs under mobile Safari's bars or feels like a box inside a box. `ModalCard` takes `overlay` to put the opaque base under the glass when a bare card sits over busy or light artwork.
+- Tooltips open on a tap wherever the pointer is coarse. On a touch screen there is no hover, so they never opened at all.
+- Accordion titles wrap instead of truncating, and an accordion in a narrow container steps down to the size that fits — measured off the element, so it holds in a sidebar or a split, not just on a phone. `responsive={false}` pins the size.
+- CJ Lights are brand-aware (see above): `--dd-cj-light-1…18` in `styles/base.css`, declared for every brand but CombJelly.
+
+### Accessibility
+
+- A loading button keeps its name for screen readers; hiding the label to make room for the spinner hid it from assistive tech too.
+- A Dropdown's popup is a dialog and is now named. A Search Bar's landmark is named, so two on a page are distinguishable, and `MenuSurface` takes a `searchLabel` for the bar it builds itself.
+- Those names are applied after the props spread, or an optional label forwarded as `undefined` blanks them.
+- `mist-shadow-heavy` is gone. `mist-shadow-glow` has the same definition if you want that look.
+
+### Tests
+
+- `npm test` renders every story in a real browser with axe enforced; it was report-only before. Needs `npx playwright install chromium` once per machine.
+
+### The site and the Builder
+
+- A custom brand's stroke follows its own primary. It is a composed token, so the value the Builder set was ignored and every custom brand drew its inputs, dropdowns, cards and menu edges in the starting brand's color. Saved brands correct themselves; re-export any bundle downloaded before this.
+- Adding a brand to the site selects it. Advanced Color Mapping and Upload Fonts say "Coming soon" in visible copy rather than a hover tooltip.
+- Mobile: the demo scroller used an explicit width, which cancelled the negative margins it depends on, so every exhibit rendered in a window 96px narrower than its card. That was clipping tab bars, starving the snackbar's copy and breaking the inputs and filter rows.
+- The hub tab row is sticky, navigation resets the scroll to the top, and Safari repaints the header when the theme flips.
+- The homepage's sail image is a 394 KB WebP instead of a 16 MB PNG, and hub pages, hero graphics and the Builder load on demand: a first visit downloads a quarter of the script it used to.
+- The Navigation game asks for a hundred containers at twice the spawn rate, never spawns one that would seal the last way through, and pauses on a click inside the card.
 
 ## 0.1.1 — 2026-09-10
 
