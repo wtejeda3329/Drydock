@@ -1,4 +1,3 @@
-import type {ReactNode} from 'react'
 import {track} from '../../analytics'
 import {Button} from '../../../Components/UI/Button/Button'
 import {AlertBanner} from '../../../Components/UI/Notifications/AlertBanner'
@@ -6,20 +5,12 @@ import {Snackbar, SnackbarProvider, useSnackbar} from '../../../Components/UI/No
 import {Labelled, SectionCard, Well} from '../shared'
 
 /**
- * `Labelled` parks its demo in a sideways scroller that reserves 48px on every side so the mist shadows are not
- * clipped (`SCROLLER` in `shared.tsx`). A stack of full-width rows never scrolls sideways, and on a phone that
- * reserve costs 96px of a ~300px well — which is what starved a snackbar's copy column down to ~33px and wrapped a
- * one-line message over 4–5 lines. These exhibits keep the 48px inset from `md` up (desktop is unchanged) and run
- * the full width of the well below it, where the room matters more than the shadow.
+ * Snackbars and banners are `w-full` rows, so an exhibit of them is only ever as wide as what holds it. On desktop
+ * that is the whole well (728) — wider than the 600 pill Figma draws — so the rows keep a 48px inset there and show
+ * the component near its designed width. On a phone the well is ~302 and every pixel of it belongs to the message:
+ * the same inset used to leave the copy column at ~33px and wrap a one-line message over 4–5 lines.
  */
-function RowExhibit({label, children}: {label: ReactNode; children: ReactNode}) {
-    return (
-        <div className="flex w-full flex-col gap-density-xl">
-            <p className="body-xl-medium text-text-secondary">{label}</p>
-            <div className="flex w-full flex-col gap-density-md md:px-7xl">{children}</div>
-        </div>
-    )
-}
+const ROWS = 'flex w-full flex-col gap-density-md md:px-7xl'
 
 function ToastButtons() {
     const snackbar = useSnackbar()
@@ -49,12 +40,14 @@ export default function NotificationsContent() {
                     intro={<p className="body-3xl">Four reasons, one shape: info takes the glass, the others take their status color. Live, they stack from the bottom, pause while you hover them, and clear themselves after five seconds.</p>}
                 >
                     <Well>
-                        <RowExhibit label="The four reasons — info with an action, error, warning, success">
-                            <Snackbar reason="info" title="This is a standard action snackbar" action={{label: 'Action'}} onDismiss={() => undefined} />
-                            <Snackbar reason="error" title="This is an error snackbar" onDismiss={() => undefined} />
-                            <Snackbar reason="warning" title="This is a warning snackbar" onDismiss={() => undefined} />
-                            <Snackbar reason="success" title="This is a success snackbar, good job." onDismiss={() => undefined} />
-                        </RowExhibit>
+                        <Labelled label="The four reasons — info with an action, error, warning, success" align="start">
+                            <div className={ROWS}>
+                                <Snackbar reason="info" title="This is a standard action snackbar" action={{label: 'Action'}} onDismiss={() => undefined} />
+                                <Snackbar reason="error" title="This is an error snackbar" onDismiss={() => undefined} />
+                                <Snackbar reason="warning" title="This is a warning snackbar" onDismiss={() => undefined} />
+                                <Snackbar reason="success" title="This is a success snackbar, good job." onDismiss={() => undefined} />
+                            </div>
+                        </Labelled>
                         <Labelled label="Live — fire one and watch it stack, pause on hover, and clear itself">
                             <SnackbarProvider position="bottom-center">
                                 <ToastButtons />
@@ -69,12 +62,14 @@ export default function NotificationsContent() {
                     intro={<p className="body-3xl">When the message belongs to the page rather than the moment — a service notice, a warning that stays until it's read — the same row runs edge to edge as a banner and can be dismissed.</p>}
                 >
                     <Well>
-                        <RowExhibit label="The four reasons — info, error, warning with an action, success — all dismissible">
-                            <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
-                            <AlertBanner reason="error" title="We couldn't save your changes. Check your connection and try again." dismissible />
-                            <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
-                            <AlertBanner reason="success" title="Your changes were saved." dismissible />
-                        </RowExhibit>
+                        <Labelled label="The four reasons — info, error, warning with an action, success — all dismissible" align="start">
+                            <div className={ROWS}>
+                                <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
+                                <AlertBanner reason="error" title="We couldn't save your changes. Check your connection and try again." dismissible />
+                                <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
+                                <AlertBanner reason="success" title="Your changes were saved." dismissible />
+                            </div>
+                        </Labelled>
                     </Well>
                 </SectionCard>
             </div>

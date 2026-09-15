@@ -57,7 +57,7 @@ export function DialogHeader({icon: HeaderIcon, title, close}: {icon?: Icon; tit
 
 export function DialogBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex flex-col gap-density-xs py-density-md body-lg text-text-primary", className)} {...props}>
+        <div className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain py-density-md body-lg text-text-primary", className)} {...props}>
             {children}
         </div>
     )
@@ -187,8 +187,10 @@ export function Modal({
                         overlaySurface,
                         "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2*var(--spacing-xl))] -translate-x-1/2 -translate-y-1/2 outline-none",
                         // Never taller than the viewport actually on screen: `svh` measures it with the mobile browser's
-                        // chrome showing, so a tall modal no longer runs under Safari's bars (Tej 2026-09-14).
-                        "max-h-[calc(100svh-2*var(--spacing-xl))] overflow-y-auto overscroll-contain",
+                        // chrome showing, so a tall modal no longer runs under Safari's bars. The panel itself does not
+                        // scroll — only its body does (below) — so there is one scroller, not a box inside a box, and
+                        // the title and the buttons stay put while the content moves (Tej 2026-09-14).
+                        "max-h-[calc(100svh-2*var(--spacing-xl))] overflow-hidden",
                         "transition-[opacity,scale] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
                         className,
                     )}

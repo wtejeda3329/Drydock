@@ -47,7 +47,10 @@ export default function TabsContent() {
                             </ToolTabBar>
                         </Labelled>
                         <Labelled label="Text Label Tab Bar, extended to fill the width">
-                            <ToolTabBar aria-label="Stretched tab bar" labels="always" stretch defaultValue="three">
+                            {/* `stretch` makes every tab `flex-1 min-w-0`, so on a phone the bar squeezed them narrower than
+                                their own labels and the text ran across its neighbours. `min-w-max` floors the bar at its
+                                natural width: it still fills the width wherever there is room, and scrolls once there isn't. */}
+                            <ToolTabBar aria-label="Stretched tab bar" labels="always" stretch defaultValue="three" className="min-w-max">
                                 <ToolTab value="one">Tab Item 1</ToolTab>
                                 <ToolTab value="two">Tab Item 2</ToolTab>
                                 <ToolTab value="three">Tab Item 3</ToolTab>
@@ -64,7 +67,10 @@ export default function TabsContent() {
                     {/* Storybook addition: the bar's default behavior, which this site's own tab rows use. */}
                     <Well>
                         <Labelled label="Label on the active tab (the default)">
-                            <ToolTabBar aria-label="Active label tab bar" defaultValue="buttons">
+                            {/* The bar is a flex item inside the demo's scroller, so it shrank below its own tabs — which are
+                                `shrink-0` — and they spilled out of the pill. `shrink-0` keeps the tray around its tabs and
+                                hands the overflow to the scroller. */}
+                            <ToolTabBar aria-label="Active label tab bar" defaultValue="buttons" className="shrink-0">
                                 {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
                             </ToolTabBar>
                         </Labelled>
