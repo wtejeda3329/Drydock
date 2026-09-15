@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.1.2 — 2026-09-15
+
 **If you update, read this first.** CJ Lights now take their colors from the brand they sit in. CombJelly keeps its own
 palette; under every other brand the pills paint in that brand's tokens instead. Pass `fills` to pin them.
 
