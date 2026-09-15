@@ -33,7 +33,7 @@ export const chipStyles = cva(
         "data-pressed:border-transparent data-pressed:bg-primary-action data-pressed:text-text-on-primary",
         "data-pressed:hover:bg-primary-action data-pressed:hover:overlay-surface-transparent-10",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
-        "disabled:opacity-40 disabled:pointer-events-none",
+        "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {
         variants: {

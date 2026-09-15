@@ -61,7 +61,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({interactive = false,
                 ref={ref as never}
                 render={render}
                 disabled={disabled}
-                className={cn(cardStyles({interactive: true}), "disabled:opacity-40 disabled:pointer-events-none", className)}
+                className={cn(cardStyles({interactive: true}), "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none", className)}
                 {...(props as ComponentProps<typeof BaseButton>)}
             >
                 {children}

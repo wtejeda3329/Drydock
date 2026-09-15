@@ -30,7 +30,9 @@ export const buttonStyles = cva(
         "inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "transition-all duration-300",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
-        "disabled:opacity-40 disabled:pointer-events-none",
+        // `focusableWhenDisabled` swaps the native attribute for aria-disabled, so `:disabled` alone stops matching and
+        // a disabled button reads as live. Base UI sets `data-disabled` either way (Tej caught it on the site 2026-09-15).
+        "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {
         variants: {
