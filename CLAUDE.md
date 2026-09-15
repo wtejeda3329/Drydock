@@ -330,6 +330,13 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 - **Release** (Tej, from his own Terminal because npm asks for the 2FA code): write notes under `## Unreleased` in CHANGELOG.md, commit, then `npm run release -- patch|minor|major|<version>` (scripts/release.mjs: preflight → bump → build → verify → changelog → commit + tag → publish → deploy → push; prints how to resume if a step fails). Source maps stay out of the package (private repo).
 - **Site chrome**: header + drawer link to `/storybook/`; per-page `document.title` via `usePageTitle`; `NotFoundPage` on the `*` route (the Worker's SPA fallback serves index.html, the router shows the 404); `index.html` carries description / OG / Twitter tags with `public/og.png` (a 1200×630 render of the homepage hero, scratchpad og.mjs — a designed image can replace it) and `public/robots.txt`.
 
+## Accordion (Tej's rulings)
+
+- **Code-first**: keep the Storybook Accordion's skin and API as they are; touch it for bugs and behavior, never for Figma parity unless Tej asks to re-align both.
+- **The plus circle stays as it is, at every width** (Tej 2026-09-15). A chevron inside the pill was proposed to reclaim ~60px on a phone and rejected — the circle and its connector are the component's character.
+- **Titles wrap, never truncate**, and the size steps down when the accordion itself is narrow (`responsive`, default true, measured with a ResizeObserver off the element so it holds in a sidebar or split, not just on a phone). `responsive={false}` pins `size`.
+- Open: on mobile the small title lands at 12px (the breakpoint's `header-sm`), under the 14px product floor — a token question, not a component one.
+
 ## Tests
 
 - `npm test` → `vitest run --project=storybook`: every story rendered in Playwright Chromium, play functions run, and **axe enforced** (`a11y: {test: "error"}` in `.storybook/preview.tsx` — it was `"todo"`, i.e. report-only, until 2026-09-14). Needs `npx playwright install chromium` once per machine.
