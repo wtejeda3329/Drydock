@@ -854,9 +854,6 @@
     box-shadow: 10px 12px 14px 0px var(--dd-shadow-colors-mist-shadow-color-lighter), 8px 17px 40px 0px var(--dd-shadow-colors-mist-shadow-color-darker), 6px 5px 20px 0px var(--dd-shadow-colors-mist-shadow-color-darkest), inset 0px 0px 24px 0px var(--dd-surface-transparent-10-inverted);
     backdrop-filter: blur(16px);
 }
-@utility mist-shadow-heavy {
-    box-shadow: 4px 4px 36px 0px var(--dd-surface-transparent-10), 12px 12px 100px 0px var(--dd-surface-transparent-50);
-}
 @utility mist-shadow-glow {
     box-shadow: 4px 4px 36px 0px var(--dd-surface-transparent-10), 12px 12px 100px 0px var(--dd-surface-transparent-50);
 }

@@ -165,11 +165,6 @@ export default function ElevationContent() {
                                 {MIST.map((s) => <Cell key={s.label} surface="bg-surface-transparent-10" shadow={s.className} label={s.label} className="h-[158px]" />)}
                             </div>
                         </div>
-                        <div className="w-full rounded-2xl bg-surface-transparent-10 p-xl md:p-20xl">
-                            <div className="flex h-[78px] w-full items-center justify-center rounded-lg border border-surface-transparent-10-inverted bg-surface-transparent-10 px-2xs py-density-3xl mist-shadow-heavy">
-                                <p className="min-w-0 flex-1 text-center body-lg text-text-primary">heavy</p>
-                            </div>
-                        </div>
                     </Group>
 
                     <Group label="Neu Shadow - Regular">

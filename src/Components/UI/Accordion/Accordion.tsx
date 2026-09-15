@@ -35,6 +35,8 @@ interface AccordionProps {
     /** Base surface elevation (1–5). Hover uses the next elevation up. */
     elevation?: number
     size?: 'sm' | 'md' | 'lg'
+    /** Step down to a size that fits when the accordion itself is narrow (default true); `false` pins `size`. */
+    responsive?: boolean
     /** Hold the hover state (for static exhibits of the three states). */
     forceHover?: boolean
 }
@@ -74,6 +76,8 @@ const sizeConfig = {
 
 const ROW_GAP = 'var(--dd-space-xl)'        // 24 between pill and button
 const INNER_GAP = 'var(--dd-space-xs)'      // 8 between icon and title / body
+/** Under this width an accordion drops to the small size: below it the title has no room left to read. */
+const NARROW_WIDTH = 480
 const ITEM = 'panel'
 
 export function Accordion({
@@ -84,14 +88,27 @@ export function Accordion({
                               onToggle,
                               elevation = 2,
                               size = 'lg',
+                              responsive = true,
                               forceHover = false,
                           }: AccordionProps) {
     const [pointerHovered, setHovered] = useState(false)
     const hovered = forceHover || pointerHovered
     const triggerRef = useRef<HTMLButtonElement>(null)
     const itemRef = useRef<HTMLDivElement>(null)
+    const rowRef = useRef<HTMLDivElement>(null)
     const headerRef = useRef<HTMLHeadingElement>(null)
-    const s = sizeConfig[size]
+    // The requested size is a ceiling, not a promise: an accordion in a narrow column steps down to the size that
+    // actually fits, so a phone gets the small one without the page having to know (Tej 2026-09-14). `responsive={false}`
+    // pins it. Measured off the element, not the viewport, so it holds in a sidebar or a split too.
+    const [narrow, setNarrow] = useState(false)
+    useLayoutEffect(() => {
+        const el = rowRef.current
+        if (!el || !responsive || typeof ResizeObserver === 'undefined') return
+        const ro = new ResizeObserver(([entry]) => setNarrow((entry?.contentRect.width ?? 0) < NARROW_WIDTH))
+        ro.observe(el)
+        return () => ro.disconnect()
+    }, [responsive])
+    const s = sizeConfig[responsive && narrow && size !== 'sm' ? 'sm' : size]
     // The pill's closed height: it sizes the circle and gives the pill's rendered
     // corner radius (see note above). Derived from the title row + padding rather
     // than the card's live height, so it stays put while the card animates and
@@ -136,6 +153,7 @@ export function Accordion({
 
     return (
         <BaseAccordion.Root
+            ref={rowRef}
             value={isOpen ? [ITEM] : []}
             onValueChange={onToggle}
             className="relative flex items-start cursor-pointer select-auto"
@@ -169,9 +187,9 @@ export function Accordion({
                             weight="light"
                             style={{width: s.iconSize, height: s.iconSize}}
                         />
-                        <span
-                            className={`${s.titleClass} text-text-primary text-left ${isOpen ? '' : 'whitespace-nowrap overflow-hidden text-ellipsis'}`}
-                        >
+                        {/* The title wraps rather than truncating: a closed pill grows to hold it instead of cutting
+                            it off, which is what a narrow screen mostly gets (Tej 2026-09-14). */}
+                        <span className={`${s.titleClass} text-text-primary text-left text-balance`}>
                             {title}
                         </span>
                     </BaseAccordion.Trigger>

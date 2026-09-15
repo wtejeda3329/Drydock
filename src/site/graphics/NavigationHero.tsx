@@ -1,4 +1,4 @@
-import {CompassRoseIcon, DownloadSimpleIcon, TrophyIcon} from '@phosphor-icons/react'
+import {CompassRoseIcon, DownloadSimpleIcon, PauseIcon, TrophyIcon} from '@phosphor-icons/react'
 import {useCallback, useEffect, useRef, useState, type PointerEvent} from 'react'
 import {IsoNavigationSvg} from '../../Components/DDWebsiteComponents/IsoNavigationSvg'
 import {Button} from '../../Components/UI/Button/Button'
@@ -247,19 +247,21 @@ export function NavigationHero({className}: {className?: string}) {
         run()
     }, [clearField, paint, run])
 
-    /** A click inside the card pauses the run and a second one picks it up where it stopped (Tej 2026-09-14). */
-    const togglePause = useCallback(() => {
+    /** A click inside the card pauses the run; a click anywhere on the paused card picks it back up (Tej 2026-09-14). */
+    const pause = useCallback(() => {
         const s = g.current
-        if (s.running) {
-            s.running = false
-            cancelAnimationFrame(s.raf)
-            setMode('paused')
-        } else {
-            // nextSpawn is a timestamp from before the pause, so the loop re-arms it on its first frame
-            s.nextSpawn = 0
-            setMode('playing')
-            run()
-        }
+        if (!s.running) return
+        s.running = false
+        cancelAnimationFrame(s.raf)
+        setMode('paused')
+    }, [])
+    const resume = useCallback(() => {
+        const s = g.current
+        if (s.running) return
+        // nextSpawn is a timestamp from before the pause, so the loop re-arms it on its first frame
+        s.nextSpawn = 0
+        setMode('playing')
+        run()
     }, [run])
 
     useEffect(() => { paint(); const s = g.current; return () => { s.running = false; cancelAnimationFrame(s.raf) } }, [paint])
@@ -284,7 +286,7 @@ export function NavigationHero({className}: {className?: string}) {
                 className="absolute inset-0"
                 onPointerMove={onPointer}
                 onPointerDown={onPointer}
-                onClick={() => { if (mode === 'playing' || mode === 'paused') togglePause() }}
+                onClick={() => { if (mode === 'playing') pause() }}
                 role="application"
                 aria-label="Dodge the Shipping Containers — a mini-game"
             >
@@ -320,11 +322,16 @@ export function NavigationHero({className}: {className?: string}) {
                 <p className="sr-only" aria-live="polite" aria-atomic>{mode === 'playing' ? `${Math.min(dodges, GOAL)} of ${GOAL} dodged` : mode === 'paused' ? 'Paused' : ''}</p>
 
                 {mode === 'paused' && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-surface-scrim-medium p-md">
-                        <div className="flex flex-col items-center gap-density-2xs rounded-md bg-surface-primary-elevation-3 px-xl py-density-md text-center">
-                            <p className="header-md-semibold text-text-primary">Paused</p>
-                            <p className="body-lg text-text-secondary">Click here to pick it back up.</p>
-                        </div>
+                    <div className="absolute inset-0 flex items-center justify-center bg-surface-scrim-medium p-md" onClick={resume}>
+                        <ModalCard
+                            width="narrow"
+                            overlay
+                            icon={PauseIcon}
+                            title="Paused"
+                            description="The water keeps moving. Pick it back up whenever you are ready."
+                            confirm={{label: 'Resume', onClick: resume}}
+                            className="max-w-full"
+                        />
                     </div>
                 )}
 
@@ -343,6 +350,9 @@ export function NavigationHero({className}: {className?: string}) {
                         ) : (
                             <ModalCard
                                 width="narrow"
+                                // Over the water — light theme especially — the bare glass leaves the copy under
+                                // contrast; the same opaque base the Modal floats on fixes it (Tej 2026-09-14).
+                                overlay
                                 icon={CompassRoseIcon}
                                 title="Dodge the Shipping Containers"
                                 description="Steer the boat with your mouse, or your thumb, and dodge one hundred shipping containers riding the current. The water gets faster every stage. Clear them all and you unlock the isometric navigation."

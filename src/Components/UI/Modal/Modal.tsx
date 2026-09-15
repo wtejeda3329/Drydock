@@ -100,12 +100,17 @@ export type ModalCardProps = Omit<ComponentProps<"div">, "title"> & {
     dismissLabel?: string
     /** Custom footer (replaces cancel / confirm). */
     footer?: ReactNode
+    /**
+     * Put the opaque base under the glass, the way `Modal` floats over its scrim. A bare card is pure glass, which
+     * reads beautifully on a page but loses contrast over busy or light artwork — the Navigation game's water, say.
+     */
+    overlay?: boolean
 }
 
 /** The panel on its own — no dialog semantics. */
 export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
-    ({width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", footer, className, children, ...props}, ref) => (
-        <div ref={ref} className={cn(modalStyles({width}), className)} {...props}>
+    ({width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", footer, overlay, className, children, ...props}, ref) => (
+        <div ref={ref} className={cn(modalStyles({width}), overlay && overlaySurface, className)} {...props}>
             <DialogHeader icon={icon} title={title} close={onDismiss && <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={dismissLabel} onClick={onDismiss} />} />
             {(description != null || children) && (
                 <DialogBody>
@@ -181,6 +186,9 @@ export function Modal({
                         modalStyles({width}),
                         overlaySurface,
                         "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2*var(--spacing-xl))] -translate-x-1/2 -translate-y-1/2 outline-none",
+                        // Never taller than the viewport actually on screen: `svh` measures it with the mobile browser's
+                        // chrome showing, so a tall modal no longer runs under Safari's bars (Tej 2026-09-14).
+                        "max-h-[calc(100svh-2*var(--spacing-xl))] overflow-y-auto overscroll-contain",
                         "transition-[opacity,scale] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
                         className,
                     )}

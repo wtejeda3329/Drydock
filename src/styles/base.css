@@ -40,3 +40,16 @@ html, body {
     --dd-cj-light-17: color-mix(in srgb, var(--dd-splash-3) 80%, transparent);
     --dd-cj-light-18: color-mix(in srgb, var(--dd-splash-3) 60%, transparent);
 }
+
+/* Safari keeps a cached snapshot behind `backdrop-filter`, and a change to a custom property alone does not
+   invalidate it — so a surface that blurs what is behind it (the site header) can keep painting the old theme until
+   something else forces it to repaint. Dropping the filter for a frame throws that snapshot away. The site sets
+   `data-repaint` on the root for two frames when the theme flips (see `useSitePrefs`); anything doing the same
+   gets the same fix. (Tej saw it on the Icons page in Safari, 2026-09-14.)
+   `backdrop-filter` needs the unprefixed and the WebKit property both, or Safari keeps applying its own. */
+:root[data-repaint] *,
+:root[data-repaint] *::before,
+:root[data-repaint] *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}

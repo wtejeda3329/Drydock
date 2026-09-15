@@ -172,7 +172,6 @@ const ShadowShowcase = () => {
                         <ShadowBox className="mist-shadow-md" label="md" />
                         <ShadowBox className="mist-shadow-lg" label="lg" />
                         <ShadowBox className="mist-shadow-xl" label="xl" />
-                        <ShadowBox className="mist-shadow-heavy" label="heavy" />
                         <ShadowBox className="mist-shadow-glow" label="glow" />
                     </div>
                 </div>

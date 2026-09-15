@@ -59,6 +59,15 @@ function hue(hex: string): {h: number; neutral: boolean} {
     return {h, neutral: s < 0.15}
 }
 
+/**
+ * The shell owns the preferences, so anywhere else that needs to change one asks through here — the Builder selecting
+ * the brand a moment after it was added to the site (Tej 2026-09-14).
+ */
+const prefListeners = new Set<(patch: Partial<SitePrefs>) => void>()
+export function requestSitePrefs(patch: Partial<SitePrefs>) {
+    for (const listen of prefListeners) listen(patch)
+}
+
 export function useSitePrefs() {
     const [prefs, setPrefs] = useState<SitePrefs>(readPrefs)
     useEffect(() => {
@@ -79,8 +88,19 @@ export function useSitePrefs() {
             root.setAttribute('data-no-transitions', '')
             requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-no-transitions')))
         }
+        // Safari does not repaint what sits behind a backdrop filter when only custom properties change, so the header
+        // could stay in the old theme until the next unrelated paint (`data-repaint` in base.css, Tej 2026-09-14).
+        if (patch.theme !== undefined) {
+            const root = document.documentElement
+            root.setAttribute('data-repaint', '')
+            requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-repaint')))
+        }
         setPrefs((p) => ({...p, ...patch}))
     }, [])
+    useEffect(() => {
+        prefListeners.add(update)
+        return () => { prefListeners.delete(update) }
+    }, [update])
     return [prefs, update] as const
 }
 
@@ -176,7 +196,9 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                     </SegmentedControl>
                 </div>
                 )}
-                <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
+                {/* items-start, or the circle stretches to the stacked column's width and keeps its aspect ratio —
+                    a 48px button became a full-width disc in the mobile drawer (Tej 2026-09-14). */}
+                <div className={cn('flex', stack ? 'flex-col items-start gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Theme</ControlLabel>
                     <IconButton
                         hierarchy="tertiary"

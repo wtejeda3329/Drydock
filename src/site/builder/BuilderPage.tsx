@@ -4,6 +4,7 @@ import {getSavedBrands} from './siteBrands'
 import {usePageTitle} from '../components/usePageTitle'
 import {useEffect, useState} from 'react'
 import {useOutletContext, NavLink} from 'react-router-dom'
+import {requestSitePrefs} from '../components/SiteControls'
 import {ArrowCounterClockwiseIcon, CheckIcon, EyeIcon, FileArrowDownIcon, PencilSimpleIcon, PlusIcon, QuestionIcon, WarningIcon, XIcon} from '@phosphor-icons/react'
 import {Button} from '../../Components/UI/Button/Button'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
@@ -74,8 +75,10 @@ export default function BuilderPage() {
         setSiteOpen(false)
     }
     const saveAndAddAnother = () => {
-        saveBrand(state)
+        const saved = saveBrand(state)
         track('builder_brand_saved', {saved_count: getSavedBrands().length})
+        // The draft resets, so the site follows the brand that was just parked there rather than an empty draft.
+        requestSitePrefs({brand: saved.id})
         set({...DEFAULT_STATE, welcomed: true})
         setSiteOpen(false)
     }
@@ -192,7 +195,12 @@ export default function BuilderPage() {
                     />
                     <Tooltip content={!dirty ? NEEDS_CHANGE : state.addedToSite ? 'Your brand is in this site’s brand switcher. Manage the brands shown here.' : 'Puts your brand in this site’s brand switcher so you can browse every page in it — in this browser only.'}>
                         <span className="inline-flex">
-                            <Button hierarchy="tertiary" size="md" pill leadingIcon={state.addedToSite ? CheckIcon : PlusIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={() => { if (!state.addedToSite) set({addedToSite: true}); setSiteOpen(true) }}>
+                            <Button hierarchy="tertiary" size="md" pill leadingIcon={state.addedToSite ? CheckIcon : PlusIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={() => {
+                            // Adding a brand to the site also selects it, so the rest of the site is in it on the way out.
+                            if (!state.addedToSite) set({addedToSite: true})
+                            requestSitePrefs({brand: 'custom'})
+                            setSiteOpen(true)
+                        }}>
                                 {state.addedToSite ? 'Brand on This Site' : 'Add Brand to This Site'}
                             </Button>
                         </span>

@@ -1,4 +1,4 @@
-import {type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
+import {useEffect, type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
@@ -88,6 +88,19 @@ export function Tooltip({
         if (typeof ref === 'function') ref(el)
         else if (ref) ref.current = el
     }
+    // A touch screen has no hover, so a tooltip that only opens on hover never opens at all there. On a coarse pointer
+    // every tooltip takes the click-to-open path — a tap opens it, a second tap or a tap outside closes it (Tej
+    // 2026-09-14: "tooltips didn't work at all on mobile. You need to be able to open them with a tap").
+    const [coarse, setCoarse] = useState(false)
+    useEffect(() => {
+        if (typeof matchMedia !== 'function') return
+        const q = matchMedia('(pointer: coarse)')
+        const read = () => setCoarse(q.matches)
+        read()
+        q.addEventListener('change', read)
+        return () => q.removeEventListener('change', read)
+    }, [])
+    const tapToOpen = openOnClick || coarse
     // Click-to-open needs the open state in hand: hover / focus / Escape still flow through Base UI, a click toggles.
     const [internal, setInternal] = useState(defaultOpen ?? false)
     // Whether the current opening came from a click: a click always opens; a second click closes only what a click opened,
@@ -96,7 +109,7 @@ export function Tooltip({
     const isOpen = open ?? internal
     const change = (next: boolean, details?: {reason?: string}) => {
         // Base UI closes a tooltip when its trigger is pressed; with click-to-open the press is the opening gesture, so ignore that close.
-        if (!next && openOnClick && details?.reason === 'trigger-press') return
+        if (!next && tapToOpen && details?.reason === 'trigger-press') return
         setInternal(next)
         if (!next) setClickOpened(false)
         onOpenChange?.(next)
@@ -113,7 +126,7 @@ export function Tooltip({
     }
     return (
         <BaseTooltip.Root open={isOpen} onOpenChange={(next, details) => change(next, details)} disabled={disabled}>
-            <BaseTooltip.Trigger ref={mergedRef} render={children} delay={delay} {...rest} onClick={openOnClick ? onClick : rest.onClick} />
+            <BaseTooltip.Trigger ref={mergedRef} render={children} delay={delay} {...rest} onClick={tapToOpen ? onClick : rest.onClick} />
             <BaseTooltip.Portal container={container}>
                 <BaseTooltip.Positioner side={side} align={align} sideOffset={SIDE_OFFSET} className="z-50">
                     <BaseTooltip.Popup

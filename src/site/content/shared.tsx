@@ -127,7 +127,11 @@ export function Labelled({label, align = 'center', children, className}: {label:
         <div className={cn('flex w-full flex-col gap-density-xl', align === 'center' ? 'items-center' : 'items-start', className)}>
             <p className={cn('body-xl-medium text-text-secondary', align === 'center' && 'text-center')}>{label}</p>
             {/* safe centring: centered when the demo fits, start-aligned (and scrollable) when it is wider than the well */}
-            <div className={cn('flex w-full', SCROLLER, align === 'center' && 'justify-center-safe')}>{children}</div>
+            {/* `self-stretch`, never `w-full`: an explicit width cancels SCROLLER's negative margins, so the scroll
+                window came out 96px narrower than the well and — under `items-start` — sat 48px off the card's left
+                edge. Stretching sizes the box to the well plus its 48px clearance, which is what `DemoCard`'s scroller
+                already gets for free from the default `align-items: stretch`. */}
+            <div className={cn('flex self-stretch', SCROLLER, align === 'center' && 'justify-center-safe')}>{children}</div>
         </div>
     )
 }
