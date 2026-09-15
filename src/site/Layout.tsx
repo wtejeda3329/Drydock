@@ -41,6 +41,9 @@ export default function Layout() {
     const {pathname} = useLocation()
     // Analytics: start once; a page view per route (with the hub and tab); the common properties follow the switchers.
     useEffect(() => { initAnalytics({pageviews: 'manual', app: 'site'}) }, [])
+    // A new page starts at its top: switching tabs from halfway down a long page otherwise drops the reader into the
+    // middle of the next one (Tej 2026-09-14). Instant, not smooth — a tab switch should feel like a swap, not a ride.
+    useEffect(() => { window.scrollTo({top: 0, left: 0, behavior: 'instant' as ScrollBehavior}) }, [pathname])
     useEffect(() => {
         const [, hub, tab] = pathname.split('/')
         const pages: HubPage[] | undefined = hub === 'anchors' ? ANCHOR_PAGES : hub === 'components' ? COMPONENT_PAGES : undefined
