@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.1.3 — 2026-09-16
+
 ### Added
 
 - **`drydock.json`** — a machine-readable index of the system, generated at build time and shipped in the package.
