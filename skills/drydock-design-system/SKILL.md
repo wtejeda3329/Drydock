@@ -16,7 +16,9 @@ Whenever you build or change UI in a project that uses Drydock: a new page, a co
 
 Find it first; never guess token or component names from memory.
 
-- **Installed package** (`node_modules/drydock-design-system/`): components and types in `dist/`, the stylesheet `drydock.css`, the token names in `generated/tailwind.theme.css`, the values per brand and theme in `generated/drydock.css`, the composite text styles in `styles/utilities.css`, the token sources in `tokens/`. README.md is the install guide.
+**Start with `drydock.json`.** The installed package ships a generated index at `node_modules/drydock-design-system/drydock.json` (a repo checkout builds it into `dist-package/`). One file, written from the same outputs the package ships, so it describes exactly the version installed: every token with the Tailwind utilities it spells, every composite text style and shadow, the brands / themes / densities, every component with its own props, their types and their documentation, and these rules. Read it — or grep it for a name — before reaching for the files below. It answers "is there a `text-text-tertiary`?" and "what does `Dropdown` take?" in one read instead of five.
+
+- **Installed package** (`node_modules/drydock-design-system/`): the index `drydock.json`, components and types in `dist/`, the stylesheet `drydock.css`, the token names in `generated/tailwind.theme.css`, the values per brand and theme in `generated/drydock.css`, the composite text styles in `styles/utilities.css`, the token sources in `tokens/`. README.md is the install guide.
 - **A checkout of the Drydock repo**: the same files at the root (`generated/`, `tokens/`, `src/drydock.css`, `src/styles/`), components under `src/Components/UI/`, Storybook stories next to each component.
 - **A Builder brand bundle** in the project: read its `LLM-INSTRUCTIONS.md` and `manifest.json` before touching the brand.
 
@@ -31,6 +33,8 @@ Cover the full state set where it applies: hover (always), focus-visible (keyboa
 How: CSS `:hover` rules or Tailwind `hover:` utilities with token values. Neutral chips brighten `surface-transparent-primary-action-10 → -25`; cards brighten their stroke to `primary-action` and gain a shadow. Snappy defaults: a tooltip opens in 300 ms, not 600. Strokes on dark surfaces use `surface-transparent-primary-action-25`, not `stroke-subtle`.
 
 Class names must be literal strings. Tailwind only generates what it can read, so `` `bg-${tone}-action` `` produces nothing; write a map of complete class names instead. Check the production build when in doubt.
+
+The package ships an ESLint plugin that enforces the four rules that get broken quietly — raw values, hand-composed type, the spacing axis, interpolated class names. If the project has an `eslint.config.js`, add `drydock.configs.recommended` from `drydock-design-system/eslint` to it and run the lint before you call the work done.
 
 ## Tokens
 

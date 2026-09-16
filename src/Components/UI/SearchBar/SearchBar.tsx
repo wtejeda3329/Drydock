@@ -25,7 +25,7 @@ import {Tooltip} from '../Tooltip/Tooltip'
 export const searchBarStyles = cva(
     [
         "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-surface-transparent-primary-action-10",
-        "px-density-sm py-density-xs text-text-tertiary transition-[border-color,background-color,color] duration-300",
+        "px-sm py-density-xs text-text-tertiary transition-[border-color,background-color,color] duration-300",
         "hover:border-primary-action",
         "focus-within:border-primary-action data-focused:border-primary-action",
         "data-filled:border-primary-action",
@@ -196,6 +196,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                             <kbd
                                 aria-hidden
                                 className={cn(
+                                    // eslint-disable-next-line drydock/spacing-axis -- the ⌘K badge sits inside the fixed input row; Figma clips it rather than letting it grow.
                                     "rounded-2xs border border-surface-transparent-neutral-10 bg-surface-elevation-3 px-2xs py-3xs text-text-tertiary whitespace-nowrap",
                                     hintTextStyle[size],
                                 )}

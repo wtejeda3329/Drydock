@@ -73,6 +73,8 @@ export default function Layout() {
             className="min-h-screen bg-surface-primary-elevation-1 text-text-primary transition-colors duration-300"
         >
             <CustomBrandStyle />
+            {/* 328 and 312 are the side nav's own width (290) plus the gutter on each side; they follow the aside, not
+                the spacing scale, so they stay put when the brand changes. */}
             <TopNav
                 rule="neutral-subtle"
                 className={builder ? "fixed inset-x-0 top-0 z-40 h-[76px] px-lg py-density-xs md:px-10xl" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}

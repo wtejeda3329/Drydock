@@ -46,7 +46,7 @@ export default function CardsContent() {
                 </div>
                 <ol className="flex list-decimal flex-col gap-density-md pl-4xl header-lg">
                     {PRINCIPLES.map(([title, body]) => (
-                        <li key={title}><strong className="font-bold text-text-primary">{title}</strong> {body}</li>
+                        <li key={title}><strong className="header-lg-bold text-text-primary">{title}</strong> {body}</li>
                     ))}
                 </ol>
             </div>
@@ -130,7 +130,7 @@ export default function CardsContent() {
                     <Labelled label="Call-to-Action Card" align="start">
                         <button
                             type="button"
-                            className="group flex w-[361px] max-w-full cursor-pointer items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-sm text-left primary-shadow-md transition-[background-color,box-shadow] hover:bg-surface-elevation-1 hover:primary-shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action"
+                            className="group flex w-[361px] max-w-full cursor-pointer items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-density-sm text-left primary-shadow-md transition-[background-color,box-shadow] hover:bg-surface-elevation-1 hover:primary-shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action"
                         >
                             <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="label-sm text-text-primary">Complete Your Weekly Survey</span>
@@ -142,7 +142,7 @@ export default function CardsContent() {
 
                     {/* Figma "ChartCard": a read-only metric with two actions inside it. */}
                     <Labelled label="Actionable Card" align="start">
-                        <div className="flex w-full items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-sm primary-shadow-md">
+                        <div className="flex w-full items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-density-sm primary-shadow-md">
                             <div className="flex min-w-0 flex-1 flex-col">
                                 <span className="flex items-center gap-2xs body-md text-text-secondary"><span aria-hidden className="size-[10px] rounded-pill bg-splash-1" />Fulfillment Rating</span>
                                 <span className="flex items-baseline gap-2xs"><span className="header-2xl-bold text-text-primary">5</span><span className="label-sm text-text-tertiary">/ 7</span></span>

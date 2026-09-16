@@ -27,6 +27,9 @@ const HEADER_HEIGHT = 96
 
 export function PageTabs({base, tabs, current, label}: {base: string; tabs: PageTabDef[]; current: string; label: string}) {
     const navigate = useNavigate()
+    // The row's own bottom padding carries the hero 36 further down and the negative margin takes the same 36 back
+    // out of the flow, so the hero sits where the Figma frame puts it while the sticky row keeps a landing area under
+    // the tabs. The two 36s have to be the same number, which is why it is a number and not a token.
     return (
         <div
             className="sticky z-30 -mx-md -mb-[36px] overflow-x-auto pl-md pr-[calc(var(--dd-space-md)+28px)] pt-density-xl pb-[calc(var(--dd-density-xs)+36px)] scrollbar-none"

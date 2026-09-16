@@ -4,7 +4,29 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`drydock.json`** — a machine-readable index of the system, generated at build time and shipped in the package.
+  One file naming every token and the Tailwind utilities it spells, every composite text style and shadow, the brands,
+  themes and densities, every component with its own props, their types and their documentation, and the house rules.
+  Read it at `node_modules/drydock-design-system/drydock.json`, or import it:
+  `import index from 'drydock-design-system/drydock.json' with {type: 'json'}`. It is written from the same outputs the
+  package ships, so it always describes the version installed — the thing a hosted index could not promise. An agent
+  that reads it first stops guessing class names; `where` points at the files that hold the values.
+- **An ESLint plugin** at `drydock-design-system/eslint`, enforcing the four rules that get broken quietly: raw colours,
+  spaces and radii (`drydock/no-raw-values`), type assembled by hand instead of one composite class
+  (`drydock/use-text-styles`), density on the horizontal axis or a pinned vertical one (`drydock/spacing-axis`), and
+  class names built by interpolation, which Tailwind never sees (`drydock/literal-class-names`). Add
+  `drydock.configs.recommended` to your `eslint.config.js`; every rule takes `{allow: [...]}` for the names your project
+  has decided are right as written. Section 8 of the README has the setup.
+
+### Fixed
+
+- Found by running that plugin over Drydock itself: the side drawer padded its top through density and its bottom
+  without it, the search bar put density on its horizontal padding, and the Colors, Elevation, Cards, Navigation and
+  Builder pages pinned vertical padding that should follow the user's density setting. All identical at the default
+  density; `tight` and `loose` now reach them. Three site pages set a weight by hand instead of using the composite
+  bold class at the size they sit in.
 
 ## 0.1.2 — 2026-09-15
 

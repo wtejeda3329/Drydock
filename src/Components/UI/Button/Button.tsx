@@ -41,6 +41,8 @@ export const buttonStyles = cva(
                 secondary: "bg-transparent border border-stroke-primary text-primary-action hover:bg-surface-transparent-primary-action-10",
                 tertiary: "bg-transparent text-primary-action hover:bg-surface-transparent-primary-action-10",
             },
+            /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches
+               the button through the label's line height, which every text style takes from --dd-density-line-height. */
             size: {
                 lg: "px-2xl py-md gap-xs label-lg rounded-button-sm",
                 md: "px-lg py-sm gap-xs label-md rounded-button-xs",
@@ -48,6 +50,7 @@ export const buttonStyles = cva(
                 // Figma (2026-09-07): Xs is a fixed 30 tall — px-xs around the 14 icon makes the icon-only square 30 × 30.
                 xs: "h-[30px] px-xs py-0 gap-2xs label-xs rounded-button-3xs",
             },
+            /* eslint-enable drydock/spacing-axis */
             pill: {
                 true: "rounded-pill! hover:rounded-pill!",
                 false: "",

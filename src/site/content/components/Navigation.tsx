@@ -53,7 +53,7 @@ function StatusBar() {
 /** Placeholder app content behind the navigation, dimmed to 20% as in the design. */
 function AppSkeleton({className}: {className?: string}) {
     return (
-        <div aria-hidden className={cn('flex w-full flex-col gap-md px-md py-xl opacity-20', className)}>
+        <div aria-hidden className={cn('flex w-full flex-col gap-md px-md py-density-xl opacity-20', className)}>
             <div className="flex gap-2xs">
                 {[0, 1, 2, 3].map((i) => <div key={i} className="h-[20px] w-[64px] rounded-pill border border-stroke-neutral-primary" />)}
             </div>
@@ -117,7 +117,7 @@ export default function NavigationContent() {
                             </div>
                         }
                     >
-                        <p>The top nav is a simple navigation element allowing users to select their desired location within an app or a site. If too many items become necessary for top level navigation, consider using the <strong className="font-bold">side navigation.</strong></p>
+                        <p>The top nav is a simple navigation element allowing users to select their desired location within an app or a site. If too many items become necessary for top level navigation, consider using the <strong className="header-lg-bold">side navigation.</strong></p>
                         <p>The nav items in the TopNav use the “<PageLink to="/components/tabs-toolbars">ClassicTab</PageLink>” component, but the selected state OMITS the bottom stroke of the selected state to distinguish it from any tabs that may be within a page’s content.</p>
                     </SectionCard>
 
@@ -128,7 +128,7 @@ export default function NavigationContent() {
                                 {/* Closed: the real drawer — tap the hamburger. */}
                                 <Phone edge="top">
                                     <StatusBar />
-                                    <div className="flex w-full items-center px-md py-sm">
+                                    <div className="flex w-full items-center px-md py-density-sm">
                                         <NavSideDrawer brand={brand}>{drawerItems}</NavSideDrawer>
                                     </div>
                                     <AppSkeleton />
@@ -138,7 +138,7 @@ export default function NavigationContent() {
                                     <StatusBar />
                                     <AppSkeleton />
                                     <div aria-hidden className="absolute inset-0 bg-surface-scrim-medium" />
-                                    <div aria-label="Navigation (open)" className="absolute inset-y-0 left-0 flex w-[300px] max-w-[85%] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-density-xl pb-sm text-text-primary paper-shadow-lg">
+                                    <div aria-label="Navigation (open)" className="absolute inset-y-0 left-0 flex w-[300px] max-w-[85%] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-density-xl pb-density-sm text-text-primary paper-shadow-lg">
                                         <div className="flex h-[35px] items-center">{brand}</div>
                                         <div className="flex w-full flex-col">
                                             {NAV_ITEMS.map((l) => (
@@ -190,7 +190,7 @@ export default function NavigationContent() {
                             </div>
                         }
                     >
-                        <p><strong className="font-bold">Note:</strong> This section does not detail the side navigation component used on this site — that is a one-off component created only for use on the Drydock Design System website. The component featured here is a more universal version.</p>
+                        <p><strong className="header-lg-bold">Note:</strong> This section does not detail the side navigation component used on this site — that is a one-off component created only for use on the Drydock Design System website. The component featured here is a more universal version.</p>
                         <p>The side nav component becomes necessary when there is complex navigation or a high quantity of primary navigation items available. The side nav should expand and collapse at user preference. When collapsed, the item labels should appear as a tooltip on hover.</p>
                         <p>The nav items take advantage of the “<PageLink to="/components/tabs-toolbars">ToolTab</PageLink>” component, with the exception of left aligning the icon/text instead of centering it. Collapsing never moves an icon: only the labels fold away.</p>
                     </SectionCard>
@@ -201,7 +201,7 @@ export default function NavigationContent() {
                         title="Bottom Navigation Bar"
                         demo={
                             <Phone edge="bottom" style={{'--dd-safe-area-inset-bottom': '34px'} as CSSProperties}>
-                                <AppSkeleton className="py-md" />
+                                <AppSkeleton className="py-density-md" />
                                 <BottomNav className="shrink-0">
                                     {BOTTOM_ITEMS.map(([l, Icon]) => (
                                         <BottomNavItem key={l} icon={Icon} href="#" active={bottomActive === l} onClick={(e) => { stop(e); setBottomActive(l) }}>{l}</BottomNavItem>

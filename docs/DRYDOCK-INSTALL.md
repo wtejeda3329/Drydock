@@ -122,15 +122,42 @@ Commercial faces are never included. A brand that uses one falls back to the nex
 
 The package includes the Drydock agent skill at `skills/drydock-design-system/SKILL.md`. Copy it into your project as `.claude/skills/drydock-design-system/SKILL.md` for Claude Code, or paste its contents as instructions for Cursor or Codex. It tells the agent how to find token names, which text classes exist, the density rule, the hover rule and the Base UI conventions, so it builds with Drydock instead of around it.
 
-## 8. A Brand From the Builder
+Next to it is `drydock.json`, a generated index of the system as this version actually is:
+
+```js
+import index from 'drydock-design-system/drydock.json' with {type: 'json'}
+// or just read node_modules/drydock-design-system/drydock.json
+```
+
+It lists every token name with the Tailwind utilities it spells, every composite text style and shadow, the brands, themes and densities, every component with its own props, their types and their documentation, and the house rules. It is written at build time from the same outputs the package ships, so it can never describe a version you do not have installed. An agent that reads it first stops guessing class names; `where` points at the files that hold the values.
+
+The package also ships an ESLint plugin that enforces the rules the index states — see the next section.
+
+## 8. Lint the Rules
+
+Raw hex, hand-composed type styles, a density token on the horizontal axis and class names built from template literals are the four mistakes that undo the system quietly. The package includes a flat-config ESLint plugin that catches them:
+
+```js
+// eslint.config.js
+import drydock from 'drydock-design-system/eslint'
+
+export default [
+    // …your config
+    drydock.configs.recommended,
+]
+```
+
+Four rules, all fixable by hand in seconds: `drydock/no-raw-values`, `drydock/use-text-styles`, `drydock/spacing-axis`, `drydock/literal-class-names`. `drydock.configs.recommended` reports them as errors on `**/*.{ts,tsx,js,jsx}`; take the plugin alone (`plugins: {drydock}`) to set your own severities, and turn a rule off in files that legitimately break it (a docs exhibit of the raw scale).
+
+## 9. A Brand From the Builder
 
 The Builder at <https://drydock.design/playground> designs a new brand on top of Drydock and downloads a bundle: the brand's stylesheet, its tokens in Drydock's format and as Figma variables, its open-license fonts, an accessibility report, this file and the skill. Its `LLM-INSTRUCTIONS.md` walks an agent through installing Drydock and adding the brand.
 
-## 9. Tailwind v3
+## 10. Tailwind v3
 
 Use `generated/tailwind.preset.cjs` in your `presets` array, load `generated/drydock.css`, and port the `@utility` blocks in `styles/utilities.css` into an `@layer utilities` block of your own stylesheet.
 
-## 10. SwiftUI
+## 11. SwiftUI
 
 DrydockKit, a Swift package in the Drydock repository, mirrors every token for iOS and macOS with the same brand, theme and density switches and the same compound text styles.
 

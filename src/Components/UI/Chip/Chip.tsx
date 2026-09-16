@@ -37,12 +37,14 @@ export const chipStyles = cva(
     ],
     {
         variants: {
+            /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches it through the label's line height, which every text style takes from --dd-density-line-height. */
             size: {
                 lg: "p-md gap-xs header-lg-medium",
                 md: "p-sm gap-2xs header-md-medium",
                 sm: "px-sm py-xs gap-2xs header-sm-medium",
                 xs: "px-sm py-2xs gap-2xs header-xs-medium",
             },
+            /* eslint-enable drydock/spacing-axis */
             elevated: {
                 true: "mist-shadow-md",
                 false: "",

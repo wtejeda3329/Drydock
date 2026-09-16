@@ -16,9 +16,9 @@ export default function ModalsContent() {
                     <p>The modal component consists of a header, a body, and a footer.</p>
                 </div>
                 <ul className="flex list-disc flex-col gap-density-md pl-4xl">
-                    <li><strong className="font-bold text-text-primary">The header</strong> should always have a title and a close button. The icon is optional.</li>
-                    <li><strong className="font-bold text-text-primary">The body</strong> should have whatever information or other interactions necessary for the modal.</li>
-                    <li><strong className="font-bold text-text-primary">The footer</strong> should have any actions required — generic buttons, so the dialog reads the same on every brand.</li>
+                    <li><strong className="header-lg-bold text-text-primary">The header</strong> should always have a title and a close button. The icon is optional.</li>
+                    <li><strong className="header-lg-bold text-text-primary">The body</strong> should have whatever information or other interactions necessary for the modal.</li>
+                    <li><strong className="header-lg-bold text-text-primary">The footer</strong> should have any actions required — generic buttons, so the dialog reads the same on every brand.</li>
                 </ul>
                 <p>On mobile, the modal should appear in 1 of three ways depending on the content and purpose of a given modal; a center modal (like desktop), a quick bottom sheet, or a side panel; a bottom sheet can grow to almost the full screen for longer content.</p>
             </div>

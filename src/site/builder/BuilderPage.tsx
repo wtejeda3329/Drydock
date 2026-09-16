@@ -82,7 +82,7 @@ export default function BuilderPage() {
         set({...DEFAULT_STATE, welcomed: true})
         setSiteOpen(false)
     }
-    const pill = 'flex items-center gap-2xs rounded-pill border border-stroke-primary py-2xs pr-2xs pl-md header-sm-medium text-primary-action'
+    const pill = 'flex items-center gap-2xs rounded-pill border border-stroke-primary py-density-2xs pr-2xs pl-md header-sm-medium text-primary-action'
     return (
         <div className="flex flex-col">
             <WelcomeModal open={welcomeOpen} onOpenChange={closeWelcome} />
@@ -123,7 +123,7 @@ export default function BuilderPage() {
                             {savedBrands.map((b) => (
                                 <li key={b.id} data-brand={b.id} className={cn(pill, 'pl-0')}>
                                     <Tooltip content={`Edit ${b.name} in the Builder`}>
-                                        <button type="button" className="flex cursor-pointer items-center gap-2xs rounded-pill py-2xs pl-md pr-2xs transition-colors hover:bg-surface-transparent-primary-action-10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action" onClick={() => (dirty ? setEditing(b) : editSaved(b))}>
+                                        <button type="button" className="flex cursor-pointer items-center gap-2xs rounded-pill py-density-2xs pl-md pr-2xs transition-colors hover:bg-surface-transparent-primary-action-10 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action" onClick={() => (dirty ? setEditing(b) : editSaved(b))}>
                                             <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-primary-action" />
                                             {b.name}
                                             <PencilSimpleIcon size={14} aria-hidden className="text-text-tertiary" />
@@ -133,7 +133,7 @@ export default function BuilderPage() {
                                 </li>
                             ))}
                             {state.addedToSite && (
-                                <li data-brand="custom" className="flex items-center gap-2xs rounded-pill border border-stroke-primary bg-primary-action py-2xs pr-2xs pl-md header-sm-medium text-text-on-primary">
+                                <li data-brand="custom" className="flex items-center gap-2xs rounded-pill border border-stroke-primary bg-primary-action py-density-2xs pr-2xs pl-md header-sm-medium text-text-on-primary">
                                     <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-text-on-primary" />
                                     {state.name.trim() || 'Your brand'}
                                     <IconButton hierarchy="tertiary" size="xs" circle icon={XIcon} aria-label="Remove your brand from this site" tooltip={onSite <= 1 ? 'At least one brand has to stay' : 'Remove your brand'} disabled={onSite <= 1} onClick={() => set({addedToSite: false})} className="text-text-on-primary" />

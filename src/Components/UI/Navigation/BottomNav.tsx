@@ -70,6 +70,7 @@ export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, saf
         className={cn("flex w-full flex-col border-t border-stroke-subtle bg-surface-elevation-0 text-text-primary backdrop-blur-[10px]", safeArea && "pb-[max(env(safe-area-inset-bottom),var(--dd-safe-area-inset-bottom,0px))]", className)}
         {...props}
     >
+        {/* eslint-disable-next-line drydock/spacing-axis -- the bar is a fixed 51 + its rule (Figma 719:6985); density padding inside it would overflow. */}
         <div className="flex h-[51px] items-start justify-between px-3xl pt-xs">{children}</div>
     </nav>
 ))

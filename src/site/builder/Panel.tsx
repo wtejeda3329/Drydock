@@ -253,6 +253,8 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     </ToolTabBar>
                 </div>
 
+                {/* The 6 is the focus ring: the inner box is padded by it so the ring is not clipped while the height
+                    animates, and the outer margin takes exactly the same 6 back out of the layout. */}
                 <AnimatedHeight className="-m-[6px]" innerClassName="p-[6px]">
                 <TabPanel value="brand" className="flex flex-col gap-density-5xl">
                     <TextField size="display" aria-label="Brand name" placeholder="Your Brand Name" value={state.name} onValueChange={(name) => set((s) => ({...s, custom: true, name}))} />

@@ -1,0 +1,331 @@
+/**
+ * eslint-plugin-drydock — the house rules, enforced.
+ *
+ * Four things undo a design system quietly: a raw hex someone was in a hurry to paste, a text style assembled by
+ * hand out of four utilities, a density token on the horizontal axis, and a class name built out of a template
+ * literal that Tailwind never sees. The skill tells an agent not to do them; this catches them when it forgets,
+ * and in a pull request from someone who never read it.
+ *
+ *   // eslint.config.js
+ *   import drydock from 'drydock-design-system/eslint'
+ *   export default [drydock.configs.recommended]
+ *
+ * Plain ESM with no dependencies, so it runs from the package as shipped. Rules read class names only where class
+ * names live — a `className` attribute, or an argument to cva / cn / clsx / twMerge — never from prose in a string.
+ */
+
+const NAME = 'drydock'
+
+// ---------------------------------------------------------------------------------------------- shared
+
+/** The names that hold class lists. */
+const CLASS_ATTRS = new Set(['className', 'class', 'classNames'])
+const CLASS_FNS = new Set(['cva', 'cn', 'clsx', 'cx', 'twMerge', 'twJoin', 'classNames'])
+
+/** The spacing scale's shape: 4xs … xs, sm, md, lg, xl … 23xl. Deliberately a shape, not a list — the scale grows. */
+const SPACING_TOKEN = /^(?:\d*xs|sm|md|lg|\d*xl)$/
+
+/** Utilities that take a colour. */
+const COLOR_PROP = /^-?(?:bg|text|border|border-[xytrbl]|divide|outline|ring|ring-offset|fill|stroke|shadow|from|via|to|decoration|caret|accent|placeholder)$/
+/**
+ * Utilities that take a space, and therefore have a token. Positional offsets (top / left / inset / translate) are
+ * deliberately absent: they place one thing against another, which is geometry, not rhythm, and the scale has nothing
+ * to say about a tooltip arrow that must sit 6px outside its popup.
+ */
+const SPACE_PROP = /^-?(?:p[xytrbl]?|m[xytrbl]?|gap|gap-[xy]|space-[xy])$/
+const RADIUS_PROP = /^rounded(?:-(?:[tbrl]|[tb][lr]|[se]|[tb][se]|[se][se]))?$/
+
+const HAS_COLOR = /#[0-9a-fA-F]{3,8}\b|\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color)\(/
+/** A bare length: what a token would have said instead. `var()`, `env()`, `calc()`, `%` and keywords are not. */
+const BARE_LENGTH = /^-?\d+(?:\.\d+)?(?:px|rem|em)?$/
+
+/** Splits a class string into class names, keeping arbitrary values (which may contain spaces) in one piece. */
+function classNames(value) {
+    const out = []
+    let token = ''
+    let depth = 0
+    for (const ch of value) {
+        if (ch === '[' || ch === '(') depth++
+        else if (ch === ']' || ch === ')') depth--
+        if (depth === 0 && /\s/.test(ch)) {
+            if (token) out.push(token)
+            token = ''
+        } else token += ch
+    }
+    if (token) out.push(token)
+    return out
+}
+
+/** `hover:md:bg-[#fff]` → {prop: 'bg', arbitrary: '#fff', base: 'bg-[#fff]'}; `py-density-md` → {prop: 'py', value: 'density-md'}. */
+function parseClass(name) {
+    const base = name.slice(name.lastIndexOf(':') + 1).replace(/^!/, '')
+    const arb = base.match(/^(.*?)-\[(.*)\]$/s)
+    if (arb) return {base, prop: arb[1], arbitrary: arb[2]}
+    const cut = base.lastIndexOf('-')
+    if (cut < 1) return {base, prop: base, value: ''}
+    // The property is the longest prefix that is a known shape; for `py-density-md` that is `py`, for `bg-primary-action` `bg`.
+    const first = base.indexOf('-')
+    return {base, prop: base.slice(0, first), value: base.slice(first + 1)}
+}
+
+/**
+ * Every string a class name could be hiding in, under `node`: the attribute's literal, the arms of a conditional,
+ * the arguments of cn() and the arrays and variant objects inside cva().
+ */
+function* strings(node, seen = new Set()) {
+    if (!node || typeof node.type !== 'string' || seen.has(node)) return
+    seen.add(node)
+    switch (node.type) {
+        case 'Literal':
+            if (typeof node.value === 'string') yield {node, value: node.value}
+            return
+        case 'JSXExpressionContainer':
+            yield* strings(node.expression, seen)
+            return
+        case 'TemplateLiteral':
+            for (const q of node.quasis) yield {node: q, value: q.value.cooked ?? q.value.raw}
+            for (const e of node.expressions) yield* strings(e, seen)
+            return
+        case 'ConditionalExpression':
+            yield* strings(node.consequent, seen)
+            yield* strings(node.alternate, seen)
+            return
+        case 'LogicalExpression':
+        case 'BinaryExpression':
+            yield* strings(node.left, seen)
+            yield* strings(node.right, seen)
+            return
+        case 'ArrayExpression':
+            for (const el of node.elements) yield* strings(el, seen)
+            return
+        case 'ObjectExpression':
+            for (const p of node.properties) if (p.type === 'Property') yield* strings(p.value, seen)
+            return
+        case 'CallExpression': {
+            const callee = node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : ''
+            if (CLASS_FNS.has(callee)) for (const a of node.arguments) yield* strings(a, seen)
+            return
+        }
+        default:
+            return
+    }
+}
+
+/** Prefixes that make a string recognisably a class list rather than a sentence. */
+const UTILITY_PREFIX = /^-?(?:flex|grid|block|inline|hidden|absolute|relative|fixed|sticky|items|justify|self|content|place|p[xytrbl]?|m[xytrbl]?|gap|space|w|h|size|min|max|rounded|border|bg|text|font|leading|tracking|shadow|opacity|overflow|cursor|transition|duration|ease|translate|rotate|scale|outline|ring|z|order|basis|grow|shrink|col|row|aspect|object|whitespace|break|truncate|list|backdrop|blur|pointer|select|isolate|sr|not|group|peer|data|aria|hover|focus|active|disabled|md|lg|sm|xl)(?:-|$|:)/
+
+/**
+ * Whether a bare string is a class list. Class names have no capitals and no sentence punctuation, so prose fails on
+ * its first word; a lone token (`"py-density-md"` quoted in the docs) is not enough either, because documentation
+ * naming a class is not code using it. Three-plus tokens, two of them recognisable, is the line.
+ */
+function looksLikeClasses(value) {
+    if (!value || /[A-Z]|[,;?!]|\.\s|\s'/.test(value)) return false
+    const tokens = value.trim().split(/\s+/)
+    if (tokens.length < 3) return false
+    if (!tokens.every((t) => /^[!-]?[a-z0-9][a-z0-9:_[\]/.%#(),=+*-]*$/.test(t))) return false
+    return tokens.filter((t) => UTILITY_PREFIX.test(t.slice(t.lastIndexOf(':') + 1)) || UTILITY_PREFIX.test(t)).length >= 2
+}
+
+/**
+ * Runs `visit(value, node)` over every class string in the file. A string inside `className={cn('…')}` is reachable
+ * from both the attribute and the call, so each node is visited once. A bare string literal anywhere else is visited
+ * too when it reads as a class list — `const pill = 'flex items-center rounded-pill py-2xs'` is a class list wherever
+ * it is declared, and a rule that only looked inside JSX would miss every shared style constant in the codebase.
+ */
+function classVisitor(rawVisit) {
+    const done = new Set()
+    const visit = (value, node) => {
+        if (done.has(node)) return
+        done.add(node)
+        rawVisit(value, node)
+    }
+    const fromCall = (node) => {
+        const callee = node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : ''
+        if (!CLASS_FNS.has(callee)) return
+        for (const arg of node.arguments) for (const s of strings(arg)) visit(s.value, s.node)
+    }
+    return {
+        JSXAttribute(node) {
+            const name = node.name.type === 'JSXIdentifier' ? node.name.name : ''
+            if (!CLASS_ATTRS.has(name) || !node.value) return
+            for (const s of strings(node.value)) visit(s.value, s.node)
+        },
+        CallExpression: fromCall,
+        Literal(node) {
+            if (typeof node.value === 'string' && looksLikeClasses(node.value)) visit(node.value, node)
+        },
+        TemplateElement(node) {
+            const value = node.value.cooked ?? node.value.raw
+            if (looksLikeClasses(value)) visit(value, node)
+        },
+    }
+}
+
+/** Every class rule takes the same option: names this project has decided are right as written, with a comment saying why. */
+const ALLOW_SCHEMA = [{type: 'object', properties: {allow: {type: 'array', items: {type: 'string'}}}, additionalProperties: false}]
+const allowed = (context) => new Set(context.options[0]?.allow ?? [])
+
+const rule = (description, create, schema = ALLOW_SCHEMA) => ({meta: {type: 'problem', docs: {description, url: 'https://drydock.design/anchors/tokens'}, schema}, create})
+
+// ---------------------------------------------------------------------------------------------- rules
+
+const noRawValues = rule(
+    'Use tokens, never a raw colour, space or radius',
+    (context) => {
+        const allow = allowed(context)
+        const report = (node, messageId, data) => context.report({node, message: MESSAGES[messageId](data)})
+
+        const checkClass = (value, node) => {
+            for (const name of classNames(value)) {
+                if (allow.has(name)) continue
+                const {prop, arbitrary} = parseClass(name)
+                if (arbitrary === undefined) continue
+                if (/var\(|env\(|theme\(/.test(arbitrary)) continue // a token by another spelling
+                if (COLOR_PROP.test(prop) && HAS_COLOR.test(arbitrary)) report(node, 'color', {name})
+                else if (SPACE_PROP.test(prop) && BARE_LENGTH.test(arbitrary)) report(node, 'space', {name, prop})
+                else if (RADIUS_PROP.test(prop) && BARE_LENGTH.test(arbitrary)) report(node, 'radius', {name})
+            }
+            if (HAS_COLOR.test(value) && !/var\(--/.test(value) && !/^#\w+$/.test(value.trim())) {
+                // a colour written straight into a class string (`shadow-[0_0_4px_#000]` is caught above; this is the rest)
+                if (classNames(value).some((n) => parseClass(n).arbitrary !== undefined)) return
+                report(node, 'rawColor', {})
+            }
+        }
+
+        const classes = classVisitor(checkClass)
+        return {
+            ...classes,
+            JSXAttribute(node) {
+                const name = node.name.type === 'JSXIdentifier' ? node.name.name : ''
+                if (CLASS_ATTRS.has(name)) {
+                    classes.JSXAttribute(node) // through the shared visitor, so a string reachable two ways reports once
+                    return
+                }
+                if (name !== 'style' || node.value?.type !== 'JSXExpressionContainer') return
+                const obj = node.value.expression
+                if (obj.type !== 'ObjectExpression') return
+                for (const p of obj.properties) {
+                    if (p.type !== 'Property') continue
+                    const key = p.key.type === 'Identifier' ? p.key.name : p.key.type === 'Literal' ? String(p.key.value) : ''
+                    if (key.startsWith('--')) continue // setting a custom property IS the token mechanism
+                    if (p.value.type === 'Literal' && typeof p.value.value === 'string' && HAS_COLOR.test(p.value.value) && !/var\(--/.test(p.value.value)) report(p.value, 'styleColor', {key})
+                }
+            },
+        }
+    },
+)
+
+const useTextStyles = rule('Set text with one composite class, not four utilities', (context) => {
+    const allow = allowed(context)
+    const check = (value, node) => {
+        for (const name of classNames(value)) {
+            if (allow.has(name)) continue
+            const {base, prop, arbitrary, value: v} = parseClass(name)
+            if (prop === 'font' && (/^(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.test(v ?? '') || /^\d+$/.test(arbitrary ?? ''))) context.report({node, message: MESSAGES.weight({name: base})})
+            else if (prop === 'text' && /^(?:xs|sm|base|lg|xl|[2-9]xl)$/.test(v ?? '')) context.report({node, message: MESSAGES.tailwindSize({name: base})})
+            else if (arbitrary !== undefined && !/var\(/.test(arbitrary) && ((prop === 'text' && !HAS_COLOR.test(arbitrary)) || prop === 'leading' || prop === 'tracking' || prop === 'font')) context.report({node, message: MESSAGES.typeArbitrary({name: base})})
+        }
+    }
+    return classVisitor(check)
+})
+
+const spacingAxis = rule('Vertical padding follows density; horizontal padding does not', (context) => {
+    const allow = allowed(context)
+    const Y = /^-?(?:py|pt|pb|gap-y|space-y)$/
+    const X = /^-?(?:px|pl|pr|gap-x|space-x)$/
+    const check = (value, node) => {
+        for (const name of classNames(value)) {
+            if (allow.has(name)) continue
+            const {base, prop, value: v} = parseClass(name)
+            if (v === undefined || !v) continue
+            const axisProp = Y.test(prop) ? 'y' : X.test(prop) ? 'x' : null
+            if (!axisProp) continue
+            if (axisProp === 'y' && SPACING_TOKEN.test(v)) context.report({node, message: MESSAGES.yAxis({name: base, fixed: `${prop}-density-${v}`})})
+            if (axisProp === 'x' && v.startsWith('density-') && SPACING_TOKEN.test(v.slice(8))) context.report({node, message: MESSAGES.xAxis({name: base, fixed: `${prop}-${v.slice(8)}`})})
+        }
+    }
+    return classVisitor(check)
+})
+
+const literalClassNames = rule('Tailwind only generates the class names it can read', (context) => {
+    const glued = (node) => {
+        // An expression is glued into a class name when the text beside it does not break on whitespace.
+        for (let i = 0; i < node.expressions.length; i++) {
+            const before = node.quasis[i].value.cooked ?? ''
+            const after = node.quasis[i + 1].value.cooked ?? ''
+            const openEnded = before !== '' && !/\s$/.test(before)
+            const closedEnded = after !== '' && !/^\s/.test(after)
+            if (openEnded || closedEnded) return node.expressions[i]
+        }
+        return null
+    }
+    const seen = new Set()
+    const walk = (node) => {
+        if (!node || seen.has(node)) return
+        seen.add(node)
+        if (node.type === 'TemplateLiteral') {
+            const at = glued(node)
+            if (at) context.report({node: at, message: MESSAGES.interpolated({})})
+            for (const e of node.expressions) walk(e)
+            return
+        }
+        if (node.type === 'BinaryExpression' && node.operator === '+') {
+            const left = node.left
+            if (left.type === 'Literal' && typeof left.value === 'string' && left.value !== '' && !/\s$/.test(left.value)) context.report({node, message: MESSAGES.interpolated({})})
+            walk(node.left)
+            walk(node.right)
+            return
+        }
+        for (const key of ['expression', 'consequent', 'alternate', 'left', 'right']) if (node[key]) walk(node[key])
+        for (const key of ['elements', 'arguments']) if (Array.isArray(node[key])) for (const el of node[key]) walk(el)
+        if (node.type === 'ObjectExpression') for (const p of node.properties) if (p.type === 'Property') walk(p.value)
+    }
+    return {
+        JSXAttribute(node) {
+            const name = node.name.type === 'JSXIdentifier' ? node.name.name : ''
+            if (CLASS_ATTRS.has(name) && node.value) walk(node.value)
+        },
+        CallExpression(node) {
+            const callee = node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : ''
+            if (CLASS_FNS.has(callee)) for (const a of node.arguments) walk(a)
+        },
+    }
+})
+
+// One place for the wording, because the message is the whole value of a lint rule: it has to say what to write instead.
+const MESSAGES = {
+    color: ({name}) => `\`${name}\` paints a raw colour. Every colour is a token: use a semantic name (bg-primary-action, text-text-secondary, border-stroke-subtle) or var(--dd-…) inside the brackets. The names are in generated/tailwind.theme.css, or drydock.json.`,
+    rawColor: () => `A raw colour in a class string. Use a token name, or var(--dd-…) if the utility needs a value.`,
+    space: ({name, prop}) => `\`${name}\` is a raw space. Use the scale: ${prop}-xs … ${prop}-md … ${prop}-3xl, or ${prop}-density-md on the vertical axis.`,
+    radius: ({name}) => `\`${name}\` is a raw radius. Use rounded-sm / rounded-md / rounded-lg / rounded-pill, or a rounded-button-* token on a control.`,
+    styleColor: ({key}) => `\`${key}\` is a raw colour. Inline styles may reference tokens — style={{${key}: 'var(--dd-primary-action)'}} — but never a literal.`,
+    weight: ({name}) => `\`${name}\` sets a weight by hand. One composite class sets family, size, line height and weight together: header-lg-semibold, body-xl, display-md-bold. The full list is the @utility blocks in styles/utilities.css.`,
+    tailwindSize: ({name}) => `\`${name}\` is Tailwind's own size scale, not Drydock's — it silently ignores the brand. Use a composite text class: body-lg, header-md-semibold, display-sm.`,
+    typeArbitrary: ({name}) => `\`${name}\` sets type by hand. Use a composite text class (header-sm-medium, body-md); if a line height must deviate, reference a --dd-lh-* token.`,
+    yAxis: ({name, fixed}) => `\`${name}\` pins the vertical axis. Vertical padding and gaps follow density so the user can set the rhythm: \`${fixed}\`.`,
+    xAxis: ({name, fixed}) => `\`${name}\` puts density on the horizontal axis. Horizontal padding is fixed and brand-scoped: \`${fixed}\`.`,
+    interpolated: () => `A class name built by interpolation. Tailwind generates only what it can read literally, so this produces no CSS — write out the complete class names and pick between them.`,
+}
+
+const rules = {
+    'no-raw-values': noRawValues,
+    'use-text-styles': useTextStyles,
+    'spacing-axis': spacingAxis,
+    'literal-class-names': literalClassNames,
+}
+
+const plugin = {meta: {name: `eslint-plugin-${NAME}`, version: '1.0.0'}, rules, configs: {}}
+plugin.configs.recommended = {
+    name: 'drydock/recommended',
+    files: ['**/*.{ts,tsx,js,jsx,mts,mjs}'],
+    plugins: {[NAME]: plugin},
+    // Every rule reads JSX, and a project that has not configured a parser (a plain React app, or this config on its
+    // own) would otherwise fail to parse before a rule ever runs. No `parser` is named, so a TypeScript project's own
+    // parser is left exactly where it is.
+    languageOptions: {ecmaVersion: 'latest', sourceType: 'module', parserOptions: {ecmaFeatures: {jsx: true}}},
+    rules: Object.fromEntries(Object.keys(rules).map((r) => [`${NAME}/${r}`, 'error'])),
+}
+
+export default plugin
+export {rules}

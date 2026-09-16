@@ -7,6 +7,8 @@
  *   styles/, fonts/  base rules, the open-license faces (commercial faces never ship — Tej's rule), the utilities
  *   generated/, tokens/   the token pipeline's outputs and sources (the Tailwind v3 preset as .cjs)
  *   skills/          the Drydock agent skill
+ *   eslint/          the ESLint plugin that enforces the house rules (drydock-design-system/eslint)
+ *   drydock.json     the machine-readable index: tokens, text styles, components and their props, house rules
  *   README.md        docs/DRYDOCK-INSTALL.md
  *   LICENSE          MIT (Will Tejeda) — the copyright notice must travel with every copy
  * Run: node scripts/build-package.mjs  →  dist-package/drydock-design-system-<version>.tgz
@@ -37,7 +39,14 @@ run('npx tsc -p tsconfig.lib.json')
 run('npx vite build -c vite.css.config.ts')
 for (const f of readdirSync(out)) if (f.endsWith('.js') && f !== 'dist') rmSync(path.join(out, f)) // Vite's stub chunk for a CSS-only entry
 
-// 3. stylesheets, fonts, tokens, skill, docs
+// 3. the machine-readable index — after the types, since it reads them
+run('node scripts/build-manifest.mjs dist-package')
+
+// the ESLint plugin, stamped with this version so a rule's error names the Drydock it came from
+mkdirSync(path.join(out, 'eslint'), {recursive: true})
+writeFileSync(path.join(out, 'eslint/index.js'), readFileSync(path.join(root, 'src/eslint/index.js'), 'utf8').replace(/version: '[^']*'/, `version: '${rootPkg.version}'`))
+
+// 4. stylesheets, fonts, tokens, skill, docs
 mkdirSync(path.join(out, 'styles'), {recursive: true})
 for (const f of ['base.css', 'utilities.css']) cpSync(path.join(root, 'src/styles', f), path.join(out, 'styles', f))
 const fontsCss = readFileSync(path.join(root, 'src/styles/fonts.css'), 'utf8')
@@ -66,7 +75,7 @@ cpSync(path.join(root, 'skills'), path.join(out, 'skills'), {recursive: true})
 cpSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), path.join(out, 'README.md'))
 cpSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE'))
 
-// 4. package.json
+// 6. package.json
 const pkg = {
     name: rootPkg.name,
     version: rootPkg.version,
@@ -82,6 +91,8 @@ const pkg = {
     types: './dist/index.d.ts',
     exports: {
         '.': {types: './dist/index.d.ts', import: './dist/index.js'},
+        './drydock.json': './drydock.json',
+        './eslint': './eslint/index.js',
         './drydock.css': './drydock.css',
         './drydock.compiled.css': './drydock.compiled.css',
         './styles/*': './styles/*',
@@ -108,7 +119,7 @@ const pkg = {
 }
 writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
 
-// 5. pack
+// 6. pack
 execSync('npm pack --silent', {cwd: out, stdio: 'inherit'})
 const tgz = readdirSync(out).find((f) => f.endsWith('.tgz'))
 if (!existsSync(path.join(out, tgz))) throw new Error('npm pack produced no tarball')

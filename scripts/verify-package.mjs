@@ -5,7 +5,7 @@
  * builds it, then opens the built page in a browser and checks that a component, a text style, a token colour, a hover
  * state and a packaged font all resolve. Exits non-zero on any failure. Screenshot: dist-package/verify/consumer.png.
  */
-import {existsSync, mkdirSync, readdirSync, rmSync, writeFileSync} from 'node:fs'
+import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {execSync, spawn} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -46,6 +46,39 @@ const run = (cmd) => execSync(cmd, {cwd: dir, stdio: 'inherit'})
 console.log(`\n▸ installing ${tgz} + peers`)
 run(`npm install --no-audit --no-fund --loglevel=error "${path.join(pkgDir, tgz)}" react@19 react-dom@19 @base-ui/react@1 @phosphor-icons/react@2 tailwindcss@4 @tailwindcss/vite@4 vite@7 @vitejs/plugin-react@5 typescript@5 @types/react@19 @types/react-dom@19`)
 if (!existsSync(path.join(dir, 'node_modules/drydock-design-system/dist/index.d.ts'))) throw new Error('the installed package has no dist/index.d.ts')
+// The index: it must name the version it shipped with and describe components the package actually exports.
+console.log('▸ reading drydock.json')
+const manifest = JSON.parse(readFileSync(path.join(dir, 'node_modules/drydock-design-system/drydock.json'), 'utf8'))
+const manifestProblems = []
+if (manifest.version !== JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf8')).version) manifestProblems.push(`drydock.json says ${manifest.version}, the package says otherwise`)
+if (!manifest.tokens.colors.includes('primary-action')) manifestProblems.push('drydock.json is missing the primary-action colour')
+if (!manifest.textStyles.includes('header-2xl-bold')) manifestProblems.push('drydock.json is missing header-2xl-bold')
+if (!manifest.components.Button?.props?.hierarchy) manifestProblems.push('drydock.json does not describe Button.hierarchy')
+for (const name of Object.keys(manifest.components)) {
+    if (!existsSync(path.join(dir, 'node_modules/drydock-design-system', manifest.components[name].types))) manifestProblems.push(`drydock.json points ${name} at ${manifest.components[name].types}, which is not in the package`)
+}
+if (manifestProblems.length) { console.error('\n✗ drydock.json is wrong:\n  - ' + manifestProblems.slice(0, 5).join('\n  - ')); process.exit(1) }
+console.log(`  ${Object.keys(manifest.components).length} components, ${manifest.tokens.colors.length} colours, ${manifest.textStyles.length} text styles — every types path resolves`)
+
+// The plugin: a consumer's eslint.config.js loads it from the package and it catches one of each rule.
+console.log('▸ linting with the packaged plugin')
+writeFileSync(path.join(dir, 'eslint.config.mjs'), `import drydock from 'drydock-design-system/eslint'\nexport default [drydock.configs.recommended]\n`)
+writeFileSync(path.join(dir, 'lint-fixture.jsx'), [
+    "export const Bad = ({tone}) => (",
+    "    <div className=\"bg-[#ff0000] py-md\">",
+    "        <span className=\"font-bold\">x</span>",
+    "        <span className={`text-${tone}-action`}>y</span>",
+    "    </div>",
+    ")",
+].join('\n'))
+run('npm install --no-audit --no-fund --loglevel=error eslint@9')
+const lint = JSON.parse(execSync('npx eslint -f json lint-fixture.jsx || true', {cwd: dir, encoding: 'utf8'}))
+const caught = new Set((lint[0]?.messages ?? []).map((m) => m.ruleId))
+const wanted = ['drydock/no-raw-values', 'drydock/spacing-axis', 'drydock/use-text-styles', 'drydock/literal-class-names']
+const missed = wanted.filter((r) => !caught.has(r))
+if (missed.length) { console.error(`\n✗ the packaged ESLint plugin missed: ${missed.join(', ')}`); process.exit(1) }
+console.log(`  all four rules fired from drydock-design-system/eslint`)
+
 console.log('▸ type-checking'); run('npx tsc -p tsconfig.json')
 console.log('▸ building'); run('npx vite build --logLevel error')
 

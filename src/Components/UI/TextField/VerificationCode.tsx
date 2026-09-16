@@ -41,11 +41,13 @@ export const verificationSlotStyles = cva(
     ],
     {
         variants: {
+            /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches it through the label's line height, which every text style takes from --dd-density-line-height; a slot that grew would also break the 2px inset ring. */
             size: {
                 sm: "min-h-[84px] px-xs py-2xs display-md-medium",
                 md: "px-xs py-xs display-lg-medium",
                 lg: "px-xs py-sm display-xl-medium",
             },
+            /* eslint-enable drydock/spacing-axis */
         },
         defaultVariants: {size: "md"},
     },

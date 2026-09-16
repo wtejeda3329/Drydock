@@ -31,7 +31,7 @@ const MIST = [
 /** Figma "ShadowTestDark": a 162-tall cell holding one corner-lg card that carries the shadow under test. */
 function Cell({surface, shadow, label, className}: {surface: string; shadow: string; label: string; className?: string}) {
     return (
-        <div className={cn('flex h-[162px] min-w-[33%] flex-1 items-start px-md py-5xl md:min-w-0 md:px-xl', className)}>
+        <div className={cn('flex h-[162px] min-w-[33%] flex-1 items-start px-md py-density-5xl md:min-w-0 md:px-xl', className)}>
             <div className={cn('flex min-w-0 flex-1 items-center justify-center self-stretch rounded-lg px-2xs py-density-3xl', surface, shadow)}>
                 <p className="min-w-0 flex-1 text-center body-lg text-text-primary">{label}</p>
             </div>
@@ -184,10 +184,10 @@ export default function ElevationContent() {
                     <Group label="Neu Shadow - Action Color">
                         <div className={GRID}>
                             <div className={cn('flex w-full items-center', SURFACES[4])}>
-                                <div className="flex min-w-0 flex-1 items-start px-xl py-5xl">
+                                <div className="flex min-w-0 flex-1 items-start px-xl py-density-5xl">
                                     <Button hierarchy="secondary" size="lg" className="w-full border-0 bg-surface-primary-elevation-1 neu-shadow-sm-action">sm</Button>
                                 </div>
-                                <div className="flex min-w-0 flex-1 items-start px-xl py-5xl">
+                                <div className="flex min-w-0 flex-1 items-start px-xl py-density-5xl">
                                     <Button hierarchy="secondary" size="lg" className="w-full border-0 bg-surface-primary-elevation-1 neu-shadow-lg-action">lg</Button>
                                 </div>
                             </div>
