@@ -8,30 +8,35 @@
     font-family: 'Refrigerator Deluxe';
     src: url('../Assets/Fonts/Refrigerator Deluxe Light.otf') format('opentype');
     font-weight: 300;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Refrigerator Deluxe';
     src: url('../Assets/Fonts/Refrigerator Deluxe.otf') format('opentype');
     font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Refrigerator Deluxe';
     src: url('../Assets/Fonts/Refrigerator Deluxe Bold.otf') format('opentype');
     font-weight: 700;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Refrigerator Deluxe';
     src: url('../Assets/Fonts/Refrigerator Deluxe Extrabold.otf') format('opentype');
     font-weight: 800;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Refrigerator Deluxe';
     src: url('../Assets/Fonts/Refrigerator Deluxe Heavy.otf') format('opentype');
     font-weight: 900;
+    font-display: swap;
 }
 
 /* Snowbell */
@@ -39,6 +44,7 @@
     font-family: 'Snowbell';
     src: url('../Assets/Fonts/Snowbell.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Futura */
@@ -46,6 +52,7 @@
     font-family: 'Futura';
     src: url('../Assets/Fonts/Futura.ttc') format('collection');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Hamilton Script */
@@ -53,6 +60,7 @@
     font-family: 'Hamilton Script';
     src: url('../Assets/Fonts/HamiltonScript.otf') format('opentype');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Paris Script */
@@ -60,6 +68,7 @@
     font-family: 'Paris Script';
     src: url('../Assets/Fonts/ParisScript-Regular.otf') format('opentype');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Charlotte */
@@ -67,6 +76,7 @@
     font-family: 'Charlotte';
     src: url('../Assets/Fonts/Charlotte.otf') format('opentype');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Excon Variable (Roo brand) */

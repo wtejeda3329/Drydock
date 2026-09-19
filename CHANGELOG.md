@@ -4,7 +4,15 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **Text no longer disappears while a font loads.** None of the 37 `@font-face` rules declared `font-display`, so the
+  browser used its default block period — up to three seconds where text using a face that is not cached yet renders
+  as nothing at all. It showed up worst on a brand or theme switch, which re-points every composite text class at a
+  different family at once: the whole page went wordless for a beat while the icons and surfaces stayed put. Every
+  face in `fonts.css` and `fonts-commercial.css` now declares `font-display: swap`, so text paints immediately in the
+  fallback and re-paints when the real face arrives. (Found in Dock, 2026-09-19: switching to CombJelly in light
+  reproduced it every time.)
 
 ## 0.1.3 — 2026-09-16
 

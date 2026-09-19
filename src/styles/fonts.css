@@ -7,6 +7,7 @@
     font-family: 'Alice';
     src: url('../Assets/Fonts/Alice-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Space Grotesk */
@@ -14,30 +15,35 @@
     font-family: 'Space Grotesk';
     src: url('../Assets/Fonts/SpaceGrotesk-Light.ttf') format('truetype');
     font-weight: 300;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Space Grotesk';
     src: url('../Assets/Fonts/SpaceGrotesk-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Space Grotesk';
     src: url('../Assets/Fonts/SpaceGrotesk-Medium.ttf') format('truetype');
     font-weight: 500;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Space Grotesk';
     src: url('../Assets/Fonts/SpaceGrotesk-SemiBold.ttf') format('truetype');
     font-weight: 600;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Space Grotesk';
     src: url('../Assets/Fonts/SpaceGrotesk-Bold.ttf') format('truetype');
     font-weight: 700;
+    font-display: swap;
 }
 
 /* IBM Plex Sans */
@@ -45,24 +51,28 @@
     font-family: 'IBM Plex Sans';
     src: url('../Assets/Fonts/IBMPlexSans-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'IBM Plex Sans';
     src: url('../Assets/Fonts/IBMPlexSans-Medium.ttf') format('truetype');
     font-weight: 500;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'IBM Plex Sans';
     src: url('../Assets/Fonts/IBMPlexSans-SemiBold.ttf') format('truetype');
     font-weight: 600;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'IBM Plex Sans';
     src: url('../Assets/Fonts/IBMPlexSans-Bold.ttf') format('truetype');
     font-weight: 700;
+    font-display: swap;
 }
 
 /* Raleway */
@@ -70,36 +80,42 @@
     font-family: 'Raleway';
     src: url('../Assets/Fonts/Raleway-Light.ttf') format('truetype');
     font-weight: 300;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Raleway';
     src: url('../Assets/Fonts/Raleway-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Raleway';
     src: url('../Assets/Fonts/Raleway-Medium.ttf') format('truetype');
     font-weight: 500;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Raleway';
     src: url('../Assets/Fonts/Raleway-SemiBold.ttf') format('truetype');
     font-weight: 600;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Raleway';
     src: url('../Assets/Fonts/Raleway-Bold.ttf') format('truetype');
     font-weight: 700;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Raleway';
     src: url('../Assets/Fonts/Raleway-ExtraBold.ttf') format('truetype');
     font-weight: 800;
+    font-display: swap;
 }
 
 /* Open Sans */
@@ -107,18 +123,21 @@
     font-family: 'Open Sans';
     src: url('../Assets/Fonts/OpenSans-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Open Sans';
     src: url('../Assets/Fonts/OpenSans-SemiBold.ttf') format('truetype');
     font-weight: 600;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Open Sans';
     src: url('../Assets/Fonts/OpenSans-Bold.ttf') format('truetype');
     font-weight: 700;
+    font-display: swap;
 }
 
 /* IBM 3270 Semi-Condensed */
@@ -126,6 +145,7 @@
     font-family: 'IBM 3270 Semi-Condensed';
     src: url('../Assets/Fonts/3270SemiCondensed-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 /* Oxanium */
@@ -133,34 +153,40 @@
     font-family: 'Oxanium';
     src: url('../Assets/Fonts/Oxanium-Light.ttf') format('truetype');
     font-weight: 300;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Oxanium';
     src: url('../Assets/Fonts/Oxanium-Regular.ttf') format('truetype');
     font-weight: 400;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Oxanium';
     src: url('../Assets/Fonts/Oxanium-Medium.ttf') format('truetype');
     font-weight: 500;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Oxanium';
     src: url('../Assets/Fonts/Oxanium-SemiBold.ttf') format('truetype');
     font-weight: 600;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Oxanium';
     src: url('../Assets/Fonts/Oxanium-Bold.ttf') format('truetype');
     font-weight: 700;
+    font-display: swap;
 }
 
 @font-face {
     font-family: 'Oxanium';
     src: url('../Assets/Fonts/Oxanium-ExtraBold.ttf') format('truetype');
     font-weight: 800;
+    font-display: swap;
 }
