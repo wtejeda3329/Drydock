@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.1.4 — 2026-09-19
+
 ### Fixed
 
 - **Text no longer disappears while a font loads.** None of the 37 `@font-face` rules declared `font-display`, so the
