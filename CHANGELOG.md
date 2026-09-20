@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.1.5 — 2026-09-20
+
 ### Added
 
 - **Text Field gains `multiline`** — a textarea that GROWS with its content instead of a single-line input, so
