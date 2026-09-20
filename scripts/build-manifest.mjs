@@ -139,9 +139,9 @@ function components(distDir) {
 /** The rules a generated file can state as facts, so an agent does not have to infer them from prose. */
 const RULES = [
     'Never write a raw hex, rgb, pixel or font value. Every colour, space, radius and type style comes from a token.',
-    'Vertical padding and gaps use the density scale (py-density-md, gap-density-sm); horizontal padding uses the plain spacing scale (px-md). p-* only when both axes want the same fixed value.',
+    'Vertical padding and gaps use the density scale (py-density-md, gap-density-sm); horizontal padding uses the plain spacing scale (px-md). p-* when both axes take the same fixed value. A design that puts a plain spacing value on the Y axis is deciding that element does NOT breathe with data-density — ask the design owner instead of converting it or keeping it on your own judgement.',
     'Set text with one composite class (header-lg-semibold, body-xl). Never assemble font family, size, line height and weight by hand.',
-    'The type floor in product UI is body-lg (14px); body-xl (16px) for primary copy. Smaller sizes are for docs exhibits.',
+    'Choosing type with no design to follow: body-xl (16px) for primary copy, body-lg (14px) for secondary, and think twice below 12px. Guidance only — a design always wins, and its sizes come from the file, not from here.',
     'Every clickable element has a hover state, and the other states it needs: focus-visible, selected, pressed, open, disabled.',
     'Class names must be literal strings. A name built from a template literal generates nothing, because Tailwind only sees what it can read.',
     'Interactive components build on @base-ui/react. Never Radix, never a div with an onClick, never hand-rolled ARIA.',

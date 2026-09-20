@@ -153,3 +153,26 @@ export const Matrix: Story = {
         </div>
     ),
 };
+
+export const Multiline: Story = {
+    parameters: {
+        docs: {description: {story: "`multiline` swaps the input for a textarea that grows with its content — the whole value stays visible however many lines it takes. `rows` sets the starting height, `maxRows` caps it and the box scrolls past that."}},
+    },
+    render: () => (
+        <div className="flex w-[420px] flex-col gap-xl">
+            <TextField
+                multiline
+                label="Task title"
+                placeholder="What needs doing?"
+                defaultValue="A title long enough to wrap onto a second line, and then onto a third, without ever hiding any of itself."
+            />
+            <TextField multiline rows={3} label="Starts at three rows" placeholder="Details, links, context…" />
+            <TextField
+                multiline
+                maxRows={3}
+                label="Capped at three rows"
+                defaultValue={"One\nTwo\nThree\nFour — past the cap, so the box scrolls instead of growing."}
+            />
+        </div>
+    ),
+};

@@ -4,7 +4,60 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **Text Field gains `multiline`** — a textarea that GROWS with its content instead of a single-line input, so
+  the whole value stays visible however many lines it takes. `rows` sets the starting height and `maxRows` caps
+  it, after which the box scrolls. The box switches to `items-start` so leading / trailing icons align to the
+  first line rather than floating to the middle, and the control is `resize-none` because its height is already
+  its content's. Everything else — label, tooltip, helper, error, sizes, states — is unchanged. (Dock had been
+  hand-copying `textFieldBoxStyles` onto its own textarea for the task title; Tej, 2026-09-20.)
+- **Menu Item gains `destructive`** — `status-error` ink with a `surface-error` hover and highlight wash, matching
+  a destructive Button's tertiary hierarchy. Selected state is deliberately untouched: a destructive row is an
+  action, not a choice you sit on. Four projects were reaching for `className="text-status-error"`. (Tej,
+  2026-09-20.)
+- **Side Nav gains `divider`** — `false` removes the rule under the items. A rail with no footer and no collapse
+  toggle has nothing to divide from. (Tej, 2026-09-20.)
+- **Tool Tab and Tool Tab Bar gain an XSmall size** (Figma `ToolTab/Horizontal` Size=XSmall, node 4881:11843, and
+  `ToolTabBar` Size=Xsmall, node 4881:11780). One step below Small, for dense tool palettes like a rich-text
+  toolbar: the tab is `p-sm gap-2xs` with Brand Label Text/Xs and both icons at 16, so it stands 42 tall (90 wide
+  with a label) against Small's 48; the tray tightens to `p-2xs gap-2xs`, making the bar 50 tall instead of 64.
+  Pass `size="xs"` to either. Classic Tab and Segmented Control are unchanged — Figma draws no XSmall for them —
+  and `ToolTab/Vertical` has no XSmall tile either, so a vertical tab at `xs` renders the Small tile. The new
+  `ToolTabSize` type (`TabSize | "xs"`) is exported; `TabSize` itself is untouched, so nothing existing has to
+  change. (Built for Dock's rich-text editor, 2026-09-19.)
+
+### Fixed
+
+- **Bottom Nav divides evenly between its items, whatever the count.** It spaced them apart inside a `3xl` side
+  inset, which reads right at the four the Figma draws but strands two in opposite corners. Every item now takes
+  an equal share of the full width and centres itself in it — which also reproduces the Figma's four (drawn at
+  32 / 131 / 231 / 330 in a 393 bar; equal quarters put their centres within ~2px of those). (Tej, 2026-09-20,
+  from Dock's two-item bar.)
+- **A Menu caps itself to the room it has and scrolls.** The popup carried `overflow-clip` for its rounded
+  corners, so a long list was silently clipped rather than scrolled, and a caller capping the height had to beat
+  that clip with an unlayered override. The popup now takes Base UI's `--available-height` as its max and scrolls
+  inside it. (Tej, 2026-09-20; Dock had a `.menu-fit` hack for its colour menu.)
+- **A collapsed Side Nav item is square at every density.** The hidden label was zero-WIDTH but still one line
+  TALL, and at loose density that line out-grew the 40 icon and stretched the 72 circle into a 71×74 oval. The
+  label is now `h-0` while collapsed. (Tej, 2026-09-20.)
+
+### Changed
+
+- **Search Bar's ⌘K binding is documented as a claim on the key.** A bar left on its defaults installs a global
+  ⌘K / Ctrl+K listener, which silently takes the shortcut from an app that already owns it. The behaviour is
+  unchanged — `shortcut={false}` drops badge and binding together, `bindShortcut={false}` keeps the badge as a
+  hint the app honours itself — but the prop docs now say so plainly. (Dock's ⌘K is New Task and a notes search
+  bar was swallowing it; Tej, 2026-09-20.)
+- **The Y-axis density rule now says to ask.** The skill, the install doc and the house rules in `drydock.json`
+  stated flatly that vertical padding and gaps use the density scale. A design that specifies a fixed vertical
+  value instead is making a real decision — that element holds its height when the reader changes `data-density` —
+  and several Drydock components already do exactly that behind a documented `spacing-axis` lint exemption. The
+  guidance now tells an agent to surface that case to the design owner rather than silently converting it or
+  silently keeping it. (Tej, 2026-09-20, after the XSmall Tool Tab came in as uniform `p-sm`.)
+- **Type sizing is guidance, not a floor.** The agent skill, the install doc and the house rules written into
+  `drydock.json` framed a 14px minimum as a rule. They now say plainly that the sizes come from the design, and
+  that the fallback only applies when there is no design to read. (Tej, 2026-09-19.)
 
 ## 0.1.4 — 2026-09-19
 

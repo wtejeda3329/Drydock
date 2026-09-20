@@ -34,7 +34,7 @@ const meta: Meta<typeof ToolTabBar> = {
         activateOnFocus: false,
     },
     argTypes: {
-        size: {control: "select", options: ["lg", "md", "sm"]},
+        size: {control: "select", options: ["lg", "md", "sm", "xs"]},
         labels: {control: "select", options: ["active", "always"]},
         orientation: {control: "select", options: ["horizontal", "vertical"]},
         activateOnFocus: {control: "boolean"},
@@ -93,7 +93,7 @@ export const LabelsAlways: Story = {
 export const Sizes: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 24, justifyItems: "start"}}>
-            {(["lg", "md", "sm"] as const).map((size) => (
+            {(["lg", "md", "sm", "xs"] as const).map((size) => (
                 <ToolTabBar key={size} {...args} size={size}>
                     {TOOLS.slice(0, 6).map(([value, label, Icon]) => (
                         <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
@@ -185,7 +185,7 @@ export const Matrix: Story = {
                 <section key={labels}>
                     <h2 className="header-sm-semibold" style={{marginBottom: 12}}>labels = {labels}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gap: 24, justifyItems: "start", overflowX: "auto"}}>
-                        {(["lg", "md", "sm"] as const).map((size) => (
+                        {(["lg", "md", "sm", "xs"] as const).map((size) => (
                             <ToolTabBar key={size} size={size} labels={labels} defaultValue="buttons">
                                 {(labels === "active" ? TOOLS : TOOLS.slice(0, 6)).map(([value, label, Icon]) => (
                                     <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>

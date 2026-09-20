@@ -55,7 +55,7 @@ One composite class per text element. It sets font family, size, line height and
 
 Pattern: `{role}-{size}` or `{role}-{size}-{weight}`. Roles `display`, `header`, `body`, `accent`; sizes from `4xl` down to `xs` (not every role has every size); weights `light`, base, `medium`, `semibold`, `bold`, `extrabold`. Examples: `header-lg-semibold`, `body-xl`, `header-sm-bold`, `display-md-bold`, `accent-sm`. The full list is the `@utility` blocks in `styles/utilities.css`.
 
-Type floor in product UI: `body-lg` (14px). Use `body-xl` (16px) for primary copy. `body-md` and smaller are for exhibits and labels in docs, not for app text.
+Picking sizes yourself, with no design to follow? Reach for `body-xl` (16px) for primary copy and `body-lg` (14px) for secondary, and think twice below 12px. That is a default, not a rule — **a design always wins.** Build what the Figma says, at the sizes it says, and take the sizes from `get_variable_defs` rather than from this guidance.
 
 Tailwind v3 projects port the blocks into `@layer utilities` classes of their own.
 
@@ -65,7 +65,22 @@ Never Tailwind's default scale or raw pixels. The two axes are separate on purpo
 
 - **Y padding and gaps → density tokens** (`py-density-*`, `gap-density-*`, SwiftUI `.drydockPaddingY(_:)`). They respond to `data-density="tight|normal|loose"`.
 - **X padding → spacing tokens** (`px-*`, SwiftUI `.drydockPaddingX(_:)`). Brand-scoped and density-independent.
-- `p-*` (uniform) only when both axes need the same fixed value. When unsure, split.
+- `p-*` (uniform) when both axes take the same fixed value.
+
+**When the design puts a non-density value on the Y axis, ask before you build it.**
+Density is not a formatting convention — it decides whether an element breathes
+when the reader changes `data-density`. Content surfaces almost always should.
+A control whose geometry is spec'd in Figma — a pill, a tab, a chip, a bar —
+often should not, which is why several Drydock components carry an explicit
+`/* eslint-disable drydock/spacing-axis */` with the reason written next to it.
+
+So: if you read a design and its vertical padding or gap is a plain spacing
+value rather than a density one, do not silently convert it to density, and do
+not silently keep it either. Say which element it is, what the design specifies,
+and ask the owner whether that element should breathe with density or hold a
+fixed height. Their answer is the design decision; record it where the code
+lives. (Tej, 2026-09-20 — the Figma's own XSmall Tool Tab is uniform `p-sm`,
+and converting it to density would have been wrong.)
 
 ## Component Architecture
 
@@ -139,11 +154,11 @@ Always the compound text styles via `.drydockText(_:)`; always `.drydockPaddingX
 
 1. No hardcoded colors, spacing, radii or font values. Tokens only, on both platforms.
 2. No composed text styles. One composite class (or `DrydockTextStyle`) per element.
-3. Y padding is density, X padding is spacing.
+3. Y padding is density, X padding is spacing — but a non-density Y value in a design is a question for the owner, not a thing to convert.
 4. Interactive components build on Base UI. Never Radix. No custom accessibility.
 5. No inline styles except for token variables with no Tailwind mapping (`style={{color: 'var(--dd-secondary-action)'}}`).
 6. Icons from Phosphor. Logos with `fill="currentColor"`.
 7. Every interactive element has a hover state, and the other states it needs.
 8. Confirm Figma tokens with `get_variable_defs`; read the generated files for current names.
-9. Title Case titles and button labels; 14px type floor in product UI.
+9. Title Case titles and button labels. Type sizes come from the design; the guidance above is only for when there isn't one.
 10. The project owner's explicit instruction overrides any rule here.

@@ -13,6 +13,13 @@ import {cn} from '../../../lib/cn'
  */
 export type TabValue = string | number
 export type TabSize = "lg" | "md" | "sm"
+/**
+ * Tool Tab and Tool Tab Bar carry one step below Small (Figma
+ * `ToolTab/Horizontal` State=*, Size=XSmall, node 4881:11843, and
+ * `ToolTabBar` Size=Xsmall, node 4881:11780). Classic Tab and Segmented
+ * Control have no Xs in Figma, so they stay on `TabSize`.
+ */
+export type ToolTabSize = TabSize | "xs"
 
 /** True when a Base UI Tabs root is already above us. */
 const TabsScopeContext = createContext(false)
@@ -37,7 +44,8 @@ function useTrackedValue(value: TabValue | null | undefined, defaultValue: TabVa
 
 /** Settings a bar hands to the tabs it contains. */
 export type TabBarContextValue = {
-    size: TabSize
+    /** Widest of the bar sizes: only Tool Tab Bar can be `xs`. */
+    size: ToolTabSize
     /** Tabs share the bar's width equally (Segmented Control). */
     stretch: boolean
     /** Show labels on every tab, or only on the active one (Figma Tool Tab Bar). */

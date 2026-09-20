@@ -67,8 +67,12 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
                 className="shrink-0"
                 aria-hidden
             />
-            {/* Collapsed: a 0fr column pulled back over the tab's gap (as ToolTab does), so the row is exactly the 72 circle. */}
-            <span className={cn("grid overflow-hidden transition-[grid-template-columns,opacity,margin] duration-300", expanded ? "ml-0 grid-cols-[1fr] opacity-100" : "-ml-xs grid-cols-[0fr] opacity-0")}>
+            {/* Collapsed: a 0fr column pulled back over the tab's gap (as ToolTab
+                does), so the row is exactly the 72 circle. `h-0` as well as 0fr —
+                a zero-WIDTH label is still one line TALL, and at loose density
+                that line out-grows the 40 icon and stretches the circle into an
+                oval (Tej, 2026-09-20: 71×74 instead of 72×72). */}
+            <span className={cn("grid overflow-hidden transition-[grid-template-columns,opacity,margin] duration-300", expanded ? "ml-0 h-auto grid-cols-[1fr] opacity-100" : "-ml-xs h-0 grid-cols-[0fr] opacity-0")}>
                 <span className="min-w-0 overflow-hidden whitespace-nowrap">{children}</span>
             </span>
         </>
@@ -94,10 +98,13 @@ export type SideNavProps = Omit<ComponentProps<"nav">, "children"> & {
     footer?: ReactNode | false
     /** Hide the collapse toggle. */
     collapsible?: boolean
+    /** The rule under the items (Figma "Dicier"). `false` removes it — a rail
+        with no footer and no toggle has nothing to divide from. */
+    divider?: boolean
 }
 
 export const SideNav = forwardRef<HTMLElement, SideNavProps>(
-    ({expanded, defaultExpanded = true, onExpandedChange, children, footer, collapsible = true, className, ...props}, ref) => {
+    ({expanded, defaultExpanded = true, onExpandedChange, children, footer, collapsible = true, divider = true, className, ...props}, ref) => {
         const [internal, setInternal] = useState(defaultExpanded)
         const isExpanded = expanded ?? internal
         const toggle = () => {
@@ -122,9 +129,11 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                         <div className="flex min-h-0 w-full flex-1 flex-col items-start gap-xs">
                             {children}
                             {/* Figma "Dicier" (4531:23224): a 1px primary-accent rule centered in a 32px box */}
-                            <div role="separator" aria-orientation="horizontal" className="flex h-[32px] w-full shrink-0 items-center">
-                                <span className="block w-full border-t border-primary-accent" />
-                            </div>
+                            {divider && (
+                                <div role="separator" aria-orientation="horizontal" className="flex h-[32px] w-full shrink-0 items-center">
+                                    <span className="block w-full border-t border-primary-accent" />
+                                </div>
+                            )}
                             {art && (
                                 <div className={cn("flex min-h-0 w-full flex-1 flex-col items-start justify-end overflow-hidden py-density-xl transition-[padding] duration-300", isExpanded ? "px-lg" : "px-0")}>
                                     {art}

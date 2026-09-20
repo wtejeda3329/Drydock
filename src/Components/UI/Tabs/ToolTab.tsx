@@ -4,7 +4,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
-import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
+import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
 
 /**
  * ToolTab — mirrors the Figma `ToolTab` set 1:1 (State × Size).
@@ -15,8 +15,11 @@ import {type TabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
  * 124 / 100 / 86 with corners md / sm / xs, `p-md` / `p-sm` / `p-sm`, the
  * icon over the label — same states, no trailing icon, label always shown.
  * State comes from Base UI (`data-active`) plus `:hover`. Sizes (Figma
- * Large / Medium / Small → `lg` / `md` / `sm`) set padding, the Brand Label
- * Text style and the icon sizes (leading 40 / 32 / 20, trailing 28 / 24 / 16).
+ * Large / Medium / Small / XSmall → `lg` / `md` / `sm` / `xs`) set padding, the
+ * Brand Label Text style and the icon sizes (leading 40 / 32 / 20 / 16,
+ * trailing 28 / 24 / 16 / 16). Xs (node 4881:11843) is `p-sm gap-2xs label-xs`
+ * with both icons at 16 — 42 tall, or 90 wide with a label. Figma has no Xs
+ * Vertical tile, so a vertical tab falls back to the Small tile.
  *
  * Lives in a `ToolTabBar` or `SegmentedControl`, which hand it size, whether
  * to stretch, and whether the label shows only while active. While no label is
@@ -49,6 +52,9 @@ export const toolTabStyles = cva(
                 lg: "p-md gap-xs label-lg",
                 md: "p-sm gap-xs label-md",
                 sm: "p-sm gap-2xs label-sm",
+                // Figma ToolTab/Horizontal Size=XSmall (4881:11843): sm padding,
+                // 2xs gap, Brand Label Text/Xs. 12 + 18 (1 line of 12/1.5) + 12 = 42.
+                xs: "p-sm gap-2xs label-xs",
             },
             stretch: {
                 true: "flex-1 min-w-0",
@@ -83,9 +89,9 @@ export const toolTabStyles = cva(
 
 export type ToolTabVariantProps = VariantProps<typeof toolTabStyles>
 
-/** Phosphor icon sizes per tab size (Figma: leading 40 / 32 / 20, trailing 28 / 24 / 16). */
-export const toolTabIconSize: Record<TabSize, number> = {lg: 40, md: 32, sm: 20}
-export const toolTabTrailingIconSize: Record<TabSize, number> = {lg: 28, md: 24, sm: 16}
+/** Phosphor icon sizes per tab size (Figma: leading 40 / 32 / 20 / 16, trailing 28 / 24 / 16 / 16). */
+export const toolTabIconSize: Record<ToolTabSize, number> = {lg: 40, md: 32, sm: 20, xs: 16}
+export const toolTabTrailingIconSize: Record<ToolTabSize, number> = {lg: 28, md: 24, sm: 16, xs: 16}
 
 type Labelled = {children: ReactNode; "aria-label"?: string}
 type IconOnly = {children?: undefined; "aria-label": string}
@@ -94,7 +100,7 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     /** Identifies the tab; matches a `TabPanel` value. */
     value: TabValue
     /** Figma Size. Inside a bar defaults to the bar's size. */
-    size?: TabSize | null
+    size?: ToolTabSize | null
     /** Figma ToolTab/Horizontal (pill, default) or ToolTab/Vertical (square tile, icon over label). Inside a bar defaults to the bar's. */
     orientation?: "horizontal" | "vertical"
     icon?: Icon
@@ -112,9 +118,13 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
         const activeValue = useActiveTabValue()
         const resolvedSize = size ?? bar?.size ?? "lg"
         const vertical = (orientation ?? bar?.orientation ?? "horizontal") === "vertical"
+        // ToolTab/Vertical (4745:8024) is drawn at Large / Medium / Small only —
+        // there is no Xs tile to copy, so a vertical Xs tab renders the Small one.
+        const tileSize = vertical && resolvedSize === "xs" ? "sm" : resolvedSize
         // Vertical tiles are fixed squares, so the label never folds away.
         const labelOnlyWhenActive = !vertical && bar?.labels === "active"
-        const gapClass = resolvedSize === "sm" ? "-ml-2xs" : "-ml-xs"
+        // Pull the folded label back over the tab's own gap — sm and xs use 2xs.
+        const gapClass = resolvedSize === "sm" || resolvedSize === "xs" ? "-ml-2xs" : "-ml-xs"
         // The label is hidden for icon-only tabs, and for collapsed tabs in a labels="active" bar.
         const hiddenLabel = children == null ? props["aria-label"] : labelOnlyWhenActive ? children : undefined
         const tooltipContent = tooltip === false ? undefined : (tooltip ?? hiddenLabel)
@@ -122,12 +132,12 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
             <BaseTabs.Tab
                 ref={ref}
                 value={value}
-                className={cn(toolTabStyles({size: resolvedSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, orientation: vertical ? "vertical" : "horizontal"}), className)}
+                className={cn(toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, orientation: vertical ? "vertical" : "horizontal"}), className)}
                 {...props}
             >
                 {LeadingIcon && (
                     <LeadingIcon
-                        size={toolTabIconSize[resolvedSize]}
+                        size={toolTabIconSize[tileSize]}
                         weight={iconWeight}
                         className={cn(
                             "shrink-0",

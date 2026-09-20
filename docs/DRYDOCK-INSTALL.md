@@ -96,9 +96,12 @@ Use the Tailwind utilities that the theme map defines. `generated/tailwind.theme
 House rules, the ones the components already follow:
 
 - Never a raw hex, pixel or font value. Everything comes from a token.
-- Vertical padding and gaps use the density tokens; horizontal padding uses the plain spacing tokens.
+- Vertical padding and gaps use the density tokens; horizontal padding uses the plain spacing tokens. A design that
+  specifies a fixed vertical value instead is making a decision — that element does not breathe when the reader
+  changes density — so ask the design owner rather than converting it or keeping it on your own judgement. Several
+  Drydock components hold fixed geometry this way, with the reason written beside the lint exemption.
 - Every clickable element has a hover state.
-- In product UI the type floor is `body-lg` (14px); `body-xl` (16px) for primary copy.
+- With no design to follow, `body-xl` (16px) reads as primary copy and `body-lg` (14px) as secondary — a starting point, not a rule. A design's own sizes always win.
 - Titles and button labels in Title Case; body copy in sentence case.
 
 ## 6. Fonts

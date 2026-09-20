@@ -63,7 +63,14 @@ export type SearchBarProps = Omit<ComponentProps<"input">, "size" | "value" | "d
     onSubmit?: (value: string) => void
     /** Keyboard-shortcut badge. Default `⌘K`; pass `"Ctrl K"` for other platforms or `false` to hide. */
     shortcut?: string | false
-    /** Focus the bar on ⌘K / Ctrl+K. Default true while a shortcut is shown. */
+    /**
+     * Focus the bar on ⌘K / Ctrl+K. Default true while a shortcut is shown —
+     * which means a bar left on its defaults CLAIMS ⌘K for the whole document.
+     * If the app already owns that key, pass `shortcut={false}` (drops the
+     * badge and the binding together) or `bindShortcut={false}` to keep the
+     * badge as a hint the app honours itself. Dock hit this: ⌘K is its New
+     * Task shortcut and a notes search bar was swallowing it.
+     */
     bindShortcut?: boolean
     /** Show the clear button once there is a value. Default true. */
     clearable?: boolean

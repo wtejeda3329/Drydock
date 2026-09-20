@@ -76,8 +76,13 @@ export default function TabsContent() {
                         </Labelled>
                     </Well>
 
-                    <p className="body-3xl text-text-secondary">The Tab Bar items have 3 sizes; small, medium, and large.</p>
+                    <p className="body-3xl text-text-secondary">The Tab Bar items have 4 sizes; xsmall, small, medium, and large.</p>
                     <Well>
+                        <Labelled label="XSmall">
+                            <ToolTabBar aria-label="XSmall tab bar" size="xs" labels="always" defaultValue="buttons">
+                                {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
+                            </ToolTabBar>
+                        </Labelled>
                         <Labelled label="Small (no padding)">
                             <ToolTabBar aria-label="Small tab bar" size="sm" labels="always" defaultValue="buttons" className="p-0">
                                 {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}

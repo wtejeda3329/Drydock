@@ -13,8 +13,13 @@ import {RenderAs} from '../../../lib/renderAs'
  *
  * The bar is `surface-elevation-0` behind a 10px backdrop blur with a
  * `stroke-subtle` top rule (nodes 719:6985 / 7537 / 7542); it is 52 tall
- * (rule included) with `3xl` side padding and the items spread across it
- * (Figma: four items at 32 / 131 / 231 / 330). An item is a column of the
+ * (rule included) and every item takes an EQUAL share of the width and
+ * centres itself in it — a tab bar divides evenly however many tabs it has.
+ * That reproduces the Figma's four items (drawn at 32 / 131 / 231 / 330 in a
+ * 393 bar; equal quarters put their centres within ~2px of those) and is the
+ * only model that also holds at two, where spacing items apart inside a side
+ * inset strands them in opposite corners (Tej, 2026-09-20). An item is a
+ * column of the
  * icon at 24 and a `body-md-semibold` label with `density-3xs` between
  * them: `text-disabled` at rest, `primary-action` (icon Fill) when active.
  *
@@ -32,7 +37,9 @@ export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>((
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
-            "group flex flex-col items-center gap-density-3xs body-md-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
+            // `flex-1`: the bar divides evenly between its items, whatever the
+            // count, and `items-center` centres each one in its share.
+            "group flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-md-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
             "hover:text-text-primary",
             "data-active:text-primary-action",
             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action focus-visible:rounded-xs",
@@ -71,7 +78,7 @@ export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, saf
         {...props}
     >
         {/* eslint-disable-next-line drydock/spacing-axis -- the bar is a fixed 51 + its rule (Figma 719:6985); density padding inside it would overflow. */}
-        <div className="flex h-[51px] items-start justify-between px-3xl pt-xs">{children}</div>
+        <div className="flex h-[51px] items-start pt-xs">{children}</div>
     </nav>
 ))
 BottomNav.displayName = "BottomNav"

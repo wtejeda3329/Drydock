@@ -58,8 +58,19 @@ export const menuItemStyles = cva(
                 true: "rounded-pill",
                 false: "",
             },
+            /**
+             * The row that removes something. Its ink is `status-error` at rest
+             * and its hover wash is `surface-error`, matching a destructive
+             * Button's tertiary hierarchy — a menu row is the same "text on a
+             * wash" shape. Selected state is left alone: a destructive row is
+             * an action, not a choice you sit on.
+             */
+            destructive: {
+                true: "text-status-error! hover:bg-surface-error data-highlighted:bg-surface-error",
+                false: "",
+            },
         },
-        defaultVariants: {size: "sm", pill: true},
+        defaultVariants: {size: "sm", pill: true, destructive: false},
     },
 )
 
@@ -128,6 +139,8 @@ export type MenuItemProps = Omit<ComponentProps<"span">, "value" | "type" | "onS
     type?: MenuItemType
     /** Figma Pill. Defaults to true standalone and false inside a host. */
     pill?: boolean
+    /** The row that deletes something: `status-error` ink, `surface-error` wash. */
+    destructive?: boolean
     /** Figma Selected (controlled). */
     selected?: boolean
     defaultSelected?: boolean
@@ -142,7 +155,7 @@ export type MenuItemProps = Omit<ComponentProps<"span">, "value" | "type" | "onS
 }
 
 export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
-    ({size, type, pill, selected, defaultSelected, onSelectedChange, value, onSelect, label, disabled, className, children, ...props}, ref) => {
+    ({size, type, pill, destructive, selected, defaultSelected, onSelectedChange, value, onSelect, label, disabled, className, children, ...props}, ref) => {
         const host = useContext(MenuItemHostContext)
         const group = useContext(MenuItemGroupContext)
         const filter = useContext(MenuItemFilterContext)
@@ -154,7 +167,7 @@ export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
 
         if (filter && !filter(text)) return null
 
-        const classes = cn(menuItemStyles({size: resolvedSize, pill: isPill}), className)
+        const classes = cn(menuItemStyles({size: resolvedSize, pill: isPill, destructive}), className)
         const content = (
             <MenuItemContent type={resolvedType} size={resolvedSize}>
                 {children}

@@ -224,7 +224,22 @@ export function Menu({trigger, size = "sm", type = "single", open, defaultOpen, 
             <BaseMenu.Trigger ref={triggerRef} render={trigger} />
             <BaseMenu.Portal container={container}>
                 <BaseMenu.Positioner side={side} align={align} sideOffset={MENU_SIDE_OFFSET} className="z-50 outline-none">
-                    <BaseMenu.Popup data-slot="menu" className={cn(menuSurfaceStyles({size}), menuPopupMotion, "outline-none", className)}>
+                    {/* A menu never grows past the room it has: Base UI hands
+                        the positioner `--available-height`, so a long list
+                        scrolls inside the surface instead of running off the
+                        screen or being silently clipped by its own
+                        `overflow-clip` (Tej, 2026-09-20 — Dock had to beat that
+                        clip with an unlayered override to cap a colour menu). */}
+                    <BaseMenu.Popup
+                        data-slot="menu"
+                        className={cn(
+                            menuSurfaceStyles({size}),
+                            "max-h-[var(--available-height)] overflow-y-auto overscroll-contain scrollbar-subtle",
+                            menuPopupMotion,
+                            "outline-none",
+                            className,
+                        )}
+                    >
                         <MenuItemHostContext.Provider value={host}>{children}</MenuItemHostContext.Provider>
                     </BaseMenu.Popup>
                 </BaseMenu.Positioner>

@@ -1,7 +1,7 @@
 import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {cn} from '../../../lib/cn'
 import {TooltipProvider} from '../Tooltip/Tooltip'
-import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
+import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabSize} from './Tabs'
 
 /**
  * ToolTabBar — mirrors the Figma `ToolTabBar` component: a floating pill
@@ -17,7 +17,7 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
 export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
         /** Sizes every tab in the bar. Figma's bar uses Large. */
-        size?: TabSize
+        size?: ToolTabSize
         /** `active` (Figma): only the active tab shows its label. */
         labels?: "always" | "active"
         /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
@@ -38,7 +38,11 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
                     ref={ref}
                     orientation={orientation}
                     className={cn(
-                        "inline-flex items-center gap-xs p-xs",
+                        "inline-flex items-center",
+                        // The tray tightens at Xs (Figma ToolTabBar Size=Xsmall,
+                        // 4881:11780): 2xs padding and gap instead of xs, so the
+                        // bar is 50 tall around a 42 tab.
+                        size === "xs" ? "gap-2xs p-2xs" : "gap-xs p-xs",
                         stretch ? "flex w-full" : "w-max",
                         orientation === "vertical" ? "flex-col rounded-md" : "rounded-pill",
                         "bg-surface-transparent-primary-action-10-inverted mist-shadow-md",

@@ -62,7 +62,10 @@ export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
 export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
     ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", className, children, ...props}, ref) => {
         const bar = useTabBar()
-        const resolvedSize = size ?? bar?.size ?? "sm"
+        // The bar context is typed for the widest set (Tool Tab Bar has an Xs);
+        // Classic has no Xs in Figma, so treat it as Small.
+        const fromBar = bar?.size === "xs" ? "sm" : bar?.size
+        const resolvedSize = size ?? fromBar ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]
         return (
             <BaseTabs.Tab ref={ref} value={value} className={cn(classicTabStyles({size: resolvedSize, ownUnderline: !bar?.indicator}), className)} {...props}>

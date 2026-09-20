@@ -30,7 +30,7 @@ const meta: Meta<SoloProps> = {
         disabled: false,
     },
     argTypes: {
-        size: {control: "select", options: ["lg", "md", "sm"]},
+        size: {control: "select", options: ["lg", "md", "sm", "xs"]},
         orientation: {control: "select", options: ["horizontal", "vertical"]},
         active: {control: "boolean"},
         disabled: {control: "boolean"},
@@ -61,6 +61,7 @@ export const Sizes: Story = {
             <Solo {...args} size="lg">Large</Solo>
             <Solo {...args} size="md">Medium</Solo>
             <Solo {...args} size="sm">Small</Solo>
+            <Solo {...args} size="xs">XSmall</Solo>
         </div>
     ),
 };
@@ -83,6 +84,7 @@ export const IconOnly: Story = {
             <Solo {...args} size="lg" aria-label="Tooltips" children={undefined} />
             <Solo {...args} size="md" aria-label="Tooltips" children={undefined} />
             <Solo {...args} size="sm" aria-label="Tooltips" children={undefined} />
+            <Solo {...args} size="xs" aria-label="Tooltips" children={undefined} />
             <Solo {...args} size="lg" aria-label="Tooltips" children={undefined} active />
         </div>
     ),
@@ -97,7 +99,7 @@ export const Focused: Story = {
 };
 
 /* ── Full matrix ───────────────────────────────────────────────────────── */
-const SIZES = ["lg", "md", "sm"] as const;
+const SIZES = ["lg", "md", "sm", "xs"] as const;
 const STATES = [
     {label: "Default", props: {}},
     {label: "Hover", props: {"data-hover": ""}},

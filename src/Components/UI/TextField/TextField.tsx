@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, type ReactNode} from 'react'
+import {type ComponentProps, forwardRef, type ReactNode, useCallback, useImperativeHandle, useLayoutEffect, useRef} from 'react'
 import {Field} from '@base-ui/react/field'
 import {Input} from '@base-ui/react/input'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
@@ -26,10 +26,16 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * `primary-action`, error turns it `status-error` (and the label, with a
  * warning icon). Sizes set the text style (body lg / xl / 2xl medium, display
  * sm medium) and icon sizes; Display also widens padding and corners.
+ *
+ * `multiline` swaps the input for a textarea that GROWS with its content —
+ * the whole value stays visible however many lines it takes, which is what a
+ * title field wants (Tej, 2026-09-20; Dock had been hand-copying these box
+ * styles onto its own textarea because there was no variant for it). `rows`
+ * sets the starting height and `maxRows` caps it, after which the box scrolls.
  */
 export const textFieldBoxStyles = cva(
     [
-        "group/box flex items-center w-full rounded-sm border border-stroke-primary bg-surface-transparent-primary-10",
+        "group/box flex w-full rounded-sm border border-stroke-primary bg-surface-transparent-primary-10",
         "px-md py-density-md transition-all duration-300",
         "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
         // Active beats hover: the pointer is still over the box after the click, so the rest fill and the action outline must win.
@@ -44,8 +50,14 @@ export const textFieldBoxStyles = cva(
                 lg: "gap-2xs body-2xl-medium",
                 display: "gap-xs px-xl rounded-md display-sm-medium",
             },
+            /** A growing textarea starts at the top of the box; icons beside it
+                align to the first line rather than floating to the middle. */
+            multiline: {
+                true: "items-start",
+                false: "items-center",
+            },
         },
-        defaultVariants: {size: "md"},
+        defaultVariants: {size: "md", multiline: false},
     },
 )
 
@@ -58,6 +70,65 @@ export const textFieldIconSize: Record<TextFieldSize, {leading: number; trailing
     md: {leading: 18, trailing: 20},
     lg: {leading: 20, trailing: 20},
     display: {leading: 28, trailing: 28},
+}
+
+/**
+ * Keeps a textarea exactly as tall as its content.
+ *
+ * A CALLBACK ref, not a layout effect on a plain ref: a field inside a modal
+ * mounts AFTER the owning component's effects have run, so the ref is still
+ * null then and the box comes back one row tall on reopen. The observer
+ * watches WIDTH only — observing its own height means every fit retriggers the
+ * observer, which fits again a frame later and the box visibly settles in two
+ * steps while you type. A web font landing after the first measure re-wraps
+ * the value, so `fonts.ready` gets one more pass.
+ */
+function useAutoGrow(value: unknown, enabled: boolean, maxRows: number | undefined) {
+    const ref = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null)
+    const lastWidth = useRef(0)
+
+    const fit = useCallback(() => {
+        const el = ref.current
+        if (el === null || !(el instanceof HTMLTextAreaElement)) return
+        el.style.height = "auto"
+        if (maxRows !== undefined) {
+            const line = parseFloat(getComputedStyle(el).lineHeight) || 0
+            el.style.maxHeight = line > 0 ? `${line * maxRows}px` : ""
+        }
+        el.style.height = `${el.scrollHeight}px`
+    }, [maxRows])
+
+    const attach = useCallback(
+        (el: HTMLTextAreaElement | HTMLInputElement | null) => {
+            ref.current = el
+            if (el === null || !enabled) return undefined
+
+            lastWidth.current = el.clientWidth
+            fit()
+            const observer = new ResizeObserver((entries) => {
+                const width = entries[0]?.contentRect.width ?? 0
+                if (Math.abs(width - lastWidth.current) < 0.5) return
+                lastWidth.current = width
+                fit()
+            })
+            observer.observe(el)
+            let cancelled = false
+            void document.fonts?.ready.then(() => {
+                if (!cancelled) fit()
+            })
+            return () => {
+                cancelled = true
+                observer.disconnect()
+            }
+        },
+        [enabled, fit],
+    )
+
+    useLayoutEffect(() => {
+        if (enabled) fit()
+    }, [value, enabled, fit])
+
+    return [attach, ref] as const
 }
 
 export type TextFieldProps = Omit<ComponentProps<"input">, "size" | "value" | "defaultValue" | "onChange"> & {
@@ -84,9 +155,15 @@ export type TextFieldProps = Omit<ComponentProps<"input">, "size" | "value" | "d
     fieldClassName?: string
     /** Extra props for the box element (e.g. `data-hover` / `data-focused` to render a state statically). */
     boxProps?: ComponentProps<"div">
+    /** Render a textarea that grows with its content instead of a single-line input. */
+    multiline?: boolean
+    /** Lines to start at while `multiline`. Default 1. */
+    rows?: number
+    /** Stop growing after this many lines; the box scrolls past it. */
+    maxRows?: number
 }
 
-export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
+export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, TextFieldProps>(
     (
         {
             size = "md",
@@ -107,12 +184,20 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
             className,
             fieldClassName,
             boxProps,
+            multiline = false,
+            rows,
+            maxRows,
             ...inputProps
         },
         ref,
     ) => {
         const isInvalid = Boolean(error) || Boolean(invalid)
         const icons = textFieldIconSize[size]
+        const [attachControl, controlRef] = useAutoGrow(value, multiline, maxRows)
+        // `useImperativeHandle` rather than writing to the forwarded ref by
+        // hand: the control is behind an internal ref so the grower can reach
+        // it, and this is the sanctioned way to hand it back out.
+        useImperativeHandle(ref, () => controlRef.current as HTMLInputElement | HTMLTextAreaElement)
         return (
             <Field.Root
                 disabled={disabled}
@@ -133,15 +218,21 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(
                         )}
                     </Field.Label>
                 )}
-                <div {...boxProps} className={cn(textFieldBoxStyles({size}), className, boxProps?.className)}>
+                <div {...boxProps} className={cn(textFieldBoxStyles({size, multiline}), className, boxProps?.className)}>
                     {LeadingIcon && <LeadingIcon size={icons.leading} weight={iconWeight} className="shrink-0 text-text-tertiary" aria-hidden />}
                     <Input
-                        ref={ref}
+                        ref={attachControl}
                         value={value}
                         defaultValue={defaultValue}
                         onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
                         required={required}
-                        className="min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action"
+                        // `resize-none`: the box's height is the content's, so a
+                        // drag handle would only fight it.
+                        className={cn(
+                            "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action",
+                            multiline && "resize-none overflow-hidden",
+                        )}
+                        {...(multiline ? {render: <textarea rows={rows ?? 1} />} : {})}
                         {...inputProps}
                     />
                     {TrailingIcon && <TrailingIcon size={icons.trailing} weight={iconWeight} className="shrink-0 text-text-tertiary" aria-hidden />}
