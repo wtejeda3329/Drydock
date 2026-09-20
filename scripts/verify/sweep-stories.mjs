@@ -19,7 +19,16 @@ for (const s of stories) {
     current = `${s.id} (${brand}/${theme})`;
     try {
       await page.goto(`http://localhost:8123/iframe.html?id=${s.id}&viewMode=story&globals=brand:${brand};theme:${theme};density:normal`, { waitUntil: "networkidle", timeout: 20000 });
-      await page.waitForTimeout(250);
+      // Wait for the story to actually PAINT, not a fixed guess. `networkidle`
+      // fires while Storybook is still swapping roots, so a flat 250ms caught
+      // an empty #storybook-root and reported a dozen healthy stories as
+      // "EMPTY story root" (2026-09-20 — every one of them rendered fine when
+      // loaded on its own). A story that legitimately renders nothing still
+      // reports, it just has to be given its 3 seconds first.
+      await page
+        .waitForFunction(() => document.querySelector("#storybook-root")?.children.length > 0, null, { timeout: 3000 })
+        .catch(() => {});
+      await page.waitForTimeout(150);
       const a11y = await page.evaluate(() => {
         const out = [];
         const name = (el) => (el.getAttribute("aria-label") || el.getAttribute("aria-labelledby") || el.textContent.trim() || el.getAttribute("title") || (el.querySelector("img[alt]")?.getAttribute("alt")) || "").trim();
