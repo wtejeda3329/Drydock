@@ -20,6 +20,15 @@ export type TabSize = "lg" | "md" | "sm"
  * Control have no Xs in Figma, so they stay on `TabSize`.
  */
 export type ToolTabSize = TabSize | "xs"
+/**
+ * Classic Tab and Classic Tab Bar carry one step ABOVE Large (Figma
+ * `ClassicTab` State=*, Size=Display, node 4892:26916, and `ClassicTabBar`
+ * Size=Display, node 4892:26842). It is not simply a bigger Large: the label
+ * is the DISPLAY typeface at `display-sm-bold` rather than Brand Label Text,
+ * and the selected underline is the Brand Gradient rather than a flat
+ * `primary-action`. Tool Tab and Segmented Control have no Display in Figma.
+ */
+export type ClassicTabSize = TabSize | "display"
 
 /** True when a Base UI Tabs root is already above us. */
 const TabsScopeContext = createContext(false)
@@ -44,8 +53,8 @@ function useTrackedValue(value: TabValue | null | undefined, defaultValue: TabVa
 
 /** Settings a bar hands to the tabs it contains. */
 export type TabBarContextValue = {
-    /** Widest of the bar sizes: only Tool Tab Bar can be `xs`. */
-    size: ToolTabSize
+    /** Widest of the bar sizes: only Tool Tab Bar can be `xs`, only Classic Tab Bar can be `display`. */
+    size: ToolTabSize | "display"
     /** Tabs share the bar's width equally (Segmented Control). */
     stretch: boolean
     /** Show labels on every tab, or only on the active one (Figma Tool Tab Bar). */

@@ -23,7 +23,7 @@ export default function TextFieldsContent() {
                     <Well>
                         <Labelled align="start" label="Anatomy — label, tooltip, leading icon, placeholder, hint and error">
                             <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
-                                <TextField label="Email" tooltip="We only use this to send your receipt." icon={EnvelopeSimpleIcon} placeholder="olivia@untitledui.com" helper="This is a hint text to help user." required />
+                                <TextField label="Email" tooltip="We only use this to send your receipt." icon={EnvelopeSimpleIcon} placeholder="bryan@drydock.design" helper="This is a hint text to help user." required />
                                 <TextField label="Password" icon={LockIcon} type="password" placeholder="At least 8 characters" error="Passwords need a number." defaultValue="sailboat" />
                                 <TextField label="Name" icon={UserIcon} placeholder="Disabled field" disabled />
                                 <TextField label="Display size" size="display" placeholder="For hero forms" />

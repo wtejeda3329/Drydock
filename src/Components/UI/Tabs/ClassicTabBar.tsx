@@ -1,7 +1,7 @@
 import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cn} from '../../../lib/cn'
-import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
+import {type ClassicTabSize, type StandaloneSelectionProps, TabBarContext, TabList} from './Tabs'
 
 /**
  * ClassicTabBar — mirrors the Figma `ClassicTabBar` component: a full-width
@@ -13,11 +13,15 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  *
  * Renders a Base UI `Tabs.List` inside the strip; use it in `<Tabs>` with
  * `TabPanel`s, or alone with `value` / `onValueChange`.
+ *
+ * At **Display** (Figma Size=Display, node 4892:26842) the indicator carries
+ * the **Brand Gradient** instead of a flat `primary-action`, matching the
+ * Display tab's own underline. Everything else about the strip is unchanged.
  */
 export type ClassicTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
         /** Sizes every tab in the bar. Figma's bar uses Small. */
-        size?: TabSize
+        size?: ClassicTabSize
         /** Where the tab group sits in the strip. Figma centres it. */
         align?: "center" | "start"
         /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
@@ -53,7 +57,10 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                         <BaseTabs.Indicator
                             aria-hidden
                             className={cn(
-                                "absolute bottom-0 left-0 h-0 border-b-2 border-primary-action",
+                                "absolute bottom-0 left-0",
+                                // A gradient cannot ride on a border, so Display's
+                                // underline is a 2px background instead.
+                                size === "display" ? "h-[2px] gradient-brand" : "h-0 border-b-2 border-primary-action",
                                 "w-(--active-tab-width) translate-x-(--active-tab-left)",
                                 "transition-[translate,width] duration-300 ease-in-out",
                             )}

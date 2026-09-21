@@ -49,9 +49,33 @@ export const Active: Story = {
 export const Sizes: Story = {
     render: (args) => (
         <div style={row}>
+            <Solo {...args} size="display">Display</Solo>
             <Solo {...args} size="lg">Large</Solo>
             <Solo {...args} size="md">Medium</Solo>
             <Solo {...args} size="sm">Small</Solo>
+        </div>
+    ),
+};
+
+/**
+ * Display is not a bigger Large. Two things change: the label leaves Brand
+ * Label Text for the DISPLAY typeface at `display-sm-bold`, and the selected
+ * underline is the Brand Gradient rather than a flat `primary-action` — the
+ * same secondary-accent → tertiary-action → splash-1 → primary-action ramp
+ * the brand uses elsewhere, so it re-themes with the brand.
+ */
+export const Display: Story = {
+    render: (args) => (
+        <div style={{display: "grid", gap: 24}}>
+            <div style={row}>
+                <Solo {...args} size="display">Default</Solo>
+                <Solo {...args} size="display" data-hover="">Hover</Solo>
+                <Solo {...args} size="display" active>Selected</Solo>
+            </div>
+            <div style={row}>
+                <Solo {...args} size="lg" active>Large, for contrast</Solo>
+                <Solo {...args} size="display" active>Display</Solo>
+            </div>
         </div>
     ),
 };
@@ -82,7 +106,7 @@ export const Focused: Story = {
 };
 
 /* ── Full matrix ───────────────────────────────────────────────────────── */
-const SIZES = ["lg", "md", "sm"] as const;
+const SIZES = ["display", "lg", "md", "sm"] as const;
 const STATES = [
     {label: "Default", props: {}},
     {label: "Hover", props: {"data-hover": ""}},

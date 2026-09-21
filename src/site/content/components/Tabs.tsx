@@ -113,16 +113,28 @@ export default function TabsContent() {
                     title="Classic Tabs"
                     elevation={3}
                     intro={
-                        <p className="body-3xl">The Classic Tabs component is a more familiar version of tabs, but the sliding underline that marks the selected tab still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. Classic Tabs come in three sizes — small, medium and large — and the underline slides between tabs as the selection moves.</p>
+                        <div className="flex flex-col gap-density-md body-3xl">
+                            <p>The Classic Tabs component is a more familiar version of tabs, but the sliding underline that marks the selected tab still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. Classic Tabs come in four sizes — small, medium, large and display — and the underline slides between tabs as the selection moves.</p>
+                            <p>Display is the exception in the set. It is not simply a bigger Large: the label leaves Brand Label Text for the display typeface, and the selected underline becomes the brand gradient rather than a flat primary action. That makes it loud enough to carry a page's own title row, where the tabs are the heading rather than navigation inside a panel.</p>
+                        </div>
                     }
                 >
-                    <div className="w-full overflow-x-auto scrollbar-none">
-                        <ClassicTabBar aria-label="Classic tabs" size="lg" align="start" listClassName="w-full" defaultValue="two">
-                            <ClassicTab value="one" className="flex-1">Tab Item 1</ClassicTab>
-                            <ClassicTab value="two" className="flex-1">Tab Item 2</ClassicTab>
-                            <ClassicTab value="three" className="flex-1">Tab Item 3</ClassicTab>
-                        </ClassicTabBar>
-                    </div>
+                    <Well>
+                        <Labelled align="start" label="Large — the workhorse, for switching content inside a panel">
+                            <ClassicTabBar aria-label="Classic tabs" size="lg" align="start" listClassName="w-full" defaultValue="two">
+                                <ClassicTab value="one" className="flex-1">Tab Item 1</ClassicTab>
+                                <ClassicTab value="two" className="flex-1">Tab Item 2</ClassicTab>
+                                <ClassicTab value="three" className="flex-1">Tab Item 3</ClassicTab>
+                            </ClassicTabBar>
+                        </Labelled>
+                        <Labelled align="start" label="Display — the display typeface, and a brand-gradient underline that slides with the selection">
+                            <ClassicTabBar aria-label="Display tabs" size="display" align="start" listClassName="w-full" defaultValue="overview">
+                                <ClassicTab value="overview" className="flex-1">Overview</ClassicTab>
+                                <ClassicTab value="tokens" className="flex-1">Tokens</ClassicTab>
+                                <ClassicTab value="components" className="flex-1">Components</ClassicTab>
+                            </ClassicTabBar>
+                        </Labelled>
+                    </Well>
                 </SectionCard>
 
                 <SectionCard

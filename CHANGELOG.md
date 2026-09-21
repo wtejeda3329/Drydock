@@ -4,7 +4,29 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **Classic Tab and Classic Tab Bar gain a Display size** (Figma `ClassicTab` State=* Size=Display, node
+  4892:26916, and `ClassicTabBar` Size=Display, node 4892:26842). It is NOT a bigger Large — two things change.
+  The label leaves Brand Label Text for the **display typeface** at `display-sm-bold`, and the selected underline
+  becomes the **Brand Gradient** (`gradient-brand`, the secondary-accent → tertiary-action → splash-1 →
+  primary-action ramp) instead of a flat `primary-action`, so it re-themes with the brand. Icons are 24 and the
+  tab stands 86 tall against Large's 68. Pass `size="display"` to either; inside a bar the sliding indicator
+  carries the gradient and it travels with the selection. Tool Tab and Segmented Control have no Display in
+  Figma and are unchanged. The new `ClassicTabSize` type (`TabSize | "display"`) is exported; `TabSize` itself is
+  untouched, so nothing existing has to change. It is the tab for a page's own title row, where the tabs are the
+  heading rather than navigation inside a panel.
+
+  Worth knowing if you build anything similar: the rest of the set draws its underline as a 2px BORDER on a
+  zero-height pseudo-element. Keeping that border while setting `h-[2px]` would leave the padding box
+  zero-height under `box-sizing: border-box`, and a gradient paints into the PADDING box — so it renders nothing
+  at all, while a background colour in the same place still shows. Display's underline drops the border and
+  makes the 2px real content instead. The measured height is identical either way.
+
+### Changed
+
+- The site's Text Field demo uses `bryan@drydock.design` as its email placeholder instead of the template's
+  `olivia@untitledui.com`.
 
 ## 0.1.5 — 2026-09-20
 

@@ -116,7 +116,10 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
     ({value, size, orientation, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
         const bar = useTabBar()
         const activeValue = useActiveTabValue()
-        const resolvedSize = size ?? bar?.size ?? "lg"
+        // The bar context is typed for the widest set (Classic Tab Bar has a
+        // Display); Tool has no Display in Figma, so treat it as Large.
+        const fromBar: ToolTabSize | undefined = bar?.size === "display" ? "lg" : bar?.size
+        const resolvedSize: ToolTabSize = size ?? fromBar ?? "lg"
         const vertical = (orientation ?? bar?.orientation ?? "horizontal") === "vertical"
         // ToolTab/Vertical (4745:8024) is drawn at Large / Medium / Small only —
         // there is no Xs tile to copy, so a vertical Xs tab renders the Small one.

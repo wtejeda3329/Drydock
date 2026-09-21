@@ -3,7 +3,7 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
-import {type TabSize, type TabValue, useTabBar} from './Tabs'
+import {type ClassicTabSize, type TabValue, useTabBar} from './Tabs'
 
 /**
  * ClassicTab — mirrors the Figma `ClassicTab` set 1:1 (State × Size).
@@ -11,10 +11,18 @@ import {type TabSize, type TabValue, useTabBar} from './Tabs'
  * The underlined text tab. Vertical padding is the `density-md` token (so the
  * bar breathes with density); there is no horizontal padding — the bar
  * spaces tabs with its gap. Default is `text-tertiary`, hover and active are
- * `text-primary`, and the active tab draws a 2px `primary-action` underline
- * as a pseudo-element so every state is the same height (Figma 56 / 62 / 68).
+ * `text-primary`, and the active tab draws a 2px underline as a
+ * pseudo-element so every state is the same height (Figma 56 / 62 / 68 / 86).
  * Inside a `ClassicTabBar` the bar's sliding indicator draws the underline
- * instead. Optional leading / trailing icons: 16 / 20 / 24.
+ * instead. Optional leading / trailing icons: 16 / 20 / 24 / 24.
+ *
+ * **Display** (Figma Size=Display, node 4892:26916) is not a bigger Large.
+ * Two things change: the label is the DISPLAY typeface at `display-sm-bold`
+ * instead of Brand Label Text, and the selected underline is the **Brand
+ * Gradient** — `gradient-brand`, the same secondary-accent → tertiary-action
+ * → splash-1 → primary-action ramp the brand uses elsewhere — rather than a
+ * flat `primary-action`. It is the tab for a page's own title row, not for
+ * navigation inside a panel.
  */
 export const classicTabStyles = cva(
     [
@@ -29,6 +37,8 @@ export const classicTabStyles = cva(
     {
         variants: {
             size: {
+                // The one size that leaves Brand Label Text for the display face.
+                display: "gap-2xs display-sm-bold",
                 lg: "gap-2xs label-lg",
                 md: "gap-2xs label-md",
                 sm: "gap-2xs label-sm",
@@ -39,20 +49,40 @@ export const classicTabStyles = cva(
                 false: "",
             },
         },
+        compoundVariants: [
+            {
+                // Display's underline is the Brand Gradient, so it is a 2px
+                // background rather than a border — a border cannot carry a
+                // gradient.
+                //
+                // `border-b-0` is load-bearing. The rest of the set draws the
+                // underline as a 2px BORDER on a zero-height box; keeping that
+                // border here while setting `h-[2px]` would leave the padding
+                // box zero-height under `box-sizing: border-box`, and a
+                // gradient paints into the padding box, so it renders nothing
+                // at all (a background COLOUR would still show, which is what
+                // makes this one confusing to debug). Dropping the border
+                // makes the 2px real content. The height is unchanged either
+                // way, so the tab still measures the same in every state.
+                size: "display",
+                ownUnderline: true,
+                className: "data-active:after:h-[2px] data-active:after:border-b-0 data-active:after:gradient-brand",
+            },
+        ],
         defaultVariants: {size: "sm", ownUnderline: true},
     },
 )
 
 export type ClassicTabVariantProps = VariantProps<typeof classicTabStyles>
 
-/** Phosphor icon size per tab size (Figma: 24 / 20 / 16). */
-export const classicTabIconSize: Record<TabSize, number> = {lg: 24, md: 20, sm: 16}
+/** Phosphor icon size per tab size (Figma: 24 / 24 / 20 / 16). */
+export const classicTabIconSize: Record<ClassicTabSize, number> = {display: 24, lg: 24, md: 20, sm: 16}
 
 export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
     /** Identifies the tab; matches a `TabPanel` value. */
     value: TabValue
     /** Figma Size. Inside a bar defaults to the bar's size. */
-    size?: TabSize | null
+    size?: ClassicTabSize | null
     icon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
@@ -65,7 +95,7 @@ export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
         // The bar context is typed for the widest set (Tool Tab Bar has an Xs);
         // Classic has no Xs in Figma, so treat it as Small.
         const fromBar = bar?.size === "xs" ? "sm" : bar?.size
-        const resolvedSize = size ?? fromBar ?? "sm"
+        const resolvedSize: ClassicTabSize = size ?? fromBar ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]
         return (
             <BaseTabs.Tab ref={ref} value={value} className={cn(classicTabStyles({size: resolvedSize, ownUnderline: !bar?.indicator}), className)} {...props}>

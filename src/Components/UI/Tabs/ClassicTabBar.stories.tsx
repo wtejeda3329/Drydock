@@ -41,7 +41,7 @@ export const Playground: Story = {};
 export const Sizes: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 24}}>
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["sm", "md", "lg", "display"] as const).map((size) => (
                 <ClassicTabBar key={size} {...args} size={size}>
                     {TABS.slice(0, 6).map((t) => (
                         <ClassicTab key={t} value={t}>{t}</ClassicTab>
@@ -49,6 +49,21 @@ export const Sizes: Story = {
                 </ClassicTabBar>
             ))}
         </div>
+    ),
+};
+
+/**
+ * At Display the bar's sliding indicator carries the Brand Gradient instead
+ * of a flat `primary-action`. Switch tabs to watch it slide — the gradient
+ * travels with it rather than being repainted per tab.
+ */
+export const DisplaySize: Story = {
+    render: (args) => (
+        <ClassicTabBar {...args} size="display" defaultValue={TABS[0]}>
+            {TABS.slice(0, 3).map((t) => (
+                <ClassicTab key={t} value={t}>{t}</ClassicTab>
+            ))}
+        </ClassicTabBar>
     ),
 };
 
@@ -114,7 +129,7 @@ export const DisabledTab: Story = {
 export const Matrix: Story = {
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["sm", "md", "lg", "display"] as const).map((size) => (
                 <section key={size}>
                     <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <ClassicTabBar size={size} defaultValue="Trending">
