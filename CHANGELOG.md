@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.1.6 — 2026-09-21
+
 ### Added
 
 - **Classic Tab and Classic Tab Bar gain a Display size** (Figma `ClassicTab` State=* Size=Display, node
