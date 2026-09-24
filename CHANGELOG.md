@@ -228,6 +228,24 @@ Four more, all from products working around the same kinds of gap.
   component's tokens at all. A wall of branded pills reads as decoration rather
   than as a list of questions, which is exactly what an FAQ does not want.
 
+- **`Sheet`** — a `Modal` on a wide screen, a bottom `Drawer` on a phone.
+  They are already the same card on the same Base UI Dialog, so this is a
+  pairing rather than a third component: one set of props, one place that
+  decides which shell they land in. Every product with dialogs wants it, and
+  without it each one re-implements the same twenty lines (Tej, 2026-09-22).
+
+  ⚠️ The breakpoint is read with `useSyncExternalStore` (`useMediaQuery`,
+  also exported), not an effect. On an effect this renders as a modal for a
+  frame and then becomes a sheet — a visible flash of the wrong shape, on a
+  phone, which is exactly where it matters. Verified: the correct shell on
+  the first painted frame at 1200 and at 390.
+
+  ⚠️ **It holds the open state itself, even uncontrolled.** Each shell owns
+  its own otherwise, so crossing the breakpoint while open unmounted the
+  modal and mounted a CLOSED drawer — the dialog shut itself the moment
+  somebody resized a window past 768px. Verified: open at 1200, resize to
+  420, still open as a sheet.
+
 - **A bottom `Drawer` can be SWIPED AWAY.** The `handle` prop drew a 40 × 3
   grab handle and there was no gesture anywhere behind it — an affordance the
   component did not honour, which is worse than having none (Tej,
