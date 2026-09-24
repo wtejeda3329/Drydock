@@ -18,6 +18,27 @@ import {IconButton} from '../IconButton/IconButton'
  * Every surface carries the Mist Shadow lg (drop shadows + backdrop blur +
  * the inner glow). Icons are Phosphor Light in the reason ink: Cheese (Info,
  * Figma's "new" glyph — the dialogue uses Info), Bug, Warning, Trophy.
+ *
+ * ── ⚠️ THE ICON RULE (Tej, 2026-09-24) ──────────────────────────────────
+ * **The reason's icon is a FALLBACK, not the answer. Pass `icon` whenever
+ * the situation has a more relevant glyph.** Every one of these components
+ * takes it.
+ *
+ * `notificationIcon` maps a SEVERITY, and severity is the one thing a
+ * message never needs a picture of — the surface colour already says it.
+ * What the picture should say is what the message is ABOUT. The default is
+ * only right when there is nothing more specific to draw.
+ *
+ * `error: Bug` makes this concrete and is the one that gets misused: a bug
+ * is a SOFTWARE FAULT. "Los Angeles is not available yet" is not a bug, and
+ * drawing an insect next to it tells somebody their city is broken. That
+ * one wants a map pin. A failed payment wants a card, a rejected upload a
+ * file, an expired session a clock.
+ *
+ * The same rule holds for every icon-bearing component in Drydock, and for
+ * the accessible names that become tooltips: pick the glyph for the
+ * SUBJECT, and only fall back to the category when the subject has none.
+ * ────────────────────────────────────────────────────────────────────────
  * Title is `header-md-semibold`, the caption `body-lg` (14px — Figma drew it
  * at 12, but body copy sits on the type floor system-wide; Tej 2026-09-08).
  * Controls are the `generic`

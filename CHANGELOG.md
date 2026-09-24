@@ -4,7 +4,38 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+Three Stepper and Notification fixes, all found by building CombJelly's
+checkout on the package. No props change; two of them change what you see.
+
+### Fixed
+
+- **A stepper contradicted itself about what was done.** `statusOf` drew a step
+  as complete wherever you were standing, so walking the whole flow and
+  stepping back to the first step left Shipping ticked while Plan was not —
+  purely because one product's "done" flag happened to survive the trip back
+  and the other's did not. **A step AHEAD of you is now always drawn in its
+  default state, however complete it technically is** (Tej's rule): the tick
+  means "you have been through this and it is behind you". Display only —
+  `complete` still gates forward navigation, so a step you finished stays
+  reachable from behind, it just does not wear the tick until you are past it
+  again.
+- **The StepperPill's number and label sat on a shared baseline.** Two spans of
+  different font sizes in a flex row align by baseline, so the 16px number and
+  the 12px label had their ink bottoms on the same line — measured 32 and 32
+  inside a 44 pill, which puts the number's optical centre 2.5px above the
+  label's and reads as "the number is bottom-aligned". The label now centres
+  its own ink, which is what optical alignment between two sizes means.
+
+### Changed
+
+- **The icon rule is written down** (`Notification.tsx`, and the new "Icons"
+  section of `CLAUDE.md`). An icon names the SUBJECT, not the category: the
+  reason's icon is a FALLBACK and every notification component takes `icon`
+  precisely so a product can do better. The colour already carries the
+  severity. `error: Bug` is the one that gets misused — a bug is a software
+  fault, so "this city is not available yet" wants a map pin, a declined card
+  wants a card, an expired session a clock. No code change; the defaults are
+  unchanged and still Figma's.
 
 ## 0.2.0 — 2026-09-24
 

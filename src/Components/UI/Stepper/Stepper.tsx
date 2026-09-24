@@ -80,11 +80,21 @@ function defaultReachable(steps: Step[], current: number, index: number): boolea
 
 function statusOf(steps: Step[], current: number, index: number): StepperStatus {
     if (index === current) return "active"
-    // ⚠️ COMPLETE is the step's own flag, not "index < current". Somebody can
-    // step back over a finished step, and it is still finished — drawing it
-    // as upcoming because they are standing behind it would lose the one
-    // piece of state the stepper is carrying.
-    if (steps[index]?.complete) return "complete"
+    // ⚠️ A step AHEAD of you is always drawn in its default state, however
+    // complete it technically is (Tej, 2026-09-24). This read the other way
+    // — `complete` is the step's own flag, so draw it wherever you are
+    // standing — and the result was a stepper that contradicted itself:
+    // walk the whole flow, go back to step 1, and Shipping was ticked while
+    // Plan was not, purely because one product's "done" flag happened to
+    // survive the trip back and the other's did not.
+    //
+    // The tick means "you have been through this and it is behind you". In
+    // front of you it means nothing yet, whatever the data says.
+    //
+    // ⚠️ Display only. `complete` still gates FORWARD navigation
+    // (`defaultReachable`), so a step you finished stays reachable from
+    // behind — it just does not wear the tick until you are past it again.
+    if (index < current && steps[index]?.complete) return "complete"
     return "upcoming"
 }
 

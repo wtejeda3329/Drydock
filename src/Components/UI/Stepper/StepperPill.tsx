@@ -185,7 +185,17 @@ export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
                         )
                     )}
                 </span>
-                <span className={colours.label}>
+                {/* ⚠️ `flex items-center`, not a bare span. Two spans of
+                    DIFFERENT font sizes in a flex row share the row's
+                    baseline, so the 16px number and the 12px label sat with
+                    their ink bottoms on the same line — measured 32 and 32
+                    inside a 44 pill, which puts the number's optical centre
+                    2.5px above the label's and reads as "the number is
+                    bottom-aligned" (Tej, 2026-09-24). Figma centres them.
+                    Giving the label its own centring box makes each side
+                    centre its own ink, which is what optical alignment
+                    between two sizes actually means. */}
+                <span className={cn("flex items-center", colours.label)}>
                     <StepLabel label={label} size={size} swap={swap} />
                 </span>
             </button>

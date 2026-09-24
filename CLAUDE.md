@@ -356,6 +356,20 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 - **Dashboard**: `npm run posthog:dashboard` (scripts/posthog-dashboard.mjs) builds / completes the "Launch" dashboard from the plan's panel list over the app API (`POSTHOG_PERSONAL_API_KEY` in .env, a real secret; idempotent by insight name).
 - **Proof**: `npm run verify:analytics` builds the site with a stand-in key into `dist-verify/`, blocks PostHog at the network layer, drives every interaction and asserts the queued events (`window.__ddAnalyticsCapture`). Run it after touching any call site.
 
+## Icons (Tej's rule, 2026-09-24)
+
+**An icon names the SUBJECT, not the category.** Where a component defaults an
+icon from a variant — a Notification's Reason, a status, a severity — that
+default is a fallback, and every one of them takes an `icon` prop precisely so
+a product can do better. Pass it whenever the situation has a more relevant
+glyph.
+
+The colour already carries the severity; the glyph is the only thing that can
+carry the subject. `error: Bug` is the one that gets misused — a bug is a
+software fault, so "this city is not available yet" wants a map pin, a declined
+card wants a card, an expired session a clock. Same rule for the accessible
+names of icon-only controls, which show as tooltips.
+
 ## Copy
 
 - Titles are in Title Case, Drydock-wide (modal and dialogue titles, card titles, page and section titles, button labels, nav labels and the accessible names of icon-only controls, which show as tooltips): "Dodge the Shipping Containers", "Download the Package", "Clear Search". Body copy, captions, form labels, helper text and exhibit labels stay in sentence case, and so do notification messages (a snackbar's or banner's title is a message: "Upload failed"). Product data keeps its own casing. (Tej, 2026-09-09; the message and data carve-outs are my reading of his rule.)
