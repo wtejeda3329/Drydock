@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.2.1 — 2026-09-24
+
 Three Stepper and Notification fixes, all found by building CombJelly's
 checkout on the package. No props change; two of them change what you see.
 
