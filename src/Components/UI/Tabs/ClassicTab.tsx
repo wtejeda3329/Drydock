@@ -66,7 +66,8 @@ export const classicTabStyles = cva(
                 // way, so the tab still measures the same in every state.
                 size: "display",
                 ownUnderline: true,
-                className: "data-active:after:h-[2px] data-active:after:border-b-0 data-active:after:gradient-brand",
+                // ⚠️ `gradient-brand-x` — see the note in ClassicTabBar.
+                className: "data-active:after:h-[2px] data-active:after:border-b-0 data-active:after:gradient-brand-x",
             },
         ],
         defaultVariants: {size: "sm", ownUnderline: true},

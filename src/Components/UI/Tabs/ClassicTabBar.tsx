@@ -79,7 +79,11 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                                 "absolute bottom-0 left-0",
                                 // A gradient cannot ride on a border, so Display's
                                 // underline is a 2px background instead.
-                                size === "display" ? "h-[2px] gradient-brand" : "h-0 border-b-2 border-primary-action",
+                                // ⚠️ `gradient-brand-x`. The corner rule collapses on a bar two
+                                // pixels tall — the whole sweep lands in about four
+                                // pixels of height and the end stops never appear, so
+                                // this read as two colours rather than four.
+                                size === "display" ? "h-[2px] gradient-brand-x" : "h-0 border-b-2 border-primary-action",
                                 "w-(--active-tab-width) translate-x-(--active-tab-left)",
                                 "transition-[translate,width] duration-300 ease-in-out",
                             )}

@@ -941,3 +941,27 @@
             var(--dd-primary-action) 100%
     );
 }
+
+/*
+ * The same four stops, run ACROSS.
+ *
+ * ⚠️ `gradient-brand` is `to bottom right`, and a corner rule on a box that
+ * is hundreds of pixels wide and two tall points the ramp almost straight
+ * DOWN — the whole sweep is squeezed into about four pixels of height, the
+ * element shows one narrow band of it, and both end stops never appear at
+ * all. Drydock's own Display tab paints its active underline with it, which
+ * is why that bar read as two colours rather than four (Tej, 2026-09-21).
+ *
+ * Anything long and thin wants this one: an underline, a progress track, a
+ * divider. Anything roughly square keeps the corner rule, where the diagonal
+ * is the point.
+ */
+@utility gradient-brand-x {
+    background-image: linear-gradient(
+            to right,
+            var(--dd-secondary-accent) 0%,
+            var(--dd-tertiary-action) 33%,
+            var(--dd-splash-1) 66%,
+            var(--dd-primary-action) 100%
+    );
+}

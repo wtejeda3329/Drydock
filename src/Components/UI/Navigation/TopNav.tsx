@@ -52,7 +52,7 @@ export type TopNavProps = Omit<ComponentProps<"header">, "children"> & {
      * call (2026-09-07) is `neutral-subtle` by default, with the token
      * changeable per product. `false` drops the rule.
      */
-    rule?: TopNavRule | false
+    rule?: TopNavRule | "gradient" | false
     /** Brand mark at the start. Default: the Drydock wordmark in `primary-action`; `false` removes it. */
     brand?: ReactNode | false
     /** `TopNavItem`s. */
@@ -70,7 +70,16 @@ export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, ac
             ref={ref}
             className={cn(
                 "flex h-[96px] w-full items-center gap-7xl bg-surface-elevation-0 px-9xl text-text-primary backdrop-blur-[6px]",
-                rule !== false && ["border-b", topNavRules[rule]],
+                // ⚠️ The gradient is NOT a border. A gradient paints into the
+                // padding box, so `h-px` plus a border leaves a zero-height
+                // padding box and renders nothing at all — the border has to
+                // go, which is why this is a pseudo-element with no border
+                // rather than another entry in `topNavRules`. Products were
+                // switching the rule off and redrawing it themselves (Tej,
+                // 2026-09-21).
+                rule === "gradient"
+                    ? "relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:gradient-brand-x after:opacity-40 after:content-['']"
+                    : rule !== false && ["border-b", topNavRules[rule]],
                 className,
             )}
             {...props}
@@ -81,7 +90,11 @@ export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, ac
                     {children}
                 </nav>
             )}
-            {actions != null && <div className="ml-auto flex shrink-0 items-center gap-sm">{actions}</div>}
+            {/* ⚠️ `md`, matching the Figma's RightStuff. It was `sm`, so
+                products were grouping and re-spacing the actions from the
+                inside to get the drawn gap back (Tej, 2026-09-21). Figma is
+                the source, so the component moved. */}
+            {actions != null && <div className="ml-auto flex shrink-0 items-center gap-md">{actions}</div>}
         </header>
     )
 })

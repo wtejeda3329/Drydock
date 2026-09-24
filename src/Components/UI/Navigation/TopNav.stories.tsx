@@ -17,7 +17,7 @@ const meta: Meta<typeof TopNav> = {
         rule: "neutral-subtle",
     },
     argTypes: {
-        rule: {control: "select", options: ["neutral-subtle", "subtle", "neutral-primary", "primary", "secondary-accent", false]},
+        rule: {control: "select", options: [...Object.keys(topNavRules), "gradient", false]},
         brand: {control: false},
         actions: {control: false},
         children: {control: false},
@@ -72,7 +72,7 @@ export const Minimal: Story = {
 export const Rules: Story = {
     render: () => (
         <div style={{display: "grid", gap: 24}}>
-            {([...(Object.keys(topNavRules) as TopNavRule[]), false] as const).map((rule, index) => {
+            {([...(Object.keys(topNavRules) as TopNavRule[]), "gradient", false] as const).map((rule, index) => {
                 // A page has one app bar, and TopNav's `header` is its `banner`. This exhibit stacks six, so only the
                 // first is left as the banner: the others sit in a `section`, which makes their `header` a plain
                 // generic element rather than a second banner landmark. Each bar also names its own `nav` after the

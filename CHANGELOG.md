@@ -185,6 +185,42 @@ two places a control did not fit the device it is most used on.
   both directions (md 54–56 → 48, sm 48–50 → 44, lg 68 → 64), and a product
   patch on top will now overshoot.
 
+Four more, all from products working around the same kinds of gap.
+
+- **`gradient-brand-x`** — the same four stops run ACROSS. ⚠️
+  `gradient-brand` is `to bottom right`, and a corner rule on a box hundreds
+  of pixels wide and two tall points the ramp almost straight DOWN: the whole
+  sweep is squeezed into about four pixels of height, the element shows one
+  narrow band of it, and both end stops never appear at all. Drydock's own
+  Display tab painted its active underline with it, which is why that bar read
+  as two colours rather than four (Tej, 2026-09-21). `ClassicTab` and
+  `ClassicTabBar` now use the horizontal one.
+
+  Reach for it on anything long and thin — an underline, a progress track, a
+  divider. Anything roughly square keeps the corner rule, where the diagonal
+  is the point.
+
+- **`TopNav` takes `rule="gradient"`** — the brand gradient at 40%, which
+  CombJelly's design asks for and which products were switching the rule off
+  and redrawing themselves. ⚠️ It cannot be another entry in `topNavRules`,
+  because a gradient is not a border: a gradient paints into the PADDING box,
+  so `h-px` plus a border leaves a zero-height padding box and renders nothing
+  at all. It is a pseudo-element with no border.
+
+- **`TopNav` spaces its actions by `md`**, where it was `sm`. The Figma's
+  RightStuff is `md`, so products were grouping and re-spacing the actions
+  from the inside to get the drawn gap back. Figma is the source, so the
+  component moved.
+
+### Fixed
+
+- **`base.css` no longer paints the ROOT.** It was `html, body { … }`, and a
+  background on the root propagates to the canvas — which then stops the
+  body's propagating. So an app whose page colour is `elevation-0` got one
+  viewport of its own colour and Drydock's green everywhere below it. Only
+  `body` is painted now, which is what lets a product's own background simply
+  win.
+
 ## 0.1.6 — 2026-09-21
 
 ### Added
