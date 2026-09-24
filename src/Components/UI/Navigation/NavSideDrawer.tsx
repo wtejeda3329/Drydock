@@ -2,6 +2,7 @@ import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from
 import {Dialog} from '@base-ui/react/dialog'
 import {ListIcon} from '@phosphor-icons/react'
 import {cn} from '../../../lib/cn'
+import {dialogBackdrop} from '../Modal/Modal'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {IconButton} from '../IconButton/IconButton'
 import {classicTabStyles} from '../Tabs/ClassicTab'
@@ -63,7 +64,7 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
             {triggerEl ? <Dialog.Trigger ref={triggerRef} render={triggerEl} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
-                <Dialog.Backdrop className="fixed inset-0 z-50 bg-surface-scrim-medium transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+                <Dialog.Backdrop className={dialogBackdrop} />
                 <Dialog.Popup
                     data-slot="nav-side-drawer"
                     aria-label="Navigation"

@@ -21,6 +21,9 @@ const meta: Meta<typeof Modal> = {
     },
     argTypes: {
         width: {control: "select", options: WIDTHS},
+        tint: {control: "inline-radio", options: ["brand", "neutral"]},
+        overlay: {control: "boolean"},
+        pill: {control: "boolean"},
         title: {control: "text"},
         description: {control: "text"},
         dismissible: {control: "boolean"},
@@ -96,6 +99,64 @@ export const Matrix: StoryObj<typeof ModalCard> = {
             {WIDTHS.map((width) => (
                 <ModalCard key={width} width={width} icon={FishIcon} title="Card Title" description="Put whatever content you want in here" cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
             ))}
+        </div>
+    ),
+};
+
+/**
+ * **Tint.** `brand` (default) is right when the dialog IS the brand talking
+ * — a subscribe flow, a plan picker. `neutral` takes it out, for a dense or
+ * workaday panel (Tej, 2026-09-22). Three things move and no others: the
+ * fill, the stroke, and the header's icon disc — the last of which is why
+ * this is a prop and not a `className`.
+ */
+export const Tints: StoryObj<typeof ModalCard> = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "grid", gap: 24, padding: 24, justifyItems: "start"}}>
+            {(["brand", "neutral"] as const).map((tint) => (
+                <ModalCard
+                    key={tint}
+                    tint={tint}
+                    overlay
+                    icon={FishIcon}
+                    title={`${tint[0].toUpperCase()}${tint.slice(1)} tint`}
+                    description="Put whatever content you want in here"
+                    cancel={{label: "Action"}}
+                    confirm={{label: "Action"}}
+                    onDismiss={() => {}}
+                />
+            ))}
+        </div>
+    ),
+};
+
+/**
+ * **Pill footers.** Size and hierarchy were always good defaults; the SHAPE
+ * was an assumption. A product whose button language is pill could not use
+ * `cancel`/`confirm` at all — it had to hand-build a `footer` and re-derive
+ * size, hierarchy and spacing, which is how dialog buttons drift.
+ */
+export const PillFooter: StoryObj<typeof ModalCard> = {
+    render: () => (
+        <div style={{width: 600}}>
+            <ModalCard pill icon={FishIcon} title="Pill footer" description="The same buttons, the product's own shape." cancel={{label: "Cancel"}} confirm={{label: "Confirm"}} onDismiss={() => {}} />
+        </div>
+    ),
+};
+
+/**
+ * **`overlay={false}` is real glass.** Over a scrim the panel wants the
+ * opaque base — the 10 % tint alone lets the dark ink through and greys it
+ * out in light mode. On a page, the glass is the point.
+ */
+export const Glass: StoryObj<typeof ModalCard> = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{padding: 24, background: "linear-gradient(120deg, var(--dd-primary-action), var(--dd-surface-elevation-3))"}}>
+            <div style={{width: 600}}>
+                <ModalCard icon={FishIcon} title="Glass" description="No opaque base, so the backdrop blur has something to do." cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
+            </div>
         </div>
     ),
 };

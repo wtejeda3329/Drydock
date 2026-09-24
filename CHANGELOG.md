@@ -4,7 +4,88 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+Seven fixes to the dialog family, all of them found by building CombJelly's
+marketing site on the package. Nothing existing has to change: every new prop
+defaults to today's behaviour, and the two fixes that change behaviour are the
+two that were defects.
+
+### Fixed
+
+- **A dialog opened with its DESTROY BUTTON armed.** Base UI focuses "the first
+  tabbable element inside the popup", and in Drydock's card that is always the
+  × — the header comes first in the DOM. So a screen reader announced "Close"
+  before the title, and a keyboard user's first Enter threw the dialog away.
+  `Modal` and `Drawer` now focus the PANEL, which Base UI already makes
+  focusable and already picks for touch-opened dialogs so as not to summon a
+  keyboard.
+
+  If you worked around this from outside the component: you can stop. It had to
+  be event-driven rather than scheduled off a frame — traced on a real open, the
+  trigger takes focus at 42ms and the × only at 86ms, so anything an effect
+  scheduled ran first and was overwritten.
+
+- **The ×'s tooltip ate the first Escape.** `Dialog.Close` renders an
+  `IconButton`, `IconButton` shows a tooltip on focus, and a tooltip is a
+  dismissable layer — so Escape closed the TOOLTIP and left the dialog open. A
+  second Escape closed the dialog. Combined with the focus bug, every freshly
+  opened dialog swallowed the most reflexive thing anyone does to a modal. The ×
+  now passes `tooltip={false}`; its `aria-label` already says "Close" and the
+  glyph is universally understood.
+
+### Changed
+
+- **`Modal` and `Drawer` no longer share the heaviest shadow in the scale.**
+  Both arrived with `mist-shadow-lg` and neither wants it: a modal is one step
+  off the page, a bottom sheet is attached to its edge and barely leaves it.
+  They are `mist-shadow-md` and `mist-shadow-sm` now, and `AlertDialogue` — the
+  smallest dialog in the system — moves to `md` as well (Tej, 2026-09-22/23).
+
+  ⚠️ **Every mist shadow carries a `backdrop-filter` as well as a box-shadow**
+  (xs 2px … lg 12px), so a lighter shadow is also a thinner blur. That is why
+  the old workaround needed Tailwind's `!` — which then marked the blur
+  important too and silently thinned the glass.
+
+- **A scrim carries a 4px backdrop blur.** Barely perceptible, and the point:
+  dimming alone leaves type behind the scrim legible, and legible type reads as
+  something you are meant to be looking at. `Modal`, `Drawer`, `NavSideDrawer`
+  and `AlertDialogue` now share one exported `dialogBackdrop`, where each built
+  its own before. Measured free — an iPhone 13 profile at 4× CPU throttle held a
+  16.7ms median frame either way.
+
+### Added
+
+- **`tint` on `Modal`, `Drawer` and `ModalCard`** — `'brand'` (default) or
+  `'neutral'`. The brand tint is right when the dialog IS the brand talking: a
+  subscribe flow, a plan picker. It is too much on a dense or workaday panel,
+  and without a prop the only way out was to override `className` and paint over
+  a token that had already been painted — which every product then re-decided
+  for itself.
+
+  Three things change and no others: the fill loses the tint, the stroke moves
+  to the neutral ramp, and the header's ICON DISC goes neutral with it. That
+  last one is the reason this is a prop: it is inside the component, and a
+  `className` cannot reach it.
+
+- **`overlay` on `Modal` and `Drawer`**, defaulting to `true` — today's
+  behaviour. It was hardcoded, and the cost was invisible: `glassSurface` asks
+  for a 16px backdrop blur and the mist shadow carries another, and under an
+  opaque fill neither can do anything at all. The panel paid for two backdrop
+  filters and showed the result of neither. Pass `overlay={false}` for real
+  glass.
+
+- **`pill` on `Modal`, `Drawer`, `ModalCard` and `DialogFooter`.** Size and
+  hierarchy were good defaults; the shape was an assumption, and `pill` is
+  already a `Button` prop that simply was not forwarded. A product whose button
+  language is pill could not use `cancel`/`confirm` at all — it had to
+  hand-build a `footer` and re-derive size, hierarchy and spacing by hand, which
+  is how dialog buttons drift a step larger and a shade greener than the
+  system's own.
+
+- **`glassBase`, `neutralSurface`, `neutralOverlaySurface`, `tintedSurface` and
+  `dialogBackdrop`** are exported from `Card` / `Modal` for anything building
+  its own panel. `glassBase` is `glassSurface` without the shadow, so a
+  component can pick the shadow it actually wants instead of colliding with one.
+  `glassSurface` itself is unchanged.
 
 ## 0.1.6 — 2026-09-21
 

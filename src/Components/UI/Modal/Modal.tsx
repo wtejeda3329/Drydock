@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
+import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, useRef} from 'react'
 import {Dialog} from '@base-ui/react/dialog'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {XIcon} from '@phosphor-icons/react'
@@ -7,7 +7,7 @@ import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {Button} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
-import {glassSurface, overlaySurface} from '../Card/Card'
+import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
 import type {NotificationAction} from '../Notifications/Notification'
 
 /**
@@ -24,29 +24,57 @@ import type {NotificationAction} from '../Notifications/Notification'
 export const modalWidths = {narrow: 400, normal: 600, wide: 800} as const
 export type ModalWidth = keyof typeof modalWidths
 
-export const modalStyles = cva(["relative flex w-full flex-col gap-xs rounded-md px-xl py-density-md text-left", glassSurface], {
-    variants: {
-        width: {
-            narrow: "max-w-[400px]",
-            normal: "max-w-[600px]",
-            wide: "max-w-[800px]",
+/**
+ * ⚠️ `mist-shadow-md`, not `lg`. Both Modal and Drawer arrived with the
+ * heaviest shadow in the scale and neither wants it: a modal is one step
+ * off the page (Tej, 2026-09-22). The blur rides with the shadow — see
+ * `glassBase` — so this is also what sets the panel's backdrop blur, at 8px
+ * instead of 12.
+ */
+export const modalStyles = cva(
+    ["relative flex w-full flex-col gap-xs rounded-md px-xl py-density-md text-left", glassBase, "mist-shadow-md"],
+    {
+        variants: {
+            width: {
+                narrow: "max-w-[400px]",
+                normal: "max-w-[600px]",
+                wide: "max-w-[800px]",
+            },
         },
+        defaultVariants: {width: "normal"},
     },
-    defaultVariants: {width: "normal"},
-})
+)
+
+/**
+ * ⚠️ A whisper of blur on the scrim, 4px (Tej, 2026-09-22). Dimming alone
+ * leaves the type behind it legible, and legible type reads as something
+ * you are meant to be looking at. Measured free: an iPhone 13 profile at 4×
+ * CPU throttle held a 16.7ms median frame either way.
+ */
+export const dialogBackdrop =
+    "fixed inset-0 z-50 bg-surface-scrim-medium backdrop-blur-[4px] transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0"
 
 export type ModalVariantProps = VariantProps<typeof modalStyles>
 
 /** Shared frame pieces — Modal and Drawer are the same card in different places. */
-export function DialogHeader({icon: HeaderIcon, title, close}: {icon?: Icon; title: ReactNode; close?: ReactNode}) {
+export function DialogHeader({icon: HeaderIcon, title, close, tint = "brand"}: {icon?: Icon; title: ReactNode; close?: ReactNode; tint?: SurfaceTint}) {
     return (
         <div className="flex items-center gap-xs">
             {HeaderIcon && (
                 <span
-                    className="relative flex size-[32px] shrink-0 items-center justify-center rounded-pill border border-surface-transparent-primary-10-inverted bg-surface-transparent-primary-10-inverted backdrop-blur-[6px] mist-shadow-xs after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_8px_var(--dd-surface-transparent-10-inverted)]"
+                    className={cn(
+                        "relative flex size-[32px] shrink-0 items-center justify-center rounded-pill border backdrop-blur-[6px] mist-shadow-xs after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_8px_var(--dd-surface-transparent-10-inverted)]",
+                        // ⚠️ The disc is the one part of a neutral panel a
+                        // `className` cannot reach, which is why this wants a
+                        // prop rather than a longer override string. Same step
+                        // of the neutral ramp as the brand one uses of its own.
+                        tint === "neutral"
+                            ? "border-surface-transparent-neutral-10 bg-surface-transparent-neutral-10"
+                            : "border-surface-transparent-primary-10-inverted bg-surface-transparent-primary-10-inverted",
+                    )}
                     aria-hidden
                 >
-                    <HeaderIcon size={18} weight="light" className="text-primary-contrast" />
+                    <HeaderIcon size={18} weight="light" className={tint === "neutral" ? "text-text-primary" : "text-primary-contrast"} />
                 </span>
             )}
             <div className="min-w-0 flex-1 header-md-semibold">{title}</div>
@@ -63,7 +91,27 @@ export function DialogBody({className, children, ...props}: ComponentProps<"div"
     )
 }
 
-export function DialogFooter({cancel, confirm, closeRender, children}: {cancel?: NotificationAction | false; confirm?: NotificationAction; closeRender?: (button: ReactElement, onClick?: () => void) => ReactNode; children?: ReactNode}) {
+export function DialogFooter({
+    cancel,
+    confirm,
+    closeRender,
+    pill,
+    children,
+}: {
+    cancel?: NotificationAction | false
+    confirm?: NotificationAction
+    closeRender?: (button: ReactElement, onClick?: () => void) => ReactNode
+    /**
+     * ⚠️ Forwarded, where it used to be assumed. Size and hierarchy are good
+     * defaults; the SHAPE was not a default so much as an assumption, and a
+     * product whose button language is pill could not use `cancel`/`confirm`
+     * at all — it had to hand-build a `footer` and re-derive size, hierarchy
+     * and spacing, which is how dialog buttons drift a step larger and a
+     * shade greener than the system's own (Tej, 2026-09-22).
+     */
+    pill?: boolean
+    children?: ReactNode
+}) {
     if (children) return <div className="flex items-center justify-end gap-md">{children}</div>
     if (!cancel && !confirm) return null
     const wrap = (button: ReactElement, onClick?: () => void) => (closeRender ? closeRender(button, onClick) : button)
@@ -71,14 +119,14 @@ export function DialogFooter({cancel, confirm, closeRender, children}: {cancel?:
         <div className="flex items-center justify-end gap-md">
             {cancel &&
                 wrap(
-                    <Button hierarchy="secondary" size="sm" generic onClick={closeRender ? undefined : cancel.onClick}>
+                    <Button hierarchy="secondary" size="sm" generic pill={pill} onClick={closeRender ? undefined : cancel.onClick}>
                         {cancel.label}
                     </Button>,
                     cancel.onClick,
                 )}
             {confirm &&
                 wrap(
-                    <Button hierarchy="primary" size="sm" generic={!confirm.destructive} destructive={confirm.destructive ?? false} onClick={closeRender ? undefined : confirm.onClick}>
+                    <Button hierarchy="primary" size="sm" generic={!confirm.destructive} destructive={confirm.destructive ?? false} pill={pill} onClick={closeRender ? undefined : confirm.onClick}>
                         {confirm.label}
                     </Button>,
                     confirm.onClick,
@@ -87,7 +135,18 @@ export function DialogFooter({cancel, confirm, closeRender, children}: {cancel?:
     )
 }
 
-export const dialogCloseButton = (label: string) => <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={label} />
+/**
+ * ⚠️ `tooltip={false}`. `IconButton` shows a tooltip on focus and a tooltip
+ * is a dismissable layer — so Escape closed the TOOLTIP and left the dialog
+ * open, and the user's first Escape went nowhere. That is the single most
+ * reflexive thing anyone does to a modal.
+ *
+ * The `aria-label` already says "Close" and the glyph is universally
+ * understood, so a tooltip here only repeated the label back.
+ */
+export const dialogCloseButton = (label: string) => (
+    <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={label} tooltip={false} />
+)
 
 export type ModalCardProps = Omit<ComponentProps<"div">, "title"> & {
     width?: ModalWidth
@@ -105,20 +164,35 @@ export type ModalCardProps = Omit<ComponentProps<"div">, "title"> & {
      * reads beautifully on a page but loses contrast over busy or light artwork — the Navigation game's water, say.
      */
     overlay?: boolean
+    /**
+     * `brand` (default) tints the panel with the primary action; `neutral`
+     * takes the brand out of it. See `neutralSurface` in `Card`.
+     */
+    tint?: SurfaceTint
+    /** Pill-shaped footer buttons. */
+    pill?: boolean
 }
 
 /** The panel on its own — no dialog semantics. */
 export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
-    ({width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", footer, overlay, className, children, ...props}, ref) => (
-        <div ref={ref} className={cn(modalStyles({width}), overlay && overlaySurface, className)} {...props}>
-            <DialogHeader icon={icon} title={title} close={onDismiss && <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={dismissLabel} onClick={onDismiss} />} />
+    (
+        {width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", footer, overlay = false, tint = "brand", pill, className, children, ...props},
+        ref,
+    ) => (
+        <div ref={ref} className={cn(modalStyles({width}), tintedSurface(tint, overlay), className)} {...props}>
+            <DialogHeader
+                icon={icon}
+                tint={tint}
+                title={title}
+                close={onDismiss && <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={dismissLabel} tooltip={false} onClick={onDismiss} />}
+            />
             {(description != null || children) && (
                 <DialogBody>
                     {description}
                     {children}
                 </DialogBody>
             )}
-            <DialogFooter cancel={cancel} confirm={confirm}>
+            <DialogFooter cancel={cancel} confirm={confirm} pill={pill}>
                 {footer}
             </DialogFooter>
         </div>
@@ -152,6 +226,25 @@ export type ModalProps = {
     dismissLabel?: string
     /** Keep the modal open when the scrim is clicked. */
     disablePointerDismissal?: boolean
+    /**
+     * Keep the opaque base under the glass. Default TRUE — over a scrim the
+     * 10 % tint alone lets the dark ink bleed through and greys the panel
+     * out in light mode.
+     *
+     * ⚠️ It was hardcoded, which meant the panel paid for `glassBase`'s
+     * blur and the mist shadow's blur and could show the result of neither:
+     * an opaque fill admits no light, so a backdrop filter behind it does
+     * nothing at all. Set `false` for real glass.
+     */
+    overlay?: boolean
+    /**
+     * `brand` (default) or `neutral`. The tint is right when the dialog IS
+     * the brand talking — a subscribe flow, a plan picker. It is too much on
+     * a dense or workaday panel (Tej, 2026-09-22).
+     */
+    tint?: SurfaceTint
+    /** Pill-shaped footer buttons, for products whose button language is pill. */
+    pill?: boolean
     /** Extra classes for the panel. */
     className?: string
 }
@@ -172,19 +265,35 @@ export function Modal({
     dismissible = true,
     dismissLabel = "Close",
     disablePointerDismissal,
+    overlay = true,
+    tint = "brand",
+    pill,
     className,
 }: ModalProps) {
     const [container, triggerRef] = useTokenScope()
+    const panelRef = useRef<HTMLDivElement>(null)
     return (
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
-                <Dialog.Backdrop className="fixed inset-0 z-50 bg-surface-scrim-medium transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+                <Dialog.Backdrop className={dialogBackdrop} />
                 <Dialog.Popup
+                    ref={panelRef}
+                    // ⚠️ THE PANEL, not the first tabbable thing in it. Base UI
+                    // focuses "the first tabbable element inside the popup",
+                    // and in this card that is always the × — the header comes
+                    // first in the DOM. So every dialog opened with its destroy
+                    // button armed: a screen reader announced "Close" before
+                    // the title, and a keyboard user's first Enter threw the
+                    // dialog away.
+                    //
+                    // The panel is focusable and is already what Base UI picks
+                    // for touch-opened dialogs, so as not to summon a keyboard.
+                    initialFocus={panelRef}
                     data-slot="modal"
                     className={cn(
                         modalStyles({width}),
-                        overlaySurface,
+                        tintedSurface(tint, overlay),
                         "fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2*var(--spacing-xl))] -translate-x-1/2 -translate-y-1/2 outline-none",
                         // Never taller than the viewport actually on screen: `svh` measures it with the mobile browser's
                         // chrome showing, so a tall modal no longer runs under Safari's bars. The panel itself does not
@@ -197,6 +306,7 @@ export function Modal({
                 >
                     <DialogHeader
                         icon={icon}
+                        tint={tint}
                         title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}
                     />
@@ -206,7 +316,7 @@ export function Modal({
                             {children}
                         </DialogBody>
                     )}
-                    <DialogFooter cancel={cancel} confirm={confirm} closeRender={(button, onClick) => <Dialog.Close onClick={onClick} render={button} />}>
+                    <DialogFooter cancel={cancel} confirm={confirm} pill={pill} closeRender={(button, onClick) => <Dialog.Close onClick={onClick} render={button} />}>
                         {footer}
                     </DialogFooter>
                 </Dialog.Popup>

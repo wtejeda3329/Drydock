@@ -21,6 +21,9 @@ const meta: Meta<typeof Drawer> = {
         icon: FishIcon,
     },
     argTypes: {
+        tint: {control: "inline-radio", options: ["brand", "neutral"]},
+        overlay: {control: "boolean"},
+        pill: {control: "boolean"},
         side: {control: "select", options: SIDES},
         title: {control: "text"},
         description: {control: "text"},

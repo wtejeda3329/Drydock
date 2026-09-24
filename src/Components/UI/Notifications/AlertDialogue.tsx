@@ -4,6 +4,7 @@ import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {dialogBackdrop} from '../Modal/Modal'
 import {overlaySurface} from '../Card/Card'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {Button} from '../Button/Button'
@@ -30,7 +31,10 @@ import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificati
  * dialog behavior, for docs and inline use.
  */
 export const alertDialogueStyles = cva(
-    ["relative flex w-full flex-col items-center gap-xs rounded-md border px-xl py-density-5xl text-center mist-shadow-lg"],
+    // ⚠️ `mist-shadow-md`, not `lg`. This is the SMALLEST dialog in the
+    // system and it carried the heaviest shadow in the scale (Tej,
+    // 2026-09-23).
+    ["relative flex w-full flex-col items-center gap-xs rounded-md border px-xl py-density-5xl text-center mist-shadow-md"],
     {
         variants: {
             reason: {
@@ -140,7 +144,7 @@ export function AlertDialogue({
         <AlertDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
             {trigger ? <AlertDialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <AlertDialog.Portal container={container}>
-                <AlertDialog.Backdrop className="fixed inset-0 z-50 bg-surface-scrim-medium transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0" />
+                <AlertDialog.Backdrop className={dialogBackdrop} />
                 <AlertDialog.Popup
                     data-slot="alert-dialogue"
                     className={cn(
