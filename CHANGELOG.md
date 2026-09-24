@@ -268,19 +268,24 @@ Four more, all from products working around the same kinds of gap.
   `text-primary` is the same near-black in light and white in dark; worst
   case 5.41:1. Flagged to Tej.
 
-- **`Checkbox` and `Radio`** — standalone rows, under names you can find.
-  They are `MenuItem type="checkbox"` / `"radio"` and nothing else: the
-  component existed all along, and standalone it was already a real Base UI
-  `Checkbox` with `role="checkbox"`, a hidden input and the `pill` shape
-  meant for a row on its own.
+- **`Checkbox` and `Radio`** — a real standalone checkbox and its label,
+  built on Base UI, under names you can find.
 
-  ⚠️ But it was NAMED for menus and LIVED in `Selections`, and nothing
-  outside its own doc block said the checkbox was in there. A product
+  ⚠️ **They are NOT `MenuItem`, and the difference is the point.** A
+  `MenuItem` is a full-bleed ROW: it fills its container, carries a hover
+  wash and a selected wash, and rounds to a pill. All of that is right
+  inside a menu, where the row is the hit target and the wash is how a menu
+  shows its highlight — and all of it is wrong on a form, where a checkbox
+  sitting in a tinted pill reads as a selected menu option rather than as a
+  box somebody ticked (Tej, 2026-09-24).
+
+  Same mark, none of the row: it hugs its content, the label is the hit
+  target, and hover only moves the ink. Reach for `MenuItem` when the row IS
+  inside a menu.
+
+  ⚠️ It was ALSO undiscoverable, which is how this surfaced. A product
   searching the exports for "Checkbox" found nothing, concluded the system
-  had none, and built its own (Tej caught it on the screen, 2026-09-23).
-  Same component, same behaviour, discoverable name. Reach for `MenuItem`
-  directly when the row is inside a menu, where the host owns its size, type
-  and focus.
+  had none, and built its own.
 
 - **"When to reach for this" on the components that were being confused.**
   Drydock documented what components ARE and not when to reach for them,

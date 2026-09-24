@@ -9,11 +9,11 @@ import * as MenuItemStories from './MenuItem.stories';
 
 A row INSIDE a menu, where the host owns its size, type and focus.
 
-⚠️ **Standalone, use [Checkbox](?path=/docs/components-universal-selections-checkbox--docs) or `Radio` instead.** They are this
-component with `type` set and a name you can find. That matters more than it
-sounds: a product searching the exports for "Checkbox" found nothing here,
-concluded the system had none, and built its own (Tej caught it,
-2026-09-23). Same component, same behaviour, discoverable name.
+⚠️ **On a form, use [Checkbox](?path=/docs/components-universal-selections-checkbox--docs) or `Radio` instead.** A MenuItem is a
+full-bleed row — it fills its container, carries a hover wash and a selected
+wash, and rounds to a pill. That is right in a menu, where the row is the hit
+target and the wash is the highlight. On a form it reads as a selected menu
+option rather than as a box somebody ticked (Tej, 2026-09-24).
 
 The one selection row, built with `cva` and `cn`, mirroring the Figma **MenuItem** set one-to-one:
 Size (Small · Medium · Large · Display) × Type (Checkbox · Single-Select · Radio) × State (Default · Hover · Disabled) ×

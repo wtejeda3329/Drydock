@@ -8,8 +8,6 @@ const meta: Meta<typeof Checkbox> = {
     args: {children: "I accept the Terms and Conditions", size: "md"},
     argTypes: {
         size: {control: "select", options: ["sm", "md", "lg", "display"]},
-        pill: {control: "boolean"},
-        destructive: {control: "boolean"},
         disabled: {control: "boolean"},
     },
 };
@@ -17,19 +15,23 @@ export default meta;
 type Story = StoryObj<typeof Checkbox>;
 
 /**
- * A standalone checkbox row. This is `MenuItem type="checkbox"` under a name
- * you can find — the component existed all along, but it was named for menus
- * and lived in `Selections`, so a product searching the exports for
- * "Checkbox" found nothing and built its own (Tej caught it, 2026-09-23).
+ * A standalone checkbox and its label.
  *
- * Reach for `MenuItem` directly when the row is INSIDE a menu, where the
- * host owns its size, type and focus.
+ * ⚠️ It is NOT a `MenuItem`, and the difference is why it exists. A MenuItem
+ * is a full-bleed ROW — it fills its container, carries a hover wash and a
+ * selected wash, and rounds to a pill. Right inside a menu, where the row is
+ * the hit target and the wash is the highlight; wrong on a form, where a
+ * checkbox sitting in a tinted pill reads as a selected menu option rather
+ * than a box somebody ticked (Tej, 2026-09-24).
+ *
+ * Same mark, none of the row: it hugs its content, the label is the hit
+ * target, and hover only moves the ink.
  */
 export const Playground: Story = {
     render: (args) => {
         const Demo = () => {
             const [on, setOn] = useState(false)
-            return <Checkbox {...args} selected={on} onSelectedChange={setOn} />
+            return <Checkbox {...args} checked={on} onCheckedChange={setOn} />
         }
         return <Demo />
     },
@@ -43,10 +45,10 @@ export const InAForm: Story = {
             const [mail, setMail] = useState(false)
             return (
                 <div className="flex flex-col gap-2xs" style={{maxWidth: 520}}>
-                    <Checkbox selected={terms} onSelectedChange={setTerms} size="md">
+                    <Checkbox checked={terms} onCheckedChange={setTerms} size="md">
                         I accept the Terms and Conditions, including that the routers are rented.
                     </Checkbox>
-                    <Checkbox selected={mail} onSelectedChange={setMail} size="md">
+                    <Checkbox checked={mail} onCheckedChange={setMail} size="md">
                         Tell me when new cities open. Optional, and one click to stop.
                     </Checkbox>
                 </div>
