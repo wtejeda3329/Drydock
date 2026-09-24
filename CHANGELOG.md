@@ -250,10 +250,14 @@ Four more, all from products working around the same kinds of gap.
   390px, and both alternatives are worse: wrapping turns a sequence into a
   paragraph, and shrinking truncates the labels that say what the steps are.
 
-  ⚠️ **Hovering a completed pill swaps its label to "Go Back"**, and the
-  pill grows if it must but NEVER SHRINKS — a pill that shrank under the
-  cursor would slide away from what you were aiming at. Its accessible name
-  does not swap; a name that changes under the cursor is announced twice.
+  ⚠️ **A pill never changes width.** Two things inside it would otherwise
+  resize it and both are reserved against: the label, which swaps to "Go
+  Back" on a completed pill, so the cell holds both and is as wide as the
+  longer; and what leads it, since a completed step shows a check where its
+  number was and the check is wider — 32 against "01"'s 19 at medium. A step
+  crossing into complete measures 205px before and 205px after. Its
+  accessible name does not swap either; a name that changes under the cursor
+  is announced twice.
 
   ⚠️ **A completed pill's ink is `text-primary`, where the Figma binds
   `Unchanging-Black`.** `primary-accent` flips with the theme — dark in the

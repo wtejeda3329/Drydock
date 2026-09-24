@@ -62,13 +62,28 @@ visible scrollbar — it would sit under the pills.
 Reach for `orientation="vertical"` when the flow lives down the side of a
 page rather than across the top of one.
 
-## A completed step offers to take you back
+## A pill never changes width
 
-Hovering a completed pill swaps its label to **"Go Back"**. The pill grows
-if it has to and **never shrinks**, so it cannot slide out from under the
-cursor you are aiming with.
+Two things inside it would otherwise resize it, and both are reserved
+against instead (Tej, 2026-09-24):
 
-⚠️ Its ACCESSIBLE NAME does not swap — it stays "Go back to Shipping Info".
+- **The label.** Hovering a completed pill swaps it to **"Go Back"**, so the
+  cell holds both and is as wide as the longer one. The hidden one keeps its
+  box with `invisible` — `display: none` would let the cell collapse back
+  and the pill would jump.
+- **What leads it.** A completed step shows a check where its number was,
+  and the check is wider — 32 against "01"'s 19 at medium. The slot is the
+  check's width whatever is in it, so a step crossing into complete does not
+  shove every step after it sideways. Measured: 205px active, 205px
+  complete.
+
+The alternative was animating the width, and it is not worth it: CSS cannot
+interpolate an intrinsic width, so a real tween means measuring both labels
+in JavaScript and feeding the numbers back — plus a `ResizeObserver` to
+redo it when the web font swaps. Reserving costs a few pixels and buys all
+of that back.
+
+⚠️ The ACCESSIBLE NAME does not swap — it stays "Go back to Shipping Info".
 A name that changes under the cursor gets announced twice.
 
 <Canvas of={StepperStories.Playground} />

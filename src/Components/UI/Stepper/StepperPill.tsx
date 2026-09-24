@@ -61,10 +61,19 @@ export type StepperPillVariantProps = VariantProps<typeof stepperPillStyles>
 export type StepperStatus = NonNullable<StepperPillVariantProps["status"]>
 export type StepperPillSize = NonNullable<StepperPillVariantProps["size"]>
 
-/** Figma: the number is the header face at one step up from the label. */
-const typography: Record<StepperPillSize, {number: string; label: string; check: number}> = {
-    md: {number: "header-md", label: "header-sm-semibold", check: 32},
-    sm: {number: "header-sm", label: "header-xs-semibold", check: 24},
+/**
+ * Figma: the number is the header face at one step up from the label.
+ *
+ * ⚠️ `slot` is the width RESERVED for whatever leads the pill, and it is the
+ * check's size because the check is the wider of the two — "01" is 19 at
+ * medium against the check's 32. Without it a step growing from active to
+ * complete widens its own pill by 13px and shoves every step after it
+ * sideways, which is the same fault as the label swap one slot to the left
+ * (Tej, 2026-09-24).
+ */
+const typography: Record<StepperPillSize, {number: string; label: string; check: number; slot: string}> = {
+    md: {number: "header-md", label: "header-sm-semibold", check: 32, slot: "w-[32px]"},
+    sm: {number: "header-sm", label: "header-xs-semibold", check: 24, slot: "w-[24px]"},
 }
 
 /**
@@ -97,16 +106,18 @@ export const GO_BACK = "Go Back"
 /**
  * The label, and the one a completed step swaps to under the cursor.
  *
- * ⚠️ A grid with both labels in the SAME CELL, and the resting one held in
- * flow by `invisible` rather than removed. So:
+ * ⚠️ **The space for "Go Back" is RESERVED, so nothing moves.** Both labels
+ * sit in the same grid cell and both stay in flow — the hidden one by
+ * `invisible`, which keeps its box — so the cell is always as wide as the
+ * longer of the two and the swap happens in place (Tej, 2026-09-24).
  *
- * - at rest only the real label is in flow → the pill is its natural width
- * - on hover both are → the pill is `max(label, "Go Back")`
- *
- * Which is exactly the rule: grow if it must, never shrink (Tej,
- * 2026-09-24). A plain text swap shrinks the pill whenever "Go Back" is the
- * shorter of the two, and a pill that shrinks under the cursor is a pill
- * that slides away from the thing you were aiming at.
+ * The alternative was animating the width, and it is not worth it: CSS
+ * cannot interpolate an intrinsic width, so a real tween means measuring
+ * both labels in JavaScript and feeding the numbers back as custom
+ * properties. Reserving costs a few pixels on a completed pill whose label
+ * is shorter than "Go Back", and buys back the measurement, the
+ * `ResizeObserver` that has to re-run it when the web font swaps, and any
+ * chance of the row shifting under the cursor.
  */
 function StepLabel({label, size, swap}: {label: ReactNode; size: StepperPillSize; swap: boolean}) {
     if (!swap) return <span className={typography[size].label}>{label}</span>
@@ -115,7 +126,10 @@ function StepLabel({label, size, swap}: {label: ReactNode; size: StepperPillSize
             <span aria-hidden className="col-start-1 row-start-1 whitespace-nowrap group-hover/pill:invisible">
                 {label}
             </span>
-            <span aria-hidden className="col-start-1 row-start-1 hidden whitespace-nowrap group-hover/pill:block">
+            {/* `invisible`, not `hidden` — visibility keeps the box, and the
+                box is the whole point. `display: none` would let the cell
+                shrink back to the label and the pill would jump. */}
+            <span aria-hidden className="invisible col-start-1 row-start-1 whitespace-nowrap group-hover/pill:visible">
                 {GO_BACK}
             </span>
         </span>
@@ -161,15 +175,16 @@ export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
                 className={cn(stepperPillStyles({size, status, reachable}), className)}
                 {...props}
             >
-                {status === "complete" ? (
-                    <CheckIcon size={type.check} weight="bold" aria-hidden className={colours.number} />
-                ) : (
-                    index !== undefined && (
-                        <span aria-hidden className={cn(type.number, colours.number)}>
-                            {String(index).padStart(2, "0")}
-                        </span>
-                    )
-                )}
+                {/* One slot, one width, whichever of the two is in it. */}
+                <span aria-hidden className={cn("flex shrink-0 items-center justify-center", type.slot)}>
+                    {status === "complete" ? (
+                        <CheckIcon size={type.check} weight="bold" className={colours.number} />
+                    ) : (
+                        index !== undefined && (
+                            <span className={cn(type.number, colours.number)}>{String(index).padStart(2, "0")}</span>
+                        )
+                    )}
+                </span>
                 <span className={colours.label}>
                     <StepLabel label={label} size={size} swap={swap} />
                 </span>
