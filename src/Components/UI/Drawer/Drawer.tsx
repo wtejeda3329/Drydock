@@ -1,4 +1,4 @@
-import {type ReactElement, type ReactNode} from 'react'
+import {type ReactElement, type ReactNode, useCallback, useState} from 'react'
 import {Dialog} from '@base-ui/react/dialog'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
@@ -106,9 +106,25 @@ export function Drawer({
     className,
 }: DrawerProps) {
     const [container, triggerRef] = useTokenScope()
-    const {panelRef, handlers} = useSwipeToDismiss(swipeToDismiss && side === "bottom", () => onOpenChange?.(false))
+
+    // ⚠️ The open state is held HERE even when the caller does not control
+    // it. Base UI owns it otherwise, and then nothing inside the component
+    // can close the sheet — a swipe would follow the finger, pass the
+    // threshold, and simply spring back, because `onOpenChange?.()` on an
+    // uncontrolled drawer calls nobody. The external API is unchanged:
+    // `open` still wins when it is given, and `onOpenChange` still fires.
+    const [uncontrolled, setUncontrolled] = useState(defaultOpen ?? false)
+    const isOpen = open ?? uncontrolled
+    const setOpen = useCallback(
+        (next: boolean) => {
+            if (open === undefined) setUncontrolled(next)
+            onOpenChange?.(next)
+        },
+        [open, onOpenChange],
+    )
+    const {panelRef, handlers} = useSwipeToDismiss(swipeToDismiss && side === "bottom", () => setOpen(false))
     return (
-        <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disablePointerDismissal={disablePointerDismissal}>
+        <Dialog.Root open={isOpen} onOpenChange={setOpen} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
                 <Dialog.Backdrop className={dialogBackdrop} />

@@ -228,6 +228,43 @@ Four more, all from products working around the same kinds of gap.
   component's tokens at all. A wall of branded pills reads as decoration rather
   than as a list of questions, which is exactly what an FAQ does not want.
 
+- **A bottom `Drawer` can be SWIPED AWAY.** The `handle` prop drew a 40 × 3
+  grab handle and there was no gesture anywhere behind it — an affordance the
+  component did not honour, which is worse than having none (Tej,
+  2026-09-22). On by default for `side="bottom"` (`swipeToDismiss={false}`
+  opts out); ignored on a side drawer.
+
+  Four things it gets right, each of which is a bug if it is missing:
+
+  - **Drag from the handle always; from the body only while the body is
+    scrolled to the top.** Otherwise the sheet fights its own scroll and a
+    long drawer becomes impossible to read.
+  - **Follow the finger with a transform**, not an animation on release. A
+    sheet that only moves once you let go is not attached to the finger,
+    which is the whole point of the gesture.
+  - **Dismiss past roughly a third, OR on a fast flick.** Distance alone
+    punishes a quick confident throw; velocity alone fires on a slow nudge.
+  - **Listen through `pointercancel`.** iOS sends it the moment it decides a
+    gesture was a scroll, and without it the sheet is left mid-drag, half off
+    the screen, with no `pointerup` ever coming. A cancelled gesture always
+    springs back, never dismisses.
+
+  ⚠️ **`Drawer` now holds its open state even when you do not control it.**
+  Base UI owned it before, which meant nothing inside the component could
+  close the sheet: a swipe followed the finger, passed the threshold and
+  simply sprang back, because `onOpenChange?.()` on an uncontrolled drawer
+  calls nobody. The external API is unchanged — `open` still wins when given,
+  `onOpenChange` still fires.
+
+  ⚠️ `setPointerCapture` is guarded. It THROWS for a pointer the browser no
+  longer considers active, and an exception there aborts the handler and
+  leaves the sheet stuck mid-drag with no way back.
+
+  Verified on an iPhone 13 profile with touch emulation, all six: short and
+  slow springs back, past a third dismisses, a short flick dismisses,
+  `pointercancel` springs back, a drag from a body at the top dismisses, and
+  a drag from a SCROLLED body is ignored by the sheet entirely.
+
 - **`TextLink`** — a link inside a run of prose. Not a button, not a nav item:
   the thing a sentence does when it points somewhere. Every Drydock product
   has prose links and none of them should be re-deciding this.

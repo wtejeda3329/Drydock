@@ -94,3 +94,38 @@ export const Scrolling: Story = {
         </Drawer>
     ),
 };
+
+/**
+ * **Swipe it away.** On a touch device, drag a bottom sheet down to dismiss:
+ * past roughly a third of its height, or a fast flick from anywhere above
+ * that. Anything shorter springs back.
+ *
+ * ⚠️ The `handle` used to draw the affordance and honour NOTHING — no
+ * pointer, touch or drag handling anywhere in the component — which is worse
+ * than having no handle at all (Tej, 2026-09-22).
+ *
+ * ⚠️ Drag from the handle ALWAYS; from the body only while the body is
+ * scrolled to the top, or the sheet fights its own content and a long drawer
+ * becomes impossible to read. Scroll this one down and try — the sheet stays
+ * put and the text moves instead.
+ */
+export const SwipeToDismiss: Story = {
+    render: (args) => (
+        <Drawer
+            {...args}
+            side="bottom"
+            handle
+            title="Terms"
+            cancel={false}
+            confirm={{label: "Accept"}}
+            trigger={<Button hierarchy="secondary">Open a tall sheet</Button>}
+        >
+            {Array.from({length: 24}, (_, i) => (
+                <p key={i}>
+                    Clause {i + 1}: put whatever content you want in here. It scrolls inside the
+                    sheet while the header and footer stay put.
+                </p>
+            ))}
+        </Drawer>
+    ),
+};

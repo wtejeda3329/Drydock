@@ -88,7 +88,18 @@ export function useSwipeToDismiss(enabled: boolean, onDismiss: () => void) {
                 if (dy < SLOP) return
                 state.committed = true
                 // Keep receiving events even if the finger leaves the panel.
-                event.currentTarget.setPointerCapture(event.pointerId)
+                //
+                // ⚠️ Guarded. `setPointerCapture` THROWS for a pointer the
+                // browser no longer considers active — a touch released in
+                // the same frame, a synthetic event — and an exception here
+                // aborts the handler and leaves the sheet stuck mid-drag with
+                // no way back. Capture is an optimisation; the drag has to
+                // work without it.
+                try {
+                    event.currentTarget.setPointerCapture(event.pointerId)
+                } catch {
+                    /* the drag still tracks, it just stops if the finger leaves */
+                }
             }
             state.dy = dy
             move(dy)
@@ -102,8 +113,12 @@ export function useSwipeToDismiss(enabled: boolean, onDismiss: () => void) {
             if (!state || state.id !== event.pointerId) return
             drag.current = null
             if (!state.committed) return
-            if (event.currentTarget.hasPointerCapture(event.pointerId)) {
-                event.currentTarget.releasePointerCapture(event.pointerId)
+            try {
+                if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+                    event.currentTarget.releasePointerCapture(event.pointerId)
+                }
+            } catch {
+                /* already gone — nothing to release */
             }
 
             const height = panelRef.current?.getBoundingClientRect().height ?? 0
