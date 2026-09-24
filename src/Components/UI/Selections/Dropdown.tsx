@@ -154,6 +154,12 @@ export type DropdownProps = {
     onOpenChange?: (open: boolean) => void
     /** Class for the trigger. */
     className?: string
+    /**
+     * Open the popup on the GENERIC surface rather than the branded one.
+     * A green menu dropping out of a neutral panel is the tint sneaking back
+     * in through a component nobody thought to re-read.
+     */
+    genericMenu?: boolean
     /** Class for the outer field (label + trigger + helper). */
     fieldClassName?: string
     /** Class for the popup surface (e.g. `h-[80vh] w-[360px]` for a tall side panel). */
@@ -382,6 +388,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             helper,
             error,
             invalid,
+            genericMenu = false,
             searchable = false,
             popupHeader,
             searchPlaceholder = "Search",
@@ -473,7 +480,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             // outgrows the viewport: Base UI's --available-height caps it and the list scrolls.
             // The popup is a dialog: name it after whatever names the control itself.
             popupLabel: [typeof label === 'string' ? label : undefined, ariaLabel, typeof placeholder === 'string' ? placeholder : undefined].find(Boolean) ?? 'Options',
-            popupClassName: cn(menuSurfaceStyles({size}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
+            popupClassName: cn(menuSurfaceStyles({size, generic: genericMenu}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
             side: popupSide,
             align: popupAlign,
             searchPlaceholder,

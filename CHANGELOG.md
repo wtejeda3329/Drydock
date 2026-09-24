@@ -222,6 +222,34 @@ Four more, all from products working around the same kinds of gap.
   component's tokens at all. A wall of branded pills reads as decoration rather
   than as a list of questions, which is exactly what an FAQ does not want.
 
+- **`TextLink`** — a link inside a run of prose. Not a button, not a nav item:
+  the thing a sentence does when it points somewhere. Every Drydock product
+  has prose links and none of them should be re-deciding this.
+
+  Dotted at rest, solid on hover, so the affordance sharpens exactly when you
+  are aiming at it — a solid underline under body copy competes with the copy.
+  `newTab` draws an ArrowSquareOut and sets `rel="noopener"`, because a link
+  that opens a new tab should say so.
+
+  ⚠️ The mark is bound to the last word with a real NON-BREAKING SPACE, so it
+  can never wrap onto a line by itself; an arrow alone on a new line reads as
+  a rendering fault. And the reason is spelled out for a screen reader, which
+  cannot see an arrow.
+
+  It renders a plain `<a>` and takes `render` for a router's own link
+  (`render={<Link to="/about" />}`), the same escape hatch `Button` uses —
+  Drydock does not depend on a router and should not pick one for a product.
+  ⚠️ A `render` element keeps its OWN ref: overwriting it would take away the
+  one the caller set.
+
+- **`generic` on `Menu`, `MenuSurface` and `Dropdown` (`genericMenu`).** The
+  popup surface was `surface-primary-elevation-1` over `stroke-subtle` with no
+  way out — right on a themed panel and wrong on a neutral one, where a green
+  popup opening out of a neutral card is the tint sneaking back in through a
+  component nobody thought to re-read. Products were overriding it through
+  `menuClassName`. Generic is the same surface at `surface-elevation-1` over
+  `stroke-neutral-subtle`.
+
 ### Fixed
 
 - **An `Accordion`'s title no longer moves when it opens.** The panel column

@@ -42,10 +42,7 @@ import {
  * to fill a container; a Dropdown popup matches its trigger width, a Menu popup keeps this width.
  */
 export const menuSurfaceStyles = cva(
-    [
-        "relative flex flex-col overflow-clip rounded-lg border border-stroke-subtle",
-        "bg-surface-primary-elevation-1 text-text-primary mist-shadow-md",
-    ],
+    ["relative flex flex-col overflow-clip rounded-lg border text-text-primary mist-shadow-md"],
     {
         variants: {
             size: {
@@ -54,8 +51,20 @@ export const menuSurfaceStyles = cva(
                 lg: "w-[247px] py-density-md gap-density-xs",
                 display: "w-[300px] py-density-md gap-density-xs",
             },
+            /**
+             * ⚠️ A menu was themed with no way out, the same as the card was.
+             * `surface-primary-elevation-1` over `stroke-subtle` is right on
+             * a themed panel and wrong on a neutral one — a green popup
+             * opening out of a neutral card is the tint sneaking back in
+             * through a component nobody thought to re-read. Products were
+             * overriding it through `menuClassName`.
+             */
+            generic: {
+                true: "bg-surface-elevation-1 border-stroke-neutral-subtle",
+                false: "bg-surface-primary-elevation-1 border-stroke-subtle",
+            },
         },
-        defaultVariants: {size: "sm"},
+        defaultVariants: {size: "sm", generic: false},
     },
 )
 
@@ -80,6 +89,14 @@ export const menuSearchSlot: Record<MenuItemSize, {className: string; size: Sear
 export const MENU_SIDE_OFFSET = 8
 
 export type MenuSurfaceProps = Omit<ComponentProps<"div">, "children"> & {
+    /**
+     * Put the popup on the GENERIC surface — `surface-elevation-1` over
+     * `stroke-neutral-subtle` — instead of the branded one. Use it wherever
+     * the menu opens out of a neutral panel, or the tint sneaks back in
+     * through a component nobody thought to re-read.
+     */
+    generic?: boolean
+
     size?: MenuItemSize
     /** Default type for the items inside (Figma: checkbox rows). */
     type?: MenuItemType
@@ -97,7 +114,7 @@ export type MenuSurfaceProps = Omit<ComponentProps<"div">, "children"> & {
 const defaultFilter = (label: string, query: string) => label.toLowerCase().includes(query.trim().toLowerCase())
 
 export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
-    ({size = "sm", type = "checkbox", search, searchLabel, searchValue, onSearchChange, filter = defaultFilter, className, children, ...props}, ref) => {
+    ({size = "sm", generic = false, type = "checkbox", search, searchLabel, searchValue, onSearchChange, filter = defaultFilter, className, children, ...props}, ref) => {
         const [internal, setInternal] = useState("")
         const query = searchValue ?? internal
         const setQuery = (next: string) => {
@@ -108,7 +125,7 @@ export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
         const host = useMemo(() => ({size, type}), [size, type])
         const slot = menuSearchSlot[size]
         return (
-            <div ref={ref} className={cn(menuSurfaceStyles({size}), className)} {...props}>
+            <div ref={ref} className={cn(menuSurfaceStyles({size, generic}), className)} {...props}>
                 {search && (
                     <div className={slot.className}>
                         <SearchBar
@@ -199,6 +216,14 @@ function MenuHostGroup({value, defaultValue, onValueChange, disabled, className,
 }
 
 export type MenuProps = {
+    /**
+     * Put the popup on the GENERIC surface — `surface-elevation-1` over
+     * `stroke-neutral-subtle` — instead of the branded one. Use it wherever
+     * the menu opens out of a neutral panel, or the tint sneaks back in
+     * through a component nobody thought to re-read.
+     */
+    generic?: boolean
+
     /** The element that opens the menu. It must forward its ref and spread props (every Drydock control does). */
     trigger: ReactElement
     size?: MenuItemSize
@@ -216,7 +241,7 @@ export type MenuProps = {
     children: ReactNode
 }
 
-export function Menu({trigger, size = "sm", type = "single", open, defaultOpen, onOpenChange, side = "bottom", align = "start", modal = false, className, children}: MenuProps) {
+export function Menu({trigger, size = "sm", generic = false, type = "single", open, defaultOpen, onOpenChange, side = "bottom", align = "start", modal = false, className, children}: MenuProps) {
     const [container, triggerRef] = useTokenScope()
     const host = useMemo(() => ({size, type, Item: MenuHostItem, Group: MenuHostGroup}), [size, type])
     return (
@@ -233,7 +258,7 @@ export function Menu({trigger, size = "sm", type = "single", open, defaultOpen, 
                     <BaseMenu.Popup
                         data-slot="menu"
                         className={cn(
-                            menuSurfaceStyles({size}),
+                            menuSurfaceStyles({size, generic}),
                             "max-h-[var(--available-height)] overflow-y-auto overscroll-contain scrollbar-subtle",
                             menuPopupMotion,
                             "outline-none",
