@@ -792,6 +792,24 @@
     display: inline-flex;
 }
 
+/*
+ * ⚠️ The cascade strip FADES at both ends instead of being cut.
+ *
+ * It is an `overflow-hidden` box around an SVG sized `width: auto`, so the
+ * strip is almost always wider than the button and the box clipped it dead
+ * — a hard vertical edge a few pixels inside each end, which reads as a
+ * rendering fault rather than as motion (Tej, 2026-09-24).
+ *
+ * A mask costs nothing (it is not an SVG filter) and it solves the problem
+ * at EVERY width: wider than the button, the strip runs off softly; narrower,
+ * its own ends soften instead of stopping dead. The alternative — sizing the
+ * strip exactly to the button — only works until something changes size.
+ */
+.dd-loader-cj {
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
+}
+
 /* ========== PRIMARY SHADOW — branded, uses themed-shadow-color ========== */
 @utility primary-shadow-xs {
     box-shadow: 0px 1px 2px 0px var(--dd-shadow-colors-themed-shadow-color);

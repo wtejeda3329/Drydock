@@ -196,7 +196,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                                     <span className="dd-loader-default inline-flex">
                                         <SpinnerGapIcon size={iconSize} className="animate-spin" />
                                     </span>
-                                    <CJLightsInline className="dd-loader-cj hidden max-w-[60%]" style={{height: iconSize}} />
+                                    {/* ⚠️ Full width, not `max-w-[60%]`. The
+                                        loader box is `inset-0`, so it already
+                                        spans the button's padding — capping the
+                                        strip at 60% only moved the hard clip
+                                        inwards. It goes edge to edge and the
+                                        mask (see `dd-loader-cj` in
+                                        utilities.css) softens both ends. */}
+                                    <CJLightsInline className="dd-loader-cj hidden w-full justify-center" style={{height: iconSize}} />
                                 </>
                             )}
                         </span>
