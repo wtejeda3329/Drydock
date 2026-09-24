@@ -5,6 +5,24 @@ import * as ModalStories from './Modal.stories';
 
 # Modal
 
+## When to reach for this
+
+A **question**, or a task that has to be finished before anything else can
+happen. Something the person is going to act on.
+
+⚠️ **A terminal outcome is an [AlertDialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs), not a Modal.** "Your request was sent", "your subscription is cancelled" — those are
+results, and a result has its own component, its own status colour and its
+own mark. Building one inside a Modal leaves you with an empty form where a
+confirmation should be, which is what it looks like.
+
+⚠️ **On a phone, reach for [Sheet](?path=/docs/components-universal-modal-drawer-sheet--docs)** rather than picking a shell yourself. It is this modal
+on a wide screen and a bottom [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) below it, with one set of props.
+
+**`icon` is expected, not merely available.** Every dialog should carry its
+32px mark: a dialog that arrives with one is placed before it is read. It is
+easy to miss because nothing forces it — five dialogs on one site shipped
+bare precisely because the prop existed and the expectation did not.
+
 A centered dialog on the [Card](?path=/docs/components-universal-card--docs) glass, built with `cva` and `cn` on
 Base UI `Dialog`, mirroring the Figma **Modal** set: Width (Narrow · Normal · Wide — 400 / 600 / 800).
 

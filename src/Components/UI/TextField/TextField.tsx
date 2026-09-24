@@ -213,7 +213,20 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                         {required && <RequiredMark />}
                         {tooltip != null && (
                             <Tooltip content={tooltip} side="bottom" openOnClick>
-                                <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
+                                {/* ⚠️ `role="button"`, not `role="img"`. It is a
+                                    real tab stop that opens something — announcing
+                                    it as an image made a screen reader say "More
+                                    information, image" and then read the tooltip
+                                    as a separate thing, unattached to the field it
+                                    explains. The help itself is bound to the
+                                    INPUT below, so this is now the visual
+                                    affordance and nothing else. */}
+                                <span
+                                    tabIndex={0}
+                                    role="button"
+                                    aria-label="More information"
+                                    className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action"
+                                >
                                     <InfoIcon size={14} weight="regular" />
                                 </span>
                             </Tooltip>
@@ -245,6 +258,16 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                     </Field.Error>
                 ) : (
                     helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>
+                )}
+                {/* ⚠️ The tooltip's text, BOUND TO THE INPUT. A `Field.Description`
+                    is what Base UI wires into the control's `aria-describedby`,
+                    so putting the help here makes the label's help read as the
+                    label's help — where before it lived only in a floating
+                    tooltip that a screen reader met as an unrelated announcement,
+                    if at all. Visually hidden, because it is already on screen in
+                    the tooltip. */}
+                {tooltip != null && (
+                    <Field.Description className="sr-only">{tooltip}</Field.Description>
                 )}
             </Field.Root>
         )

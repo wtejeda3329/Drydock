@@ -5,6 +5,20 @@ import * as TextFieldStories from './TextField.stories';
 
 # Text Field
 
+## When to reach for this
+
+Free text. For a fixed set of options reach for [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs), and for a
+yes/no reach for [Checkbox](?path=/docs/components-universal-selections-checkbox--docs).
+
+**`required` is expected on any field that is.** It draws the asterisk and
+sets `required` on the control. Mark the required ones, not the optional
+ones — both conventions exist and mixing them is what confuses people. Where
+nearly every field is required, say so once above the form and mark only the
+exceptions.
+
+**An asterisk is not a substitute for an error.** It says a field will be
+needed; `error` says what went wrong. A form needs both.
+
 A labeled single-line input, built with `cva` and `cn` on Base UI `Field` + `Input` and mirroring the Figma
 **Text Field** set one-to-one: Size (Small · Medium · Large · Display) × State (Rest · Hover · Active · Error ·
 Disabled) × Value, with the optional label, label tooltip, leading / trailing icons and helper / error text.

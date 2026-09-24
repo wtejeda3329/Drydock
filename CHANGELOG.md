@@ -228,6 +228,33 @@ Four more, all from products working around the same kinds of gap.
   component's tokens at all. A wall of branded pills reads as decoration rather
   than as a list of questions, which is exactly what an FAQ does not want.
 
+- **`Checkbox` and `Radio`** — standalone rows, under names you can find.
+  They are `MenuItem type="checkbox"` / `"radio"` and nothing else: the
+  component existed all along, and standalone it was already a real Base UI
+  `Checkbox` with `role="checkbox"`, a hidden input and the `pill` shape
+  meant for a row on its own.
+
+  ⚠️ But it was NAMED for menus and LIVED in `Selections`, and nothing
+  outside its own doc block said the checkbox was in there. A product
+  searching the exports for "Checkbox" found nothing, concluded the system
+  had none, and built its own (Tej caught it on the screen, 2026-09-23).
+  Same component, same behaviour, discoverable name. Reach for `MenuItem`
+  directly when the row is inside a menu, where the host owns its size, type
+  and focus.
+
+- **"When to reach for this" on the components that were being confused.**
+  Drydock documented what components ARE and not when to reach for them,
+  and one site got the same component wrong twice because of it: every
+  dialog shipped without its header mark (the prop existed, the expectation
+  did not), and a success state was hand-built inside a `Modal` where
+  `AlertDialogue` was the component.
+
+  Neither doc block was wrong. What was missing is the sentence BETWEEN
+  them. `Modal` → `AlertDialogue` for an outcome and `Sheet` for a phone;
+  `AlertDialogue` → `Notification` for anything non-blocking; `Dropdown` ↔
+  `TextField` for how errors look; `MenuItem` → `Checkbox` standalone. Each
+  also names the props that are EXPECTED rather than merely available.
+
 - **`Sheet`** — a `Modal` on a wide screen, a bottom `Drawer` on a phone.
   They are already the same card on the same Base UI Dialog, so this is a
   pairing rather than a third component: one set of props, one place that
@@ -312,6 +339,15 @@ Four more, all from products working around the same kinds of gap.
   `stroke-neutral-subtle`.
 
 ### Fixed
+
+- **A `TextField`'s tooltip help is bound to the INPUT.** The trigger was
+  `role="img"` with no `aria-describedby` on the field, so a screen reader
+  announced "More information, image" and then met the tooltip as a separate
+  thing, unattached to the field it explains. The help is a `Field.Description`
+  now — which is what Base UI wires into the control's `aria-describedby` —
+  so the label's help reads as the label's help. The trigger is `role="button"`,
+  which is what it actually is, and stays focusable. Verified: the input's
+  accessible description is the tooltip's own text.
 
 - **An `Accordion`'s title no longer moves when it opens.** The panel column
   was `justify-content: center`, which is right while it holds only a title —
