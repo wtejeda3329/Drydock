@@ -85,7 +85,14 @@ export function DialogHeader({icon: HeaderIcon, title, close, tint = "brand"}: {
 
 export function DialogBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain py-density-md body-lg text-text-primary", className)} {...props}>
+        <div
+            // ⚠️ `body-xl` (16px), where this was `body-lg` (14). A dialog is
+            // usually asking somebody to read something and then decide —
+            // 14px is the size for a helper line under a field, not for the
+            // body of a question (Tej, 2026-09-24).
+            className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain py-density-md body-xl text-text-primary", className)}
+            {...props}
+        >
             {children}
         </div>
     )

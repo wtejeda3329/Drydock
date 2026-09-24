@@ -45,6 +45,12 @@ two that were defects.
   the old workaround needed Tailwind's `!` — which then marked the blur
   important too and silently thinned the glass.
 
+- **A dialog's body text is `body-xl` (16px), where it was `body-lg` (14).**
+  A dialog is usually asking somebody to read something and then decide, and
+  14 is the size for a helper line under a field rather than the body of a
+  question (Tej, 2026-09-24). `Modal` and `Drawer` share `DialogBody`, so both
+  move; measured 16/24 regular in each.
+
 - **A scrim carries a 4px backdrop blur.** Barely perceptible, and the point:
   dimming alone leaves type behind the scrim legible, and legible type reads as
   something you are meant to be looking at. `Modal`, `Drawer`, `NavSideDrawer`
