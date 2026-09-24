@@ -67,9 +67,19 @@ export type NotificationCopyProps = {
 /** Text block shared by the row layouts. */
 export function NotificationCopy({title, description, center = false}: {title: ReactNode; description?: ReactNode; center?: boolean}) {
     return (
-        <div className={center ? "flex w-full flex-col items-center pt-density-xs pb-density-md text-center" : "flex min-w-0 flex-1 flex-col"}>
+        // ⚠️ The CENTRED variant is the alert dialogue's stack and moves with
+        // it: `body-xl` (16px) and `density-sm` between the heading and the
+        // subtext, which were flush (Tej, 2026-09-24). The row variant is a
+        // toast and is unchanged — a notification line is not a dialogue.
+        <div
+            className={
+                center
+                    ? "flex w-full flex-col items-center gap-density-sm pt-density-xs pb-density-md text-center"
+                    : "flex min-w-0 flex-1 flex-col"
+            }
+        >
             <div className="header-md-semibold">{title}</div>
-            {description != null && <div className="body-lg">{description}</div>}
+            {description != null && <div className={center ? "body-xl" : "body-lg"}>{description}</div>}
         </div>
     )
 }

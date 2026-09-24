@@ -1,4 +1,4 @@
-import {type ReactElement, type ReactNode, useRef} from 'react'
+import {type ReactElement, type ReactNode} from 'react'
 import {Dialog} from '@base-ui/react/dialog'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
@@ -6,6 +6,7 @@ import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
 import {DialogBody, DialogFooter, DialogHeader, dialogBackdrop, dialogCloseButton} from '../Modal/Modal'
+import {useSwipeToDismiss} from './useSwipeToDismiss'
 import type {NotificationAction} from '../Notifications/Notification'
 
 /**
@@ -56,8 +57,21 @@ export type DrawerProps = {
     /** Show the ×. Default true. */
     dismissible?: boolean
     dismissLabel?: string
-    /** A 40 × 3 grab handle on a bottom sheet. Off by default — Figma's Drawer has none. */
+    /**
+     * A 40 × 3 grab handle on a bottom sheet. Off by default — Figma's
+     * Drawer has none.
+     *
+     * ⚠️ It now comes with the GESTURE it was always promising. It used to
+     * draw the affordance and honour nothing, which is worse than having no
+     * handle at all (Tej, 2026-09-22).
+     */
     handle?: boolean
+    /**
+     * Swipe a bottom sheet down to dismiss. On by default for `side="bottom"`,
+     * because a sheet on a phone is expected to do this whether or not it
+     * draws a handle. Ignored on a side drawer.
+     */
+    swipeToDismiss?: boolean
     disablePointerDismissal?: boolean
     /** Keep the opaque base under the glass. Default true — see `Modal`. */
     overlay?: boolean
@@ -85,13 +99,14 @@ export function Drawer({
     dismissLabel = "Close",
     handle = false,
     disablePointerDismissal,
+    swipeToDismiss = true,
     overlay = true,
     tint = "brand",
     pill,
     className,
 }: DrawerProps) {
     const [container, triggerRef] = useTokenScope()
-    const panelRef = useRef<HTMLDivElement>(null)
+    const {panelRef, handlers} = useSwipeToDismiss(swipeToDismiss && side === "bottom", () => onOpenChange?.(false))
     return (
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
@@ -103,16 +118,31 @@ export function Drawer({
                     initialFocus={panelRef}
                     data-slot="drawer"
                     className={cn(drawerStyles({side}), tintedSurface(tint, overlay), className)}
+                    {...handlers}
                 >
-                    {side === "bottom" && handle && <span aria-hidden className="absolute top-sm left-1/2 h-[3px] w-[40px] -translate-x-1/2 rounded-pill bg-surface-transparent-neutral-50" />}
+                    {side === "bottom" && handle && (
+                        <span
+                            aria-hidden
+                            data-drawer-handle
+                            // ⚠️ A generous invisible target around a 3px bar,
+                            // and `touch-action: none` so the browser hands us
+                            // the gesture instead of trying to scroll with it.
+                            className="absolute inset-x-0 top-0 z-10 flex h-[24px] cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+                        >
+                            <span className="h-[3px] w-[40px] rounded-pill bg-surface-transparent-neutral-50" />
+                        </span>
+                    )}
                     <DialogHeader
                         icon={icon}
                         tint={tint}
                         title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}
                     />
+                    {/* ⚠️ `data-drawer-scroll` is what lets the gesture tell
+                        "drag the sheet" from "scroll the body": a drag
+                        starting in here only takes when this is at the top. */}
                     {(description != null || children) && (
-                        <DialogBody className="min-h-0 flex-1 overflow-y-auto">
+                        <DialogBody data-drawer-scroll className="min-h-0 flex-1 overflow-y-auto">
                             {description != null && <Dialog.Description>{description}</Dialog.Description>}
                             {children}
                         </DialogBody>
