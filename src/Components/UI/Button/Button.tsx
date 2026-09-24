@@ -67,8 +67,11 @@ export const buttonStyles = cva(
                 // just md — md moved off `lg` and sm off the all-round `p-sm`.
                 md: "h-[48px] px-xl py-sm gap-xs label-md rounded-button-xs",
                 sm: "h-[44px] px-xl py-sm gap-2xs label-sm rounded-button-xs",
-                // Figma (2026-09-07): Xs is a fixed 30 tall — px-xs around the 14 icon makes the icon-only square 30 × 30.
-                xs: "h-[30px] px-xs py-0 gap-2xs label-xs rounded-button-3xs",
+                // Figma (2026-09-07): Xs is a fixed 30 tall. Padding-x is
+                // `md` (Tej, 2026-09-22) — the icon-only square comes from
+                // the declared height and its equalizer below, not from
+                // starving the label of padding.
+                xs: "h-[30px] px-md py-0 gap-2xs label-xs rounded-button-3xs",
             },
             /* eslint-enable drydock/spacing-axis */
             pill: {
@@ -103,6 +106,9 @@ export const buttonStyles = cva(
             {iconOnly: true, size: "lg", className: "px-md!"},
             {iconOnly: true, size: "md", className: "px-sm!"},
             {iconOnly: true, size: "sm", className: "px-sm!"},
+            // xs is `px-md` for a label; icon-only it needs the narrow
+            // padding back or the 14px icon plus md is wider than 30.
+            {iconOnly: true, size: "xs", className: "px-xs!"},
             // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.
             {destructive: true, hierarchy: "primary", className: "bg-status-error! text-text-primary-inverted! hover:bg-status-error! hover:overlay-surface-transparent-primary-10-inverted"},
             {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error!"},

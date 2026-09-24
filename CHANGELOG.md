@@ -163,7 +163,7 @@ two places a control did not fit the device it is most used on.
   | lg | 64 | `2xl` |
   | md | 48 | `xl` (was `lg`) |
   | sm | 44 | `xl` (was an all-round `sm`) |
-  | xs | 30 | `xs` |
+  | xs | 30 | `md` (was `xs`) |
 
   `xs` was always right, and it was right precisely BECAUSE it was the one size
   with a declared height. That is the whole argument.
@@ -176,9 +176,10 @@ two places a control did not fit the device it is most used on.
   heights fix it: every icon button is now a true square at its size, measured
   64 / 48 / 44 / 30.
 
-  ⚠️ `sm` needed a new icon-only equalizer alongside `lg` and `md`. At `px-xl`
-  the icon plus its padding is wider than 44, and without one the square stops
-  being square.
+  ⚠️ `sm` and `xs` needed new icon-only equalizers alongside `lg` and `md`.
+  Once a size has real padding for its LABEL, the icon-only square has to come
+  from the declared height rather than from starving the label — `sm` at
+  `px-xl` and `xs` at `px-md` are both wider than their square without one.
 
   **If you were compensating for this**, stop — heights move by a few px in
   both directions (md 54–56 → 48, sm 48–50 → 44, lg 68 → 64), and a product
