@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.2.0 — 2026-09-24
+
 Seven fixes to the dialog family, all of them found by building CombJelly's
 marketing site on the package. Nothing existing has to change: every new prop
 defaults to today's behaviour, and the two fixes that change behaviour are the
