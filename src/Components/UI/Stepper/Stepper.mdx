@@ -1,0 +1,87 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as StepperStories from './Stepper.stories';
+
+<Meta of={StepperStories} />
+
+# Stepper
+
+## When to reach for this
+
+A flow with a fixed, ordered set of steps that the person moves through —
+a checkout, an application, a setup wizard. It says where they are, what is
+behind them, and what is still coming.
+
+⚠️ **Not a progress bar.** A stepper's steps are NAMED and NAVIGABLE. If the
+stages have no names, or there is nothing to go back to, reach for
+[Loader](?path=/docs/components-universal-loader--docs) instead.
+
+⚠️ **Not tabs.** [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) is for content that can be read in any
+order. A stepper is for a sequence where the order is the point.
+
+```tsx
+import {Stepper} from 'drydock-design-system'
+
+<Stepper
+  current={step}
+  onStepChange={setStep}
+  steps={[
+    {label: "Location", complete: true},
+    {label: "Plan", complete: true},
+    {label: "Shipping Info"},
+    {label: "Payment"},
+  ]}
+/>
+```
+
+## Which steps can be clicked
+
+This is the whole design, and it is worth being precise about.
+
+- **Backwards is always allowed.** You have been there.
+- **Forwards is allowed only when every step in between is `complete`.** A
+  step's required fields are what make the next one meaningful; skipping
+  ahead of an unfinished one lands somebody on a step that cannot work yet.
+- **The current step is not a target.** You are already on it.
+
+⚠️ **A step you cannot reach has NO HOVER STATE** (Tej, 2026-09-24). A hover
+is a promise, and a control that will not answer should not make one. It is
+also `disabled`, so it is out of the tab order and announced as unavailable
+rather than sitting there silently ignoring a keyboard.
+
+The component does not know what "required" means for your form. **You tell
+it**, by marking a step `complete`; everything above follows from that. Pass
+`canNavigateTo` if your rule is stranger than this one.
+
+## On a phone
+
+A horizontal stepper **side-scrolls**. Four steps do not fit 390px, and the
+two alternatives are worse: wrapping turns a sequence into a paragraph, and
+shrinking truncates the labels that say what the steps are. There is no
+visible scrollbar — it would sit under the pills.
+
+Reach for `orientation="vertical"` when the flow lives down the side of a
+page rather than across the top of one.
+
+## A completed step offers to take you back
+
+Hovering a completed pill swaps its label to **"Go Back"**. The pill grows
+if it has to and **never shrinks**, so it cannot slide out from under the
+cursor you are aiming with.
+
+⚠️ Its ACCESSIBLE NAME does not swap — it stays "Go back to Shipping Info".
+A name that changes under the cursor gets announced twice.
+
+<Canvas of={StepperStories.Playground} />
+<Controls />
+
+## Colour
+
+⚠️ A completed pill's ink is `text-primary`, where the Figma binds
+`Unchanging-Black`. `primary-accent` FLIPS with the theme — dark in the dark
+theme, light in the light one — so an ink that does not flip can only be
+right on one side of it. Measured across all six brands: black on the accent
+is 11.8–14.9:1 in light (fine, and what the file draws) and **1.76–3.62:1 in
+dark**, which is under AA everywhere. `text-primary` is the same near-black
+in light and white in dark; worst case 5.41:1. Flagged to Tej 2026-09-24.
+
+<ArgTypes />

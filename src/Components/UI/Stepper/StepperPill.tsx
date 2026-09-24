@@ -1,0 +1,180 @@
+import {forwardRef, type ComponentProps, type ReactNode} from 'react'
+import {CheckIcon} from '@phosphor-icons/react'
+import {cva, type VariantProps} from 'class-variance-authority'
+import {cn} from '../../../lib/cn'
+
+/**
+ * StepperPill — one step in a `Stepper`. Mirrors the Figma `StepperPill` set
+ * (Status: Upcoming · Active · Complete × State: Default · Hover × Size:
+ * Medium · Small).
+ *
+ * A COMPLETE step is filled and carries a check where its number was; an
+ * ACTIVE one is outlined in `primary-action`; an UPCOMING one is a quiet
+ * outline. Heights are declared — 58 and 44 — so the row is a row whatever
+ * is inside the pills.
+ *
+ * ⚠️ **Hover only exists where the step can be reached.** A pill you cannot
+ * click must not light up under the cursor: a hover state is a promise, and
+ * the whole point of this component is that some steps are not yet yours to
+ * visit (Tej, 2026-09-24).
+ */
+export const stepperPillStyles = cva(
+    [
+        "group/pill relative inline-flex shrink-0 items-center gap-density-xs rounded-pill border transition-colors duration-300",
+        "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+    ],
+    {
+        variants: {
+            /* eslint-disable drydock/no-raw-values -- a control's own geometry, measured off the Figma StepperPill set (4920:2914): 58 / 44 tall with a 30px side inset at BOTH sizes. It is not on the spacing scale because it is not spacing — it is the inset a fully-round pill needs to look balanced against its own radius, and it does not move with density or brand. Density reaches the pill through the label's line height. */
+            size: {
+                md: "h-[58px] px-[30px]",
+                sm: "h-[44px] px-[30px]",
+            },
+            /* eslint-enable drydock/no-raw-values */
+            status: {
+                upcoming: "border-stroke-neutral-subtle bg-transparent",
+                active: "border-primary-action bg-transparent",
+                complete: "border-transparent bg-primary-accent",
+            },
+            /** Whether this step can be navigated to. Drives the hover state and nothing else. */
+            reachable: {true: "cursor-pointer", false: "cursor-default"},
+        },
+        compoundVariants: [
+            // ⚠️ Hover is a COMPOUND of status and reachability, never status
+            // alone. An upcoming step you cannot reach yet looks identical
+            // under the cursor as away from it, which is the only honest
+            // thing for a control that will not respond.
+            {reachable: true, status: "upcoming", className: "hover:border-stroke-primary hover:bg-surface-transparent-primary-25"},
+            // ⚠️ An OVERLAY, not a different fill. Swapping to
+            // `primary-action` on hover would put the ink against a colour
+            // chosen for buttons — in CombJelly's dark theme that is a light
+            // mint, and white text on it measures 2.6:1. A translucent wash
+            // over the accent lifts it visibly and cannot change what the
+            // ink is sitting on by more than a few percent.
+            {reachable: true, status: "complete", className: "hover:overlay-surface-transparent-10-inverted"},
+        ],
+        defaultVariants: {size: "md", status: "upcoming", reachable: false},
+    },
+)
+
+export type StepperPillVariantProps = VariantProps<typeof stepperPillStyles>
+export type StepperStatus = NonNullable<StepperPillVariantProps["status"]>
+export type StepperPillSize = NonNullable<StepperPillVariantProps["size"]>
+
+/** Figma: the number is the header face at one step up from the label. */
+const typography: Record<StepperPillSize, {number: string; label: string; check: number}> = {
+    md: {number: "header-md", label: "header-sm-semibold", check: 32},
+    sm: {number: "header-sm", label: "header-xs-semibold", check: 24},
+}
+
+/**
+ * ⚠️ A completed pill's ink is `text-primary`, where the Figma binds
+ * `Unchanging-Black`.
+ *
+ * `primary-accent` FLIPS with the theme — dark in the dark theme, light in
+ * the light one — and an ink that does not flip can only be right on one
+ * side of that. Measured across all six brands: black on the accent is
+ * 11.8–14.9:1 in LIGHT (fine, and what the file draws) and 1.76–3.62:1 in
+ * DARK, which is under AA everywhere and is what axe caught.
+ *
+ * `text-primary` follows the theme, so it is the same near-black in light —
+ * the file's own look — and white in dark. Worst case across every brand and
+ * both themes: 5.41:1. Flagged to Tej 2026-09-24.
+ *
+ * (`primary-contrast` flips too, but CombJelly lands at 4.08:1 — close, and
+ * still under.)
+ */
+const ink: Record<StepperStatus, {number: string; label: string}> = {
+    upcoming: {number: "text-text-disabled", label: "text-text-tertiary"},
+    active: {number: "text-text-primary", label: "text-text-primary"},
+    complete: {number: "text-text-primary", label: "text-text-primary"},
+}
+
+/** What a completed pill says it will do. Figma drew "Return to Step"; Tej
+    shortened it (2026-09-24), and shorter matters here — see `StepLabel`. */
+export const GO_BACK = "Go Back"
+
+/**
+ * The label, and the one a completed step swaps to under the cursor.
+ *
+ * ⚠️ A grid with both labels in the SAME CELL, and the resting one held in
+ * flow by `invisible` rather than removed. So:
+ *
+ * - at rest only the real label is in flow → the pill is its natural width
+ * - on hover both are → the pill is `max(label, "Go Back")`
+ *
+ * Which is exactly the rule: grow if it must, never shrink (Tej,
+ * 2026-09-24). A plain text swap shrinks the pill whenever "Go Back" is the
+ * shorter of the two, and a pill that shrinks under the cursor is a pill
+ * that slides away from the thing you were aiming at.
+ */
+function StepLabel({label, size, swap}: {label: ReactNode; size: StepperPillSize; swap: boolean}) {
+    if (!swap) return <span className={typography[size].label}>{label}</span>
+    return (
+        <span className={cn("grid", typography[size].label)}>
+            <span aria-hidden className="col-start-1 row-start-1 whitespace-nowrap group-hover/pill:invisible">
+                {label}
+            </span>
+            <span aria-hidden className="col-start-1 row-start-1 hidden whitespace-nowrap group-hover/pill:block">
+                {GO_BACK}
+            </span>
+        </span>
+    )
+}
+
+export type StepperPillProps = Omit<ComponentProps<"button">, "type"> & {
+    status?: StepperStatus
+    size?: StepperPillSize
+    /** The step's number. Rendered where the check goes once it is complete. */
+    index?: number
+    label: ReactNode
+    /**
+     * Can this step be navigated to? `false` renders it inert — no hover, no
+     * tab stop — and says so to assistive tech.
+     */
+    reachable?: boolean
+    /** The step the person is on. Sets `aria-current="step"`. */
+    current?: boolean
+}
+
+export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
+    ({status = "upcoming", size = "md", index, label, reachable = false, current = false, className, ...props}, ref) => {
+        const type = typography[size]
+        const colours = ink[status]
+        // A completed step is the only one that offers to take you back, so
+        // it is the only one that swaps its label.
+        const swap = reachable && status === "complete"
+        return (
+            <button
+                ref={ref}
+                type="button"
+                // ⚠️ `disabled`, not just unstyled. An unreachable step is not
+                // a control yet: it must be out of the tab order and announced
+                // as unavailable, or a keyboard user tabs onto something that
+                // will not answer.
+                disabled={!reachable}
+                aria-current={current ? "step" : undefined}
+                // The visible text swaps on hover, so the ACCESSIBLE NAME is
+                // stated once and stays put — a name that changes under the
+                // cursor is a name that gets announced twice.
+                aria-label={swap ? `Go back to ${typeof label === "string" ? label : "this step"}` : undefined}
+                className={cn(stepperPillStyles({size, status, reachable}), className)}
+                {...props}
+            >
+                {status === "complete" ? (
+                    <CheckIcon size={type.check} weight="bold" aria-hidden className={colours.number} />
+                ) : (
+                    index !== undefined && (
+                        <span aria-hidden className={cn(type.number, colours.number)}>
+                            {String(index).padStart(2, "0")}
+                        </span>
+                    )
+                )}
+                <span className={colours.label}>
+                    <StepLabel label={label} size={size} swap={swap} />
+                </span>
+            </button>
+        )
+    },
+)
+StepperPill.displayName = "StepperPill"

@@ -228,6 +228,42 @@ Four more, all from products working around the same kinds of gap.
   component's tokens at all. A wall of branded pills reads as decoration rather
   than as a list of questions, which is exactly what an FAQ does not want.
 
+- **`Stepper` and `StepperPill`** — mirrors the Figma `Stepper` set
+  (Orientation: Horizontal · Vertical × Size: Medium · Small) and
+  `StepperPill` (Status: Upcoming · Active · Complete × State × Size).
+
+  **Which steps can be clicked is the whole design.** Backwards is always
+  allowed — you have been there. Forwards only when every step in between is
+  `complete`, because a step's required fields are what make the next one
+  meaningful. The current step is not a target.
+
+  ⚠️ **A step you cannot reach has NO HOVER STATE** (Tej, 2026-09-24). A
+  hover is a promise, and a control that will not answer should not make
+  one. It is `disabled` too, so it is out of the tab order rather than
+  sitting there silently ignoring a keyboard.
+
+  The component does not know what "required" means for your form — you tell
+  it by marking a step `complete`, and everything follows from that.
+  `canNavigateTo` overrides the rule.
+
+  ⚠️ **A horizontal stepper side-scrolls on a phone.** Four steps do not fit
+  390px, and both alternatives are worse: wrapping turns a sequence into a
+  paragraph, and shrinking truncates the labels that say what the steps are.
+
+  ⚠️ **Hovering a completed pill swaps its label to "Go Back"**, and the
+  pill grows if it must but NEVER SHRINKS — a pill that shrank under the
+  cursor would slide away from what you were aiming at. Its accessible name
+  does not swap; a name that changes under the cursor is announced twice.
+
+  ⚠️ **A completed pill's ink is `text-primary`, where the Figma binds
+  `Unchanging-Black`.** `primary-accent` flips with the theme — dark in the
+  dark theme, light in the light one — so an ink that does not flip can only
+  be right on one side of it. Measured across all six brands: black on the
+  accent is 11.8–14.9:1 in light (fine, and what the file draws) and
+  **1.76–3.62:1 in dark**, under AA everywhere, which is what axe caught.
+  `text-primary` is the same near-black in light and white in dark; worst
+  case 5.41:1. Flagged to Tej.
+
 - **`Checkbox` and `Radio`** — standalone rows, under names you can find.
   They are `MenuItem type="checkbox"` / `"radio"` and nothing else: the
   component existed all along, and standalone it was already a real Base UI
