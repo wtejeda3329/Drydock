@@ -43,10 +43,30 @@ export const buttonStyles = cva(
             },
             /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches
                the button through the label's line height, which every text style takes from --dd-density-line-height. */
+            // ⚠️ HEIGHTS ARE DECLARED, where they used to be emergent. Only
+            // `xs` stated one; every other size was whatever its padding plus
+            // its label's line-height happened to add up to — so the scale
+            // was not a scale, and a size was not even self-consistent.
+            // Swept across a live site, `md` rendered 54px in one place and
+            // 56px in another and `sm` 48 and 50, purely on what was inside
+            // them (Tej, 2026-09-22).
+            //
+            // `xs` was always right, and it was right precisely BECAUSE it
+            // was the one size with a declared height. That is the whole
+            // argument.
+            //
+            // ⚠️ There is an ACCESSIBILITY edge here. An icon-only `sm`
+            // rendered 36 × 36 — `aspect-square` squares the CONTENT box, not
+            // a height — which is under the 44 every touch-target guideline
+            // asks for. Drydock's own dialog × is exactly that control, so
+            // the most-tapped thing in any dialog was below the minimum. The
+            // declared 44 fixes it, and nothing else had to change.
             size: {
-                lg: "px-2xl py-md gap-xs label-lg rounded-button-sm",
-                md: "px-lg py-sm gap-xs label-md rounded-button-xs",
-                sm: "p-sm gap-2xs label-sm rounded-button-xs",
+                lg: "h-[64px] px-2xl py-md gap-xs label-lg rounded-button-sm",
+                // ⚠️ `md` AND `sm` are `px-xl` (Tej, 2026-09-22). Both, not
+                // just md — md moved off `lg` and sm off the all-round `p-sm`.
+                md: "h-[48px] px-xl py-sm gap-xs label-md rounded-button-xs",
+                sm: "h-[44px] px-xl py-sm gap-2xs label-sm rounded-button-xs",
                 // Figma (2026-09-07): Xs is a fixed 30 tall — px-xs around the 14 icon makes the icon-only square 30 × 30.
                 xs: "h-[30px] px-xs py-0 gap-2xs label-xs rounded-button-3xs",
             },
@@ -77,8 +97,12 @@ export const buttonStyles = cva(
             {hierarchy: ["primary", "secondary"], size: ["lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
             {hierarchy: ["primary", "secondary"], size: "xs", pill: false, className: "hover:rounded-button-sharp"},
             // iconOnly: equalize padding so the button is a square — 64 / 48 / 44 / 30 (Figma IconButton sizes; Xs is a fixed 30 since 2026-09-07).
+            // ⚠️ `sm` needs its equalizer now that it is `px-xl` like the
+            // others: without one the icon plus that padding is wider than
+            // the declared 44 and the square stops being square.
             {iconOnly: true, size: "lg", className: "px-md!"},
             {iconOnly: true, size: "md", className: "px-sm!"},
+            {iconOnly: true, size: "sm", className: "px-sm!"},
             // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.
             {destructive: true, hierarchy: "primary", className: "bg-status-error! text-text-primary-inverted! hover:bg-status-error! hover:overlay-surface-transparent-primary-10-inverted"},
             {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error!"},

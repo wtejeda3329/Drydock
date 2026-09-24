@@ -151,6 +151,39 @@ two places a control did not fit the device it is most used on.
   Letting it squeeze is how "Subscription" becomes "Subscrip…" — the row stops
   overflowing and starts lying about what is there.
 
+- **`Button` heights are DECLARED, where they used to be emergent.** Only `xs`
+  stated one; every other size was whatever its padding plus its label's
+  line-height happened to add up to — so the scale was not a scale, and a size
+  was not even self-consistent. Swept across a live site, `md` rendered 54px in
+  one place and 56px in another, and `sm` 48 and 50, purely on what was inside
+  them (Tej, 2026-09-22).
+
+  | size | height | padding-x |
+  |---|---|---|
+  | lg | 64 | `2xl` |
+  | md | 48 | `xl` (was `lg`) |
+  | sm | 44 | `xl` (was an all-round `sm`) |
+  | xs | 30 | `xs` |
+
+  `xs` was always right, and it was right precisely BECAUSE it was the one size
+  with a declared height. That is the whole argument.
+
+  ⚠️ **There is an accessibility edge here, and it was in Drydock's own
+  dialogs.** An icon-only `sm` rendered **36 × 36** — `aspect-square` squares
+  the CONTENT box, not a height — which is under the 44 every touch-target
+  guideline asks for. `Dialog.Close` is exactly that control, so the
+  most-tapped thing in any dialog was below the minimum on a phone. Declared
+  heights fix it: every icon button is now a true square at its size, measured
+  64 / 48 / 44 / 30.
+
+  ⚠️ `sm` needed a new icon-only equalizer alongside `lg` and `md`. At `px-xl`
+  the icon plus its padding is wider than 44, and without one the square stops
+  being square.
+
+  **If you were compensating for this**, stop — heights move by a few px in
+  both directions (md 54–56 → 48, sm 48–50 → 44, lg 68 → 64), and a product
+  patch on top will now overshoot.
+
 ## 0.1.6 — 2026-09-21
 
 ### Added
