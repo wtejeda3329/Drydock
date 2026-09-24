@@ -87,6 +87,70 @@ two that were defects.
   component can pick the shadow it actually wants instead of colliding with one.
   `glassSurface` itself is unchanged.
 
+Four more, from the same site: the two things every field was missing, and the
+two places a control did not fit the device it is most used on.
+
+- **`required` draws something.** `TextField` did not take it at all;
+  `Dropdown` took it, passed it to the control for validation, and drew
+  nothing. So every field in the system LOOKED optional, and the only way to
+  find out otherwise was to press the button and be told off — a bad way to
+  learn it on a five-field address and a worse one on a checkout.
+
+  Both now draw an asterisk after the label in `status-error`, the only colour
+  in the system that means "this will stop you". It is `aria-hidden` with a
+  real "(required)" beside it, because "star" read aloud is not information,
+  and the prop still sets `required` on the control so assistive tech learns it
+  from the field rather than from a decoration near it.
+
+  **Using it:** mark the required ones, not the optional ones — both
+  conventions exist and mixing them is what confuses people. Where nearly every
+  field is required, say so once above the form and mark only the exceptions.
+  And an asterisk is not a substitute for an error: it says a field will be
+  needed, the error says what went wrong. A form needs both.
+
+- **`Dropdown` takes `error` and `invalid`.** `TextField` had both and
+  `Dropdown` had neither, so a form with one of each could not report a problem
+  consistently — a strange thing for two controls in one system. It renders the
+  message in place of the helper, colours the label and the trigger, and marks
+  the field, exactly as `TextField` does.
+
+- **`VerificationCode` fits a phone.** Its slots were a hard `w-[84px]`: six
+  plus the dash need about 603px and a phone has 390, so the last slots were
+  simply cut off — and no card width fixes it, because 603 does not fit a 390
+  viewport at all. That matters more than most layout bugs because a
+  verification code is overwhelmingly typed ON A PHONE.
+
+  The slots are fluid now, capped at the 84 the design asks for. ⚠️ Two parts
+  are load-bearing and neither is obvious: `min-w-0`, because a flex item
+  refuses to shrink below its content without it; and `max-w-full` on the root,
+  because an `inline-flex` sizes to its CONTENT and so never asks the slots to
+  shrink however fluid they are. Measured: six slots in a 320px card, 31px
+  each, nothing spilling.
+
+- **`VerificationCode` can say the code was RIGHT.** It had three states —
+  empty, filled, error — and a filled slot is ringed in `primary-action`, so
+  the moment a code was accepted there was nothing left to change; on a brand
+  whose action colour is already green there was nothing to change it to
+  either. That is the wrong place to run out of states: everything else on a
+  verification screen is preamble, and the one moment it exists for is the yes.
+
+  `accepted` turns the slots `status-success`, one at a time from the left,
+  `revealStep` apart (100ms by default, 0 or a reduced-motion preference lights
+  them together). ⚠️ `disabled` is NOT how to freeze an accepted code —
+  `data-disabled` drops the slots to 40% opacity and dims exactly the moment
+  you are trying to celebrate; `accepted` sets `readOnly` and leaves them lit.
+
+- **`ClassicTabBar` scrolls instead of clipping.** Its wrapper was
+  `overflow-clip`, and four `md` tabs need about 436px — an iPhone 13 has 390
+  and a small phone 320, so the last tabs sat off the right edge with nothing
+  scrolling to reach them. Measured on a live account page: a paying member
+  could not open their own Profile. A tab bar that does not fit has to scroll,
+  not disappear.
+
+  ⚠️ The tab list is `w-max` so it keeps its natural width inside the scroller.
+  Letting it squeeze is how "Subscription" becomes "Subscrip…" — the row stops
+  overflowing and starts lying about what is there.
+
 ## 0.1.6 — 2026-09-21
 
 ### Added

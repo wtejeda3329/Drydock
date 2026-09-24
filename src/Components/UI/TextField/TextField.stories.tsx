@@ -18,6 +18,7 @@ const meta: Meta<typeof TextField> = {
         disabled: false,
     },
     argTypes: {
+        required: {control: "boolean"},
         size: {control: "select", options: ["sm", "md", "lg", "display"]},
         disabled: {control: "boolean"},
         invalid: {control: "boolean"},

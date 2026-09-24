@@ -29,6 +29,9 @@ const meta: Meta<typeof Dropdown> = {
         disabled: false,
     },
     argTypes: {
+        required: {control: "boolean"},
+        error: {control: "text"},
+        invalid: {control: "boolean"},
         size: {control: "select", options: SIZES},
         type: {control: "select", options: ["single", "radio"]},
         multiple: {control: "boolean"},

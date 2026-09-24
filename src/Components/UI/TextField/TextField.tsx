@@ -5,6 +5,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {InfoIcon, WarningCircleIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {RequiredMark} from './RequiredMark'
 import {Tooltip} from '../Tooltip/Tooltip'
 
 /**
@@ -209,6 +210,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                     <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary data-invalid:text-status-error">
                         {isInvalid && <WarningCircleIcon size={14} weight="regular" aria-hidden />}
                         {label}
+                        {required && <RequiredMark />}
                         {tooltip != null && (
                             <Tooltip content={tooltip} side="bottom" openOnClick>
                                 <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">

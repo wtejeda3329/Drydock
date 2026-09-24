@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, Fragment, type ReactNode} from 'react'
+import {type ComponentProps, forwardRef, Fragment, type ReactNode, useEffect, useState} from 'react'
 import {Field} from '@base-ui/react/field'
 import {OTPField} from '@base-ui/react/otp-field'
 import {cva, type VariantProps} from 'class-variance-authority'
@@ -27,7 +27,21 @@ import {cn} from '../../../lib/cn'
  */
 export const verificationSlotStyles = cva(
     [
-        "flex w-[84px] items-center justify-center text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
+        // ⚠️ FLUID, capped at the 84 the design asks for. It was a hard
+        // `w-[84px]`: six slots plus the dash need about 603px, and a phone
+        // has 390 — so the last slots were simply cut off, and no card width
+        // fixes it because 603 does not fit a 390 viewport at all. Four
+        // digits do not rescue it either (4 × 84 plus gaps is still wider
+        // than a phone card).
+        //
+        // That matters more than most layout bugs because a verification
+        // code is overwhelmingly typed ON A PHONE: the code arrives by SMS
+        // or email, on the device in your hand.
+        //
+        // ⚠️ `min-w-0` is the part that makes it work. A flex item refuses
+        // to shrink below its content without it, which is why this looks
+        // like it should work without and does not.
+        "flex w-auto min-w-0 max-w-[84px] flex-1 items-center justify-center text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
         "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
         "hover:bg-surface-transparent-10",
         // Filled: 2px primary ring (1px border + 1px outline inside it). Focused: 4px, so the active slot is unmistakable.
@@ -38,6 +52,23 @@ export const verificationSlotStyles = cva(
         "data-filled:focus:outline-3 data-filled:focus:-outline-offset-4",
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
+        // ⚠️ ACCEPTED. The component had three states — empty, filled, error
+        // — and a filled slot is ringed in `primary-action`, so the moment a
+        // code was RIGHT there was nothing left to change; on a brand whose
+        // action colour is already green there was nothing to change it TO
+        // either. That is the wrong place to run out of states: everything
+        // else on a verification screen is preamble and the one moment it
+        // exists for is the yes.
+        //
+        // ⚠️ `!` because accepted has to beat FILLED, and an accepted slot is
+        // also a filled one. Both are plain `[data-*]` selectors of equal
+        // specificity, so without it the winner is whichever utility Tailwind
+        // emitted last — measured, that was `data-filled`, and the success
+        // ring came out the brand's mint. Same idiom the Dropdown trigger
+        // uses for "active beats hover", and safe here in a way it would not
+        // be on a mist shadow: these are colour utilities with nothing
+        // hidden inside them.
+        "data-accepted:border-status-success! data-accepted:outline-status-success! data-accepted:text-status-success! data-accepted:bg-surface-success!",
     ],
     {
         variants: {
@@ -71,6 +102,20 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     onValueChange?: (value: string) => void
     /** Called once every slot is filled. */
     onComplete?: (value: string) => void
+    /**
+     * The code was right. Slots go `status-success`, one at a time from the
+     * left, `revealStep` apart — so the answer has a shape instead of
+     * arriving all at once.
+     *
+     * ⚠️ `disabled` is NOT the way to freeze an accepted code:
+     * `data-disabled` drops the slots to 40% opacity, which dims exactly
+     * the moment you are trying to celebrate. This leaves them lit and
+     * stops taking input itself.
+     */
+    accepted?: boolean
+    /** ms between slots lighting. 0 lights them together, and so does a
+        reduced-motion preference. Default 100. */
+    revealStep?: number
     /** Hide the digits (like a password). */
     mask?: boolean
     disabled?: boolean
@@ -80,20 +125,65 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     autoSubmit?: boolean
 }
 
+/**
+ * How many slots are lit, counting up from the left once a code is accepted.
+ *
+ * ⚠️ It counts UP and each step claims everything before it, so a slot that
+ * has lit stays lit — the alternative flickers as the number moves.
+ *
+ * ⚠️ Reduced motion gets the same answer, all at once. It is the answer
+ * that matters, not the sweep.
+ */
+function useReveal(accepted: boolean, digits: number, step: number): number {
+    const [lit, setLit] = useState(0)
+
+    // ⚠️ Reset DURING RENDER on the transition, React's own "adjusting state
+    // when a prop changes" pattern. Doing it inside the effect would be a
+    // synchronous setState in an effect — a cascading render — and doing it
+    // nowhere would light every slot at once the second time a code is
+    // accepted, because `lit` would still be holding the last run's total.
+    const [was, setWas] = useState(accepted)
+    if (was !== accepted) {
+        setWas(accepted)
+        setLit(0)
+    }
+
+    useEffect(() => {
+        if (!accepted) return
+        const still = step <= 0 || (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches)
+        const timers = still
+            ? [setTimeout(() => setLit(digits), 0)]
+            : Array.from({length: digits}, (_, i) => setTimeout(() => setLit(i + 1), i * step))
+        return () => timers.forEach(clearTimeout)
+    }, [accepted, digits, step])
+
+    return accepted ? lit : 0
+}
+
 export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps>(
     (
-        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, mask, disabled, required, name, autoSubmit, className, ...props},
+        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, className, ...props},
         ref,
     ) => {
         const gap = size === "sm" ? "gap-xs" : "gap-sm"
         const dashStyle = {sm: "display-md-medium", md: "display-lg-medium", lg: "display-xl-medium"}[size]
+        const lit = useReveal(accepted, digits, revealStep)
         return (
             <Field.Root
                 ref={ref}
                 disabled={disabled}
                 invalid={Boolean(error)}
                 name={name}
-                className={cn("group inline-flex flex-col gap-xs", className)}
+                className={cn(
+                    // ⚠️ `max-w-full` matters as much as the fluid slots do.
+                    // An `inline-flex` root sizes to its CONTENT — six 84px
+                    // slots and a dash, about 603px — so it never asks the
+                    // slots to shrink and they never do, however fluid they
+                    // are. Capping the root at its parent is what turns
+                    // "can shrink" into "does".
+                    "group inline-flex max-w-full flex-col gap-xs",
+                    className,
+                )}
                 {...props}
             >
                 {label != null && <Field.Label className="header-sm-medium text-text-tertiary data-invalid:text-status-error">{label}</Field.Label>}
@@ -106,6 +196,10 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                         if (next.length === digits) onComplete?.(next)
                     }}
                     mask={mask}
+                // ⚠️ `readOnly`, not `disabled`. Disabling drops the slots
+                // to 40% opacity and dims the one moment the screen exists
+                // for; this keeps them lit and simply stops taking input.
+                readOnly={accepted}
                     required={required}
                     autoSubmit={autoSubmit}
                     className={cn("flex items-center", gap)}
@@ -117,7 +211,14 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                                     –
                                 </span>
                             )}
-                            <OTPField.Input placeholder="0" className={verificationSlotStyles({size})} />
+                            <OTPField.Input
+                                placeholder="0"
+                                // ⚠️ `data-accepted` per slot, not a class on
+                                // the group. The stagger is the point, and a
+                                // group-level flag can only light all six.
+                                data-accepted={i < lit ? "" : undefined}
+                                className={verificationSlotStyles({size})}
+                            />
                         </Fragment>
                     ))}
                 </OTPField.Root>

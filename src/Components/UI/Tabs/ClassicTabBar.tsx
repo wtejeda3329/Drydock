@@ -39,7 +39,21 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                 <div
                     ref={ref}
                     className={cn(
-                        "flex flex-col w-full overflow-clip px-3xl",
+                        // ⚠️ `overflow-x-auto`, where this was `overflow-clip`.
+                        // Four `md` tabs need about 436px; an iPhone 13 has
+                        // 390 and a small phone 320 — so the last tabs sat
+                        // off the right edge with NOTHING SCROLLING to reach
+                        // them. Measured on a live account page 2026-09-24:
+                        // a paying member could not open their own Profile.
+                        //
+                        // A tab bar that does not fit has to scroll, not
+                        // disappear. `overflow-y` cannot stay visible once x
+                        // is not — CSS computes it to auto — so it is pinned
+                        // to `clip`, which keeps the active indicator.
+                        //
+                        // No visible scrollbar: it would sit across the
+                        // bottom border, where the indicator lives.
+                        "flex flex-col w-full overflow-x-auto overflow-y-clip px-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
                         "bg-surface-primary-elevation-1 border-b border-stroke-neutral-subtle",
                         align === "center" ? "items-center" : "items-start",
                         className,
@@ -52,7 +66,12 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                         onValueChange={onValueChange}
                         activateOnFocus={activateOnFocus}
                         loopFocus={loopFocus}
-                        className={cn("relative flex items-center gap-xl", listClassName)}
+                        // ⚠️ `w-max` so the list keeps its natural width inside
+                        // the scroller instead of being squeezed back to the
+                        // box. Squeezing is how "Subscription" becomes
+                        // "Subscrip…" — the row stops overflowing and starts
+                        // lying about what is there.
+                        className={cn("relative flex w-max items-center gap-xl", listClassName)}
                     >
                         <BaseTabs.Indicator
                             aria-hidden

@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {Button} from '../Button/Button';
 import {VerificationCode} from './VerificationCode';
 
 const col = {display: "grid", gap: 32, justifyItems: "start"} as const;
@@ -98,3 +99,58 @@ export const Matrix: Story = {
         </div>
     ),
 };
+
+/**
+ * **Accepted.** The code was right, and the slots say so — one at a time
+ * from the left, 100ms apart, so the answer has a shape.
+ *
+ * ⚠️ It has to be `status-success`, not the action colour. A FILLED slot is
+ * already ringed in `primary-action`, so a brand whose action colour is
+ * green would light six slots that are already lit and land as nothing.
+ */
+export const Accepted: Story = {
+    render: (args) => {
+        const Demo = () => {
+            const [code, setCode] = useState("")
+            const [accepted, setAccepted] = useState(false)
+            return (
+                <div style={{display: "flex", flexDirection: "column", gap: 16, alignItems: "flex-start"}}>
+                    <VerificationCode
+                        {...args}
+                        digits={6}
+                        label="Your code"
+                        helper={accepted ? "That is the one." : "Type any six digits."}
+                        value={code}
+                        accepted={accepted}
+                        onValueChange={setCode}
+                        onComplete={() => setAccepted(true)}
+                    />
+                    <Button
+                        hierarchy="secondary"
+                        size="sm"
+                        onClick={() => {
+                            setAccepted(false)
+                            setCode("")
+                        }}
+                    >
+                        Reset
+                    </Button>
+                </div>
+            )
+        }
+        return <Demo />
+    },
+}
+
+/**
+ * **It fits a phone.** Six slots plus the dash want 603px and a phone has
+ * 390, so the slots share what width there is and cap at the 84 the design
+ * asks for. Narrow the viewport and watch them shrink rather than leave.
+ */
+export const Narrow: Story = {
+    render: (args) => (
+        <div style={{width: 320, border: "1px dashed var(--dd-stroke-neutral-subtle)", padding: 16}}>
+            <VerificationCode {...args} digits={6} label="On a 320px card" />
+        </div>
+    ),
+}

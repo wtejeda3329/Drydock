@@ -4,11 +4,12 @@ import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'
 import {Select} from '@base-ui/react/select'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
-import {CaretDownIcon, InfoIcon, MagnifyingGlassIcon} from '@phosphor-icons/react'
+import {CaretDownIcon, InfoIcon, MagnifyingGlassIcon, WarningCircleIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
 import {searchBarStyles, searchBarIconSize} from '../SearchBar/SearchBar'
+import {RequiredMark} from '../TextField/RequiredMark'
 import {Tooltip} from '../Tooltip/Tooltip'
 import {MENU_SIDE_OFFSET, menuPopupMotion, menuSearchSlot, menuSurfaceStyles} from './Menu'
 import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemProps, type MenuItemSize} from './MenuItem'
@@ -48,6 +49,11 @@ export const dropdownTriggerStyles = cva(
         // Active beats hover: the pointer is still over the trigger after the click.
         "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
         "data-filled:text-text-primary",
+        // ⚠️ `group-data-invalid`, matching TextField's box. The flag lives on
+        // `Field.Root` two levels up, so the trigger reads it through the
+        // group rather than carrying its own state — that is what keeps one
+        // `error` prop colouring the label, the icon and the border together.
+        "group-data-invalid:border-status-error",
         "data-disabled:opacity-40 data-disabled:pointer-events-none disabled:opacity-40 disabled:pointer-events-none",
     ],
     {
@@ -110,6 +116,20 @@ export type DropdownProps = {
     tooltip?: ReactNode
     /** Helper text under the trigger. */
     helper?: ReactNode
+    /**
+     * Error message under the trigger; also puts the field in its error
+     * state. Replaces `helper` while there is one, exactly as `TextField`
+     * does.
+     *
+     * ⚠️ `TextField` had this and `Dropdown` did not, so a form with one of
+     * each could not report a problem consistently — which is a strange
+     * thing for two controls in one system. Products were rendering the
+     * message by hand in TextField's own classes and pushing the ARIA onto
+     * the trigger through `triggerProps`.
+     */
+    error?: ReactNode
+    /** Error state without a message. */
+    invalid?: boolean
     /** Search bar at the top of the popup that filters the options (switches the engine to Base UI Combobox). */
     searchable?: boolean
     /** Content pinned at the top of the list — under the search bar when `searchable` (a filter row, a hint). */
@@ -360,6 +380,8 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             label,
             tooltip,
             helper,
+            error,
+            invalid,
             searchable = false,
             popupHeader,
             searchPlaceholder = "Search",
@@ -458,11 +480,15 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             emptyMessage,
         }
 
+        const isInvalid = Boolean(error) || Boolean(invalid)
+
         return (
-            <Field.Root disabled={disabled} name={name} className={cn("group flex w-full flex-col gap-xs data-disabled:opacity-40 data-disabled:pointer-events-none", fieldClassName)}>
+            <Field.Root disabled={disabled} invalid={isInvalid} name={name} className={cn("group flex w-full flex-col gap-xs data-disabled:opacity-40 data-disabled:pointer-events-none", fieldClassName)}>
                 {label != null && (
-                    <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary">
+                    <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary data-invalid:text-status-error">
+                        {isInvalid && <WarningCircleIcon size={14} weight="regular" aria-hidden />}
                         {label}
+                        {required && <RequiredMark />}
                         {tooltip != null && (
                             <Tooltip content={tooltip} side="bottom" openOnClick>
                                 <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
@@ -473,7 +499,13 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                     </Field.Label>
                 )}
                 {searchable ? <DropdownCombobox {...engine} /> : <DropdownSelect {...engine} />}
-                {helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>}
+                {error != null ? (
+                    <Field.Error match className="body-lg-medium text-status-error">
+                        {error}
+                    </Field.Error>
+                ) : (
+                    helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>
+                )}
             </Field.Root>
         )
     },
