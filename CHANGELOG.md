@@ -212,7 +212,37 @@ Four more, all from products working around the same kinds of gap.
   from the inside to get the drawn gap back. Figma is the source, so the
   component moved.
 
+- **`Accordion` takes `tint`** — `brand` (default, `surface-primary-elevation-*`)
+  or `neutral` (the generic `surface-elevation-*`). There was no way to ask for
+  the generic ramp: the elevation was a step on a ramp the component had
+  already chosen, so a product wanting a plain list was re-pointing
+  `--dd-surface-primary-elevation-N` on a wrapper to change the component's
+  mind. That works only because the pill, its hover step and the connector all
+  resolve the same variables — and a product should not be reaching into a
+  component's tokens at all. A wall of branded pills reads as decoration rather
+  than as a list of questions, which is exactly what an FAQ does not want.
+
 ### Fixed
+
+- **An `Accordion`'s title no longer moves when it opens.** The panel column
+  was `justify-content: center`, which is right while it holds only a title —
+  a single line sits in the middle of the pill — and wrong the moment a panel
+  joins it, because centring then re-centres the whole STACK and drags the
+  title up with it. On a phone, opening a one-line question jumped its title
+  6px in a single frame while everything else eased over half a second, which
+  reads as the row being shoved (Tej, 2026-09-22).
+
+  The column packs to the top now and the header takes the closed content box
+  as a minimum height, so a one-line title still centres inside exactly the
+  space it used to. Measured: closed and open land on the same pixel (0.2px of
+  sub-pixel rounding, against 6px before).
+
+- **A wrapped title no longer balloons `Accordion`'s circle.** It was sized to
+  the pill's closed height, so a question running to two lines grew the pill
+  AND the circle beside it, and that row bulged out of an even list. Capped at
+  its size's own button: measured, a two-line title is a 52px pill next to a
+  48px circle, where the one-line row beside it is 48 and 48. A long question
+  now reads as a long question rather than as a mistake.
 
 - **`base.css` no longer paints the ROOT.** It was `html, body { … }`, and a
   background on the root propagates to the canvas — which then stops the

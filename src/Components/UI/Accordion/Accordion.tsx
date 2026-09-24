@@ -34,6 +34,21 @@ interface AccordionProps {
     onToggle: () => void
     /** Base surface elevation (1–5). Hover uses the next elevation up. */
     elevation?: number
+    /**
+     * Which surface RAMP the rows sit on. `brand` (default) is
+     * `surface-primary-elevation-*`; `neutral` is the generic
+     * `surface-elevation-*`.
+     *
+     * ⚠️ There was no way to ask for the generic one — the elevation was a
+     * step on a ramp the component had already chosen. A wall of branded
+     * pills reads as decoration rather than as a list of questions, which is
+     * what an FAQ wants, so products were re-pointing
+     * `--dd-surface-primary-elevation-N` on a wrapper to change the
+     * component's mind. That works only because the pill, its hover step and
+     * the connector all resolve the same variables — and a product should
+     * not be reaching into a component's tokens at all.
+     */
+    tint?: "brand" | "neutral"
     size?: 'sm' | 'md' | 'lg'
     /** Step down to a size that fits when the accordion itself is narrow (default true); `false` pins `size`. */
     responsive?: boolean
@@ -87,6 +102,7 @@ export function Accordion({
                               isOpen,
                               onToggle,
                               elevation = 2,
+                              tint = "brand",
                               size = 'lg',
                               responsive = true,
                               forceHover = false,
@@ -135,12 +151,18 @@ export function Accordion({
     // Hover steps up one elevation (Figma). Elevation 5 has nowhere to go, so it
     // takes the same overlay the transparent-primary-action-10 token would lay over it: a 10% tint of primary-action.
     // (Mixing the alpha token itself 50/50 with the surface came out far darker than a one-step hover.)
-    const bg = `var(--dd-surface-primary-elevation-${elevation})`
+    const ramp = tint === "neutral" ? "surface-elevation" : "surface-primary-elevation"
+    const bg = `var(--dd-${ramp}-${elevation})`
     const hoverBg = elevation < 5
-        ? `var(--dd-surface-primary-elevation-${elevation + 1})`
+        ? `var(--dd-${ramp}-${elevation + 1})`
         : `color-mix(in srgb, var(--dd-primary-action) 10%, ${bg})`
     const fill = hovered && !isOpen ? hoverBg : bg
-    const btn = `${closedHeight}px`
+    // ⚠️ The circle is CAPPED at its size's own button. It was sized to the
+    // pill's closed height, so a question that ran to two lines grew the pill
+    // AND ballooned the circle beside it, and that row bulged out of an even
+    // list. Capped, a long question leaves a taller pill next to an ordinary
+    // circle — which reads as a long question rather than as a mistake.
+    const btn = `${Math.min(closedHeight, s.buttonSize)}px`
     const pillRadius = `${closedHeight / 2}px`
     const circleRadius = pillRadius
 
@@ -172,11 +194,31 @@ export function Accordion({
                     borderRadius: isOpen ? s.cardRadius : pillRadius,
                     padding: `${s.paddingY} ${s.paddingX}`,
                     minHeight: s.buttonSize,
-                    justifyContent: 'center',
+                    // ⚠️ PACKED TO THE TOP, not centred. Centring is right
+                    // while the column holds only a title — a single line
+                    // sits in the middle of the pill — and wrong the moment
+                    // a panel joins it, because centring then re-centres the
+                    // whole STACK and drags the title up with it. On a phone,
+                    // opening a one-line question jumped its title 6px in a
+                    // single frame while everything else eased over half a
+                    // second, which reads as the row being shoved (Tej,
+                    // 2026-09-22).
+                    //
+                    // The header below takes the closed content box as a
+                    // minimum height instead, so it still centres its own
+                    // line inside it: closed comes to the same pixel, and
+                    // open leaves the title where it was.
+                    justifyContent: 'flex-start',
                     gap: isOpen ? INNER_GAP : 0,
                 }}
             >
-                <BaseAccordion.Header ref={headerRef} className="flex items-center shrink-0 relative min-w-0">
+                <BaseAccordion.Header
+                    ref={headerRef}
+                    className="flex items-center shrink-0 relative min-w-0"
+                    // The closed content box, so a one-line title centres
+                    // inside exactly the space it used to centre inside.
+                    style={{minHeight: `calc(${closedHeight}px - ${s.paddingY} - ${s.paddingY})`}}
+                >
                     <BaseAccordion.Trigger
                         ref={triggerRef}
                         className="flex items-center min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action"

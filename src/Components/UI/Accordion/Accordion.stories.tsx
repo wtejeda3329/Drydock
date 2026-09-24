@@ -145,3 +145,70 @@ export const Large: Story = {
     render: () => <AccordionDemo size="lg" />,
     parameters: {docs: {description: {story: 'Large — 128px row at normal density (124px minimum), 48px icon, 32px title. Hero/feature sections.'}}},
 }
+
+/**
+ * **`tint="neutral"`** puts the rows on the generic `surface-elevation-*`
+ * ramp instead of the branded one.
+ *
+ * ⚠️ There was no way to ask for it — the elevation was a step on a ramp the
+ * component had already chosen, so a product wanting a plain list was
+ * re-pointing `--dd-surface-primary-elevation-N` on a wrapper to change the
+ * component's mind. A wall of branded pills reads as decoration rather than
+ * as a list of questions, which is exactly what an FAQ does not want.
+ */
+export const NeutralTint: Story = {
+    render: () => {
+        const Demo = () => {
+            const [open, setOpen] = useState<number | null>(null)
+            return (
+                <div className="flex flex-col gap-density-md" style={{maxWidth: 760}}>
+                    {["Is my traffic actually private?", "What happens if my host goes offline?", "Can I move cities later?"].map((q, i) => (
+                        <Accordion
+                            key={q}
+                            icon={WavesIcon}
+                            title={q}
+                            tint="neutral"
+                            size="sm"
+                            isOpen={open === i}
+                            onToggle={() => setOpen(open === i ? null : i)}
+                        >
+                            <p>A plain list of questions, on the generic ramp.</p>
+                        </Accordion>
+                    ))}
+                </div>
+            )
+        }
+        return <Demo />
+    },
+}
+
+/**
+ * **A wrapped title leaves an even row.** The circle used to be sized to the
+ * pill's closed height, so a question running to two lines grew the pill AND
+ * ballooned the circle beside it — and that row bulged out of the list.
+ * Capped, a long question is a taller pill next to an ordinary circle, which
+ * reads as a long question rather than as a mistake.
+ *
+ * Narrow the viewport to make the first one wrap further.
+ */
+export const WrappedTitle: Story = {
+    render: () => {
+        const Demo = () => {
+            const [open, setOpen] = useState<number | null>(null)
+            const rows = [
+                "Does a question long enough to run onto two or even three lines still leave an even row down the list?",
+                "A short one",
+            ]
+            return (
+                <div className="flex flex-col gap-density-md" style={{maxWidth: 460}}>
+                    {rows.map((q, i) => (
+                        <Accordion key={q} icon={WavesIcon} title={q} size="sm" isOpen={open === i} onToggle={() => setOpen(open === i ? null : i)}>
+                            <p>The circle beside it stays the size its size says it is.</p>
+                        </Accordion>
+                    ))}
+                </div>
+            )
+        }
+        return <Demo />
+    },
+}
