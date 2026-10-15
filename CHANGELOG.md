@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.2.2 — 2026-10-15
+
 Five upstream items from building CombJelly's site. No props removed; two of them change what you see.
 
 ### Changed
