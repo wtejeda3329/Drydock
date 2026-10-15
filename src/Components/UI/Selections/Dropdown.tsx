@@ -90,7 +90,16 @@ export type DropdownOption = {
     render?: ReactNode
     /** Draw a divider line above this row — the start of a new group (e.g. user-made brands after the shipped ones). */
     dividerBefore?: boolean
+    /**
+     * Extra words a `searchable` Dropdown matches on, never shown — so the row
+     * can read "Türkiye" and still be found by "Turkey", or "United States" by
+     * "USA", without putting the alias in brackets in the label.
+     */
+    keywords?: string[]
 }
+
+/** Case- and accent-insensitive, so "turkiye" finds "Türkiye". */
+const fold = (text: string) => text.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase()
 
 /** A hairline between groups of rows, edge to edge. */
 const DropdownDivider = () => <div role="separator" aria-orientation="horizontal" className="my-density-2xs h-px w-full shrink-0 bg-stroke-subtle" />
@@ -315,10 +324,24 @@ function DropdownCombobox(p: EngineProps) {
     const styleOf = useMemo(() => new Map(p.options.filter((o) => o.style).map((o) => [o.value, o.style])), [p.options])
     const renderOf = useMemo(() => new Map(p.options.filter((o) => o.render != null).map((o) => [o.value, o.render])), [p.options])
     const dividerBefore = useMemo(() => new Set(p.options.filter((o) => o.dividerBefore).map((o) => o.value)), [p.options])
+    // Everything a row answers to, folded once: its label plus its keywords.
+    const searchText = useMemo(
+        () => new Map(p.options.map((o) => [o.value, [o.label, ...(o.keywords ?? [])].map(fold)])),
+        [p.options],
+    )
     const slot = menuSearchSlot[p.size]
     return (
         <Combobox.Root
             items={items}
+            filter={(value: string, query: string) => {
+                const q = fold(query.trim())
+                return q === "" || (searchText.get(value) ?? []).some((text) => text.includes(q))
+            }}
+            // ⚠️ Highlight the first match as you type, so Enter takes it.
+            // Without this, typing "Germany" left exactly one row and Enter
+            // did nothing until ArrowDown — in a checkout, somebody typing
+            // their country and watching nothing happen.
+            autoHighlight
             multiple={p.multiple}
             value={p.value as never}
             onValueChange={(next) => p.setValue(next as DropdownValue)}

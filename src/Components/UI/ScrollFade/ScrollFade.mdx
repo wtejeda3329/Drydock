@@ -1,0 +1,49 @@
+import {Meta, Canvas, Controls} from '@storybook/addon-docs/blocks';
+import * as ScrollFadeStories from './ScrollFade.stories';
+
+<Meta of={ScrollFadeStories} />
+
+# ScrollFade
+
+A vertical scroll region whose clipped edges fade out. Each end ramps to transparent **only while something is
+hidden behind it**, so the first line of a region scrolled to the top is never dimmed, and the last line of one
+scrolled to the end is never dimmed either.
+
+```tsx
+import {ScrollFade} from 'drydock-design-system'
+
+<ScrollFade className="h-96">…</ScrollFade>
+
+// Content replaced outright (a step swapping its body): re-measure on change.
+<ScrollFade watch={step}>…</ScrollFade>
+```
+
+For an element you already own, use the utility and the hook directly:
+
+```tsx
+import {useScrollFade} from 'drydock-design-system'
+
+const ref = useRef<HTMLDivElement>(null)
+useScrollFade(ref)
+<div ref={ref} className="overflow-y-auto scroll-fade">…</div>
+```
+
+## Playground
+
+<Canvas of={ScrollFadeStories.Playground} />
+<Controls of={ScrollFadeStories.Playground} />
+
+## Nothing Clipped
+
+When the content fits, neither edge fades.
+
+<Canvas of={ScrollFadeStories.NothingClipped} />
+
+## How It Works
+
+- The ramp length is `space-5xl`, so it follows the brand (40px on CombJelly).
+- `useScrollFade` sets `data-fade-top` / `data-fade-bottom` from the scroll position, and re-measures when the
+  region or its children change size — a field appearing changes the answer without anybody scrolling.
+- The ramps are registered CSS properties, so they ease in and out over 200ms instead of snapping.
+- A region that does not scroll (at some breakpoint, say) reports nothing clipped and gets no mask, so it needs
+  no breakpoint logic of its own.

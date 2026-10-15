@@ -35,8 +35,10 @@ import {Dropdown} from 'drydock-design-system'
 
 The trigger is a `button` with `aria-expanded` / `aria-haspopup`; the list is a `listbox`. Arrow keys move, typing
 jumps to a match, Enter picks, Escape closes. `searchable` switches the engine to Base UI Combobox: the popup opens
-with the search bar focused and typing filters `options` (Base UI's own filter). `multiple` turns the rows into
-checkboxes and keeps the popup open while picking.
+with the search bar focused and typing filters `options`. The first match is highlighted as you type, so **Enter
+takes it** — "germ" + Enter picks Germany. Search ignores case and accents, and also matches each option's
+`keywords`, which are never shown: `{label: "Türkiye", keywords: ["Turkey"]}` is found by "Turkey" without the alias
+in the row. `multiple` turns the rows into checkboxes and keeps the popup open while picking.
 
 ## Playground
 

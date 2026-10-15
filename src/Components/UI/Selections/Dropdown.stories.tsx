@@ -157,3 +157,30 @@ export const Matrix: Story = {
         </div>
     ),
 };
+
+const COUNTRIES: DropdownOption[] = [
+    {value: "de", label: "Germany", keywords: ["Deutschland"]},
+    {value: "gb", label: "United Kingdom", keywords: ["UK", "Britain", "England"]},
+    {value: "tr", label: "Türkiye", keywords: ["Turkey"]},
+    {value: "us", label: "United States", keywords: ["USA", "US", "America"]},
+];
+
+/**
+ * Two things a searchable Dropdown does for someone typing their country:
+ *
+ * - **Enter takes the match.** The first match is highlighted as you type, so
+ *   "germ" + Enter picks Germany — no ArrowDown first.
+ * - **`keywords` are searched, never shown.** "Turkey" finds Türkiye and "USA"
+ *   finds United States, and the rows read cleanly instead of carrying the
+ *   alias in brackets. Search ignores case and accents ("turkiye" works too).
+ */
+export const SearchKeywords: Story = {
+    render: () => {
+        const [country, setCountry] = useState<DropdownValue>(null);
+        return (
+            <div style={{width: 360}}>
+                <Dropdown label="Country" options={COUNTRIES} searchable searchPlaceholder="Search countries..." placeholder="Choose a country" value={country} onValueChange={setCountry} />
+            </div>
+        );
+    },
+};

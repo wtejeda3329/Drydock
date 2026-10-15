@@ -40,8 +40,8 @@ export const toolTabStyles = cva(
         "group inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "text-surface-transparent-primary-action-50",
         "transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
-        "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
-        "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
+        // Hover lives in `ownBackground` below: it differs between a bar that
+        // paints its own fills and one with a sliding indicator.
         "data-active:text-primary-contrast",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "data-disabled:opacity-40 data-disabled:text-text-disabled data-disabled:pointer-events-none",
@@ -62,8 +62,20 @@ export const toolTabStyles = cva(
             },
             /** False inside a bar whose sliding indicator paints the active pill instead. */
             ownBackground: {
-                true: "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
-                false: "relative z-10 data-active:hover:bg-transparent",
+                true: [
+                    "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
+                    "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
+                    "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
+                ],
+                // SegmentedControl (Tej, 2026-10-14): hover paints NO fill, so
+                // the sliding pill is the only filled segment and a hovered one
+                // never reads as a second selection. The label and icon step up
+                // from 50 to 75 instead — brighter, still short of selected.
+                false: [
+                    "relative z-10",
+                    "hover:text-surface-transparent-primary-action-75 data-hover:text-surface-transparent-primary-action-75",
+                    "data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
+                ],
             },
             // Figma ToolTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
             // The pill radius lives here, not in the base: tailwind-merge doesn't know `rounded-pill`, so a

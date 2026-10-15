@@ -11,6 +11,11 @@ no inner padding, so the active pill fills the control; Medium and Large inset t
 is a Base UI `Tabs.Indicator` that slides between segments. It carries the Mist Shadow md by default (`elevated`);
 pass `elevated={false}` when it sits on a plain surface.
 
+**Hover paints no fill** (Tej, 2026-10-14): the sliding pill is the only filled segment, so a hovered one never reads
+as a second selection. Instead its label and icon step up from `surface-transparent-primary-action-50` to `-75` —
+brighter, still short of the selected segment's `primary-contrast`. (A `ToolTabBar` keeps its 10% hover fill: it has
+no sliding pill, so the fill is the only hover it has.)
+
 It is a Base UI `Tabs.List`. Because a segmented control is usually a value picker, arrow keys switch the value
 immediately (`activateOnFocus` defaults to true).
 

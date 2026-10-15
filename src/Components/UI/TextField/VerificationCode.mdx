@@ -27,14 +27,16 @@ the browser's one-time-code autofill is wired up. The group is labeled by `label
 
 ## Sizes and Digits
 
-Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the Primary Shadow xs. The placeholder "0"
-and the digit use the display face.
+Slots are **square** (Tej, 2026-10-14): fluid width, capped at 84, and the width is the height — so a slot is
+84 × 84 on a wide layout and shrinks to stay square on a phone (about 41 × 41 at 390 wide). `corner-sm`, a
+`stroke-primary` outline and the Primary Shadow xs. The placeholder "0" and the digit use the display face; the size
+changes only the digit.
 
 | Size | Digit | Slot | Gap |
 |---|---|---|---|
-| `sm` | `display-md-medium` · 48px | 84 × 84 | `xs` |
-| `md` | `display-lg-medium` · 60px | 84 × 106 | `sm` |
-| `lg` | `display-xl-medium` · 72px | 84 × 132 | `sm` |
+| `sm` | `display-md-medium` | square, up to 84 | `xs` |
+| `md` | `display-lg-medium` | square, up to 84 | `sm` |
+| `lg` | `display-xl-medium` | square, up to 84 | `sm` |
 
 <Canvas of={VerificationCodeStories.Sizes} />
 <Canvas of={VerificationCodeStories.SixDigits} />
@@ -90,7 +92,7 @@ a slot is focused so only the caret shows. Disabled is 40% opacity.
 | On a failed code set `error` with a reason and reset `value` to `""` so retyping starts at the first slot. | Flash the slots red and keep the wrong digits in place. |
 | Say where the code went in `helper` ("Enter the 6-digit code we sent you.") and put a "Resend Code" tertiary [Button](?path=/docs/components-universal-button-button--docs) beside it. | Leave the user guessing which inbox to check, or with no way to get another code. |
 | Use `mask` for a PIN. | Mask a one-time code; seeing it helps, and it is spent after one use. |
-| Pick the size from the screen: `md` by default, `lg` when the code is the whole screen, `sm` inside a dialog. Slots are a fixed 84px wide and don't shrink, so six digits need well over 500px; keep six-digit codes on wide layouts. | Shrink the slots or let the row overflow a phone-width container. |
+| Pick the size from the screen: `md` by default, `lg` when the code is the whole screen, `sm` inside a dialog. Slots shrink to fit and stay square, so six digits fit a phone. | Force a fixed slot width, or let the row overflow its container. |
 | Always pass a `label` ("Verification code"). | Ship the group unnamed. |
 
 ---

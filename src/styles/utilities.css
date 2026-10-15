@@ -983,3 +983,56 @@
             var(--dd-primary-action) 100%
     );
 }
+
+/*
+ * A scroll region whose CLIPPED edges fade out (upstreamed from the CombJelly
+ * site, 2026-10-14). Pair it with `useScrollFade` — or use `<ScrollFade>`,
+ * which does both — so each end ramps only while something is actually hidden
+ * behind it. On its own the class does nothing: both ramps rest at 0.
+ *
+ * ⚠️ The two ramp lengths are REGISTERED properties. An unregistered custom
+ * property cannot interpolate, so it flips at the end of its transition
+ * instead of easing — which is how the site's version never animated.
+ *
+ * ⚠️ 0px, not `none`: a mask stop at 0 leaves the ramp with nowhere to run,
+ * which is the same as no fade, and keeps both states on one property.
+ */
+@property --dd-fade-top {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@property --dd-fade-bottom {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
+@utility scroll-fade {
+    --dd-fade-top: 0px;
+    --dd-fade-bottom: 0px;
+    -webkit-mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            black var(--dd-fade-top),
+            black calc(100% - var(--dd-fade-bottom)),
+            transparent 100%
+    );
+    mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            black var(--dd-fade-top),
+            black calc(100% - var(--dd-fade-bottom)),
+            transparent 100%
+    );
+    transition: --dd-fade-top 200ms ease, --dd-fade-bottom 200ms ease;
+
+    &[data-fade-top="true"] {
+        --dd-fade-top: var(--dd-space-5xl);
+    }
+
+    &[data-fade-bottom="true"] {
+        --dd-fade-bottom: var(--dd-space-5xl);
+    }
+}

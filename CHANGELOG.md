@@ -4,7 +4,25 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+Five upstream items from building CombJelly's site. No props removed; two of them change what you see.
+
+### Changed
+
+- **`SegmentedControl` hover paints no fill.** Hovering an unselected segment used to add a 10% background, which
+  read as a second selection next to the sliding pill. Now only its label and icon brighten, from the 50% tint to
+  75%. `ToolTabBar` and `SideNav` keep their hover fill. Nothing to do.
+- **`VerificationCode` slots are square.** Fluid width capped at 84, and the width is the height, so a slot is
+  84 × 84 on a wide layout and stays square as it shrinks on a phone. They used to be tall rectangles (84 × 106 at
+  `md`). If a layout reserved the old height, it is now shorter.
+
+### Added
+
+- **A searchable `Dropdown` takes the match on Enter.** The first match is highlighted as you type, so typing a
+  country and pressing Enter picks it — no ArrowDown first.
+- **`DropdownOption.keywords`** — extra words search matches on, never shown, so a row can read "Türkiye" and still
+  be found by "Turkey". Search is now case- and accent-insensitive.
+- **`ScrollFade`**, `useScrollFade` and the `scroll-fade` utility — a scroll region whose clipped edges fade out,
+  each only while something is hidden behind it. The ramp is `space-5xl` and eases over 200ms.
 
 ## 0.2.1 — 2026-09-24
 

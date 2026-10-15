@@ -41,7 +41,12 @@ export const verificationSlotStyles = cva(
         // ⚠️ `min-w-0` is the part that makes it work. A flex item refuses
         // to shrink below its content without it, which is why this looks
         // like it should work without and does not.
-        "flex w-auto min-w-0 max-w-[84px] flex-1 items-center justify-center text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
+        // ⚠️ SQUARE (Tej, 2026-10-14). The height used to come from padding plus
+        // the digit's line height, which made every slot a tall rectangle — six
+        // of them read as a row of playing cards rather than a code. Now the
+        // width (fluid, capped at 84) IS the height, so a slot stays square at
+        // any width; the row is `items-center`, so nothing stretches it.
+        "flex aspect-square w-auto min-w-0 min-h-0 max-w-[84px] flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
         "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
         "hover:bg-surface-transparent-10",
         // Filled: 2px primary ring (1px border + 1px outline inside it). Focused: 4px, so the active slot is unmistakable.
@@ -72,13 +77,13 @@ export const verificationSlotStyles = cva(
     ],
     {
         variants: {
-            /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches it through the label's line height, which every text style takes from --dd-density-line-height; a slot that grew would also break the 2px inset ring. */
+            // The box is square and sized by its width, so a size changes only
+            // the digit. No padding: it would come out of a phone-width slot.
             size: {
-                sm: "min-h-[84px] px-xs py-2xs display-md-medium",
-                md: "px-xs py-xs display-lg-medium",
-                lg: "px-xs py-sm display-xl-medium",
+                sm: "display-md-medium",
+                md: "display-lg-medium",
+                lg: "display-xl-medium",
             },
-            /* eslint-enable drydock/spacing-axis */
         },
         defaultVariants: {size: "md"},
     },
