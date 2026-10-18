@@ -4,7 +4,8 @@ import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
-import {dialogBackdrop} from '../Modal/Modal'
+import {dialogScrim} from '../Modal/Modal'
+import type {ScrimWeight} from '../Scrim/Scrim'
 import {overlaySurface} from '../Card/Card'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {Button} from '../Button/Button'
@@ -121,6 +122,8 @@ export type AlertDialogueProps = {
     dismissLabel?: string
     /** Extra classes for the card. */
     className?: string
+    /** Scrim weight — `light`, `medium` (default) or `heavy`. See `Scrim`. */
+    scrim?: ScrimWeight
 }
 
 export function AlertDialogue({
@@ -136,6 +139,7 @@ export function AlertDialogue({
     confirm,
     dismissible = true,
     dismissLabel = "Close",
+    scrim = "medium",
     className,
 }: AlertDialogueProps) {
     const [container, triggerRef] = useTokenScope()
@@ -144,7 +148,7 @@ export function AlertDialogue({
         <AlertDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
             {trigger ? <AlertDialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <AlertDialog.Portal container={container}>
-                <AlertDialog.Backdrop className={dialogBackdrop} />
+                <AlertDialog.Backdrop className={dialogScrim(scrim)} />
                 <AlertDialog.Popup
                     data-slot="alert-dialogue"
                     className={cn(

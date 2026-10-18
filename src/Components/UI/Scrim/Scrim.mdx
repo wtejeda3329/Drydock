@@ -1,0 +1,49 @@
+import {Meta, Canvas, Controls} from '@storybook/addon-docs/blocks';
+import * as ScrimStories from './Scrim.stories';
+
+<Meta of={ScrimStories} />
+
+# Scrim
+
+Dims and blurs whatever is behind an overlay. Three weights, each a scrim colour token with its own background blur.
+The blur runs **opposite** to the tint: Light dims the least, so it blurs the most to push the page back; Heavy is
+dark enough to do that on its own.
+
+| Weight | Colour | Blur |
+| --- | --- | --- |
+| `light` | `surface-scrim-light` | 12px |
+| `medium` (default) | `surface-scrim-medium` | 8px |
+| `heavy` | `surface-scrim-heavy` | 4px |
+
+Figma labels these blurs 24 / 16 / 8. Figma's background-blur number is twice the CSS radius, so the code uses half.
+
+```tsx
+import {Scrim} from 'drydock-design-system'
+
+<Scrim weight="light" />            // covers the viewport
+<Scrim weight="heavy" contained />  // covers its nearest positioned parent
+```
+
+`Modal`, `Drawer`, `NavSideDrawer` and `AlertDialogue` draw one already; pick its weight with their `scrim` prop.
+The scrim is decoration, hidden from assistive tech. If yours should close something on a click, wire that up.
+
+## Playground
+
+<Canvas of={ScrimStories.Playground} />
+<Controls of={ScrimStories.Playground} />
+
+## Light
+
+<Canvas of={ScrimStories.Light} />
+
+## Medium
+
+<Canvas of={ScrimStories.Medium} />
+
+## Heavy
+
+<Canvas of={ScrimStories.Heavy} />
+
+## In a Modal
+
+<Canvas of={ScrimStories.InAModal} />

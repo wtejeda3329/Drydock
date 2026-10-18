@@ -2,7 +2,8 @@ import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from
 import {Dialog} from '@base-ui/react/dialog'
 import {ListIcon} from '@phosphor-icons/react'
 import {cn} from '../../../lib/cn'
-import {dialogBackdrop} from '../Modal/Modal'
+import {dialogScrim} from '../Modal/Modal'
+import type {ScrimWeight} from '../Scrim/Scrim'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {IconButton} from '../IconButton/IconButton'
 import {classicTabStyles} from '../Tabs/ClassicTab'
@@ -54,17 +55,19 @@ export type NavSideDrawerProps = {
     children?: ReactNode
     /** Content under the links. */
     footer?: ReactNode
+    /** Scrim weight — `light`, `medium` (default) or `heavy`. See `Scrim`. */
+    scrim?: ScrimWeight
     className?: string
 }
 
-export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, children, footer, className}: NavSideDrawerProps) {
+export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, children, footer, scrim = "medium", className}: NavSideDrawerProps) {
     const [container, triggerRef] = useTokenScope()
     const triggerEl = trigger === undefined ? <IconButton hierarchy="tertiary" size="sm" icon={ListIcon} aria-label="Open Navigation" /> : trigger
     return (
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined}>
             {triggerEl ? <Dialog.Trigger ref={triggerRef} render={triggerEl} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
-                <Dialog.Backdrop className={dialogBackdrop} />
+                <Dialog.Backdrop className={dialogScrim(scrim)} />
                 <Dialog.Popup
                     data-slot="nav-side-drawer"
                     aria-label="Navigation"

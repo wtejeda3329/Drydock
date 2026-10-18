@@ -5,7 +5,8 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
-import {DialogBody, DialogFooter, DialogHeader, dialogBackdrop, dialogCloseButton} from '../Modal/Modal'
+import {DialogBody, DialogFooter, DialogHeader, dialogCloseButton, dialogScrim} from '../Modal/Modal'
+import type {ScrimWeight} from '../Scrim/Scrim'
 import {useSwipeToDismiss} from './useSwipeToDismiss'
 import type {NotificationAction} from '../Notifications/Notification'
 
@@ -73,6 +74,8 @@ export type DrawerProps = {
      */
     swipeToDismiss?: boolean
     disablePointerDismissal?: boolean
+    /** Scrim weight — `light`, `medium` (default) or `heavy`. See `Scrim`. */
+    scrim?: ScrimWeight
     /** Keep the opaque base under the glass. Default true — see `Modal`. */
     overlay?: boolean
     /** `brand` (default) or `neutral`. See `Modal`. */
@@ -99,6 +102,7 @@ export function Drawer({
     dismissLabel = "Close",
     handle = false,
     disablePointerDismissal,
+    scrim = "medium",
     swipeToDismiss = true,
     overlay = true,
     tint = "brand",
@@ -127,7 +131,7 @@ export function Drawer({
         <Dialog.Root open={isOpen} onOpenChange={setOpen} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
-                <Dialog.Backdrop className={dialogBackdrop} />
+                <Dialog.Backdrop className={dialogScrim(scrim)} />
                 <Dialog.Popup
                     ref={panelRef}
                     // The panel, not the × — see the note in `Modal`.

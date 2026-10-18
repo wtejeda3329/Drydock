@@ -7,11 +7,7 @@ Move items to **Done** with the date when they ship.
 ## Queued (Tej, 2026-10-17)
 
 ### 1. Scrim component
-- [ ] A `Scrim` component with three weights from the colour variables:
-      `surface-scrim-light`, `surface-scrim-medium` and `surface-scrim-heavy`.
-- [ ] Background blur built in, at the values Figma sets for each weight.
-- [ ] Move the hand-written scrims onto it: Modal (`bg-surface-scrim-medium
-      backdrop-blur-[4px]`), Drawer, NavSideDrawer, AlertDialogue.
+- [x] Built 2026-10-18 (unreleased). See **Done**.
 
 ### 2. Toggle and Base Toggle
 - [ ] Today's `Toggle` (the switch on its own) becomes the **base toggle**.
@@ -32,3 +28,6 @@ Move items to **Done** with the date when they ship.
       prop has to map onto Stacked or InLine.
 
 ## Done
+- 2026-10-18 — `Scrim` (light / medium / heavy, blurs 12 / 8 / 4px, half
+  Figma's labels). Modal, Drawer, NavSideDrawer and AlertDialogue take a
+  `scrim` prop and draw it; dialogs now blur 8px instead of 4px. Unreleased.

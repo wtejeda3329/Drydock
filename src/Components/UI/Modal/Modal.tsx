@@ -9,6 +9,7 @@ import {Button} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
 import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
 import type {NotificationAction} from '../Notifications/Notification'
+import {scrimStyles, type ScrimWeight} from '../Scrim/Scrim'
 
 /**
  * Modal — mirrors the Figma `Modal` set (Width: Narrow · Normal · Wide —
@@ -46,13 +47,21 @@ export const modalStyles = cva(
 )
 
 /**
- * ⚠️ A whisper of blur on the scrim, 4px (Tej, 2026-09-22). Dimming alone
- * leaves the type behind it legible, and legible type reads as something
- * you are meant to be looking at. Measured free: an iPhone 13 profile at 4×
- * CPU throttle held a 16.7ms median frame either way.
+ * The scrim behind every Drydock dialog, at the weight asked for: the `Scrim`
+ * component's tint and blur, plus the fade in and out.
+ *
+ * Blur on a scrim (Tej, 2026-09-22): dimming alone leaves the type behind it
+ * legible, and legible type reads as something you are meant to be looking
+ * at. The amount per weight now comes from Figma's Scrim (2026-10-18).
  */
-export const dialogBackdrop =
-    "fixed inset-0 z-50 bg-surface-scrim-medium backdrop-blur-[4px] transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0"
+export const dialogScrim = (weight: ScrimWeight = "medium") =>
+    cn(
+        "fixed z-50 transition-opacity duration-300 data-starting-style:opacity-0 data-ending-style:opacity-0",
+        scrimStyles({weight}),
+    )
+
+/** The medium dialog scrim. Kept for anything that imported it; prefer `dialogScrim(weight)`. */
+export const dialogBackdrop = dialogScrim("medium")
 
 export type ModalVariantProps = VariantProps<typeof modalStyles>
 
@@ -233,6 +242,8 @@ export type ModalProps = {
     dismissLabel?: string
     /** Keep the modal open when the scrim is clicked. */
     disablePointerDismissal?: boolean
+    /** Scrim weight — `light`, `medium` (default) or `heavy`. See `Scrim`. */
+    scrim?: ScrimWeight
     /**
      * Keep the opaque base under the glass. Default TRUE — over a scrim the
      * 10 % tint alone lets the dark ink bleed through and greys the panel
@@ -272,6 +283,7 @@ export function Modal({
     dismissible = true,
     dismissLabel = "Close",
     disablePointerDismissal,
+    scrim = "medium",
     overlay = true,
     tint = "brand",
     pill,
@@ -283,7 +295,7 @@ export function Modal({
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
             <Dialog.Portal container={container}>
-                <Dialog.Backdrop className={dialogBackdrop} />
+                <Dialog.Backdrop className={dialogScrim(scrim)} />
                 <Dialog.Popup
                     ref={panelRef}
                     // ⚠️ THE PANEL, not the first tabbable thing in it. Base UI

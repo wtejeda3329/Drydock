@@ -4,7 +4,18 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`Scrim`**, Figma's Scrim in three weights: `light`, `medium` (default) and `heavy`, each a scrim colour token
+  with its own background blur (12 / 8 / 4px — Figma's labels are double, its blur number being twice the CSS
+  radius). `contained` fills the parent instead of the viewport. `scrimStyles` and `dialogScrim(weight)` are exported
+  for overlays of your own.
+- **A `scrim` prop on `Modal`, `Drawer`, `NavSideDrawer` and `AlertDialogue`** picks the weight. Default `medium`.
+
+### Changed
+
+- **Dialog scrims blur 8px, up from 4px.** They now draw the medium `Scrim`. Nothing to do; pass `scrim` to change it.
+  `dialogBackdrop` is still exported, as the medium scrim.
 
 ## 0.2.2 — 2026-10-15
 
