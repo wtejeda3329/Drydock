@@ -5,18 +5,22 @@ import * as ToggleStories from './Toggle.stories';
 
 # Toggle
 
-An on / off switch built with `cva` and `cn` on Base UI `Switch`, mirroring the Figma **Toggle** set one-to-one:
-On × State (Default · Hover · Disabled) × Size (Medium · Large).
+A switch paired with its label, mirroring the Figma **Toggle** set one-to-one: On × Hover × Size (Medium · Large),
+built on Base UI `Switch`. The bare switch is **`ToggleBase`** (Figma `_ToggleBase`).
 
 ```tsx
-import {Toggle} from 'drydock-design-system'
+import {Toggle, ToggleBase} from 'drydock-design-system'
 
-<Toggle aria-label="Live odds" checked={live} onCheckedChange={setLive} />
-<Toggle label="Email me about new markets" />
+<Toggle label="Email me about new cities" checked={mail} onCheckedChange={setMail} />
+<Toggle size="lg" label="Dark mode" labelSide="start" defaultChecked />
+
+// No visible label: the switch alone, named with aria-label.
+<ToggleBase aria-label="Live odds" checked={live} onCheckedChange={setLive} />
 ```
 
-Base UI gives it `role="switch"` with `aria-checked`, a hidden input for forms, and Space / Enter to flip. There is no
-label in Figma, so pass `aria-label` — or `label`, which renders a visible label wired to the track.
+The whole row is the hit target: clicking the label flips the switch, and hovering anywhere on it hovers both. Base UI
+gives the switch `role="switch"` with `aria-checked`, a hidden input for forms, and Space / Enter to flip; the label
+names it.
 
 ## Playground
 
@@ -34,6 +38,11 @@ label in Figma, so pass `aria-label` — or `label`, which renders a visible lab
 | On | `primary-action` | `text-on-primary`, slid to the end |
 | On · Hover | `primary-action` + `surface-transparent-25` overlay | |
 | Disabled | as above at 40 % opacity | |
+
+The label follows the state: `text-primary` on, `text-tertiary` off, both easing to `text-secondary` on hover. Medium
+uses `body-lg-medium`, Large `body-2xl-medium`.
+
+<Canvas of={ToggleStories.Matrix} />
 
 <Canvas of={ToggleStories.On} />
 <Canvas of={ToggleStories.Disabled} />
@@ -53,9 +62,9 @@ The track is a pill with `3xs` padding; the thumb keeps a 4px inset at both ends
 
 ---
 
-## Label
+## Label Side
 
-<Canvas of={ToggleStories.WithLabel} />
+<Canvas of={ToggleStories.LabelFirst} />
 <Canvas of={ToggleStories.Controlled} />
 
 ---
@@ -139,3 +148,12 @@ State for styling: `data-checked` and `data-unchecked` on the track and the thum
 ## API Reference
 
 <ArgTypes of={ToggleStories} />
+
+---
+
+## ToggleBase
+
+The switch alone, for a row that labels it some other way (a settings table, a menu item). It has no visible label, so
+it needs an `aria-label`.
+
+<Canvas of={ToggleStories.Base} />

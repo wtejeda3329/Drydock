@@ -4,8 +4,7 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 
 /**
- * Toggle — mirrors the Figma `Toggle` set 1:1
- * (On × State: Default · Hover · Disabled × Size: Medium · Large).
+ * ToggleBase — the switch on its own, Figma `_ToggleBase`.
  *
  * Built on Base UI Switch: a `role="switch"` control with `aria-checked`, a
  * hidden input for forms, Space / Enter to flip, and `data-checked` /
@@ -16,15 +15,19 @@ import {cn} from '../../../lib/cn'
  * hover; On it is `primary-action`, darkened on hover by the
  * `surface-transparent-25` overlay. The thumb (28 × 16 / 32 × 20) is
  * `text-on-primary` and slides to the far end when on. Disabled is 40 %
- * opacity. There is no label in Figma — pass `aria-label`, or use `label`
- * to render one beside the track.
+ * opacity.
+ *
+ * It has no label, so it needs an `aria-label`. With a visible label, use
+ * `Toggle`.
  */
 export const toggleStyles = cva(
     [
         "group relative inline-flex shrink-0 items-center rounded-pill p-3xs cursor-pointer select-none outline-none",
         "bg-surface-transparent-neutral-50 transition-colors duration-300",
-        "hover:bg-surface-transparent-neutral-75",
+        // The track lights up when its own label is hovered too (`Toggle` is the `group/toggle`).
+        "hover:bg-surface-transparent-neutral-75 group-hover/toggle:bg-surface-transparent-neutral-75",
         "data-checked:bg-primary-action data-checked:hover:bg-primary-action data-checked:hover:overlay-surface-transparent-25",
+        "data-checked:group-hover/toggle:bg-primary-action data-checked:group-hover/toggle:overlay-surface-transparent-25",
         "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -52,7 +55,8 @@ export const toggleThumbStyles = cva(["block h-full rounded-pill bg-text-on-prim
 export type ToggleVariantProps = VariantProps<typeof toggleStyles>
 export type ToggleSize = NonNullable<ToggleVariantProps["size"]>
 
-export type ToggleProps = Omit<ComponentProps<"span">, "onChange" | "value"> & {
+/** What the switch itself takes — shared by `ToggleBase` and `Toggle`. */
+type SwitchProps = {
     /** Figma Size — Medium / Large. */
     size?: ToggleSize
     /** Figma On (controlled). */
@@ -64,36 +68,78 @@ export type ToggleProps = Omit<ComponentProps<"span">, "onChange" | "value"> & {
     name?: string
     /** Form value when on. */
     value?: string
-    /** Optional visible label, rendered beside the track and wired to it. */
-    label?: ReactNode
-    /** Which side of the track the label sits on. */
-    labelSide?: "start" | "end"
 }
 
+export type ToggleBaseProps = Omit<ComponentProps<"span">, "onChange" | "value"> & SwitchProps
+
+export const ToggleBase = forwardRef<HTMLSpanElement, ToggleBaseProps>(
+    ({size = "md", checked, defaultChecked, onCheckedChange, disabled, name, value, className, ...props}, ref) => (
+        <Switch.Root
+            ref={ref}
+            checked={checked}
+            defaultChecked={defaultChecked}
+            onCheckedChange={onCheckedChange ? (next) => onCheckedChange(next) : undefined}
+            disabled={disabled}
+            name={name}
+            value={value}
+            className={cn(toggleStyles({size}), className)}
+            {...props}
+        >
+            <Switch.Thumb className={toggleThumbStyles({size})} />
+        </Switch.Root>
+    ),
+)
+ToggleBase.displayName = "ToggleBase"
+
+/** Figma: Medium is Body lg / Medium, Large is Body 2xl / Medium. */
+const labelType: Record<ToggleSize, string> = {
+    md: "body-lg-medium",
+    lg: "body-2xl-medium",
+}
+
+export type ToggleProps = Omit<ComponentProps<"label">, "onChange"> &
+    SwitchProps & {
+        /** The visible label. It names the switch, and the whole row is the hit target. */
+        label: ReactNode
+        /** Which side of the track the label sits on. Default `end`. */
+        labelSide?: "start" | "end"
+    }
+
+/**
+ * Toggle — a switch paired with its label, Figma `Toggle`
+ * (On × Hover × Size: Medium · Large).
+ *
+ * The label is part of the control: clicking it flips the switch, and
+ * hovering anywhere on the row hovers both. Its ink follows the state —
+ * `text-primary` on, `text-tertiary` off, both easing to `text-secondary`
+ * on hover. The ref goes to the switch, so it can be focused.
+ */
 export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
-    ({size = "md", checked, defaultChecked, onCheckedChange, disabled, name, value, label, labelSide = "end", className, ...props}, ref) => {
-        const control = (
-            <Switch.Root
+    ({size = "md", checked, defaultChecked, onCheckedChange, disabled, name, value, label, labelSide = "end", className, ...props}, ref) => (
+        <label
+            className={cn(
+                "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-center gap-xs transition-colors duration-300",
+                labelType[size],
+                "text-text-tertiary hover:text-text-secondary",
+                "has-[[data-checked]]:text-text-primary has-[[data-checked]]:hover:text-text-secondary",
+                disabled && "pointer-events-none",
+                labelSide === "start" && "flex-row-reverse",
+                className,
+            )}
+            {...props}
+        >
+            <ToggleBase
                 ref={ref}
+                size={size}
                 checked={checked}
                 defaultChecked={defaultChecked}
-                onCheckedChange={onCheckedChange ? (next) => onCheckedChange(next) : undefined}
+                onCheckedChange={onCheckedChange}
                 disabled={disabled}
                 name={name}
                 value={value}
-                className={cn(toggleStyles({size}), className)}
-                {...props}
-            >
-                <Switch.Thumb className={toggleThumbStyles({size})} />
-            </Switch.Root>
-        )
-        if (label == null) return control
-        return (
-            <label className={cn("inline-flex items-center gap-xs body-lg-medium text-text-primary", disabled && "opacity-40", labelSide === "start" && "flex-row-reverse")}>
-                {control}
-                <span>{label}</span>
-            </label>
-        )
-    },
+            />
+            <span className={cn("min-w-0", disabled && "opacity-40")}>{label}</span>
+        </label>
+    ),
 )
 Toggle.displayName = "Toggle"

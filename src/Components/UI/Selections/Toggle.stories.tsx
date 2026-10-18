@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {Toggle} from './Toggle';
+import {Toggle, ToggleBase} from './Toggle';
 
 const row = {display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap"} as const;
 
@@ -10,7 +10,8 @@ const meta: Meta<typeof Toggle> = {
     args: {
         size: "md",
         disabled: false,
-        "aria-label": "Notifications",
+        label: "Label",
+        labelSide: "end",
     },
     argTypes: {
         size: {control: "select", options: ["md", "lg"]},
@@ -35,20 +36,20 @@ export const On: Story = {
 export const Sizes: Story = {
     render: (args) => (
         <div style={row}>
-            <Toggle {...args} size="md" aria-label="Medium" />
-            <Toggle {...args} size="md" aria-label="Medium on" defaultChecked />
-            <Toggle {...args} size="lg" aria-label="Large" />
-            <Toggle {...args} size="lg" aria-label="Large on" defaultChecked />
+            <Toggle {...args} size="md" label="Medium" />
+            <Toggle {...args} size="md" label="Medium" defaultChecked />
+            <Toggle {...args} size="lg" label="Large" />
+            <Toggle {...args} size="lg" label="Large" defaultChecked />
         </div>
     ),
 };
 
-/** `label` renders a visible label wired to the switch; `labelSide` puts it before or after the track. */
-export const WithLabel: Story = {
+/** `labelSide="start"` puts the label before the track. */
+export const LabelFirst: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 16}}>
-            <Toggle {...args} aria-label={undefined} label="Email me about new markets" />
-            <Toggle {...args} aria-label={undefined} label="Dark mode" labelSide="start" defaultChecked />
+            <Toggle {...args} label="Email me about new cities" />
+            <Toggle {...args} label="Dark mode" labelSide="start" defaultChecked />
         </div>
     ),
 };
@@ -70,33 +71,46 @@ export const Controlled: Story = {
 export const Disabled: Story = {
     render: (args) => (
         <div style={row}>
-            <Toggle {...args} disabled aria-label="Off, disabled" />
-            <Toggle {...args} disabled defaultChecked aria-label="On, disabled" />
+            <Toggle {...args} disabled label="Off, disabled" />
+            <Toggle {...args} disabled defaultChecked label="On, disabled" />
         </div>
     ),
 };
 
-/** The complete Figma set — On × State × Size. Hover is rendered statically via `data-hover`. */
+/** `ToggleBase`: the switch alone, for a row that labels it some other way. It needs an `aria-label`. */
+export const Base: Story = {
+    name: "ToggleBase",
+    render: () => (
+        <div style={row}>
+            <ToggleBase aria-label="Medium" />
+            <ToggleBase aria-label="Medium on" defaultChecked />
+            <ToggleBase size="lg" aria-label="Large" />
+            <ToggleBase size="lg" aria-label="Large on" defaultChecked />
+        </div>
+    ),
+};
+
+/** The complete Figma set — On × Hover × Size, plus Disabled. Hover is rendered statically via `data-hover`. */
 export const Matrix: Story = {
     parameters: {layout: "fullscreen"},
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["md", "lg"] as const).map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size === "md" ? "Medium" : "Large"}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gridTemplateColumns: "100px auto auto", rowGap: 20, columnGap: 32, alignItems: "center", width: "fit-content"}}>
                         <span />
                         <span className="body-lg text-text-tertiary">Off</span>
                         <span className="body-lg text-text-tertiary">On</span>
                         <span className="body-lg text-text-tertiary">Default</span>
-                        <Toggle size={size} aria-label="Off" />
-                        <Toggle size={size} aria-label="On" defaultChecked />
+                        <Toggle size={size} label="Label" />
+                        <Toggle size={size} label="Label" defaultChecked />
                         <span className="body-lg text-text-tertiary">Hover</span>
-                        <Toggle size={size} aria-label="Off, hover" {...({"data-hover": ""} as object)} />
-                        <Toggle size={size} aria-label="On, hover" defaultChecked {...({"data-hover": ""} as object)} />
+                        <Toggle size={size} label="Label" {...({"data-hover": ""} as object)} />
+                        <Toggle size={size} label="Label" defaultChecked {...({"data-hover": ""} as object)} />
                         <span className="body-lg text-text-tertiary">Disabled</span>
-                        <Toggle size={size} aria-label="Off, disabled" disabled />
-                        <Toggle size={size} aria-label="On, disabled" disabled defaultChecked />
+                        <Toggle size={size} label="Label" disabled />
+                        <Toggle size={size} label="Label" disabled defaultChecked />
                     </div>
                 </section>
             ))}

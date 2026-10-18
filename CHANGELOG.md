@@ -12,8 +12,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   for overlays of your own.
 - **A `scrim` prop on `Modal`, `Drawer`, `NavSideDrawer` and `AlertDialogue`** picks the weight. Default `medium`.
 
+- **`ToggleBase`**, the switch on its own (Figma `_ToggleBase`) — what `Toggle` used to be without a `label`.
+
 ### Changed
 
+- **`Toggle` is the switch WITH its label** (Figma `Toggle`), and `label` is required. A `Toggle` that had only an
+  `aria-label` becomes `<ToggleBase aria-label="…">`. The label now follows Figma: `text-primary` on, `text-tertiary`
+  off, `text-secondary` on hover; `body-2xl-medium` at Large (it was always `body-lg-medium`); and hovering the label
+  hovers the track. Props other than `className` go to the switch; `className` and the rest go to the row.
 - **Dialog scrims blur 8px, up from 4px.** They now draw the medium `Scrim`. Nothing to do; pass `scrim` to change it.
   `dialogBackdrop` is still exported, as the medium scrim.
 
