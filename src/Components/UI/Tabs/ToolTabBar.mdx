@@ -43,10 +43,18 @@ next one opens instantly).
 
 ## Vertical
 
-`orientation="vertical"` stacks [Vertical tiles](?path=/docs/components-universal-tabs-tooltab--docs#vertical) in a
-`corner-md` column; ↑ / ↓ move focus and every tile keeps its label.
+Two vertical bars, both a column with **no tray** — no fill, no padding, no shadow; only the active tab is filled.
+↑ / ↓ move focus, and every tab keeps its label.
 
-<Canvas of={ToolTabBarStories.Vertical} />
+**Vertical / Stacked** (`orientation="vertical"`) stacks [Vertical tiles](?path=/docs/components-universal-tabs-tooltab--docs#vertical):
+square, icon over label. The Xs tile is a 62 square.
+
+<Canvas of={ToolTabBarStories.VerticalStacked} />
+
+**Vertical / InLine** (`orientation="vertical" layout="inline"`) stacks Horizontal pills, icon beside label, every one as
+wide as the widest and left-aligned.
+
+<Canvas of={ToolTabBarStories.VerticalInLine} />
 
 ---
 

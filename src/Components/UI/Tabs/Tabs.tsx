@@ -61,8 +61,10 @@ export type TabBarContextValue = {
     labels: "always" | "active"
     /** The bar draws the active state with a sliding `Tabs.Indicator`, so tabs must not draw their own. */
     indicator: boolean
-    /** Tool Tab Bar only: a column of square Vertical tiles (↑ / ↓ move focus). */
+    /** Tool Tab Bar only: a column of tabs (↑ / ↓ move focus). */
     orientation?: "horizontal" | "vertical"
+    /** Tool Tab Bar, vertical only: square tiles (`stacked`) or full-width pills (`inline`). */
+    layout?: "stacked" | "inline"
 }
 export const TabBarContext = createContext<TabBarContextValue | null>(null)
 export const useTabBar = () => useContext(TabBarContext)

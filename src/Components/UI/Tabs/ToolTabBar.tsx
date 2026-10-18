@@ -4,8 +4,21 @@ import {TooltipProvider} from '../Tooltip/Tooltip'
 import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabSize} from './Tabs'
 
 /**
- * ToolTabBar — mirrors the Figma `ToolTabBar` component: a floating pill
- * tray of `ToolTab`s (mist shadow, backdrop blur, inverted 10% primary fill).
+ * ToolTabBar — mirrors the Figma `ToolTabBar` set:
+ *
+ * - **ToolTabBar/Horizontal** (default): a floating pill tray of `ToolTab`s
+ *   (mist shadow, backdrop blur, inverted 10% primary fill).
+ * - **ToolTabBar/Vertical/Stacked** (`orientation="vertical"`): a column of
+ *   square Vertical tiles, icon over label.
+ * - **ToolTabBar/Vertical/InLine** (`orientation="vertical" layout="inline"`):
+ *   a column of Horizontal pills, icon beside label, every one as wide as the
+ *   widest and left-aligned.
+ *
+ * ⚠️ The vertical bars have NO tray (Figma 4954:491 / 4954:2627): no fill, no
+ * padding, no shadow — the tabs sit straight on the page, sidebar-style, and
+ * only the active one is filled. The gap is `2xs`, `xs` at Large. Labels
+ * always show on a vertical bar.
+ *
  *
  * Figma shows the label on the active tab only, with the rest collapsed to
  * icons — that is `labels="active"` (the default); the label unfolds and the
@@ -23,29 +36,38 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
         activateOnFocus?: boolean
         loopFocus?: boolean
-        /** `vertical` stacks Vertical tiles in a column (↑ / ↓ move focus; labels always show). */
+        /** `vertical` is a column (↑ / ↓ move focus; labels always show). */
         orientation?: "horizontal" | "vertical"
+        /** Vertical only: `stacked` square tiles (default) or `inline` full-width pills. */
+        layout?: "stacked" | "inline"
         /** Labelled tabs grow to fill the bar's width (Figma: "the tab items can be extended to fill the width"). */
         stretch?: boolean
     }
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
-    ({size = "lg", labels = "active", orientation = "horizontal", stretch = false, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation}), [size, stretch, labels, orientation])
+    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation, layout}), [size, stretch, labels, orientation, layout])
+        const vertical = orientation === "vertical"
         return (
             <TabBarContext.Provider value={context}>
                 <TabList
                     ref={ref}
                     orientation={orientation}
                     className={cn(
-                        "inline-flex items-center",
-                        // The tray tightens at Xs (Figma ToolTabBar Size=Xsmall,
-                        // 4881:11780): 2xs padding and gap instead of xs, so the
-                        // bar is 50 tall around a 42 tab.
-                        size === "xs" ? "gap-2xs p-2xs" : "gap-xs p-xs",
+                        vertical
+                            ? [
+                                  // Stretch, so InLine pills share the widest one's width (tiles are fixed squares).
+                                  "inline-flex flex-col items-stretch",
+                                  size === "lg" ? "gap-xs" : "gap-2xs",
+                              ]
+                            : [
+                                  "inline-flex items-center rounded-pill bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
+                                  // The tray tightens at Xs (Figma ToolTabBar Size=Xsmall,
+                                  // 4881:11780): 2xs padding and gap instead of xs, so the
+                                  // bar is 50 tall around a 42 tab.
+                                  size === "xs" ? "gap-2xs p-2xs" : "gap-xs p-xs",
+                              ],
                         stretch ? "flex w-full" : "w-max",
-                        orientation === "vertical" ? "flex-col rounded-md" : "rounded-pill",
-                        "bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
                         className,
                     )}
                     {...props}

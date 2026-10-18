@@ -37,6 +37,7 @@ const meta: Meta<typeof ToolTabBar> = {
         size: {control: "select", options: ["lg", "md", "sm", "xs"]},
         labels: {control: "select", options: ["active", "always"]},
         orientation: {control: "select", options: ["horizontal", "vertical"]},
+        layout: {control: "select", options: ["stacked", "inline"], if: {arg: "orientation", eq: "vertical"}},
         activateOnFocus: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
@@ -56,20 +57,21 @@ type Story = StoryObj<typeof ToolTabBar>;
 
 export const Playground: Story = {};
 
-/** `orientation="vertical"`: a column of Vertical tiles; ↑ / ↓ move focus, labels always show. */
-export const Vertical: Story = {
+/** ToolTabBar/Vertical/Stacked (`orientation="vertical"`): square tiles, icon over label, no tray. ↑ / ↓ move focus. */
+export const VerticalStacked: Story = {
+    name: "Vertical / Stacked",
     parameters: {
         // A tab at rest paints its icon and label in surface-transparent-primary-action-50 (Figma). Over the bar's
         // own tinted tray that measures 3.82:1, under the 4.5:1 axe wants — a design decision flagged to Tej
         // 2026-09-14, not a bug to patch in a story. Hover and active lift the ink to primary-contrast.
         a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
     },
-    args: {orientation: "vertical", size: "md"},
+    args: {orientation: "vertical", layout: "stacked"},
     render: (args) => (
         <div style={{display: "flex", gap: 40, alignItems: "flex-start"}}>
-            {(["lg", "md", "sm"] as const).map((size) => (
+            {(["xs", "sm", "md", "lg"] as const).map((size) => (
                 <ToolTabBar key={size} {...args} size={size}>
-                    {TOOLS.slice(0, 4).map(([value, label, Icon]) => (
+                    {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
                         <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
                     ))}
                 </ToolTabBar>
@@ -78,7 +80,29 @@ export const Vertical: Story = {
     ),
 };
 
-/** `labels="always"` keeps every label visible. */
+/** ToolTabBar/Vertical/InLine (`orientation="vertical" layout="inline"`): Horizontal pills, all as wide as the widest, left-aligned. */
+export const VerticalInLine: Story = {
+    name: "Vertical / InLine",
+    parameters: {
+        // A tab at rest paints its icon and label in surface-transparent-primary-action-50 (Figma). Over the bar's
+        // own tinted tray that measures 3.82:1, under the 4.5:1 axe wants — a design decision flagged to Tej
+        // 2026-09-14, not a bug to patch in a story. Hover and active lift the ink to primary-contrast.
+        a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
+    },
+    args: {orientation: "vertical", layout: "inline"},
+    render: (args) => (
+        <div style={{display: "flex", gap: 40, alignItems: "flex-start"}}>
+            {(["xs", "sm", "md", "lg"] as const).map((size) => (
+                <ToolTabBar key={size} {...args} size={size}>
+                    {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
+                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    ))}
+                </ToolTabBar>
+            ))}
+        </div>
+    ),
+};
+
 export const LabelsAlways: Story = {
     args: {labels: "always"},
     render: (args) => (

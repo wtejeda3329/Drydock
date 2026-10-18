@@ -13,16 +13,13 @@ Move items to **Done** with the date when they ship.
 - [x] Built 2026-10-18 (unreleased). See **Done**.
 
 ### 3. Tabs: vertical ToolTab and ToolTabBar variants
-- [ ] **ToolTab/Vertical: XSmall.** The counterpart of the horizontal
-      XSmall that already shipped. Today a vertical tab falls back to the
-      Small tile.
-- [ ] **ToolTabBar/Vertical/Stacked**: a new variant.
-- [ ] **ToolTabBar/Vertical/InLine**: a new variant.
-- [ ] The existing bar is renamed **ToolTabBar/Horizontal** in Figma. Match
-      the names in code and Storybook. The current `orientation="vertical"`
-      prop has to map onto Stacked or InLine.
+- [x] Built 2026-10-18 (unreleased). See **Done**.
 
 ## Done
+- 2026-10-18 — Tabs (Figma 4432:18816): ToolTab/Vertical XSmall (62 square);
+  ToolTabBar `orientation="vertical"` = Vertical/Stacked, new
+  `layout="inline"` = Vertical/InLine; vertical bars lose the tray (no fill,
+  padding or shadow; gap 2xs, xs at Large). Unreleased.
 - 2026-10-18 — `ToggleBase` (the bare switch) and `Toggle` (switch + required
   `label`), Figma 4957:3933: label ink by state, Large label size, row-wide
   hover. Breaking: a label-less `Toggle` becomes `ToggleBase`. Unreleased.

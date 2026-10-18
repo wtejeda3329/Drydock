@@ -18,8 +18,10 @@ import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
  * Large / Medium / Small / XSmall → `lg` / `md` / `sm` / `xs`) set padding, the
  * Brand Label Text style and the icon sizes (leading 40 / 32 / 20 / 16,
  * trailing 28 / 24 / 16 / 16). Xs (node 4881:11843) is `p-sm gap-2xs label-xs`
- * with both icons at 16 — 42 tall, or 90 wide with a label. Figma has no Xs
- * Vertical tile, so a vertical tab falls back to the Small tile.
+ * with both icons at 16 — 42 tall, or 90 wide with a label. The Xs Vertical
+ * tile (4954:1752) is a 62 square with `px-xs`.
+ * In a vertical `inline` bar the tab is a Horizontal pill that fills the
+ * bar's width, its content left-aligned.
  *
  * Lives in a `ToolTabBar` or `SegmentedControl`, which hand it size, whether
  * to stretch, and whether the label shows only while active. While no label is
@@ -89,6 +91,9 @@ export const toolTabStyles = cva(
             {orientation: "vertical", size: "lg", className: "size-[124px] p-md gap-xs rounded-md"},
             {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
             {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
+            // Figma ToolTab/Vertical Size=XSmall (4954:1752): a 62 square like the other tiles (Tej, 2026-10-18).
+            // Figma's `py-sm` is implicit: 16 icon + 2xs + 18 label = 38, centred in 62, leaves 12 above and below.
+            {orientation: "vertical", size: "xs", className: "size-[62px] px-xs gap-2xs rounded-xs"},
         ],
         defaultVariants: {
             size: "lg",
@@ -132,12 +137,12 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
         // Display); Tool has no Display in Figma, so treat it as Large.
         const fromBar: ToolTabSize | undefined = bar?.size === "display" ? "lg" : bar?.size
         const resolvedSize: ToolTabSize = size ?? fromBar ?? "lg"
-        const vertical = (orientation ?? bar?.orientation ?? "horizontal") === "vertical"
-        // ToolTab/Vertical (4745:8024) is drawn at Large / Medium / Small only —
-        // there is no Xs tile to copy, so a vertical Xs tab renders the Small one.
-        const tileSize = vertical && resolvedSize === "xs" ? "sm" : resolvedSize
-        // Vertical tiles are fixed squares, so the label never folds away.
-        const labelOnlyWhenActive = !vertical && bar?.labels === "active"
+        // ToolTabBar/Vertical/InLine: a column of Horizontal pills.
+        const inline = bar?.orientation === "vertical" && bar.layout === "inline"
+        const vertical = (orientation ?? (inline ? "horizontal" : bar?.orientation) ?? "horizontal") === "vertical"
+        const tileSize = resolvedSize
+        // A vertical bar always shows its labels, tiles and pills alike.
+        const labelOnlyWhenActive = !vertical && !inline && bar?.labels === "active"
         // Pull the folded label back over the tab's own gap — sm and xs use 2xs.
         const gapClass = resolvedSize === "sm" || resolvedSize === "xs" ? "-ml-2xs" : "-ml-xs"
         // The label is hidden for icon-only tabs, and for collapsed tabs in a labels="active" bar.
@@ -147,7 +152,11 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
             <BaseTabs.Tab
                 ref={ref}
                 value={value}
-                className={cn(toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, orientation: vertical ? "vertical" : "horizontal"}), className)}
+                className={cn(
+                    toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, orientation: vertical ? "vertical" : "horizontal"}),
+                    inline && "w-full justify-start",
+                    className,
+                )}
                 {...props}
             >
                 {LeadingIcon && (

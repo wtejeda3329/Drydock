@@ -12,6 +12,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   for overlays of your own.
 - **A `scrim` prop on `Modal`, `Drawer`, `NavSideDrawer` and `AlertDialogue`** picks the weight. Default `medium`.
 
+- **ToolTabBar/Vertical/InLine**: `<ToolTabBar orientation="vertical" layout="inline">`, a column of Horizontal pills
+  as wide as the widest, left-aligned, labels always shown. `orientation="vertical"` alone is Vertical/Stacked.
+- **An XSmall Vertical ToolTab** (Figma 4954:1752): a 62 × 62 tile. A vertical `xs` tab used to fall back to Small.
 - **`ToggleBase`**, the switch on its own (Figma `_ToggleBase`) — what `Toggle` used to be without a `label`.
 
 ### Changed
@@ -20,6 +23,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   `aria-label` becomes `<ToggleBase aria-label="…">`. The label now follows Figma: `text-primary` on, `text-tertiary`
   off, `text-secondary` on hover; `body-2xl-medium` at Large (it was always `body-lg-medium`); and hovering the label
   hovers the track. Props other than `className` go to the switch; `className` and the rest go to the row.
+- **Vertical `ToolTabBar`s have no tray** (Figma): no fill, padding or shadow, only the active tab is filled, and the gap
+  is `2xs` (`xs` at Large). A layout that relied on the old tinted tray behind a vertical bar will look different.
 - **Dialog scrims blur 8px, up from 4px.** They now draw the medium `Scrim`. Nothing to do; pass `scrim` to change it.
   `dialogBackdrop` is still exported, as the medium scrim.
 
