@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.0 — 2026-10-18
+
 ### Added
 
 - **`Scrim`**, Figma's Scrim in three weights: `light`, `medium` (default) and `heavy`, each a scrim colour token
