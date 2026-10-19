@@ -71,6 +71,61 @@ pure glass, like the Figma symbol on a page.
 
 ---
 
+## Steps
+
+When one dialog's task hands off to another — choose an endpoint, then ask for a city that isn't offered; confirm a
+new email, then enter the code sent to it — the second is a **step** of the first, not a dialog of its own. The panel
+stays where it is and its title, body and footer change. A back arrow takes the icon disc's place.
+
+Closing one dialog and opening another loses the person's place. It also runs two scrim fades back to back, and the
+only way to change their mind is to start over. A step keeps the context, and the arrow undoes the move.
+
+<Canvas of={ModalStories.Steps} />
+<Canvas of={ModalStories.StepCards} />
+
+```tsx
+const [step, setStep] = useState<"pick" | "request">("pick")
+
+<Modal
+  open={open}
+  onOpenChange={(next) => { setOpen(next); if (!next) setStep("pick") }}
+  step={step}
+  icon={MapPinAreaIcon}
+  onBack={step === "request" ? () => setStep("pick") : undefined}
+  title={step === "pick" ? "Switch to a different endpoint?" : "Request a City"}
+  footer={step === "pick" ? <PickButtons /> : <RequestButtons />}
+>
+  {step === "pick" ? <EndpointList onRequest={() => setStep("request")} /> : <RequestForm />}
+</Modal>
+```
+
+- **The steps are your state.** The dialog only draws them. Hold the step next to `open`, and reset it to the
+  first step whenever the dialog closes, so it always reopens at the beginning.
+- **`onBack`** shows the arrow and runs when it is pressed. Pass it on every step after the first and leave it
+  `undefined` on the first; the first step keeps its `icon`. The arrow is the ×'s twin: tertiary, Small, circle and
+  **`generic`**, so it is ink rather than brand colour, with no tooltip (Escape would close the tooltip and not the
+  dialog). `backLabel` names it for assistive tech; the default is "Back". `dialogBackButton(label, onClick)` is
+  exported for a header you build yourself.
+- **`step`** names the step that is showing. When it changes, focus moves to the panel, so nobody is left on a
+  button that has just disappeared, and a screen reader reads the new title. It does nothing on open, where the
+  panel already takes focus.
+- **Use a `footer`, not `cancel` / `confirm`.** Those two are close buttons. A step's primary action moves forward,
+  so it is a plain [Button](?path=/docs/components-universal-button-button--docs) that sets the step. The secondary
+  closes the whole dialog ("Cancel", "Never Mind"), never steps back; going back is the arrow's job.
+- **× and Escape close the whole dialog** from any step, and the scrim click does too unless
+  `disablePointerDismissal` is set. If a later step holds typed work, set it there.
+- **The width can change between steps** when the content needs it — a wide picker, then a normal form. Keep the
+  same width when you can, so the panel doesn't jump.
+- **A result is not a step.** When the last step succeeds, close the dialog and say so with a
+  [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) or an
+  [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs).
+- `Drawer` and `Sheet` take the same `onBack`, `backLabel` and `step`, so a stepped `Sheet` is a stepped bottom
+  sheet on a phone.
+
+Keep a dialog to two or three steps. Past that it's a flow, and a flow belongs on a page.
+
+---
+
 ## Card
 
 `ModalCard` is the same panel without the dialog behavior.
@@ -127,14 +182,14 @@ A modal interrupts the user's workflow, so use one only when it is completely ne
 | Keep the body short enough to fit the viewport with the header and footer: one form, one decision. | Put a 30-row list or a wizard in a modal; the panel is centered, and its body does not scroll. |
 | Open it from a real control passed as `trigger` (or a Drydock control of your own with `open` / `onOpenChange`), so focus has somewhere to return. | Open a modal on page load or on a timer; the user did not ask, and there is nothing to return focus to. |
 | Put the first line of body copy in `description`, so it is announced with the title. | Repeat the title in the description. |
-| Finish one modal before starting another. | Stack a modal on a modal. Base UI can nest dialogs, but two scrims mean the task wanted a page. |
+| Finish one modal before starting another. When a dialog leads to another, make the second a step of the first (`onBack`, `step`). | Stack a modal on a modal, or close one and open the next. Base UI can nest dialogs, but two scrims mean the task wanted a step, or a page. |
 
 ---
 
 ## Content
 
 - Titles in Title Case, one line at `header-md-semibold`, naming the task or the thing: "Rename Watchlist", "Choose a
-  Plan".
+  Plan". A title phrased as a question is sentence case: "Change your email?".
 - `description` is one sentence in sentence case that says what the modal is for; it is the dialog's accessible
   description, so it should add to the title, not repeat it.
 - Body copy in sentence case at `body-lg`, the 14px floor. Form labels and helper text follow the Text Field rules.
@@ -151,6 +206,9 @@ Base UI `Dialog` provides: `role="dialog"` with `aria-modal`, `aria-labelledby` 
 behind the scrim, Escape and the scrim click to close (the scrim is inert with `disablePointerDismissal`), and focus
 returned to the trigger on close. The × and the footer buttons are `Dialog.Close` parts, so they close it the same way.
 
+On a stepped dialog, `step` moves focus to the panel each time the step changes, and the new `title` is the dialog's
+label, so the new step is announced. The back arrow is a real button named by `backLabel`.
+
 What you do: pass a real `title` (it is required) and a `description` when there is body copy; open the modal from a
 real control, because without a `trigger` focus returns to whatever was focused before it opened; keep every control in
 the body a Drydock control so the trap has tabbable elements. While a confirm is pending, render a
@@ -162,7 +220,7 @@ add `motion-reduce:transition-none` through `className` if the product honors it
 |---|---|
 | Tab / Shift+Tab | Move focus through the dialog's controls; focus stays inside |
 | Escape | Close the modal |
-| Enter / Space | Activate the focused button (×, Cancel, Confirm) |
+| Enter / Space | Activate the focused button (back, ×, Cancel, Confirm) |
 
 State for styling: the popup and the backdrop carry `data-open` while open, and `data-starting-style` /
 `data-ending-style` during the enter and exit transitions (the fade and scale read them); a nested dialog adds

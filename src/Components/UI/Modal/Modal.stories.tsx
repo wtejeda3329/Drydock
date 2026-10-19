@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {FishIcon} from '@phosphor-icons/react';
+import {EnvelopeSimpleIcon, FishIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
 import {TextField} from '../TextField/TextField';
 import {Modal, ModalCard, type ModalWidth} from './Modal';
@@ -34,6 +34,8 @@ const meta: Meta<typeof Modal> = {
         footer: {control: false},
         trigger: {control: false},
         onOpenChange: {control: false},
+        onBack: {control: false},
+        step: {control: false},
     },
     render: (args) => <Modal {...args} trigger={<Button hierarchy="secondary">Open the modal</Button>} />,
 };
@@ -75,6 +77,93 @@ function ControlledExample() {
 /** `open` / `onOpenChange` with your own trigger and body content. */
 export const Controlled: Story = {
     render: () => <ControlledExample />,
+};
+
+function StepsExample() {
+    const [open, setOpen] = useState(false);
+    const [step, setStep] = useState<"confirm" | "code">("confirm");
+    const [code, setCode] = useState("");
+    const close = () => {
+        setOpen(false);
+        setStep("confirm");
+        setCode("");
+    };
+    return (
+        <Modal
+            open={open}
+            onOpenChange={(next) => (next ? setOpen(true) : close())}
+            trigger={<Button hierarchy="secondary">Change Email</Button>}
+            step={step}
+            // The second step trades the icon disc for the way back.
+            icon={EnvelopeSimpleIcon}
+            onBack={step === "code" ? () => setStep("confirm") : undefined}
+            title={step === "confirm" ? "Change your email?" : "Enter the Code"}
+            description={
+                step === "confirm"
+                    ? "Your sign-in codes and receipts will go to new@example.com. We’ll send a code there first to make sure it’s yours."
+                    : "We sent a six-digit code to new@example.com."
+            }
+            // ⚠️ A custom footer, not `cancel` / `confirm`: those are close
+            // buttons, and the first step's primary must move forward, not close.
+            footer={
+                step === "confirm" ? (
+                    <>
+                        <Button hierarchy="secondary" size="sm" generic onClick={close}>
+                            Never Mind
+                        </Button>
+                        <Button hierarchy="primary" size="sm" generic onClick={() => setStep("code")}>
+                            Send Code
+                        </Button>
+                    </>
+                ) : (
+                    <>
+                        <Button hierarchy="secondary" size="sm" generic onClick={close}>
+                            Cancel
+                        </Button>
+                        <Button hierarchy="primary" size="sm" generic disabled={code.length < 6} onClick={close}>
+                            Confirm
+                        </Button>
+                    </>
+                )
+            }
+        >
+            {step === "code" && <TextField label="Code" value={code} onValueChange={setCode} placeholder="000000" />}
+        </Modal>
+    );
+}
+
+/**
+ * A dialog that leads somewhere steps forward inside itself. `onBack` puts the
+ * back arrow where the icon disc was; `step` moves focus to the panel when it
+ * changes. × and Escape still close the whole thing.
+ */
+export const Steps: Story = {
+    render: () => <StepsExample />,
+};
+
+/** Both steps side by side, as cards. */
+export const StepCards: StoryObj<typeof ModalCard> = {
+    render: () => (
+        <div style={{display: "grid", gap: 24, width: 600}}>
+            <ModalCard
+                icon={EnvelopeSimpleIcon}
+                title="Change your email?"
+                description="Step one: the icon disc, the question, and a primary that moves forward."
+                cancel={{label: "Never Mind"}}
+                confirm={{label: "Send Code"}}
+                onDismiss={() => {}}
+            />
+            <ModalCard
+                icon={EnvelopeSimpleIcon}
+                onBack={() => {}}
+                title="Enter the Code"
+                description="Step two: the back arrow takes the disc's place. The × still closes the whole dialog."
+                cancel={{label: "Cancel"}}
+                confirm={{label: "Confirm"}}
+                onDismiss={() => {}}
+            />
+        </div>
+    ),
 };
 
 /** `disablePointerDismissal` keeps the modal open when the scrim is clicked. */

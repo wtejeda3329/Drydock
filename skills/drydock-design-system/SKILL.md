@@ -121,6 +121,10 @@ Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`,
 
 The package and the Builder exports ship no analytics or network calls. Never add tracking to a component or a consumer's app on Drydock's behalf; the site drydock.design measures its own use only.
 
+### Dialogs That Lead Somewhere
+
+When one dialog hands off to another (pick something, then ask for something missing; confirm a change, then enter a code), make the second a **step** of the first: hold the step in state, pass `step` and `onBack` (on every step after the first) to `Modal`, `Drawer` or `Sheet`, and use a custom `footer` whose primary sets the step. The back arrow replaces the icon disc; × and Escape close the whole dialog. Never close one dialog and open another, and never stack two. Modal → Steps in Storybook has the rules.
+
 ## Copy
 
 Titles and button labels in Title Case (modal and dialogue titles, card titles, page and section titles, nav labels, the accessible names of icon-only controls). A title phrased as a question is sentence case: "Are you sure you want to cancel your subscription?". Body copy, captions, form labels, helper text and notification messages in sentence case; product data keeps its own casing. Label anything non-obvious; no cryptic glyphs.

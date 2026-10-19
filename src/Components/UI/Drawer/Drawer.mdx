@@ -36,6 +36,16 @@ none).
 
 ---
 
+## Steps
+
+A drawer that leads to another task steps forward inside itself, exactly like a modal: `onBack` puts the generic
+back arrow where the icon disc was, `step` moves focus to the panel when the step changes, and × / Escape / a swipe
+down still close the whole drawer. A `Sheet` passes all three through, so the same steps work as a modal on a wide
+screen and a bottom sheet on a phone. The rules and an example are in
+[Modal → Steps](?path=/docs/components-universal-modal-drawer-modal--docs#steps).
+
+---
+
 ## Usage Guidelines
 
 The bottom sheet is the mobile-friendly modal: the same header, body and footer, sliding up from the bottom edge. On

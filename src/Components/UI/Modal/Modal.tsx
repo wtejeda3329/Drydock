@@ -1,7 +1,7 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, useRef} from 'react'
+import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, type RefObject, useEffect, useRef} from 'react'
 import {Dialog} from '@base-ui/react/dialog'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
-import {XIcon} from '@phosphor-icons/react'
+import {ArrowLeftIcon, XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
@@ -66,10 +66,24 @@ export const dialogBackdrop = dialogScrim("medium")
 export type ModalVariantProps = VariantProps<typeof modalStyles>
 
 /** Shared frame pieces — Modal and Drawer are the same card in different places. */
-export function DialogHeader({icon: HeaderIcon, title, close, tint = "brand"}: {icon?: Icon; title: ReactNode; close?: ReactNode; tint?: SurfaceTint}) {
+export function DialogHeader({
+    icon: HeaderIcon,
+    title,
+    close,
+    back,
+    tint = "brand",
+}: {
+    icon?: Icon
+    title: ReactNode
+    close?: ReactNode
+    /** The step's back button. It takes the icon disc's place: a step has a way back, not a mark. */
+    back?: ReactNode
+    tint?: SurfaceTint
+}) {
     return (
         <div className="flex items-center gap-xs">
-            {HeaderIcon && (
+            {back}
+            {!back && HeaderIcon && (
                 <span
                     className={cn(
                         "relative flex size-[32px] shrink-0 items-center justify-center rounded-pill border backdrop-blur-[6px] mist-shadow-xs after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_8px_var(--dd-surface-transparent-10-inverted)]",
@@ -164,7 +178,53 @@ export const dialogCloseButton = (label: string) => (
     <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={label} tooltip={false} />
 )
 
-export type ModalCardProps = Omit<ComponentProps<"div">, "title"> & {
+/**
+ * The way back from a dialog's second step — the twin of the ×, on the
+ * other end of the header: tertiary, small, circle and `generic`, so it is
+ * ink rather than brand colour, and with no tooltip for the same Escape
+ * reason as the ×.
+ */
+export const dialogBackButton = (label: string, onClick: () => void) => (
+    <IconButton hierarchy="tertiary" size="sm" circle generic icon={ArrowLeftIcon} aria-label={label} tooltip={false} onClick={onClick} />
+)
+
+/**
+ * Steps — a dialog that leads somewhere moves forward INSIDE itself.
+ *
+ * When one dialog's job hands off to another (pick an endpoint → ask for a
+ * city; change an email → enter the code), closing the first and opening
+ * the second throws away where the person was, runs two scrim fades back
+ * to back, and leaves no way to change their mind but starting over. So the
+ * second is a step of the first: same panel, new title, body and footer,
+ * and a back arrow where the icon disc was (Tej, 2026-10-19).
+ *
+ * Steps are the caller's state; the dialog only draws them. `onBack` shows
+ * the arrow and says where it goes. `step` names the step showing, and
+ * when it changes focus moves to the panel, so a keyboard or screen reader
+ * user is not left on a button that no longer exists and hears the new
+ * title. × and Escape still close the WHOLE dialog — back is the arrow.
+ */
+export type DialogStepProps = {
+    /** Shows the back arrow in the header, in place of the icon disc, and runs on press. */
+    onBack?: () => void
+    /** The back arrow's accessible name. Default "Back". */
+    backLabel?: string
+    /** Which step is showing. When it changes, focus moves to the panel. */
+    step?: string | number
+}
+
+/** Moves focus to the panel when `step` changes — not on mount, where Base UI's `initialFocus` already has it. */
+export function useStepFocus(step: DialogStepProps["step"], panelRef: RefObject<HTMLElement | null>) {
+    const shown = useRef(step)
+    useEffect(() => {
+        if (shown.current === step) return
+        shown.current = step
+        panelRef.current?.focus()
+    }, [step, panelRef])
+}
+
+export type ModalCardProps = Omit<ComponentProps<"div">, "title"> &
+    Omit<DialogStepProps, "step"> & {
     width?: ModalWidth
     icon?: Icon
     title: ReactNode
@@ -192,7 +252,7 @@ export type ModalCardProps = Omit<ComponentProps<"div">, "title"> & {
 /** The panel on its own — no dialog semantics. */
 export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
     (
-        {width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", footer, overlay = false, tint = "brand", pill, className, children, ...props},
+        {width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", onBack, backLabel = "Back", footer, overlay = false, tint = "brand", pill, className, children, ...props},
         ref,
     ) => (
         <div ref={ref} className={cn(modalStyles({width}), tintedSurface(tint, overlay), className)} {...props}>
@@ -200,6 +260,7 @@ export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
                 icon={icon}
                 tint={tint}
                 title={title}
+                back={onBack && dialogBackButton(backLabel, onBack)}
                 close={onDismiss && <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={dismissLabel} tooltip={false} onClick={onDismiss} />}
             />
             {(description != null || children) && (
@@ -216,7 +277,7 @@ export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
 )
 ModalCard.displayName = "ModalCard"
 
-export type ModalProps = {
+export type ModalProps = DialogStepProps & {
     /** The element that opens the modal. It must forward its ref and spread props (every Drydock control does). */
     trigger?: ReactElement
     open?: boolean
@@ -287,10 +348,14 @@ export function Modal({
     overlay = true,
     tint = "brand",
     pill,
+    onBack,
+    backLabel = "Back",
+    step,
     className,
 }: ModalProps) {
     const [container, triggerRef] = useTokenScope()
     const panelRef = useRef<HTMLDivElement>(null)
+    useStepFocus(step, panelRef)
     return (
         <Dialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
@@ -327,6 +392,7 @@ export function Modal({
                         icon={icon}
                         tint={tint}
                         title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
+                        back={onBack && dialogBackButton(backLabel, onBack)}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}
                     />
                     {(description != null || children) && (

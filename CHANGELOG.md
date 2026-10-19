@@ -4,6 +4,15 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Added
+
+- **Dialog steps** on `Modal`, `Drawer`, `Sheet` and `ModalCard`: a dialog that leads to another steps forward
+  inside itself instead of closing and opening a second one. `onBack` puts a back arrow (tertiary, Small, circle,
+  `generic`, no tooltip) where the icon disc was; `backLabel` names it (default "Back"); `step` names the step
+  showing, and focus moves to the panel when it changes. × and Escape still close the whole dialog.
+  `dialogBackButton`, `DialogStepProps` and `useStepFocus` are exported, and `DialogHeader` takes `back`. See
+  Modal → Steps. Nothing changes for a dialog that doesn't pass them.
+
 ### Fixed
 
 - **`Checkbox` and `Radio`** centre their glyph on the label's first line in every brand and density. The glyph

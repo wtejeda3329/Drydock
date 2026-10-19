@@ -5,7 +5,7 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
-import {DialogBody, DialogFooter, DialogHeader, dialogCloseButton, dialogScrim} from '../Modal/Modal'
+import {DialogBody, DialogFooter, DialogHeader, dialogBackButton, dialogCloseButton, dialogScrim, type DialogStepProps, useStepFocus} from '../Modal/Modal'
 import type {ScrimWeight} from '../Scrim/Scrim'
 import {useSwipeToDismiss} from './useSwipeToDismiss'
 import type {NotificationAction} from '../Notifications/Notification'
@@ -40,7 +40,7 @@ export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-densi
 
 export type DrawerVariantProps = VariantProps<typeof drawerStyles>
 
-export type DrawerProps = {
+export type DrawerProps = DialogStepProps & {
     /** The element that opens the drawer. It must forward its ref and spread props (every Drydock control does). */
     trigger?: ReactElement
     open?: boolean
@@ -107,6 +107,9 @@ export function Drawer({
     overlay = true,
     tint = "brand",
     pill,
+    onBack,
+    backLabel = "Back",
+    step,
     className,
 }: DrawerProps) {
     const [container, triggerRef] = useTokenScope()
@@ -127,6 +130,7 @@ export function Drawer({
         [open, onOpenChange],
     )
     const {panelRef, handlers} = useSwipeToDismiss(swipeToDismiss && side === "bottom", () => setOpen(false))
+    useStepFocus(step, panelRef)
     return (
         <Dialog.Root open={isOpen} onOpenChange={setOpen} disablePointerDismissal={disablePointerDismissal}>
             {trigger ? <Dialog.Trigger ref={triggerRef} render={trigger} /> : <TokenScopeMarker markerRef={triggerRef} />}
@@ -156,6 +160,7 @@ export function Drawer({
                         icon={icon}
                         tint={tint}
                         title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
+                        back={onBack && dialogBackButton(backLabel, onBack)}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}
                     />
                     {/* ⚠️ `data-drawer-scroll` is what lets the gesture tell
