@@ -118,7 +118,7 @@ export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
     ({size = "md", checked, defaultChecked, onCheckedChange, disabled, name, value, label, labelSide = "end", className, ...props}, ref) => (
         <label
             className={cn(
-                "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-center gap-xs transition-colors duration-300",
+                "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-start gap-xs transition-colors duration-300",
                 labelType[size],
                 "text-text-tertiary hover:text-text-secondary",
                 "has-[[data-checked]]:text-text-primary has-[[data-checked]]:hover:text-text-secondary",
@@ -128,16 +128,21 @@ export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
             )}
             {...props}
         >
-            <ToggleBase
-                ref={ref}
-                size={size}
-                checked={checked}
-                defaultChecked={defaultChecked}
-                onCheckedChange={onCheckedChange}
-                disabled={disabled}
-                name={name}
-                value={value}
-            />
+            {/* ⚠️ One line of the label's type tall (`h-lh`), so a label that
+                wraps keeps the switch on its FIRST line instead of between the
+                lines — the same rule as Checkbox's glyph. */}
+            <span className="flex h-lh shrink-0 items-center">
+                <ToggleBase
+                    ref={ref}
+                    size={size}
+                    checked={checked}
+                    defaultChecked={defaultChecked}
+                    onCheckedChange={onCheckedChange}
+                    disabled={disabled}
+                    name={name}
+                    value={value}
+                />
+            </span>
             <span className={cn("min-w-0", disabled && "opacity-40")}>{label}</span>
         </label>
     ),

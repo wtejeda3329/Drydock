@@ -54,6 +54,16 @@ export const LabelFirst: Story = {
     ),
 };
 
+/** A label that wraps keeps the track on its first line. */
+export const WrappingLabel: Story = {
+    render: (args) => (
+        <div style={{display: "grid", gap: 16, width: 280}}>
+            <Toggle {...args} label="Email me when a new endpoint city is available near where I travel" defaultChecked />
+            <Toggle {...args} size="lg" label="A large toggle with a label long enough to wrap" />
+        </div>
+    ),
+};
+
 function ControlledExample() {
     const [on, setOn] = useState(false);
     return (

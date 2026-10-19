@@ -168,6 +168,15 @@ export const Multiline: Story = {
                 defaultValue="A title long enough to wrap onto a second line, and then onto a third, without ever hiding any of itself."
             />
             <TextField multiline rows={3} label="Starts at three rows" placeholder="Details, links, context…" />
+            {/* The icons centre on the FIRST line, not on the box. */}
+            <TextField
+                multiline
+                rows={3}
+                icon={EnvelopeIcon}
+                trailingIcon={CalendarBlankIcon}
+                label="With icons"
+                defaultValue="The icons sit level with this first line however tall the box grows."
+            />
             <TextField
                 multiline
                 maxRows={3}

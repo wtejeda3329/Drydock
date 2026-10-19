@@ -9,6 +9,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`Checkbox` and `Radio`** centre their glyph on the label's first line in every brand and density. The glyph
   box was a fixed 27px (one line of 18px type), so with 16px labels the glyph sat 1.5px low and the text read as
   too high. It is now one line of the label's own text style. Nothing to change in a project.
+- **`TextField` with `multiline`** centres its leading and trailing icons on the first line. They were pinned to the
+  top of the box, 2–3px above the line's centre.
+- **`Toggle`** keeps the switch on the first line of a label that wraps. It was centred on the whole label, so a
+  two-line label put the switch between its lines. Single-line toggles are unchanged.
 
 ## 0.3.0 — 2026-10-18
 

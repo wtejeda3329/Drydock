@@ -234,7 +234,16 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                     </Field.Label>
                 )}
                 <div {...boxProps} className={cn(textFieldBoxStyles({size, multiline}), className, boxProps?.className)}>
-                    {LeadingIcon && <LeadingIcon size={icons.leading} weight={iconWeight} className="shrink-0 text-text-tertiary" aria-hidden />}
+                    {/* ⚠️ Each icon sits in a box one line of the field's type tall
+                        (`h-lh`), so in a multiline field it centres on the FIRST
+                        line instead of riding the top edge of the box — an 18px
+                        icon against a 24px line sat 3px high. Single-line fields
+                        centre the same either way. */}
+                    {LeadingIcon && (
+                        <span aria-hidden className="flex h-lh shrink-0 items-center">
+                            <LeadingIcon size={icons.leading} weight={iconWeight} className="shrink-0 text-text-tertiary" />
+                        </span>
+                    )}
                     <Input
                         ref={attachControl}
                         value={value}
@@ -250,7 +259,11 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                         {...(multiline ? {render: <textarea rows={rows ?? 1} />} : {})}
                         {...inputProps}
                     />
-                    {TrailingIcon && <TrailingIcon size={icons.trailing} weight={iconWeight} className="shrink-0 text-text-tertiary" aria-hidden />}
+                    {TrailingIcon && (
+                        <span aria-hidden className="flex h-lh shrink-0 items-center">
+                            <TrailingIcon size={icons.trailing} weight={iconWeight} className="shrink-0 text-text-tertiary" />
+                        </span>
+                    )}
                 </div>
                 {error != null ? (
                     <Field.Error match className="body-lg-medium text-status-error">
