@@ -123,7 +123,7 @@ The package and the Builder exports ship no analytics or network calls. Never ad
 
 ## Copy
 
-Titles and button labels in Title Case (modal and dialogue titles, card titles, page and section titles, nav labels, the accessible names of icon-only controls). Body copy, captions, form labels, helper text and notification messages in sentence case; product data keeps its own casing. Label anything non-obvious; no cryptic glyphs.
+Titles and button labels in Title Case (modal and dialogue titles, card titles, page and section titles, nav labels, the accessible names of icon-only controls). A title phrased as a question is sentence case: "Are you sure you want to cancel your subscription?". Body copy, captions, form labels, helper text and notification messages in sentence case; product data keeps its own casing. Label anything non-obvious; no cryptic glyphs.
 
 ## SwiftUI / iOS / macOS (DrydockKit)
 
@@ -160,5 +160,5 @@ Always the compound text styles via `.drydockText(_:)`; always `.drydockPaddingX
 6. Icons from Phosphor. Logos with `fill="currentColor"`.
 7. Every interactive element has a hover state, and the other states it needs.
 8. Confirm Figma tokens with `get_variable_defs`; read the generated files for current names.
-9. Title Case titles and button labels. Type sizes come from the design; the guidance above is only for when there isn't one.
+9. Title Case titles and button labels; question titles in sentence case. Type sizes come from the design; the guidance above is only for when there isn't one.
 10. The project owner's explicit instruction overrides any rule here.
