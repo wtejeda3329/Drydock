@@ -40,9 +40,17 @@ const shared = [
     "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:rounded-xs focus-visible:outline-primary-action",
 ]
 
-/** The glyph sits on the first line of a wrapping label, not in the middle of it. */
+/**
+ * The glyph sits on the first line of a wrapping label, not in the middle of it.
+ *
+ * ⚠️ The box is exactly one line of the LABEL'S type (`h-lh` with the label's
+ * text style), so the glyph centres on that line in every brand and density.
+ * It used to be a fixed 27px, which is one line of 18px type at 1.5: wherever
+ * the label's line was shorter (CombJelly's body-xl is 16px, so 24px) the
+ * glyph sat 1.5px low and the text read as too high.
+ */
 function glyphBox(size: CheckboxSize) {
-    return cn("flex shrink-0 items-center", size === "display" ? "h-[36px]" : "h-[27px]")
+    return cn("flex h-lh shrink-0 items-center", labelStyles[size])
 }
 
 export type CheckboxProps = Omit<ComponentProps<typeof BaseCheckbox.Root>, "render"> & {

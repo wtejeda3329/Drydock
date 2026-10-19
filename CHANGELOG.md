@@ -4,7 +4,11 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **`Checkbox` and `Radio`** centre their glyph on the label's first line in every brand and density. The glyph
+  box was a fixed 27px (one line of 18px type), so with 16px labels the glyph sat 1.5px low and the text read as
+  too high. It is now one line of the label's own text style. Nothing to change in a project.
 
 ## 0.3.0 — 2026-10-18
 
