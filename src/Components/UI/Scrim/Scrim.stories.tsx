@@ -30,9 +30,9 @@ const TestPage = () => (
             </p>
         </div>
         <div className="flex flex-wrap gap-xs">
-            <Chip icon={MapPinIcon}>Lisbon</Chip>
-            <Chip icon={CompassIcon}>Explore</Chip>
-            <Chip icon={SparkleIcon}>New</Chip>
+            <Chip leadingIcon={MapPinIcon}>Lisbon</Chip>
+            <Chip leadingIcon={CompassIcon}>Explore</Chip>
+            <Chip leadingIcon={SparkleIcon}>New</Chip>
             <Button hierarchy="primary">Primary</Button>
             <Button hierarchy="secondary">Secondary</Button>
         </div>
