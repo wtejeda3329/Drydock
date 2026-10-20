@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.1 — 2026-10-20
+
 ### Added
 
 - **Dialog steps** on `Modal`, `Drawer`, `Sheet` and `ModalCard`: a dialog that leads to another steps forward
