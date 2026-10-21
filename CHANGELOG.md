@@ -14,8 +14,7 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`VerificationCode` filled slots are neutral.** A typed digit sits in a `surface-transparent-10` fill in
   `text-primary`, with no ring (it was a 2px `primary-action` ring and `primary-action` digits). Green now means the
   slot you are typing in, or an accepted code, so the `accepted` cascade turns each slot from neutral to green
-  instead of only thickening a ring that was already there, with no white flash on the way. The cascade is 25 %
-  slower and eases in: `revealStep` defaults to 125 (was 100) and each slot fades over 375 ms (Tej, 2026-10-21).
+  instead of only thickening a ring that was already there, with no white flash on the way (Tej, 2026-10-21).
   Nothing to change in a project.
 - **`VerificationCode` `accepted`** now cascades the FOCUSED ring instead of the success colours: each slot takes
   the 4px `primary-action` ring and a 10 % `primary-action` wash (`surface-transparent-primary-action-10`), left to
