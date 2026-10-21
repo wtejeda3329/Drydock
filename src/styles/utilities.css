@@ -985,6 +985,25 @@
 }
 
 /*
+ * The same brand gradient as a BORDER (`border-image`), for a hairline that
+ * has to survive browser zoom. A 1px background stripe (`h-px` +
+ * `gradient-brand-x`) is 0.9 device px at 90 % zoom and can round away to
+ * nothing; a border is always drawn at least one device pixel wide. Give the
+ * element its border width (e.g. `border-b`) and this paints it (Tej's
+ * CombJelly portal lost its nav rule at 90 %, 2026-10-21).
+ */
+@utility border-gradient-brand-x {
+    border-style: solid;
+    border-image: linear-gradient(
+            to right,
+            var(--dd-secondary-accent) 0%,
+            var(--dd-tertiary-action) 33%,
+            var(--dd-splash-1) 66%,
+            var(--dd-primary-action) 100%
+    ) 1;
+}
+
+/*
  * A scroll region whose CLIPPED edges fade out (upstreamed from the CombJelly
  * site, 2026-10-14). Pair it with `useScrollFade` — or use `<ScrollFade>`,
  * which does both — so each end ramps only while something is actually hidden

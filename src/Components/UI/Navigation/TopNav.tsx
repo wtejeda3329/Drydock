@@ -77,8 +77,13 @@ export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, ac
                 // rather than another entry in `topNavRules`. Products were
                 // switching the rule off and redrawing it themselves (Tej,
                 // 2026-09-21).
+                //
+                // ⚠️ And it's a BORDER on that pseudo-element (border-image),
+                // not a 1px background: at 90 % browser zoom a 1px background
+                // is 0.9 device px and rounds away, so the rule vanished
+                // (Tej, 2026-10-21). Borders never draw thinner than 1 device px.
                 rule === "gradient"
-                    ? "relative after:absolute after:inset-x-0 after:bottom-0 after:h-px after:gradient-brand-x after:opacity-40 after:content-['']"
+                    ? "relative after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b after:border-gradient-brand-x after:opacity-40 after:content-['']"
                     : rule !== false && ["border-b", topNavRules[rule]],
                 className,
             )}

@@ -6,6 +6,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **`TopNav` `rule="gradient"` survives browser zoom.** It was a 1px background stripe, which at 90 % zoom is 0.9
+  device px and rounded away to nothing; it's now a border (`border-image`), which is never thinner than one device
+  pixel. New utility: `border-gradient-brand-x` (the brand gradient as a border). Nothing to change in a project.
 - **Notification icons sit in line with the title**, not centred on title and description together: `AlertBanner`,
   `Snackbar` and `useSnackbar()` toasts (Tej, 2026-10-21). The icon and copy are one group (`NotificationIcon` now
   wraps the copy), so a one-line toast still centres. `AlertDialogue` (a centred stack), `Modal`'s one-line header,
