@@ -54,12 +54,14 @@ export const verificationSlotStyles = cva(
         // `primary-action` fill. The cap on the width is per
         // size (below), 64 at md like the original.
         "flex aspect-square w-auto min-w-0 min-h-0 flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-neutral-subtle bg-transparent",
-        // ⚠️ KEEP the flash (Tej, 2026-10-21: "i actually love this flash"). The
-        // outline has no colour at rest, so a ring fading in (transition-all)
-        // starts from currentColor, the slot's `text-primary`, and an accepted
-        // slot flashes a white ring on its way to green. Giving the outline a
-        // resting colour here would remove it.
-        "text-text-primary placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
+        // ⚠️ `outline-primary-action` at rest, while there is no outline: a
+        // ring fades IN (transition-all), and with no colour of its own it
+        // would start from currentColor (the white digit), so an accepted
+        // slot flashed a white ring on its way to green. Tej liked it at a
+        // 4px ring, then ruled it out at 1px (2026-10-21): no flash. The
+        // width and offset sit at rest too, or they animate (from Chrome's 3px
+        // default width, from a 0 offset) and the ring briefly looks doubled.
+        "text-text-primary placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none outline-1 outline-primary-action -outline-offset-1 transition-all duration-300",
         "hover:border-stroke-neutral-primary",
         // Focused (native :focus; Base UI's data-focused is group-level): the
         // 1px primary-action ring, drawn over the border, and a 10%
