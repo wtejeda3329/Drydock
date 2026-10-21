@@ -81,6 +81,9 @@ export const verificationSlotStyles = cva(
         // emitted last (measured: `data-filled`, whose fill would win). Same
         // idiom the Dropdown trigger uses for "active beats hover"; these are
         // colour and outline utilities with nothing hidden inside them.
+        // The cascade fades a little slower than focus does, easing in
+        // (Tej, 2026-10-21: 25% slower than 300 ms, ease-in).
+        "data-accepted:duration-375 data-accepted:ease-in",
         "data-accepted:outline-solid! data-accepted:outline-1! data-accepted:-outline-offset-1! data-accepted:outline-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
     ],
     {
@@ -129,7 +132,8 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
      */
     accepted?: boolean
     /** ms between slots lighting. 0 lights them together, and so does a
-        reduced-motion preference. Default 100. */
+        reduced-motion preference. Default 125. Each slot fades in over
+        375 ms, easing in. */
     revealStep?: number
     /** Hide the digits (like a password). */
     mask?: boolean
@@ -184,7 +188,7 @@ function useReveal(accepted: boolean, digits: number, step: number): number {
 
 export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps>(
     (
-        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, fullWidth = false, className, ...props},
+        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 125, mask, disabled, required, name, autoSubmit, fullWidth = false, className, ...props},
         ref,
     ) => {
         const gap = size === "sm" ? "gap-xs" : "gap-sm"
