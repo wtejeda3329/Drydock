@@ -19,9 +19,10 @@ import {cn} from '../../../lib/cn'
  * Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the
  * Primary Shadow xs; the placeholder "0" and the digit use the display face
  * (display md / lg / xl medium). Hover fills with `surface-transparent-10`;
- * a filled slot draws a 2px `primary-action` ring and the focused slot a 4px
- * one (outlines inside the border, so the box never resizes) with primary
- * ink; the "0" placeholder
+ * a filled slot is NEUTRAL (a `surface-transparent-10` fill and primary text,
+ * no ring) and the focused slot draws a 4px `primary-action` ring (an outline
+ * inside the border, so the box never resizes) with primary-action ink; the
+ * "0" placeholder
  * disappears while a slot is focused so the caret stands alone. Six digits split
  * 3 – 3 around a dash. The label and hint reuse the Text Field's styles.
  */
@@ -47,27 +48,37 @@ export const verificationSlotStyles = cva(
         // width (fluid, capped at 84) IS the height, so a slot stays square at
         // any width; the row is `items-center`, so nothing stretches it.
         "flex aspect-square w-auto min-w-0 min-h-0 max-w-[84px] flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
-        "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
+        // ⚠️ `outline-primary-action` while there's no outline: the ring fades IN
+        // (transition-all), and with no colour of its own it starts from
+        // currentColor, so an accepted slot flashed a white ring on its way to
+        // green (seen frame by frame, 2026-10-21).
+        "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none outline-primary-action transition-all duration-300",
         "hover:bg-surface-transparent-10",
-        // Filled: 2px primary ring (1px border + 1px outline inside it). Focused: 4px, so the active slot is unmistakable.
-        "data-filled:border-primary-action data-filled:outline-solid data-filled:outline-1 data-filled:-outline-offset-2 data-filled:outline-primary-action data-filled:text-primary-action",
+        // ⚠️ Filled is NEUTRAL (Tej, 2026-10-21): a lighter fill and the
+        // primary ink, no ring. It used to draw a 2px primary-action ring and
+        // primary-action digits, so every typed slot was already green and
+        // the ACCEPTED cascade below only thickened the ring: the success had
+        // nothing to change from. The original CombJelly login (the
+        // reference) kept typed digits grey-and-white so the cascade turned
+        // them green. Green now means "typing here" (focus) or "accepted".
+        "data-filled:bg-surface-transparent-10 data-filled:hover:bg-surface-transparent-25 data-filled:text-text-primary",
         // Native :focus — Base UI's data-focused is group-level (every slot carries it while any slot has focus).
         "focus:border-primary-action focus:outline-solid focus:outline-3 focus:-outline-offset-4 focus:outline-primary-action focus:text-primary-action",
-        // Tailwind emits data-* variants after focus:, so a filled slot needs the compound to keep the 4px ring while focused.
-        "data-filled:focus:outline-3 data-filled:focus:-outline-offset-4",
+        // Tailwind emits data-* variants after focus:, so a filled slot being edited needs the compound to keep the focused look.
+        "data-filled:focus:text-primary-action",
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
         // ⚠️ ACCEPTED: the FOCUSED ring, cascading. Each slot takes the 4px
         // `primary-action` ring the focused slot wears, plus a 10 %
         // `primary-action` wash, and keeps them, left to right, `revealStep`
         // apart (Tej, 2026-10-20: the success-green fill read wrong; the ring
-        // alone was too subtle). It still differs from FILLED, whose ring is
-        // 2px with no wash.
+        // alone was too subtle). Against the neutral FILLED slots, each one
+        // visibly turns green.
         //
         // ⚠️ `!` because accepted has to beat FILLED, and an accepted slot is
         // also a filled one. Both are plain `[data-*]` selectors of equal
         // specificity, so without it the winner is whichever utility Tailwind
-        // emitted last (measured: `data-filled`, the 2px ring). Same idiom
+        // emitted last (measured: `data-filled`, whose fill would win). Same idiom
         // the Dropdown trigger uses for "active beats hover"; these are
         // colour and outline utilities with nothing hidden inside them.
         "data-accepted:border-primary-action! data-accepted:outline-solid! data-accepted:outline-3! data-accepted:-outline-offset-4! data-accepted:outline-primary-action! data-accepted:text-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
