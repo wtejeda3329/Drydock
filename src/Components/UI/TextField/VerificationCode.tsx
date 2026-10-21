@@ -48,11 +48,12 @@ export const verificationSlotStyles = cva(
         // width (fluid, capped at 84) IS the height, so a slot stays square at
         // any width; the row is `items-center`, so nothing stretches it.
         "flex aspect-square w-auto min-w-0 min-h-0 max-w-[84px] flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
-        // ⚠️ `outline-primary-action` while there's no outline: the ring fades IN
-        // (transition-all), and with no colour of its own it starts from
-        // currentColor, so an accepted slot flashed a white ring on its way to
-        // green (seen frame by frame, 2026-10-21).
-        "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none outline-primary-action transition-all duration-300",
+        // ⚠️ KEEP the flash (Tej, 2026-10-21: "i actually love this flash"). The
+        // outline has no colour at rest, so a ring fading in (transition-all)
+        // starts from currentColor, the slot's `text-primary`, and an accepted
+        // slot flashes a white ring on its way to green. Giving the outline a
+        // resting colour here would remove it.
+        "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
         "hover:bg-surface-transparent-10",
         // ⚠️ Filled is NEUTRAL (Tej, 2026-10-21): a lighter fill and the
         // primary ink, no ring. It used to draw a 2px primary-action ring and

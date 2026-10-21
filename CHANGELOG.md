@@ -9,7 +9,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`VerificationCode` filled slots are neutral.** A typed digit sits in a `surface-transparent-10` fill in
   `text-primary`, with no ring (it was a 2px `primary-action` ring and `primary-action` digits). Green now means the
   slot you are typing in, or an accepted code, so the `accepted` cascade turns each slot from neutral to green
-  instead of only thickening a ring that was already there (Tej, 2026-10-21). Nothing to change in a project.
+  instead of only thickening a ring that was already there; each one flashes white on its way to green, on purpose
+  (Tej, 2026-10-21). Nothing to change in a project.
 - **`VerificationCode` `accepted`** now cascades the FOCUSED ring instead of the success colours: each slot takes
   the 4px `primary-action` ring and a 10 % `primary-action` wash (`surface-transparent-primary-action-10`), left to
   right, `revealStep` apart, and keeps them. No `status-success` colour or `surface-success` fill any more (Tej,
