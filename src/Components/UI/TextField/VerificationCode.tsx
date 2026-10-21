@@ -16,19 +16,18 @@ import {cn} from '../../../lib/cn'
  * `data-focused` is group-level in Base UI (set on every slot while any has
  * focus), so the focused ring uses native `:focus` instead.
  *
- * Slots are 84px wide with `corner-sm`, a `stroke-primary` outline and the
- * Primary Shadow xs; the placeholder "0" and the digit use the display face
- * (display md / lg / xl medium). Hover fills with `surface-transparent-10`;
- * a filled slot is NEUTRAL (a `surface-transparent-10` fill and primary text,
- * no ring) and the focused slot draws a 4px `primary-action` ring (an outline
- * inside the border, so the box never resizes) with primary-action ink; the
- * "0" placeholder
+ * Slots are square, fluid up to 48 / 64 / 84px (sm / md / lg), `corner-sm`,
+ * with no border: a `surface-elevation-2` fill that steps up to elevation 3
+ * once a digit is in. The slot being typed in and an accepted code take a 1px
+ * `primary-action` ring (an outline inside the box, so it never resizes) and
+ * a 10 % `primary-action` wash; an error, a 1px `status-error` ring. The
+ * digit uses the header face (header md / lg / xl), and the "0" placeholder
  * disappears while a slot is focused so the caret stands alone. Six digits split
  * 3 – 3 around a dash. The label and hint reuse the Text Field's styles.
  */
 export const verificationSlotStyles = cva(
     [
-        // ⚠️ FLUID, capped at the 84 the design asks for. It was a hard
+        // ⚠️ FLUID, capped per size (see `size`). It was a hard
         // `w-[84px]`: six slots plus the dash need about 603px, and a phone
         // has 390 — so the last slots were simply cut off, and no card width
         // fixes it because 603 does not fit a 390 viewport at all. Four
@@ -47,51 +46,49 @@ export const verificationSlotStyles = cva(
         // of them read as a row of playing cards rather than a code. Now the
         // width (fluid, capped at 84) IS the height, so a slot stays square at
         // any width; the row is `items-center`, so nothing stretches it.
-        "flex aspect-square w-auto min-w-0 min-h-0 max-w-[84px] flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-primary bg-transparent primary-shadow-xs",
+        // ⚠️ The ORIGINAL CombJelly login is the reference (Tej, 2026-10-21:
+        // "make it much more like the original"): no border at rest, a fill
+        // that lightens once a digit is in, and a 1px ring only for the slot
+        // being typed in and for an accepted code. The cap on the width is per
+        // size (below), 64 at md like the original.
+        "flex aspect-square w-auto min-w-0 min-h-0 flex-1 items-center justify-center p-0 text-center rounded-sm border-0 bg-surface-elevation-2",
         // ⚠️ KEEP the flash (Tej, 2026-10-21: "i actually love this flash"). The
         // outline has no colour at rest, so a ring fading in (transition-all)
         // starts from currentColor, the slot's `text-primary`, and an accepted
         // slot flashes a white ring on its way to green. Giving the outline a
         // resting colour here would remove it.
-        "text-text-disabled placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
-        "hover:bg-surface-transparent-10",
-        // ⚠️ Filled is NEUTRAL (Tej, 2026-10-21): a lighter fill and the
-        // primary ink, no ring. It used to draw a 2px primary-action ring and
-        // primary-action digits, so every typed slot was already green and
-        // the ACCEPTED cascade below only thickened the ring: the success had
-        // nothing to change from. The original CombJelly login (the
-        // reference) kept typed digits grey-and-white so the cascade turned
-        // them green. Green now means "typing here" (focus) or "accepted".
-        "data-filled:bg-surface-transparent-10 data-filled:hover:bg-surface-transparent-25 data-filled:text-text-primary",
-        // Native :focus — Base UI's data-focused is group-level (every slot carries it while any slot has focus).
-        "focus:border-primary-action focus:outline-solid focus:outline-3 focus:-outline-offset-4 focus:outline-primary-action focus:text-primary-action",
-        // Tailwind emits data-* variants after focus:, so a filled slot being edited needs the compound to keep the focused look.
-        "data-filled:focus:text-primary-action",
-        "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
-        "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
-        // ⚠️ ACCEPTED: the FOCUSED ring, cascading. Each slot takes the 4px
-        // `primary-action` ring the focused slot wears, plus a 10 %
-        // `primary-action` wash, and keeps them, left to right, `revealStep`
-        // apart (Tej, 2026-10-20: the success-green fill read wrong; the ring
-        // alone was too subtle). Against the neutral FILLED slots, each one
-        // visibly turns green.
+        "text-text-primary placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
+        "hover:bg-surface-elevation-3",
+        // Filled: a lighter fill, the digit in the primary ink. No ring: green
+        // means "typing here" or "accepted", so the accepted cascade has
+        // something to change from.
+        "data-filled:bg-surface-elevation-3 data-filled:hover:bg-surface-elevation-4",
+        // Focused (native :focus; Base UI's data-focused is group-level): the
+        // 1px primary-action ring inside the box and a 10% primary-action wash.
+        "focus:outline-solid focus:outline-1 focus:-outline-offset-1 focus:outline-primary-action focus:bg-surface-transparent-primary-action-10",
+        "data-disabled:opacity-40 data-disabled:pointer-events-none",
+        "data-invalid:outline-solid data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-status-error",
+        // ⚠️ ACCEPTED: the focused look, cascading. Each slot takes the 1px
+        // ring and the 10% wash and keeps them, left to right, `revealStep`
+        // apart; the digit stays in the primary ink, as the original did.
         //
         // ⚠️ `!` because accepted has to beat FILLED, and an accepted slot is
         // also a filled one. Both are plain `[data-*]` selectors of equal
         // specificity, so without it the winner is whichever utility Tailwind
-        // emitted last (measured: `data-filled`, whose fill would win). Same idiom
-        // the Dropdown trigger uses for "active beats hover"; these are
+        // emitted last (measured: `data-filled`, whose fill would win). Same
+        // idiom the Dropdown trigger uses for "active beats hover"; these are
         // colour and outline utilities with nothing hidden inside them.
-        "data-accepted:border-primary-action! data-accepted:outline-solid! data-accepted:outline-3! data-accepted:-outline-offset-4! data-accepted:outline-primary-action! data-accepted:text-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
+        "data-accepted:outline-solid! data-accepted:outline-1! data-accepted:-outline-offset-1! data-accepted:outline-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
     ],
     {
         variants: {
-            // The box is square and sized by its width, so a size changes only
-            // the digit. No padding: it would come out of a phone-width slot.
+            // Square and sized by its width (fluid, capped per size), the digit
+            // in the header face (Space Grotesk in CombJelly, as the original).
+            // No padding: it would come out of a phone-width slot.
             size: {
-                sm: "display-md-medium",
-                md: "display-lg-medium",
-                lg: "display-xl-medium",
+                sm: "max-w-[48px] header-md",
+                md: "max-w-[64px] header-lg",
+                lg: "max-w-[84px] header-xl",
             },
         },
         defaultVariants: {size: "md"},
@@ -117,7 +114,7 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     /** Called once every slot is filled. */
     onComplete?: (value: string) => void
     /**
-     * The code was right. Slots take the focused ring (4px `primary-action`)
+     * The code was right. Slots take the focused ring (1px `primary-action`)
      * and a 10 % `primary-action` wash one at a time from the left,
      * `revealStep` apart, and keep them — so the
      * answer has a shape instead of arriving all at once.
@@ -188,7 +185,7 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
         ref,
     ) => {
         const gap = size === "sm" ? "gap-xs" : "gap-sm"
-        const dashStyle = {sm: "display-md-medium", md: "display-lg-medium", lg: "display-xl-medium"}[size]
+        const dashStyle = {sm: "header-md", md: "header-lg", lg: "header-xl"}[size]
         const lit = useReveal(accepted, digits, revealStep)
         return (
             <Field.Root
