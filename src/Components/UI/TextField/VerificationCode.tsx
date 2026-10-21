@@ -58,11 +58,11 @@ export const verificationSlotStyles = cva(
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
         // ⚠️ ACCEPTED: the FOCUSED ring, cascading. Each slot takes the 4px
-        // `primary-action` ring the focused slot wears and keeps it, left to
-        // right, `revealStep` apart — no fill (Tej, 2026-10-20: the success
-        // fill "going through" read wrong; the right code should look like
-        // the cursor running through it and staying lit). It still differs
-        // from FILLED, whose ring is 2px.
+        // `primary-action` ring the focused slot wears, plus a 10 %
+        // `primary-action` wash, and keeps them, left to right, `revealStep`
+        // apart (Tej, 2026-10-20: the success-green fill read wrong; the ring
+        // alone was too subtle). It still differs from FILLED, whose ring is
+        // 2px with no wash.
         //
         // ⚠️ `!` because accepted has to beat FILLED, and an accepted slot is
         // also a filled one. Both are plain `[data-*]` selectors of equal
@@ -70,7 +70,7 @@ export const verificationSlotStyles = cva(
         // emitted last (measured: `data-filled`, the 2px ring). Same idiom
         // the Dropdown trigger uses for "active beats hover"; these are
         // colour and outline utilities with nothing hidden inside them.
-        "data-accepted:border-primary-action! data-accepted:outline-solid! data-accepted:outline-3! data-accepted:-outline-offset-4! data-accepted:outline-primary-action! data-accepted:text-primary-action!",
+        "data-accepted:border-primary-action! data-accepted:outline-solid! data-accepted:outline-3! data-accepted:-outline-offset-4! data-accepted:outline-primary-action! data-accepted:text-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
     ],
     {
         variants: {
@@ -106,7 +106,8 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     onComplete?: (value: string) => void
     /**
      * The code was right. Slots take the focused ring (4px `primary-action`)
-     * one at a time from the left, `revealStep` apart, and keep it — so the
+     * and a 10 % `primary-action` wash one at a time from the left,
+     * `revealStep` apart, and keep them — so the
      * answer has a shape instead of arriving all at once.
      *
      * ⚠️ `disabled` is NOT the way to freeze an accepted code:

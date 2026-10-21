@@ -6,9 +6,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
-- **`VerificationCode` `accepted`** now cascades the FOCUSED ring instead of a success fill: each slot takes the
-  4px `primary-action` ring, left to right, `revealStep` apart, and keeps it. There is no `status-success` colour
-  or `surface-success` fill any more (Tej, 2026-10-20). Nothing to change in a project; every screen that passes
+- **`VerificationCode` `accepted`** now cascades the FOCUSED ring instead of the success colours: each slot takes
+  the 4px `primary-action` ring and a 10 % `primary-action` wash (`surface-transparent-primary-action-10`), left to
+  right, `revealStep` apart, and keeps them. No `status-success` colour or `surface-success` fill any more (Tej,
+  2026-10-20). Nothing to change in a project; every screen that passes
   `accepted` (combjelly.io's sign-in and Subscribe codes included) picks up the new look.
 
 ### Added

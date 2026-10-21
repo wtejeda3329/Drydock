@@ -104,10 +104,10 @@ export const Matrix: Story = {
  * **Accepted.** The code was right, and the slots say so — one at a time
  * from the left, 100ms apart, so the answer has a shape.
  *
- * Each slot takes the FOCUSED ring (4px `primary-action`) and keeps it, so
- * the right code reads as the cursor running through it and staying lit
- * (Tej, 2026-10-20 — it was a `status-success` fill). It still differs from
- * FILLED, whose ring is 2px.
+ * Each slot takes the FOCUSED ring (4px `primary-action`) plus a 10 %
+ * `primary-action` wash and keeps them, so the right code reads as the cursor
+ * running through it and staying lit (Tej, 2026-10-20 — it was a
+ * `status-success` fill). FILLED slots have a 2px ring and no wash.
  */
 export const Accepted: Story = {
     render: (args) => {
