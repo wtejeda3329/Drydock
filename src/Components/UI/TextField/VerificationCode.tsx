@@ -17,8 +17,8 @@ import {cn} from '../../../lib/cn'
  * focus), so the focused ring uses native `:focus` instead.
  *
  * Slots are square, fluid up to 48 / 64 / 84px (sm / md / lg), `corner-sm`,
- * with no border: a `surface-elevation-2` fill that steps up to elevation 3
- * once a digit is in. The slot being typed in and an accepted code take a 1px
+ * with no fill and a 1px `stroke-neutral-subtle` border, empty or filled
+ * (`stroke-neutral-primary` on hover). The slot being typed in and an accepted code take a 1px
  * `primary-action` ring (an outline inside the box, so it never resizes) and
  * a 10 % `primary-action` wash; an error, a 1px `status-error` ring. The
  * digit uses the header face (header md / lg / xl), and the "0" placeholder
@@ -47,24 +47,25 @@ export const verificationSlotStyles = cva(
         // width (fluid, capped at 84) IS the height, so a slot stays square at
         // any width; the row is `items-center`, so nothing stretches it.
         // ⚠️ The ORIGINAL CombJelly login is the reference (Tej, 2026-10-21:
-        // "make it much more like the original"): no border at rest, a fill
-        // that lightens once a digit is in, and a 1px ring only for the slot
-        // being typed in and for an accepted code. The cap on the width is per
+        // "make it much more like the original"), then Tej's own call the same
+        // day: no fill at rest, empty or filled, just a 1px
+        // `stroke-neutral-subtle` border; the slot being typed in and an
+        // accepted code take a 1px `primary-action` ring and a 10%
+        // `primary-action` fill. The cap on the width is per
         // size (below), 64 at md like the original.
-        "flex aspect-square w-auto min-w-0 min-h-0 flex-1 items-center justify-center p-0 text-center rounded-sm border-0 bg-surface-elevation-2",
+        "flex aspect-square w-auto min-w-0 min-h-0 flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-neutral-subtle bg-transparent",
         // ⚠️ KEEP the flash (Tej, 2026-10-21: "i actually love this flash"). The
         // outline has no colour at rest, so a ring fading in (transition-all)
         // starts from currentColor, the slot's `text-primary`, and an accepted
         // slot flashes a white ring on its way to green. Giving the outline a
         // resting colour here would remove it.
         "text-text-primary placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none transition-all duration-300",
-        "hover:bg-surface-elevation-3",
-        // Filled: a lighter fill, the digit in the primary ink. No ring: green
-        // means "typing here" or "accepted", so the accepted cascade has
-        // something to change from.
-        "data-filled:bg-surface-elevation-3 data-filled:hover:bg-surface-elevation-4",
+        "hover:border-stroke-neutral-primary",
         // Focused (native :focus; Base UI's data-focused is group-level): the
-        // 1px primary-action ring inside the box and a 10% primary-action wash.
+        // 1px primary-action ring, drawn over the border, and a 10%
+        // primary-action fill. Filled slots look like empty ones, so green
+        // means "typing here" or "accepted" and the cascade has something to
+        // change from.
         "focus:outline-solid focus:outline-1 focus:-outline-offset-1 focus:outline-primary-action focus:bg-surface-transparent-primary-action-10",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
         "data-invalid:outline-solid data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-status-error",

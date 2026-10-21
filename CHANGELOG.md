@@ -6,8 +6,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
-- **`VerificationCode` looks like the original CombJelly login** (Tej, 2026-10-21): no border; an elevation-2 fill
-  that steps to elevation 3 once a digit is in; a **1px** `primary-action` ring (was 4px) plus the 10 % wash for the
+- **`VerificationCode` looks like the original CombJelly login** (Tej, 2026-10-21): no fill and a 1px
+  `stroke-neutral-subtle` border at rest, empty or filled (`stroke-neutral-primary` on hover); a **1px** `primary-action` ring (was 4px) plus the 10 % wash for the
   focused slot and the accepted cascade; a 1px `status-error` ring for an error; digits in the **header** face
   (header md / lg / xl, was display) and the slot capped at 48 / 64 / 84px per size (was 84 at every size). Projects
   that want the old large slot pass `size="lg"`.
