@@ -12,6 +12,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   2026-10-20). Nothing to change in a project; every screen that passes
   `accepted` (combjelly.io's sign-in and Subscribe codes included) picks up the new look.
 
+- **Destructive hovers** (`Button` / `IconButton` secondary and tertiary, destructive `MenuItem`) wash with
+  `surface-error` at 25 % instead of the solid token. There are no transparent error tokens, and the solid dark red
+  sat on any surface other than the page as a block (Tej, 2026-10-20). Nothing to change in a project.
+
 ### Added
 
 - **`VerificationCode` `fullWidth`**: the row spans its container and the slots spread across it (keeping their

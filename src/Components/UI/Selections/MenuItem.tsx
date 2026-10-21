@@ -60,13 +60,13 @@ export const menuItemStyles = cva(
             },
             /**
              * The row that removes something. Its ink is `status-error` at rest
-             * and its hover wash is `surface-error`, matching a destructive
+             * and its hover wash is `surface-error` at 25 %, matching a destructive
              * Button's tertiary hierarchy — a menu row is the same "text on a
              * wash" shape. Selected state is left alone: a destructive row is
              * an action, not a choice you sit on.
              */
             destructive: {
-                true: "text-status-error! hover:bg-surface-error data-highlighted:bg-surface-error",
+                true: "text-status-error! hover:bg-surface-error/25 data-highlighted:bg-surface-error/25",
                 false: "",
             },
         },

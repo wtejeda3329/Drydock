@@ -110,9 +110,12 @@ export const buttonStyles = cva(
             // padding back or the 14px icon plus md is wider than 30.
             {iconOnly: true, size: "xs", className: "px-xs!"},
             // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.
+            // ⚠️ Secondary / tertiary hover is `surface-error` at 25 %, not the solid token
+            // (Tej, 2026-10-20): there are no transparent error tokens, and the solid dark
+            // red sat on any non-default surface as a block. Same colour, see-through.
             {destructive: true, hierarchy: "primary", className: "bg-status-error! text-text-primary-inverted! hover:bg-status-error! hover:overlay-surface-transparent-primary-10-inverted"},
-            {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error!"},
-            {destructive: true, hierarchy: "tertiary", className: "text-status-error! hover:bg-surface-error!"},
+            {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error/25!"},
+            {destructive: true, hierarchy: "tertiary", className: "text-status-error! hover:bg-surface-error/25!"},
             // Generic — monochrome "inverted surface" button for use on brand-colored surfaces.
             {generic: true, destructive: false, hierarchy: "primary", className: "bg-surface-elevation-0-inverted! text-text-primary-inverted! hover:bg-surface-elevation-0-inverted! hover:overlay-surface-transparent-primary-25"},
             {generic: true, destructive: false, hierarchy: "secondary", className: "border-stroke-neutral-primary! text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted!"},
