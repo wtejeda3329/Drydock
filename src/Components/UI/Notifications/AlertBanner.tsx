@@ -26,7 +26,7 @@ import {
  * `role="alert"` (assertive). `dismissible` shows the × and the banner
  * removes itself (uncontrolled) or reports through `onOpenChange`.
  */
-export const alertBannerStyles = cva(["relative flex w-full items-center gap-xs border-b px-xl py-density-sm mist-shadow-lg"], {
+export const alertBannerStyles = cva(["relative flex w-full items-start gap-xs border-b px-xl py-density-sm mist-shadow-lg md:items-center"], {
     variants: {
         reason: {
             info: cn(notificationSurface.info, "border-stroke-subtle"),
@@ -80,8 +80,15 @@ export const AlertBanner = forwardRef<HTMLDivElement, AlertBannerProps>(
                 {...props}
             >
                 <ReasonIcon size={24} weight="light" className="shrink-0" aria-hidden />
-                <NotificationCopy title={title} description={description} />
-                {action != null && <NotificationActionButton action={action} />}
+                {/* ⚠️ Below md the action goes UNDER the copy (Tej's CombJelly
+                    portal, 2026-10-21): beside it, a two-word action left the
+                    title and description a few words wide on a phone. From md
+                    up it's the Figma row; the icon and × top-align on a phone
+                    so they sit by the title. */}
+                <div className="flex min-w-0 flex-1 flex-col items-start gap-density-xs md:flex-row md:items-center md:gap-xs">
+                    <NotificationCopy title={title} description={description} />
+                    {action != null && <NotificationActionButton action={action} />}
+                </div>
                 {dismissible && <NotificationCloseButton onClick={dismiss} label={dismissLabel} />}
             </div>
         )

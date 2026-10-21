@@ -6,6 +6,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **`AlertBanner` puts its action under the copy below `md`.** Beside it, a two-word action squeezed the title and
+  description to a few words a line on a phone. From `md` up it's the same row as before. Nothing to change in a
+  project.
 - **`VerificationCode` looks like the original CombJelly login** (Tej, 2026-10-21): no fill and a 1px
   `stroke-neutral-subtle` border at rest, empty or filled (`stroke-neutral-primary` on hover); a **1px** `primary-action` ring (was 4px) plus the 10 % wash for the
   focused slot and the accepted cascade; a 1px `status-error` ring for an error; digits in the **header** face
