@@ -10,6 +10,7 @@ import {
     NotificationActionButton,
     NotificationCloseButton,
     NotificationCopy,
+    NotificationIcon,
     notificationIcon,
     notificationSurface,
     type NotificationAction,
@@ -65,8 +66,9 @@ export const Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(
         const ReasonIcon = icon ?? notificationIcon[reason]
         return (
             <div ref={ref} role="status" className={cn(snackbarStyles({reason}), className)} {...props}>
-                <ReasonIcon size={24} weight="light" className="shrink-0" aria-hidden />
-                <NotificationCopy title={title} description={description} />
+                <NotificationIcon icon={ReasonIcon}>
+                    <NotificationCopy title={title} description={description} />
+                </NotificationIcon>
                 {action != null && <NotificationActionButton action={action} />}
                 {onDismiss && <NotificationCloseButton onClick={onDismiss} label={dismissLabel} />}
             </div>
@@ -126,11 +128,12 @@ function SnackbarToast({toast, position}: {toast: Toast.Root.ToastObject<Snackba
                 toastMotion[position],
             )}
         >
-            <ReasonIcon size={24} weight="light" className="shrink-0" aria-hidden />
-            <div className="flex min-w-0 flex-1 flex-col">
-                <Toast.Title className="header-md-semibold" />
-                <Toast.Description className="body-lg" />
-            </div>
+            <NotificationIcon icon={ReasonIcon}>
+                <div className="flex min-w-0 flex-1 flex-col">
+                    <Toast.Title className="header-md-semibold" />
+                    <Toast.Description className="body-lg" />
+                </div>
+            </NotificationIcon>
             {toast.actionProps && <Toast.Action render={<Button hierarchy="tertiary" size="sm" generic />} />}
             <Toast.Close
                 aria-label="Dismiss"

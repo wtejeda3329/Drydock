@@ -6,6 +6,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **Notification icons sit in line with the title**, not centred on title and description together: `AlertBanner`,
+  `Snackbar` and `useSnackbar()` toasts (Tej, 2026-10-21). The icon and copy are one group (`NotificationIcon` now
+  wraps the copy), so a one-line toast still centres. `AlertDialogue` (a centred stack), `Modal`'s one-line header,
+  and `Checkbox` / `Toggle` (already first-line) are unchanged. Nothing to change in a project.
 - **`AlertBanner` puts its action under the copy below `md`.** Beside it, a two-word action squeezed the title and
   description to a few words a line on a phone. From `md` up it's the same row as before. Nothing to change in a
   project.

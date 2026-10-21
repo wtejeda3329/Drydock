@@ -6,6 +6,7 @@ import {
     NotificationActionButton,
     NotificationCloseButton,
     NotificationCopy,
+    NotificationIcon,
     notificationIcon,
     notificationSurface,
     type NotificationAction,
@@ -85,14 +86,15 @@ export const AlertBanner = forwardRef<HTMLDivElement, AlertBannerProps>(
                 className={cn(alertBannerStyles({reason}), className)}
                 {...props}
             >
-                <ReasonIcon size={24} weight="light" className="shrink-0" aria-hidden />
                 {/* ⚠️ Below md the action goes UNDER the copy (Tej's CombJelly
                     portal, 2026-10-21): beside it, a two-word action left the
                     title and description a few words wide on a phone. From md
-                    up it's the Figma row; the icon and × top-align on a phone
-                    so they sit by the title. */}
+                    up it's the Figma row; the × top-aligns on a phone so it
+                    sits by the title. */}
                 <div className="flex min-w-0 flex-1 flex-col items-start gap-density-xs md:flex-row md:items-center md:gap-xs">
-                    <NotificationCopy title={title} description={description} />
+                    <NotificationIcon icon={ReasonIcon}>
+                        <NotificationCopy title={title} description={description} />
+                    </NotificationIcon>
                     {action != null && <NotificationActionButton action={action} />}
                 </div>
                 {dismissible && <NotificationCloseButton onClick={dismiss} label={dismissLabel} />}

@@ -86,6 +86,28 @@ export type NotificationCopyProps = {
 }
 
 /** Text block shared by the row layouts. */
+/**
+ * A notification row's reason icon WITH its copy: the icon in line with the
+ * title's first line, not centred on title and description together (Tej,
+ * 2026-10-21: "in line is better"). The icon's box is one line of the title's
+ * type tall (`h-lh` under `header-md-semibold`, the title's style) at the top
+ * of the pair, the rule Checkbox and Toggle use for their control.
+ *
+ * ⚠️ Icon and copy are ONE group the row centres. Pinning the icon to the
+ * row's top instead put it above a one-line title whenever something else
+ * (the 48px ×) made the row taller than the copy.
+ */
+export function NotificationIcon({icon: Glyph, children}: {icon: Icon; children: ReactNode}) {
+    return (
+        <div className="flex min-w-0 flex-1 items-start gap-xs">
+            <span className="flex h-lh shrink-0 items-center header-md-semibold" aria-hidden>
+                <Glyph size={24} weight="light" />
+            </span>
+            {children}
+        </div>
+    )
+}
+
 export function NotificationCopy({title, description, center = false}: {title: ReactNode; description?: ReactNode; center?: boolean}) {
     return (
         // ⚠️ The CENTRED variant is the alert dialogue's stack and moves with
