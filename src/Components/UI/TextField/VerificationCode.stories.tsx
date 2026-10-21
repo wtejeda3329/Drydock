@@ -104,9 +104,10 @@ export const Matrix: Story = {
  * **Accepted.** The code was right, and the slots say so — one at a time
  * from the left, 100ms apart, so the answer has a shape.
  *
- * ⚠️ It has to be `status-success`, not the action colour. A FILLED slot is
- * already ringed in `primary-action`, so a brand whose action colour is
- * green would light six slots that are already lit and land as nothing.
+ * Each slot takes the FOCUSED ring (4px `primary-action`) and keeps it, so
+ * the right code reads as the cursor running through it and staying lit
+ * (Tej, 2026-10-20 — it was a `status-success` fill). It still differs from
+ * FILLED, whose ring is 2px.
  */
 export const Accepted: Story = {
     render: (args) => {

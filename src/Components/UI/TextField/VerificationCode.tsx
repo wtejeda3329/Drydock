@@ -57,23 +57,20 @@ export const verificationSlotStyles = cva(
         "data-filled:focus:outline-3 data-filled:focus:-outline-offset-4",
         "data-disabled:opacity-40 data-disabled:bg-surface-transparent-10 data-disabled:pointer-events-none",
         "data-invalid:border-status-error data-invalid:outline-status-error data-invalid:text-status-error",
-        // ⚠️ ACCEPTED. The component had three states — empty, filled, error
-        // — and a filled slot is ringed in `primary-action`, so the moment a
-        // code was RIGHT there was nothing left to change; on a brand whose
-        // action colour is already green there was nothing to change it TO
-        // either. That is the wrong place to run out of states: everything
-        // else on a verification screen is preamble and the one moment it
-        // exists for is the yes.
+        // ⚠️ ACCEPTED: the FOCUSED ring, cascading. Each slot takes the 4px
+        // `primary-action` ring the focused slot wears and keeps it, left to
+        // right, `revealStep` apart — no fill (Tej, 2026-10-20: the success
+        // fill "going through" read wrong; the right code should look like
+        // the cursor running through it and staying lit). It still differs
+        // from FILLED, whose ring is 2px.
         //
         // ⚠️ `!` because accepted has to beat FILLED, and an accepted slot is
         // also a filled one. Both are plain `[data-*]` selectors of equal
         // specificity, so without it the winner is whichever utility Tailwind
-        // emitted last — measured, that was `data-filled`, and the success
-        // ring came out the brand's mint. Same idiom the Dropdown trigger
-        // uses for "active beats hover", and safe here in a way it would not
-        // be on a mist shadow: these are colour utilities with nothing
-        // hidden inside them.
-        "data-accepted:border-status-success! data-accepted:outline-status-success! data-accepted:text-status-success! data-accepted:bg-surface-success!",
+        // emitted last (measured: `data-filled`, the 2px ring). Same idiom
+        // the Dropdown trigger uses for "active beats hover"; these are
+        // colour and outline utilities with nothing hidden inside them.
+        "data-accepted:border-primary-action! data-accepted:outline-solid! data-accepted:outline-3! data-accepted:-outline-offset-4! data-accepted:outline-primary-action! data-accepted:text-primary-action!",
     ],
     {
         variants: {
@@ -108,9 +105,9 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     /** Called once every slot is filled. */
     onComplete?: (value: string) => void
     /**
-     * The code was right. Slots go `status-success`, one at a time from the
-     * left, `revealStep` apart — so the answer has a shape instead of
-     * arriving all at once.
+     * The code was right. Slots take the focused ring (4px `primary-action`)
+     * one at a time from the left, `revealStep` apart, and keep it — so the
+     * answer has a shape instead of arriving all at once.
      *
      * ⚠️ `disabled` is NOT the way to freeze an accepted code:
      * `data-disabled` drops the slots to 40% opacity, which dims exactly
@@ -128,6 +125,13 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     name?: string
     /** Sent to the form on completion when inside a `<form>`. */
     autoSubmit?: boolean
+    /**
+     * Span the container: the row is as wide as its parent and the slots
+     * spread across it (they keep their square size, capped at 84), so the
+     * first and last slot line up with whatever sits above and below, e.g.
+     * a form's full-width button row.
+     */
+    fullWidth?: boolean
 }
 
 /**
@@ -167,7 +171,7 @@ function useReveal(accepted: boolean, digits: number, step: number): number {
 
 export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps>(
     (
-        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, className, ...props},
+        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, fullWidth = false, className, ...props},
         ref,
     ) => {
         const gap = size === "sm" ? "gap-xs" : "gap-sm"
@@ -186,7 +190,8 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                     // slots to shrink and they never do, however fluid they
                     // are. Capping the root at its parent is what turns
                     // "can shrink" into "does".
-                    "group inline-flex max-w-full flex-col gap-xs",
+                    "group max-w-full flex-col gap-xs",
+                    fullWidth ? "flex w-full" : "inline-flex",
                     className,
                 )}
                 {...props}
@@ -207,7 +212,7 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                 readOnly={accepted}
                     required={required}
                     autoSubmit={autoSubmit}
-                    className={cn("flex items-center", gap)}
+                    className={cn("flex items-center", gap, fullWidth && "w-full justify-between")}
                 >
                     {Array.from({length: digits}, (_, i) => (
                         <Fragment key={i}>
