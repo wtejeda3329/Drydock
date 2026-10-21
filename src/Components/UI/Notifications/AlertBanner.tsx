@@ -21,6 +21,12 @@ import {
  * reasons) so it docks under a nav bar or at the top of a card. Persistent
  * rather than transient — it stays until dismissed or the condition clears.
  *
+ * **Where it goes:** directly under the top nav, with no gap, and full width,
+ * edge to edge of the screen. Never inside the page's padding, never as a
+ * card among the content, never floating: it has no radius precisely so it
+ * docks flush (Tej, 2026-10-21). Several at once stack, flush, in the same
+ * spot. A message that belongs to one card or one dialog is not a banner.
+ *
  * Base UI has no primitive for a static banner, so the semantics are here:
  * Info / Success are `role="status"` (polite), Error / Warning are
  * `role="alert"` (assertive). `dismissible` shows the × and the banner

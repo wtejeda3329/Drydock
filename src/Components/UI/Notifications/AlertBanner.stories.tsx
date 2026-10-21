@@ -67,13 +67,20 @@ export const Controlled: Story = {
     render: () => <ControlledExample />,
 };
 
-/** Docked under a bar, edge to edge — the banner has no radius so it can sit flush. */
+/**
+ * **This is where a banner goes:** directly under the top nav, no gap, full
+ * width, edge to edge of the screen; the page's own padding starts below it.
+ * The banner has no radius so it can sit flush. Two at once stack in the same
+ * spot. Never inside the content area, as a card, or floating.
+ */
 export const Docked: Story = {
     parameters: {layout: "fullscreen"},
     render: () => (
         <div>
             <div className="flex h-[64px] items-center border-b border-stroke-subtle bg-surface-elevation-0 px-xl header-sm-semibold">App bar</div>
             <AlertBanner reason="error" title="We couldn't reach the exchange" description="Prices may be stale. Retrying automatically." action={{label: "Retry Now"}} />
+            <AlertBanner reason="info" title="Update available" description="A new version is ready to install." action={{label: "Install Update"}} />
+            <div className="p-xl body-lg text-text-secondary">The page's content, with its own padding, starts here.</div>
         </div>
     ),
 };
