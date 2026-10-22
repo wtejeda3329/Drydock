@@ -1,7 +1,8 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {EnvelopeSimpleIcon, FishIcon} from '@phosphor-icons/react';
+import {ArrowClockwiseIcon, EnvelopeSimpleIcon, FishIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
+import {IconButton} from '../IconButton/IconButton';
 import {TextField} from '../TextField/TextField';
 import {Modal, ModalCard, type ModalWidth} from './Modal';
 
@@ -167,6 +168,20 @@ export const StepCards: StoryObj<typeof ModalCard> = {
 };
 
 /** `disablePointerDismissal` keeps the modal open when the scrim is clicked. */
+/**
+ * Header actions: icon buttons left of the ×, styled like it (tertiary, small,
+ * circle, `generic`). Each has a tooltip; Escape still closes the dialog in one
+ * press, because Drydock tooltips pass Escape on.
+ */
+export const HeaderActions: Story = {
+    args: {
+        title: "Join Wi-Fi Network",
+        actions: <IconButton hierarchy="tertiary" size="sm" circle generic icon={ArrowClockwiseIcon} aria-label="Scan Again" tooltip="Scan Again" />,
+        trigger: <Button hierarchy="secondary">Open</Button>,
+        children: <p className="body-lg text-text-secondary">Networks near you appear here.</p>,
+    },
+};
+
 export const NoScrimDismiss: Story = {
     args: {disablePointerDismissal: true, title: "Finish this first"},
 };

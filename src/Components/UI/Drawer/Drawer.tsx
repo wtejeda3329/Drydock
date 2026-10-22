@@ -58,6 +58,8 @@ export type DrawerProps = DialogStepProps & {
     /** Show the ×. Default true. */
     dismissible?: boolean
     dismissLabel?: string
+    /** Icon buttons left of the ×. See `Modal`. */
+    actions?: ReactNode
     /**
      * A 40 × 3 grab handle on a bottom sheet. Off by default — Figma's
      * Drawer has none.
@@ -100,6 +102,7 @@ export function Drawer({
     footer,
     dismissible = true,
     dismissLabel = "Close",
+    actions,
     handle = false,
     disablePointerDismissal,
     scrim = "medium",
@@ -161,6 +164,7 @@ export function Drawer({
                         tint={tint}
                         title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
                         back={onBack && dialogBackButton(backLabel, onBack)}
+                        actions={actions}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}
                     />
                     {/* ⚠️ `data-drawer-scroll` is what lets the gesture tell

@@ -107,7 +107,10 @@ export function Tooltip({
     // so clicking a glyph the pointer already hovered open never snaps it shut.
     const [clickOpened, setClickOpened] = useState(false)
     const isOpen = open ?? internal
-    const change = (next: boolean, details?: {reason?: string}) => {
+    const change = (next: boolean, details?: {reason?: string; allowPropagation?: () => void}) => {
+        // Escape closes the tooltip AND whatever it sits in. A tooltip is a hint, not a layer anyone opened: holding the
+        // key back made the first Escape in a dialog close only the tooltip (Tej, 2026-10-22, a dialog's refresh button).
+        if (details?.reason === 'escape-key') details.allowPropagation?.()
         // Base UI closes a tooltip when its trigger is pressed; with click-to-open the press is the opening gesture, so ignore that close.
         if (!next && tapToOpen && details?.reason === 'trigger-press') return
         setInternal(next)

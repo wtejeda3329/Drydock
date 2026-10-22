@@ -70,12 +70,15 @@ export function DialogHeader({
     icon: HeaderIcon,
     title,
     close,
+    actions,
     back,
     tint = "brand",
 }: {
     icon?: Icon
     title: ReactNode
     close?: ReactNode
+    /** Icon buttons left of the × (see `Modal`'s `actions`). */
+    actions?: ReactNode
     /** The step's back button. It takes the icon disc's place: a step has a way back, not a mark. */
     back?: ReactNode
     tint?: SurfaceTint
@@ -101,6 +104,7 @@ export function DialogHeader({
                 </span>
             )}
             <div className="min-w-0 flex-1 header-md-semibold">{title}</div>
+            {actions}
             {close}
         </div>
     )
@@ -233,6 +237,12 @@ export type ModalCardProps = Omit<ComponentProps<"div">, "title"> &
     confirm?: NotificationAction
     onDismiss?: () => void
     dismissLabel?: string
+    /**
+     * Icon buttons in the header, left of the × — tertiary, small, circle and
+     * `generic`, like it (e.g. a refresh). Give each a `tooltip`: tooltips
+     * pass Escape on, so it still closes the dialog (Tej, 2026-10-22).
+     */
+    actions?: ReactNode
     /** Custom footer (replaces cancel / confirm). */
     footer?: ReactNode
     /**
@@ -252,7 +262,7 @@ export type ModalCardProps = Omit<ComponentProps<"div">, "title"> &
 /** The panel on its own — no dialog semantics. */
 export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
     (
-        {width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", onBack, backLabel = "Back", footer, overlay = false, tint = "brand", pill, className, children, ...props},
+        {width = "normal", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", actions, onBack, backLabel = "Back", footer, overlay = false, tint = "brand", pill, className, children, ...props},
         ref,
     ) => (
         <div ref={ref} className={cn(modalStyles({width}), tintedSurface(tint, overlay), className)} {...props}>
@@ -261,6 +271,7 @@ export const ModalCard = forwardRef<HTMLDivElement, ModalCardProps>(
                 tint={tint}
                 title={title}
                 back={onBack && dialogBackButton(backLabel, onBack)}
+                actions={actions}
                 close={onDismiss && <IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label={dismissLabel} tooltip={false} onClick={onDismiss} />}
             />
             {(description != null || children) && (
@@ -301,6 +312,12 @@ export type ModalProps = DialogStepProps & {
     /** Show the ×. Default true. */
     dismissible?: boolean
     dismissLabel?: string
+    /**
+     * Icon buttons in the header, left of the × — tertiary, small, circle and
+     * `generic`, like it (e.g. a refresh). Give each a `tooltip`: tooltips
+     * pass Escape on, so it still closes the dialog (Tej, 2026-10-22).
+     */
+    actions?: ReactNode
     /** Keep the modal open when the scrim is clicked. */
     disablePointerDismissal?: boolean
     /** Scrim weight — `light`, `medium` (default) or `heavy`. See `Scrim`. */
@@ -343,6 +360,7 @@ export function Modal({
     footer,
     dismissible = true,
     dismissLabel = "Close",
+    actions,
     disablePointerDismissal,
     scrim = "medium",
     overlay = true,
@@ -393,6 +411,7 @@ export function Modal({
                         tint={tint}
                         title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
                         back={onBack && dialogBackButton(backLabel, onBack)}
+                        actions={actions}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}
                     />
                     {(description != null || children) && (

@@ -4,8 +4,17 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Added
+
+- **`actions` on `Modal`, `ModalCard`, `Drawer` and `Sheet`**: icon buttons in the header, left of the ×. Style them
+  like the × (`IconButton` tertiary, `size="sm"`, `circle`, `generic`) and give each a tooltip. Story: Modal →
+  Header Actions.
+
 ### Changed
 
+- **Tooltips pass Escape on.** Escape closes the tooltip and whatever it sits in (a dialog, a drawer) in one press. A
+  tooltip is a hint, not a layer anyone opened; before, the first Escape in a dialog only closed a tooltip that
+  keyboard focus had opened. Nothing to change in a project.
 - **`TopNav` `rule="gradient"` survives browser zoom.** It was a 1px background stripe, which at 90 % zoom is 0.9
   device px and rounded away to nothing; it's now a border (`border-image`), which is never thinner than one device
   pixel. New utility: `border-gradient-brand-x` (the brand gradient as a border). Nothing to change in a project.
