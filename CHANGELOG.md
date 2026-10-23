@@ -9,6 +9,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`actions` on `Modal`, `ModalCard`, `Drawer` and `Sheet`**: icon buttons in the header, left of the ×. Style them
   like the × (`IconButton` tertiary, `size="sm"`, `circle`, `generic`) and give each a tooltip. Story: Modal →
   Header Actions.
+- **`VerificationCode` `fullWidth`**: the row spans its container and the slots spread across it (keeping their
+  square size, capped at 84), so the first and last slot line up with the edges of the content around them, e.g.
+  a full-width button row. Off by default.
 
 ### Changed
 
@@ -44,12 +47,6 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **Destructive hovers** (`Button` / `IconButton` secondary and tertiary, destructive `MenuItem`) wash with
   `surface-error` at 25 % instead of the solid token. There are no transparent error tokens, and the solid dark red
   sat on any surface other than the page as a block (Tej, 2026-10-20). Nothing to change in a project.
-
-### Added
-
-- **`VerificationCode` `fullWidth`**: the row spans its container and the slots spread across it (keeping their
-  square size, capped at 84), so the first and last slot line up with the edges of the content around them, e.g.
-  a full-width button row. Off by default.
 
 ## 0.3.1 — 2026-10-20
 
