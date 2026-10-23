@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.2 — 2026-10-23
+
 ### Added
 
 - **`actions` on `Modal`, `ModalCard`, `Drawer` and `Sheet`**: icon buttons in the header, left of the ×. Style them
