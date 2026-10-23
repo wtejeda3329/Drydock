@@ -18,9 +18,11 @@ const meta: Meta<typeof Drawer> = {
         confirm: {label: "Action"},
         dismissible: true,
         handle: true,
+        swipeToDismiss: true,
         icon: FishIcon,
     },
     argTypes: {
+        swipeToDismiss: {control: "boolean"},
         tint: {control: "inline-radio", options: ["brand", "neutral"]},
         overlay: {control: "boolean"},
         pill: {control: "boolean"},

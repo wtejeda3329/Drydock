@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {Checkbox} from './Checkbox';
+import {Checkbox, Radio} from './Checkbox';
+import {RadioGroup} from '@base-ui/react/radio-group';
 
 const meta: Meta<typeof Checkbox> = {
     title: "Components/Universal/Selections/Checkbox",
@@ -57,3 +58,32 @@ export const InAForm: Story = {
         return <Demo />
     },
 };
+
+/**
+ * `Radio` is the same mark, one of many.
+ *
+ * ⚠️ It MUST sit inside a Base UI `RadioGroup` (or a `MenuItemGroup` for the
+ * menu-row version). A lone radio is a checkbox that cannot be unchecked —
+ * which is a control with no way back, not a choice.
+ */
+export const Radios: StoryObj<typeof Radio> = {
+    render: () => {
+        const [picked, setPicked] = useState("quarterly")
+        return (
+            <div style={{display: "grid", gap: 12, justifyItems: "start"}}>
+                <RadioGroup
+                    value={picked}
+                    onValueChange={(next) => setPicked(String(next))}
+                    style={{display: "grid", gap: 12, justifyItems: "start"}}
+                >
+                    <Radio value="quarterly">Billed quarterly</Radio>
+                    <Radio value="annually">Billed annually</Radio>
+                    <Radio value="never" disabled>
+                        Never (disabled)
+                    </Radio>
+                </RadioGroup>
+                <span className="body-lg text-text-secondary">picked: {picked}</span>
+            </div>
+        )
+    },
+}

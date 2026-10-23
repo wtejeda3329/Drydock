@@ -155,3 +155,31 @@ export const Narrow: Story = {
         </div>
     ),
 }
+
+/**
+ * `revealStep` is the ms between slots lighting once a code is `accepted` —
+ * so the answer has a shape instead of arriving all at once.
+ *
+ * `0` lights them together, and so does a reduced-motion preference: it is
+ * the ANSWER that matters, not the sweep. Default is 100.
+ *
+ * ⚠️ `accepted` is not `disabled`. Disabling drops the slots to 40 % opacity,
+ * which dims exactly the moment the screen exists for; `accepted` leaves them
+ * lit and simply stops taking input.
+ */
+export const RevealStep: StoryObj<typeof VerificationCode> = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "grid", gap: 32, padding: 24}}>
+            {[0, 100, 260].map((step) => (
+                <section key={step}>
+                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                        revealStep={step}
+                        {step === 0 ? " (all at once)" : ""}
+                    </h2>
+                    <VerificationCode digits={6} value="123456" accepted revealStep={step} />
+                </section>
+            ))}
+        </div>
+    ),
+}

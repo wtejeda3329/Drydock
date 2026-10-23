@@ -18,9 +18,11 @@ const meta: Meta<typeof Menu> = {
         side: "bottom",
         align: "start",
         modal: false,
+        generic: false,
     },
     argTypes: {
         size: {control: "select", options: SIZES},
+        generic: {control: "boolean"},
         type: {control: "select", options: ["single", "checkbox", "radio"]},
         side: {control: "select", options: ["top", "bottom", "left", "right"]},
         align: {control: "select", options: ["start", "center", "end"]},
@@ -120,6 +122,67 @@ export const Surface: StoryObj<typeof MenuSurface> = {
                 <MenuItem key={name}>{name}</MenuItem>
             ))}
         </MenuSurface>
+    ),
+};
+
+/**
+ * `generic` puts the popup on the NEUTRAL surface — `surface-elevation-1`
+ * over `stroke-neutral-subtle` — instead of the branded one.
+ *
+ * The default is themed (`surface-primary-elevation-1` over `stroke-subtle`),
+ * which is right on a themed panel and wrong on a neutral one: a green popup
+ * opening out of a neutral card is the brand tint sneaking back in through a
+ * component nobody thought to re-read. The rule is to follow the surface the
+ * menu opens out of — a generic menu in a generic dialog, a themed one in a
+ * themed dialog.
+ *
+ * Shown side by side because the difference is the whole point and neither
+ * one means anything alone. Open both.
+ */
+export const Generic: Story = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
+            <section>
+                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Themed (default)</h2>
+                <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Markets</Button>}>
+                    {MARKETS.slice(0, 4).map((name) => (
+                        <MenuItem key={name}>{name}</MenuItem>
+                    ))}
+                </Menu>
+            </section>
+            <section>
+                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Generic</h2>
+                <Menu generic trigger={<Button hierarchy="secondary" generic trailingIcon={CaretDownIcon}>Markets</Button>}>
+                    {MARKETS.slice(0, 4).map((name) => (
+                        <MenuItem key={name}>{name}</MenuItem>
+                    ))}
+                </Menu>
+            </section>
+        </div>
+    ),
+};
+
+/** The same two on the inline surface, where you can see both at once without opening anything. */
+export const GenericSurface: StoryObj<typeof MenuSurface> = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
+            {[false, true].map((generic) => (
+                <section key={String(generic)}>
+                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                        {generic ? "Generic" : "Themed (default)"}
+                    </h2>
+                    <MenuSurface generic={generic} size="sm">
+                        {MARKETS.slice(0, 5).map((name, i) => (
+                            <MenuItem key={name} defaultSelected={i === 1}>
+                                {name}
+                            </MenuItem>
+                        ))}
+                    </MenuSurface>
+                </section>
+            ))}
+        </div>
     ),
 };
 

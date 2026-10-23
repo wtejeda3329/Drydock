@@ -27,8 +27,10 @@ const meta: Meta<typeof Dropdown> = {
         searchable: false,
         type: "single",
         disabled: false,
+        genericMenu: false,
     },
     argTypes: {
+        genericMenu: {control: "boolean"},
         required: {control: "boolean"},
         error: {control: "text"},
         invalid: {control: "boolean"},
@@ -154,6 +156,33 @@ export const Matrix: Story = {
                     </div>
                 </section>
             ))}
+        </div>
+    ),
+};
+
+/**
+ * `genericMenu` puts the POPUP on the neutral surface while the trigger is
+ * unchanged — `surface-elevation-1` over `stroke-neutral-subtle` instead of
+ * the branded fill.
+ *
+ * It is named for the half it changes. A Dropdown is two surfaces, and only
+ * the popup is wrong when it opens out of a neutral dialog: a green menu
+ * over a grey card is the brand tint arriving somewhere nobody asked it to.
+ *
+ * Open both to see it.
+ */
+export const GenericMenu: Story = {
+    parameters: {layout: "fullscreen"},
+    render: () => (
+        <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
+            <section>
+                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Themed popup (default)</h2>
+                <Dropdown size="sm" label="Category" placeholder="Open Markets" options={OPTIONS} />
+            </section>
+            <section>
+                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Generic popup</h2>
+                <Dropdown genericMenu size="sm" label="Category" placeholder="Open Markets" options={OPTIONS} />
+            </section>
         </div>
     ),
 };
