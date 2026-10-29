@@ -8,9 +8,8 @@ _Nothing yet._
 
 ## 0.3.8 — 2026-10-29
 
-## 0.3.7 — 2026-10-29
-
-## 0.3.6 — 2026-10-29
+(0.3.6 and 0.3.7 were tagged but never reached npm: their publishes stopped at npm's security-key step, and each run
+again cut a new version. Running the release again now finishes a stopped release instead. These are 0.3.6's notes.)
 
 ### Added
 
