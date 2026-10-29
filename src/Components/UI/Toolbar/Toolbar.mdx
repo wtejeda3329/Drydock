@@ -1,0 +1,79 @@
+import {Meta, Canvas, Controls} from '@storybook/addon-docs/blocks';
+import * as ToolbarStories from './Toolbar.stories';
+
+<Meta of={ToolbarStories} />
+
+# Toolbar
+
+A floating tray of **actions**: zoom in, zoom out and fit beside a map; bold and italic over an editor; the controls of
+a canvas. Horizontal or vertical. Built on Base UI `Toolbar`.
+
+```tsx
+import {Toolbar, ToolbarIconButton, ToolbarSeparator} from 'drydock-design-system'
+
+<Toolbar aria-label="Map Zoom" orientation="vertical">
+  <ToolbarIconButton icon={PlusIcon} aria-label="Zoom In" onClick={zoomIn} />
+  <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" onClick={zoomOut} />
+  <ToolbarSeparator />
+  <ToolbarIconButton icon={CornersOutIcon} aria-label="Show Everything" onClick={fit} />
+</Toolbar>
+```
+
+**Toolbar or ToolTabBar?** A [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) is tabs: it picks
+one of several and keeps it selected. A Toolbar's buttons each do something once. They share the tray (the inverted
+10 % primary fill, a pill, Mist Shadow md), so they read as one family side by side.
+
+## Playground
+
+<Canvas of={ToolbarStories.Playground} />
+<Controls of={ToolbarStories.Playground} />
+
+---
+
+## Vertical
+
+`orientation="vertical"` stacks the items. Tooltips sit beside a vertical toolbar so they never cover the next button;
+pass `tooltipSide` to choose the side (Fleet's map controls sit at the right edge, so theirs open to the left).
+
+<Canvas of={ToolbarStories.Vertical} />
+
+---
+
+## Sizes
+
+`size` sizes every button with the [Button](?path=/docs/components-universal-button-button--docs) sizes (`lg` · `md` ·
+`sm` · `xs`, default `sm`); `sm` and `xs` also tighten the tray. An item can still pass its own `size`.
+
+<Canvas of={ToolbarStories.Sizes} />
+
+---
+
+## Items
+
+| Item | What it is |
+|---|---|
+| `ToolbarIconButton` | An `IconButton`: tertiary and round by default; its `aria-label` is its tooltip. |
+| `ToolbarButton` | A labelled `Button`: tertiary and pill-shaped by default. |
+| `ToolbarSeparator` | A rule across the toolbar's direction, between groups. |
+| `ToolbarGroup` | Items that belong together; laid out like the toolbar. |
+
+<Canvas of={ToolbarStories.Groups} />
+
+---
+
+## Keyboard
+
+The whole toolbar is one Tab stop. Arrow keys move along it (← / → horizontal, ↑ / ↓ vertical), Home and End jump to
+the ends, and focus wraps from the last item to the first (`loopFocus`, default true). A disabled item stays
+focusable, so arrowing still finds it; it is announced as disabled and does nothing. `aria-label` names the toolbar
+and is required.
+
+<Canvas of={ToolbarStories.DisabledItem} />
+
+---
+
+## Over Content
+
+`elevated` (default) gives the tray its Mist Shadow for floating over a map or a canvas.
+
+<Canvas of={ToolbarStories.OverContent} />

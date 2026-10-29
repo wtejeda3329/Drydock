@@ -4,7 +4,13 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`Toolbar`** (with `ToolbarIconButton`, `ToolbarButton`, `ToolbarSeparator`, `ToolbarGroup`): a floating tray of
+  actions, horizontal or vertical, for a map's zoom controls, an editor's formatting, a canvas's tools. Built on Base UI
+  Toolbar (one Tab stop, arrow keys along it, disabled items stay focusable); the tray is ToolTabBar's, so the two read
+  as one family. Use it where buttons each do something once; ToolTabBar stays for picking one of several. Nothing to
+  change in a project. Story: Toolbar.
 
 ## 0.3.4 — 2026-10-29
 
