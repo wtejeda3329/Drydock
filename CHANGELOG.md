@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.5 — 2026-10-29
+
 ### Added
 
 - **`Toolbar`** (with `ToolbarIconButton`, `ToolbarButton`, `ToolbarSeparator`, `ToolbarGroup`): a floating tray of
