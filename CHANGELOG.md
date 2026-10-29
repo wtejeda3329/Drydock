@@ -8,7 +8,8 @@ _Nothing yet._
 
 ## 0.3.4 — 2026-10-29
 
-## 0.3.3 — 2026-10-29
+(0.3.3 was tagged but never reached npm: its publish stopped at two-factor sign-in, and the release ran again as
+0.3.4. The notes are the same.)
 
 ### Added
 
