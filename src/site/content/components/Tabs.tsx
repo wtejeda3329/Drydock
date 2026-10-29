@@ -1,4 +1,4 @@
-import {CursorClickIcon, GearIcon, HouseIcon, LinkIcon, LockIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, ShuffleIcon, TabsIcon, UserIcon} from '@phosphor-icons/react'
+import {ChatCircleIcon, CornersOutIcon, CursorClickIcon, GearIcon, HouseIcon, LinkIcon, LinkSimpleIcon, LockIcon, MinusIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, PlusIcon, ShuffleIcon, TabsIcon, TextBIcon, TextItalicIcon, TextUnderlineIcon, UserIcon} from '@phosphor-icons/react'
 import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {ClassicTab} from '../../../Components/UI/Tabs/ClassicTab'
@@ -6,6 +6,7 @@ import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
+import {Toolbar, ToolbarButton, ToolbarIconButton, ToolbarSeparator} from '../../../Components/UI/Toolbar/Toolbar'
 import {Labelled, SectionCard, Well} from '../shared'
 
 // Figma numbers the sample tabs with the NumberSquare glyphs.
@@ -58,7 +59,7 @@ export default function TabsContent() {
                         </Labelled>
                     </Well>
                     <Well>
-                        <Labelled label="Icon Only Tab Bar AKA Toolbar">
+                        <Labelled label="Icon Only Tab Bar — still tabs: one stays selected (for actions, see Toolbar)">
                             <ToolTabBar aria-label="Toolbar" defaultValue="tabs">
                                 {TOOLBAR.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon} aria-label={l} />)}
                             </ToolTabBar>
@@ -184,6 +185,45 @@ export default function TabsContent() {
                                 <ToolTab value="oldest">Oldest</ToolTab>
                                 <ToolTab value="az">A → Z</ToolTab>
                             </SegmentedControl>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Toolbar"
+                    elevation={4}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-3xl">
+                            <p>The Toolbar is a floating tray of actions: zoom in and out beside a map, bold and italic over an editor, the tools of a canvas. Unlike the Tab Bar, nothing stays selected. Each button does something once. It shares the Tab Bar’s tray, so the two sit together naturally, horizontal or vertical.</p>
+                            <p>The whole toolbar is one stop for the Tab key, and the arrow keys move along it. A disabled button stays reachable so a keyboard user still finds it. Where a product’s chrome is neutral rather than tinted, the generic toolbar swaps the brand tint for a neutral tray and ink.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Horizontal — formatting actions over an editor">
+                            <Toolbar aria-label="Text formatting example">
+                                <ToolbarIconButton icon={TextBIcon} aria-label="Bold" />
+                                <ToolbarIconButton icon={TextItalicIcon} aria-label="Italic" />
+                                <ToolbarIconButton icon={TextUnderlineIcon} aria-label="Underline" />
+                                <ToolbarSeparator />
+                                <ToolbarIconButton icon={LinkSimpleIcon} aria-label="Add a Link" />
+                                <ToolbarSeparator />
+                                <ToolbarButton leadingIcon={ChatCircleIcon}>Comment</ToolbarButton>
+                            </Toolbar>
+                        </Labelled>
+                    </Well>
+                    <Well>
+                        <Labelled label="Vertical — a map’s zoom controls, themed and generic">
+                            <div className="flex items-start gap-xl">
+                                {[false, true].map((generic) => (
+                                    <Toolbar key={String(generic)} aria-label={generic ? 'Map zoom example, generic' : 'Map zoom example, themed'} orientation="vertical" generic={generic}>
+                                        <ToolbarIconButton icon={PlusIcon} aria-label="Zoom In" />
+                                        <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" />
+                                        <ToolbarSeparator />
+                                        <ToolbarIconButton icon={CornersOutIcon} aria-label="Show Everything" />
+                                    </Toolbar>
+                                ))}
+                            </div>
                         </Labelled>
                     </Well>
                 </SectionCard>

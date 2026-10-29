@@ -21,13 +21,18 @@ import {TooltipProvider} from '../Tooltip/Tooltip'
  * as disabled, styled through `data-disabled`).
  *
  * Items: `ToolbarIconButton` (an `IconButton`; its `aria-label` is its tooltip)
- * and `ToolbarButton` (a labelled `Button`), both tertiary and round by default
- * and sized by the toolbar; `ToolbarSeparator` (a rule across the toolbar's
+ * and `ToolbarButton` (a labelled `Button`), both tertiary and round by default,
+ * sized by the toolbar and generic when it is (`generic`: a neutral tray and
+ * neutral ink instead of the brand tint); `ToolbarSeparator` (a rule across the toolbar's
  * direction) and `ToolbarGroup`.
  */
 type Orientation = "horizontal" | "vertical"
 
-const ToolbarContext = createContext<{size: ButtonSize; orientation: Orientation}>({size: "sm", orientation: "horizontal"})
+const ToolbarContext = createContext<{size: ButtonSize; orientation: Orientation; generic: boolean}>({
+    size: "sm",
+    orientation: "horizontal",
+    generic: false,
+})
 
 /** The tray tightens with its buttons, as ToolTabBar's does at Xs. */
 const tray: Record<ButtonSize, string> = {
@@ -47,6 +52,13 @@ export type ToolbarProps = Omit<ComponentProps<"div">, "dir" | "aria-label"> & {
     size?: ButtonSize
     /** Mist Shadow md, for a toolbar floating over content. Default true. */
     elevated?: boolean
+    /**
+     * Neutral instead of brand-tinted: the tray on `surface-elevation-1` with a
+     * `stroke-neutral-subtle` edge (the generic Menu's surface) and every item
+     * a `generic` button (neutral ink). For a product whose chrome is neutral,
+     * such as a map's controls (CombJelly Fleet). Default false.
+     */
+    generic?: boolean
     /** Arrow keys wrap from the last item to the first. Default true (Base UI). */
     loopFocus?: boolean
     /** Disables every item. */
@@ -54,8 +66,8 @@ export type ToolbarProps = Omit<ComponentProps<"div">, "dir" | "aria-label"> & {
 }
 
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
-    ({orientation = "horizontal", size = "sm", elevated = true, loopFocus, disabled, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, orientation}), [size, orientation])
+    ({orientation = "horizontal", size = "sm", elevated = true, generic = false, loopFocus, disabled, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, orientation, generic}), [size, orientation, generic])
         return (
             <ToolbarContext.Provider value={context}>
                 <BaseToolbar.Root
@@ -64,7 +76,8 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
                     loopFocus={loopFocus}
                     disabled={disabled}
                     className={cn(
-                        "inline-flex w-max items-center rounded-pill bg-surface-transparent-primary-action-10-inverted",
+                        "inline-flex w-max items-center rounded-pill",
+                        generic ? "border border-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
                         orientation === "vertical" && "flex-col",
                         tray[size],
                         elevated && "mist-shadow-md",
@@ -89,7 +102,7 @@ export type ToolbarIconButtonProps = IconButtonProps
  * button) and under a horizontal one.
  */
 export const ToolbarIconButton = forwardRef<HTMLButtonElement, ToolbarIconButtonProps>(
-    ({size, hierarchy = "tertiary", circle = true, tooltipSide, disabled, ...props}, ref) => {
+    ({size, hierarchy = "tertiary", circle = true, generic, tooltipSide, disabled, ...props}, ref) => {
         const toolbar = useContext(ToolbarContext)
         return (
             <BaseToolbar.Button
@@ -100,6 +113,7 @@ export const ToolbarIconButton = forwardRef<HTMLButtonElement, ToolbarIconButton
                         hierarchy={hierarchy}
                         size={size ?? toolbar.size}
                         circle={circle}
+                        generic={generic ?? toolbar.generic}
                         tooltipSide={tooltipSide ?? (toolbar.orientation === "vertical" ? "right" : "bottom")}
                         {...props}
                         {...item}
@@ -115,13 +129,15 @@ export type ToolbarButtonProps = ButtonProps
 
 /** A labelled `Button` as a toolbar item. Tertiary and pill-shaped unless told otherwise. */
 export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
-    ({size, hierarchy = "tertiary", pill = true, disabled, ...props}, ref) => {
+    ({size, hierarchy = "tertiary", pill = true, generic, disabled, ...props}, ref) => {
         const toolbar = useContext(ToolbarContext)
         return (
             <BaseToolbar.Button
                 ref={ref}
                 disabled={disabled}
-                render={(item) => <Button hierarchy={hierarchy} size={size ?? toolbar.size} pill={pill} {...props} {...item} />}
+                render={(item) => (
+                    <Button hierarchy={hierarchy} size={size ?? toolbar.size} pill={pill} generic={generic ?? toolbar.generic} {...props} {...item} />
+                )}
             />
         )
     },

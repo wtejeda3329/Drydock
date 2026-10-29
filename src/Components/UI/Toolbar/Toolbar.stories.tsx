@@ -21,12 +21,14 @@ const meta: Meta<typeof Toolbar> = {
         orientation: "horizontal",
         size: "sm",
         elevated: true,
+        generic: false,
         disabled: false,
     },
     argTypes: {
         orientation: {control: "select", options: ["horizontal", "vertical"]},
         size: {control: "select", options: ["lg", "md", "sm", "xs"]},
         elevated: {control: "boolean"},
+        generic: {control: "boolean"},
         disabled: {control: "boolean"},
         loopFocus: {control: "boolean"},
     },
@@ -79,6 +81,22 @@ export const Sizes: Story = {
     ),
 };
 
+/** `generic`: a neutral tray (the generic Menu's surface) and neutral ink, for a product whose chrome is neutral. Next to the themed default. */
+export const Generic: Story = {
+    render: (args) => (
+        <div style={{display: "flex", gap: 24, alignItems: "flex-start"}}>
+            {[false, true].map((generic) => (
+                <Toolbar key={String(generic)} {...args} generic={generic} orientation="vertical" aria-label={generic ? "Map Zoom, generic" : "Map Zoom, themed"}>
+                    <ToolbarIconButton icon={PlusIcon} aria-label="Zoom In" />
+                    <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" />
+                    <ToolbarSeparator />
+                    <ToolbarIconButton icon={CornersOutIcon} aria-label="Show Everything" />
+                </Toolbar>
+            ))}
+        </div>
+    ),
+};
+
 /** A disabled item stays focusable, so arrowing along the toolbar still finds it; it's announced as disabled and does nothing. */
 export const DisabledItem: Story = {
     args: {"aria-label": "History"},
@@ -107,7 +125,7 @@ export const Groups: Story = {
     ),
 };
 
-/** Floating over content, as CombJelly Fleet's map controls do: the list's button at one corner, zoom at the other. */
+/** Floating over content, as CombJelly Fleet's map controls do (generic): the list's button at one corner, zoom at the other. */
 export const OverContent: Story = {
     render: () => (
         <div
@@ -115,12 +133,12 @@ export const OverContent: Story = {
             style={{position: "relative", width: 420, height: 280, borderRadius: 16, overflow: "hidden"}}
         >
             <div style={{position: "absolute", left: 16, bottom: 16}}>
-                <Toolbar aria-label="Routers">
+                <Toolbar aria-label="Routers" generic>
                     <ToolbarButton>Routers (3)</ToolbarButton>
                 </Toolbar>
             </div>
             <div style={{position: "absolute", right: 16, bottom: 16}}>
-                <Toolbar aria-label="Map Zoom" orientation="vertical">
+                <Toolbar aria-label="Map Zoom" orientation="vertical" generic>
                     <ToolbarIconButton icon={PlusIcon} aria-label="Zoom In" tooltipSide="left" />
                     <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" tooltipSide="left" />
                     <ToolbarIconButton icon={CornersOutIcon} aria-label="Show Everything" tooltipSide="left" />
