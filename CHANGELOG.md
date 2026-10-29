@@ -6,6 +6,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 _Nothing yet._
 
+## 0.3.7 — 2026-10-29
+
 ## 0.3.6 — 2026-10-29
 
 ### Added
