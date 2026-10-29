@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.3 — 2026-10-29
+
 ### Added
 
 - **`tint` on `SegmentedControl`**: `"base"` (default, the Figma track, `surface-elevation-0`) or `"neutral"`, a
