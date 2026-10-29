@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.9 — 2026-10-29
+
 ### Added
 
 - **Toolbar toggles and menus**: `ToolbarToggle` (a tool that stays on until pressed again, announced as pressed) and
