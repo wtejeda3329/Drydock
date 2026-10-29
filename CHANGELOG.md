@@ -4,7 +4,12 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`tint` on `SegmentedControl`**: `"base"` (default, the Figma track, `surface-elevation-0`) or `"neutral"`, a
+  10 % neutral wash for a page that is itself tinted. On the CombJelly portal's blue-grey the base track read as a
+  hole (Tej, 2026-10-28). Nothing to change in a project; pass `tint="neutral"` where the track looks too dark.
+  Story: SegmentedControl → Neutral Tint.
 
 ## 0.3.2 — 2026-10-23
 

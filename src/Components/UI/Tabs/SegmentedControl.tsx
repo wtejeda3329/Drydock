@@ -11,15 +11,22 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  * equally. Small has no inner padding (the active pill fills the control);
  * Medium and Large inset the tabs by `xs`. The active pill is a Base UI
  * `Tabs.Indicator` that slides between segments. Carries the Mist Shadow md
- * by default (`elevated`); pass `elevated={false}` on a plain surface. Renders a
+ * by default (`elevated`); pass `elevated={false}` on a plain surface. `tint`
+ * picks the track: `base` (the Figma track, `surface-elevation-0`) or `neutral`
+ * (a 10 % neutral wash) for a page that is itself tinted — the CombJelly
+ * portal's blue-grey, where the base track reads as a hole. Renders a
  * Base UI `Tabs.List`; use it inside `<Tabs>` with panels, or alone as a
  * value picker with `value` / `onValueChange`. Arrow keys switch the value
  * immediately.
  */
 export const segmentedControlStyles = cva(
-    ["relative flex items-stretch gap-xs w-full rounded-pill", "bg-surface-elevation-0"],
+    ["relative flex items-stretch gap-xs w-full rounded-pill"],
     {
         variants: {
+            tint: {
+                base: "bg-surface-elevation-0",
+                neutral: "bg-surface-transparent-neutral-10",
+            },
             size: {
                 lg: "p-xs",
                 md: "p-xs",
@@ -30,7 +37,7 @@ export const segmentedControlStyles = cva(
                 false: "",
             },
         },
-        defaultVariants: {size: "md", elevated: true},
+        defaultVariants: {size: "md", elevated: true, tint: "base"},
     },
 )
 
@@ -43,14 +50,18 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
         loopFocus?: boolean
         /** Mist Shadow md + backdrop blur (Figma). Default true; turn off on a plain surface. */
         elevated?: boolean
+        /** The track. `base` (default) is the Figma track, `surface-elevation-0`. `neutral` is a 10 % neutral wash
+         *  that takes on the page under it, for a tinted page where the base track reads as a hole — the CombJelly
+         *  portal's blue-grey (Tej, 2026-10-28). The sliding pill is the same either way. */
+        tint?: "base" | "neutral"
     }
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
-    ({size = "md", activateOnFocus = true, elevated = true, className, children, ...props}, ref) => {
+    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", className, children, ...props}, ref) => {
         const context = useMemo(() => ({size, stretch: true, labels: "always" as const, indicator: true}), [size])
         return (
             <TabBarContext.Provider value={context}>
-                <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated}), className)} {...props}>
+                <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint}), className)} {...props}>
                     <BaseTabs.Indicator
                         aria-hidden
                         className={cn(

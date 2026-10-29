@@ -26,11 +26,13 @@ const meta: Meta<typeof SegmentedControl> = {
         defaultValue: "one",
         activateOnFocus: true,
         elevated: true,
+        tint: "base",
     },
     argTypes: {
         size: {control: "select", options: ["lg", "md", "sm"]},
         activateOnFocus: {control: "boolean"},
         elevated: {control: "boolean"},
+        tint: {control: "inline-radio", options: ["base", "neutral"]},
         value: {control: false},
         onValueChange: {control: false},
     },
@@ -119,6 +121,30 @@ export const Controlled: Story = {
 /** `elevated={false}` drops the mist shadow for a control that sits on a plain surface. */
 export const Flat: Story = {
     args: {elevated: false},
+};
+
+/**
+ * `tint="neutral"` on a tinted page — here the CombJelly portal's ground (`surface-elevation-1` under a 10 %
+ * `secondary-action` layer), base track above, neutral below. On a page like this the base track is a hole;
+ * the neutral one takes on the page.
+ */
+export const NeutralTint: Story = {
+    render: (args) => (
+        <div className="bg-surface-elevation-1" style={{width: 774}}>
+            <div className="bg-surface-transparent-secondary-action-10" style={{display: "grid", gap: 24, padding: 24}}>
+                {(["base", "neutral"] as const).map((tint) => (
+                    <div key={tint} style={{display: "grid", gap: 8}}>
+                        <span className="body-lg text-text-secondary">tint="{tint}"</span>
+                        <SegmentedControl {...args} tint={tint} aria-label={`${tint} track`}>
+                            {SEGMENTS.map(([value, label, Icon]) => (
+                                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                            ))}
+                        </SegmentedControl>
+                    </div>
+                ))}
+            </div>
+        </div>
+    ),
 };
 
 export const DisabledSegment: Story = {
