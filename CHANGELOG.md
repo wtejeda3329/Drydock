@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.3.6 — 2026-10-29
+
 ### Added
 
 - **`generic` on `Toolbar`**: a neutral tray (`surface-elevation-1`, `stroke-neutral-subtle`, the generic Menu's
