@@ -111,7 +111,7 @@ When Base UI has no primitive for a pattern, you own the full APG keyboard and A
 
 ## Existing Components
 
-Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Read a component's types (or its Storybook page at <https://drydock.design/storybook/>) for the API before using it, and reuse it instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Read a component's types (or its Storybook page at <https://drydock.design/storybook/>) for the API before using it, and reuse it instead of writing a lookalike. Also check the project's own `src/components/ui/`.
 
 ## Brand, Theme and Density
 

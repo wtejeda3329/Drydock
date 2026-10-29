@@ -4,7 +4,19 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **Toolbar toggles and menus**: `ToolbarToggle` (a tool that stays on until pressed again, announced as pressed) and
+  `ToolbarToggleGroup` (one of a set with `selection="single"`, or any), and a `Menu` whose `trigger` is a toolbar
+  button. A pressed toggle, and a tool whose menu is open, show ToolTab's active look (generic: a stronger neutral
+  fill), as Dock's rich-text editor shows its tools. Stories: Toolbar → Toggles, Menu Tool.
+
+### Fixed
+
+- **Toolbar buttons ignored their `onClick`**: the toolbar's props were spread over the button's, so a handler passed to
+  `ToolbarIconButton` or `ToolbarButton` never ran (CombJelly Fleet's zoom buttons did nothing). Each item now hands its
+  props to Base UI, which merges them. Update to get working buttons; nothing else to change. Story: Toolbar → Actions
+  clicks them as a test.
 
 ## 0.3.8 — 2026-10-29
 

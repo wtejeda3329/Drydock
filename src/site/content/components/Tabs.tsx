@@ -1,4 +1,4 @@
-import {ChatCircleIcon, CornersOutIcon, CursorClickIcon, GearIcon, HouseIcon, LinkIcon, LinkSimpleIcon, LockIcon, MinusIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, PlusIcon, ShuffleIcon, TabsIcon, TextBIcon, TextItalicIcon, TextUnderlineIcon, UserIcon} from '@phosphor-icons/react'
+import {CaretDownIcon, ChatCircleIcon, CornersOutIcon, CursorClickIcon, GearIcon, GridFourIcon, HouseIcon, LinkIcon, LinkSimpleIcon, LockIcon, MinusIcon, NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon, PlusIcon, ShuffleIcon, TabsIcon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextBIcon, TextItalicIcon, TextUnderlineIcon, UserIcon} from '@phosphor-icons/react'
 import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {ClassicTab} from '../../../Components/UI/Tabs/ClassicTab'
@@ -6,7 +6,9 @@ import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
 import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
 import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
-import {Toolbar, ToolbarButton, ToolbarIconButton, ToolbarSeparator} from '../../../Components/UI/Toolbar/Toolbar'
+import {Menu} from '../../../Components/UI/Selections/Menu'
+import {MenuItem} from '../../../Components/UI/Selections/MenuItem'
+import {Toolbar, ToolbarButton, ToolbarIconButton, ToolbarSeparator, ToolbarToggle, ToolbarToggleGroup} from '../../../Components/UI/Toolbar/Toolbar'
 import {Labelled, SectionCard, Well} from '../shared'
 
 // Figma numbers the sample tabs with the NumberSquare glyphs.
@@ -194,26 +196,39 @@ export default function TabsContent() {
                     elevation={4}
                     intro={
                         <div className="flex flex-col gap-density-md body-3xl">
-                            <p>The Toolbar is a floating tray of actions: zoom in and out beside a map, bold and italic over an editor, the tools of a canvas. Unlike the Tab Bar, nothing stays selected. Each button does something once. It shares the Tab Bar’s tray, so the two sit together naturally, horizontal or vertical.</p>
+                            <p>The Toolbar is a floating tray of tools: zoom in and out beside a map, bold, italic and alignment over an editor, the tools of a canvas. Where the Tab Bar switches between views, exactly one at a time, a toolbar’s tools act on something. An action happens once, a toggle like Bold stays on until it’s pressed again, and a tool with options opens a menu and stays lit while it’s open. Several tools can be on at once. It shares the Tab Bar’s tray, so the two sit together naturally, horizontal or vertical.</p>
                             <p>The whole toolbar is one stop for the Tab key, and the arrow keys move along it. A disabled button stays reachable so a keyboard user still finds it. Where a product’s chrome is neutral rather than tinted, the generic toolbar swaps the brand tint for a neutral tray and ink.</p>
                         </div>
                     }
                 >
                     <Well>
-                        <Labelled label="Horizontal — formatting actions over an editor">
+                        <Labelled label="Horizontal — an editor’s tools: a menu, toggles that stay on, one-of-three alignment, actions">
                             <Toolbar aria-label="Text formatting example">
-                                <ToolbarIconButton icon={TextBIcon} aria-label="Bold" />
-                                <ToolbarIconButton icon={TextItalicIcon} aria-label="Italic" />
-                                <ToolbarIconButton icon={TextUnderlineIcon} aria-label="Underline" />
+                                <Menu trigger={<ToolbarButton trailingIcon={CaretDownIcon}>Text Style</ToolbarButton>}>
+                                    <MenuItem>Body</MenuItem>
+                                    <MenuItem>Heading 1</MenuItem>
+                                    <MenuItem>Heading 2</MenuItem>
+                                </Menu>
+                                <ToolbarSeparator />
+                                <ToolbarToggleGroup aria-label="Style" defaultValue={['bold']}>
+                                    <ToolbarToggle value="bold" icon={TextBIcon} aria-label="Bold" />
+                                    <ToolbarToggle value="italic" icon={TextItalicIcon} aria-label="Italic" />
+                                    <ToolbarToggle value="underline" icon={TextUnderlineIcon} aria-label="Underline" />
+                                </ToolbarToggleGroup>
+                                <ToolbarSeparator />
+                                <ToolbarToggleGroup aria-label="Alignment" selection="single" defaultValue={['left']}>
+                                    <ToolbarToggle value="left" icon={TextAlignLeftIcon} aria-label="Align Left" />
+                                    <ToolbarToggle value="center" icon={TextAlignCenterIcon} aria-label="Align Center" />
+                                    <ToolbarToggle value="right" icon={TextAlignRightIcon} aria-label="Align Right" />
+                                </ToolbarToggleGroup>
                                 <ToolbarSeparator />
                                 <ToolbarIconButton icon={LinkSimpleIcon} aria-label="Add a Link" />
-                                <ToolbarSeparator />
                                 <ToolbarButton leadingIcon={ChatCircleIcon}>Comment</ToolbarButton>
                             </Toolbar>
                         </Labelled>
                     </Well>
                     <Well>
-                        <Labelled label="Vertical — a map’s zoom controls, themed and generic">
+                        <Labelled label="Vertical — a map’s controls with a toggle on, themed and generic">
                             <div className="flex items-start gap-xl">
                                 {[false, true].map((generic) => (
                                     <Toolbar key={String(generic)} aria-label={generic ? 'Map zoom example, generic' : 'Map zoom example, themed'} orientation="vertical" generic={generic}>
@@ -221,6 +236,7 @@ export default function TabsContent() {
                                         <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" />
                                         <ToolbarSeparator />
                                         <ToolbarIconButton icon={CornersOutIcon} aria-label="Show Everything" />
+                                        <ToolbarToggle icon={GridFourIcon} aria-label="Show the Grid" defaultPressed />
                                     </Toolbar>
                                 ))}
                             </div>
