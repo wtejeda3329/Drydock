@@ -101,6 +101,22 @@ export const ClassNameOverrides: Story = {
     },
 };
 
+/** A link styled as a button stays a link: `render={<a href=… />}` keeps the anchor's role, and Base UI doesn't warn. */
+export const AsLink: Story = {
+    render: (args) => (
+        <Button {...args} render={<a href="#docs" />}>
+            Read the Docs
+        </Button>
+    ),
+    play: async ({canvas}) => {
+        const link = canvas.getByRole("link", {name: "Read the Docs"});
+        await expect(link.tagName).toBe("A");
+        await expect(link.getAttribute("role")).toBeNull();
+        // Base UI's Button stamps its own attributes on whatever it renders; a link carries none of them.
+        await expect([...link.attributes].map((attr) => attr.name).filter((name) => name === "type" || name.startsWith("data-") || name === "tabindex"), "button attributes on the link").toEqual([]);
+    },
+};
+
 export const InAShortColumn: Story = {
     args: {hierarchy: "secondary"},
     render: (args) => (

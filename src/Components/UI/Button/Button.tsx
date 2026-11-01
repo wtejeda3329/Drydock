@@ -1,9 +1,10 @@
-import {type ComponentProps, forwardRef} from 'react'
+import {type ComponentProps, forwardRef, isValidElement} from 'react'
 import {Button as BaseButton} from '@base-ui/react/button'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {SpinnerGapIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {RenderAs} from '../../../lib/renderAs'
 import {controlHeight, controlWidth} from '../../../lib/controlSize'
 import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
 
@@ -182,6 +183,24 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}
             </>
         )
+        // A link styled as a button (`render={<a href=… />}`, a router link) stays a LINK (2026-11-01, Fleet's Print
+        // Its Label): through Base UI's Button the <a> either got role="button" (nativeButton false) or a warning that
+        // it isn't a <button>. The element takes the button's look directly instead, and keeps its own role.
+        if (props.render && isValidElement(props.render) && props.render.type !== "button") {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `disabled` has no meaning on a link
+            const {render, disabled, ...linkProps} = props
+            return (
+                <RenderAs
+                    as="a"
+                    render={render}
+                    ref={ref}
+                    className={cn(buttonStyles({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly}), "relative", className)}
+                    {...linkProps}
+                >
+                    {content}
+                </RenderAs>
+            )
+        }
         return (
             <BaseButton
                 ref={ref}
