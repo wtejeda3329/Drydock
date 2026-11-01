@@ -357,6 +357,18 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 - **Dashboard**: `npm run posthog:dashboard` (scripts/posthog-dashboard.mjs) builds / completes the "Launch" dashboard from the plan's panel list over the app API (`POSTHOG_PERSONAL_API_KEY` in .env, a real secret; idempotent by insight name).
 - **Proof**: `npm run verify:analytics` builds the site with a stand-in key into `dist-verify/`, blocks PostHog at the network layer, drives every interaction and asserts the queued events (`window.__ddAnalyticsCapture`). Run it after touching any call site.
 
+## Control Height Scale (Tej's rulings, 2026-10-31)
+
+One scale for every control in a row, in `src/lib/controlSize.ts`: `2xs` 24 · `xs` 32 · `sm` 40 · `md` 48 · `lg` 56 ·
+`xl` 64 · `2xl` 72 · `3xl` 80, the OUTER height, fixed across brand, density AND breakpoint (phones hold the same
+heights for now; Tej). `sm` at 40 is accepted. Trays hold items one size down. `docs/size-scale-migration.md` maps
+every pre-scale size; `scripts/size-migration-scan.mjs` lists an app's edits.
+
+★ **Figma lags the code for a while** (Tej, 2026-10-31): Figma's component sets may still carry the old size names and
+heights (Large 64, Xs 30 …) and have no generic variants yet. Until Tej updates Figma, the code's scale and generic
+props are the source of truth for sizes and tints; don't "fix" code back to Figma's names or heights, and don't treat
+a missing Figma generic variant as a reason to drop one.
+
 ## Brand-Tinted or Generic (Tej's rule, 2026-10-31)
 
 **Consumer pages are brand-tinted; internal tools and text-heavy pages (help, docs, settings, admin consoles) are
