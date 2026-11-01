@@ -156,8 +156,10 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
             {showBrand && (
             <div className={cn('flex min-w-0', stack ? 'w-full flex-col gap-density-xs' : 'items-center')}>
                 <ControlLabel show={stack}>Brand</ControlLabel>
+                {/* Brand, density and theme are all `md` (48), and so is the header's Storybook link beside them:
+                    one row, one height (Tej, 2026-11-01). */}
                 <Dropdown
-                    size="lg"
+                    size="md"
                     options={brands.map((brand) => ({
                         value: brand,
                         label: labelOf(brand),
@@ -189,7 +191,7 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                 {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
-                    <SegmentedControl aria-label="Density" size="lg" elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
+                    <SegmentedControl aria-label="Density" size="md" elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
                         <ToolTab value="tight" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
                         <ToolTab value="normal" icon={RowsIcon} aria-label="Normal" />
                         <ToolTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
