@@ -1,4 +1,4 @@
-import {type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState} from 'react'
+import {type CSSProperties, type MouseEvent, type ReactNode, useLayoutEffect, useRef, useState} from 'react'
 import {Accordion as BaseAccordion} from '@base-ui/react/accordion'
 import {PlusIcon} from '@phosphor-icons/react'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
@@ -49,6 +49,13 @@ interface AccordionProps {
      * not be reaching into a component's tokens at all.
      */
     tint?: "brand" | "neutral"
+    /**
+     * The colour of the pill, the card it opens into and the circle, as a colour token name:
+     * `surface-transparent-neutral-10` (Tej, 2026-10-31). Overrides `tint` and `elevation`. Hover lays a 10 % neutral
+     * overlay over it instead of stepping up a ramp, so a translucent fill keeps taking on the page under it — the
+     * neutral ramp is an opaque grey that reads as grey-on-blue on a tinted page.
+     */
+    fill?: string
     size?: 'sm' | 'md' | 'lg'
     /** Step down to a size that fits when the accordion itself is narrow (default true); `false` pins `size`. */
     responsive?: boolean
@@ -90,6 +97,52 @@ const sizeConfig = {
 } as const
 
 const ROW_GAP = 'var(--dd-space-xl)'        // 24 between pill and button
+/** Hover over a `fill`: a 10 % neutral layer on top of it. */
+const HOVER_OVERLAY = 'var(--dd-surface-transparent-primary-10-inverted)'
+
+type Rgba = [number, number, number, number]
+
+function parseColor(css: string): Rgba | null {
+    const match = /rgba?\(([^)]+)\)/.exec(css)
+    if (!match) return null
+    const parts = match[1].split(/[\s,/]+/).filter(Boolean).map(Number)
+    if (parts.length < 3 || parts.some(Number.isNaN)) return null
+    return [parts[0], parts[1], parts[2], parts[3] ?? 1]
+}
+
+/** `top` laid over an opaque `under`. */
+const over = (top: Rgba, under: Rgba): Rgba => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])).concat(1) as Rgba
+
+/**
+ * The solid colour a translucent `fill`, with the hover layer on it, makes over whatever is painted behind `el`: the
+ * ancestors' backgrounds, from the first opaque one up. Tokens are read back through a probe so any CSS colour works.
+ * Null when it can't tell (no opaque ancestor, a colour space it doesn't parse); the hover then stays translucent.
+ */
+function solidOver(el: HTMLElement | null, fill: string): string | null {
+    if (!el) return null
+    const probe = document.createElement('span')
+    el.appendChild(probe)
+    const read = (css: string) => {
+        probe.style.backgroundColor = css
+        return parseColor(getComputedStyle(probe).backgroundColor)
+    }
+    const top = read(fill)
+    const hover = read(HOVER_OVERLAY)
+    probe.remove()
+    const behind: Rgba[] = []
+    for (let node = el.parentElement; node; node = node.parentElement) {
+        const colour = parseColor(getComputedStyle(node).backgroundColor)
+        if (!colour || colour[3] === 0) continue
+        behind.push(colour)
+        if (colour[3] >= 1) break
+    }
+    const base = behind.pop()
+    if (!top || !hover || !base || base[3] < 1) return null
+    let page = base
+    while (behind.length) page = over(behind.pop()!, page)
+    const [r, g, b] = over(hover, over(top, page))
+    return `rgb(${Math.round(r)} ${Math.round(g)} ${Math.round(b)})`
+}
 const INNER_GAP = 'var(--dd-space-xs)'      // 8 between icon and title / body
 /** Under this width an accordion drops to the small size: below it the title has no room left to read. */
 const NARROW_WIDTH = 480
@@ -103,6 +156,7 @@ export function Accordion({
                               onToggle,
                               elevation = 2,
                               tint = "brand",
+                              fill: fillToken,
                               size = 'lg',
                               responsive = true,
                               forceHover = false,
@@ -157,11 +211,34 @@ export function Accordion({
     // takes the same overlay the transparent-primary-action-10 token would lay over it: a 10% tint of primary-action.
     // (Mixing the alpha token itself 50/50 with the surface came out far darker than a one-step hover.)
     const ramp = tint === "neutral" ? "surface-elevation" : "surface-primary-elevation"
-    const bg = `var(--dd-${ramp}-${elevation})`
-    const hoverBg = elevation < 5
-        ? `var(--dd-${ramp}-${elevation + 1})`
-        : `color-mix(in srgb, var(--dd-primary-action) 10%, ${bg})`
-    const fill = hovered && !isOpen ? hoverBg : bg
+    const custom = fillToken ? `var(--dd-${fillToken})` : null
+    const bg = custom ?? `var(--dd-${ramp}-${elevation})`
+    const hoverBg = custom
+        ? HOVER_OVERLAY
+        : elevation < 5
+            ? `var(--dd-${ramp}-${elevation + 1})`
+            : `color-mix(in srgb, var(--dd-primary-action) 10%, ${bg})`
+    const lit = hovered && !isOpen
+    // ⚠️ A translucent `fill` and the connector. The connector sits BEHIND the pill and the circle, overlapping both:
+    // opaque, the overlap is hidden; translucent, it shows through as lenses at each end, and masking it out instead
+    // leaves anti-aliased hairlines wherever two translucent edges meet (both tried, 2026-10-31). So while hovered the
+    // three shapes are painted SOLID, in the colour the fill and the hover layer make over the page behind the
+    // accordion: the same pixels, and solid shapes overlap without a seam. At rest the fill stays translucent and keeps
+    // taking on whatever is behind it. The connector keeps the last solid colour so it fades out clean.
+    const [solidHover, setSolidHover] = useState<string | null>(null)
+    useLayoutEffect(() => {
+        if (!custom || !lit) return
+        const measure = () => setSolidHover(solidOver(rowRef.current, custom))
+        measure()
+    }, [custom, lit])
+    const solid = custom && lit ? solidHover : null
+    const surface: CSSProperties = solid
+        ? {background: solid}
+        : custom
+            ? {backgroundColor: custom, backgroundImage: lit ? `linear-gradient(${HOVER_OVERLAY}, ${HOVER_OVERLAY})` : 'none'}
+            : {background: lit ? hoverBg : bg}
+    const connectorFill = custom && solidHover ? solidHover : bg
+    const connectorHover = custom && solidHover ? undefined : hoverBg
     // ⚠️ The circle is CAPPED at its size's own button. It was sized to the
     // pill's closed height, so a question that ran to two lines grew the pill
     // AND ballooned the circle beside it, and that row bulged out of an even
@@ -195,7 +272,7 @@ export function Accordion({
                 value={ITEM}
                 className="flex-1 min-w-0 overflow-hidden transition-all duration-500 ease-in-out relative z-10 flex flex-col"
                 style={{
-                    background: fill,
+                    ...surface,
                     borderRadius: isOpen ? s.cardRadius : pillRadius,
                     padding: `${s.paddingY} ${s.paddingX}`,
                     minHeight: s.buttonSize,
@@ -225,14 +302,18 @@ export function Accordion({
                 >
                     <BaseAccordion.Trigger
                         ref={triggerRef}
-                        className="flex items-center min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action"
+                        className="flex items-start min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action"
                         style={{gap: INNER_GAP}}
                     >
-                        <IconComponent
-                            className="text-text-primary shrink-0"
-                            weight="light"
-                            style={{width: s.iconSize, height: s.iconSize}}
-                        />
+                        {/* The icon sits on the title's FIRST line, in a box one title line tall: centred against a
+                            two-line title it floated between the lines (Tej, 2026-10-31). */}
+                        <span className={`${s.titleClass} flex h-[1lh] shrink-0 items-center`} aria-hidden>
+                            <IconComponent
+                                className="text-text-primary shrink-0"
+                                weight="light"
+                                style={{width: s.iconSize, height: s.iconSize}}
+                            />
+                        </span>
                         {/* The title wraps rather than truncating: a closed pill grows to hold it instead of cutting
                             it off, which is what a narrow screen mostly gets (Tej 2026-09-14). */}
                         <span className={`${s.titleClass} text-text-primary text-left text-balance`}>
@@ -259,8 +340,8 @@ export function Accordion({
 
             {/* Connector — centered in the gap, as tall as the button, only on hover while closed */}
             <AccordionConnector
-                fill={bg}
-                hoverFill={hoverBg}
+                fill={connectorFill}
+                hoverFill={connectorHover}
                 showHover={showConnector}
                 className="absolute pointer-events-none transition-all duration-500 ease-in-out z-0 hidden lg:block"
                 style={{
@@ -279,7 +360,7 @@ export function Accordion({
                 aria-hidden
                 className="shrink-0 flex items-center justify-center transition-all duration-500 ease-in-out relative z-10 overflow-hidden"
                 style={{
-                    background: fill,
+                    ...surface,
                     width: btn,
                     height: btn,
                     borderRadius: isOpen ? s.cardRadius : circleRadius,

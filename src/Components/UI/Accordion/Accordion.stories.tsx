@@ -183,6 +183,39 @@ export const NeutralTint: Story = {
 }
 
 /**
+ * **`fill`** sets the colour straight from a token. A translucent one, such as
+ * `surface-transparent-neutral-10`, takes on the page under it — here a tinted
+ * page, where the neutral ramp's opaque grey reads as grey-on-blue. Hover lays
+ * a 10 % neutral layer on top; while hovered the pill, connector and circle are
+ * painted in the solid colour that makes over the page, so they join without seams.
+ */
+export const Fill: Story = {
+    render: () => {
+        const Demo = () => {
+            const [open, setOpen] = useState<number | null>(null)
+            return (
+                <div className="flex flex-col gap-density-md bg-surface-primary-elevation-1 p-xl" style={{maxWidth: 760}}>
+                    {["Push a Software Update to Everyone", "Set Up a New Travel Router", "Change a Server’s Firewall Safely"].map((q, i) => (
+                        <Accordion
+                            key={q}
+                            icon={WavesIcon}
+                            title={q}
+                            fill="surface-transparent-neutral-10"
+                            size="md"
+                            isOpen={open === i}
+                            onToggle={() => setOpen(open === i ? null : i)}
+                        >
+                            <p>The same 10 % wash as a neutral Card, so the two sit together on one page.</p>
+                        </Accordion>
+                    ))}
+                </div>
+            )
+        }
+        return <Demo />
+    },
+}
+
+/**
  * **A wrapped title leaves an even row.** The circle used to be sized to the
  * pill's closed height, so a question running to two lines grew the pill AND
  * ballooned the circle beside it — and that row bulged out of the list.

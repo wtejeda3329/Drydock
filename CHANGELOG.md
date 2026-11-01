@@ -9,6 +9,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`ToolTabBar generic`**: the neutral bar, Toolbar's generic look (tray on `surface-elevation-1` with a
   `stroke-neutral-subtle` edge, tabs in `text-tertiary`, the active tab on a 25 % neutral fill). And **`elevated`**
   (default true) to drop the tray's Mist Shadow on a plain page. Story: ToolTabBar → Generic.
+- **`Accordion fill`**: the colour straight from a token, overriding `tint` and `elevation`. A translucent fill
+  (`surface-transparent-neutral-10`) takes on the page; hover lays a 10 % neutral layer on top, painted solid (the
+  colour it makes over the page) while hovered so the connector joins the pill and circle without seams. Story: Accordion → Fill.
 - **`SearchBar generic`**: the neutral bar (10 % neutral fill, neutral outline and caret). Story: Search Bar → Generic.
 - **`Card tint` and `elevated`**: `tint="neutral"` takes the brand out of the fill and stroke (Modal's neutral
   surface); `elevated={false}` is a flat panel, without the inner glow, Mist Shadow or blur. Story: Card → Flat.
@@ -27,6 +30,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   for a condition, never for standing content like a rule or a tip.
 
 ### Fixed
+
+- **Accordion icons sit on the title's first line**: centred against a two-line title, the icon floated between the
+  lines.
 
 - **Accordion rows could balloon into ovals and stay that way**: the closed height was measured from the title row,
   whose minimum height is set from that same closed height, so it could grow but never shrink. One tall moment (a

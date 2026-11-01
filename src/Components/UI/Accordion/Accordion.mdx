@@ -103,6 +103,14 @@ settings), where a wall of branded pills reads as decoration rather than as a li
 
 <Canvas of={AccordionStories.NeutralTint} />
 
+`fill` sets the colour directly, from a token name, and overrides `tint` and `elevation`. The neutral ramp is opaque
+grey, which reads as grey-on-blue on a tinted page; a translucent fill such as `surface-transparent-neutral-10` (the
+neutral Card's wash) takes on the page instead. Hover lays a 10 % neutral layer over the fill rather than stepping a
+ramp; while hovered, the pill, connector and circle are painted in the solid colour that makes over the page behind,
+so the connector joins them without a seam.
+
+<Canvas of={AccordionStories.Fill} />
+
 ---
 
 ## Motion
@@ -149,6 +157,8 @@ gap and panel height animating together. Base UI measures the panel into `--acco
 | Stagger `elevation` down a group (2 → 5) for depth, and leave headroom for the hover step. | Put every accordion on elevation 5; hover has nowhere to go and falls back to the 10 % tint. |
 | Match the size to the job: `sm` for dense lists and sidebars, `md` as the standard, `lg` for a few prominent sections. | Stack many Large accordions; at 124–128px a row, a handful fills a screen. |
 | Use `tint="neutral"` on internal tools and text-heavy pages; keep the brand tint for consumer pages. | Put branded pills on a help or settings page. |
+| On a tinted page, use `fill="surface-transparent-neutral-10"` so the rows match the page's neutral cards. | Leave opaque grey pills on a coloured page. |
+| Let a two-line title wrap; the icon stays on its first line. | Shorten a title into jargon to keep it on one line. |
 | Give every accordion a Phosphor Light icon that says what is inside; it is the scan cue down a group. | Reuse one icon down the whole group. |
 | Put text, lists, links or a short form in the panel; it opens to fit whatever sits inside it. | Nest an accordion inside a panel. |
 | Give the row room: `gap-density-xl` between accordions and a column up to about 900px (the stories). | Squeeze a Large accordion into a column narrower than its pill, circle and 24px gap need. |
