@@ -88,8 +88,8 @@ export const toolTabStyles = cva(
                 false: "text-surface-transparent-primary-action-50 data-active:text-primary-contrast",
             },
             // Figma ToolTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
-            // The pill radius lives here, not in the base: tailwind-merge doesn't know `rounded-pill`, so a
-            // vertical `rounded-md` couldn't override it (stylesheet order won).
+            // The pill radius lives here, not in the base: until cn learned Drydock's names (src/lib/cn.ts,
+            // 2026-11-01) a vertical `rounded-md` couldn't override `rounded-pill` (stylesheet order won).
             orientation: {
                 horizontal: "rounded-pill",
                 vertical: "flex-col",

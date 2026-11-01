@@ -78,6 +78,29 @@ const SCALE = {xl: 64, lg: 56, md: 48, sm: 40, xs: 32, "2xs": 24} as const;
  * scrolls). A declared height alone gave way: combjelly.io's hero, a fixed-height column, crushed its 40 "Learn More"
  * to 24 (2026-11-01). The test measures every size.
  */
+/**
+ * A `className` beats the component's own spacing and corners, as it does in Tailwind everywhere else. Before
+ * Drydock's `cn` knew its theme names, `px-0` and `rounded-sharp` sat beside the button's `px-xl` and
+ * `rounded-button-xs`, and the stylesheet's order picked the winner (Dock's account chip stayed 50 wide, 2026-11-01).
+ */
+export const ClassNameOverrides: Story = {
+    render: (args) => (
+        <div style={row}>
+            <Button {...args} className="px-0 rounded-sharp">No Padding</Button>
+            <Button {...args} className="gap-density-xl">Density Gap</Button>
+        </div>
+    ),
+    args: {leadingIcon: PlusIcon},
+    play: async ({canvas}) => {
+        const flat = getComputedStyle(canvas.getByRole("button", {name: "No Padding"}));
+        await expect(flat.paddingLeft, "px-0 beats px-xl").toBe("0px");
+        await expect(flat.borderTopLeftRadius, "rounded-sharp beats rounded-button-xs").toBe("0px");
+        // The md size's own gap is `gap-xs`; the override's density xl is three times it in every brand.
+        const gap = getComputedStyle(canvas.getByRole("button", {name: "Density Gap"})).columnGap;
+        await expect(gap, "gap-density-xl beats the size's gap-xs").not.toBe(flat.columnGap);
+    },
+};
+
 export const InAShortColumn: Story = {
     args: {hierarchy: "secondary"},
     render: (args) => (

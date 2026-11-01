@@ -4,7 +4,18 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **A `className` now overrides a component's spacing, corners and line height**, as anywhere else in Tailwind.
+  `cn` (tailwind-merge) only knew Tailwind's numeric scale, so an app's `px-0` sat beside a component's `px-xl` and
+  the stylesheet's order picked the winner: an override could silently lose. It now knows Drydock's names (spacing
+  and `density-*` steps, `sharp` / `pill` / `button-*` corners, the extra line heights), and the later class wins.
+  Story: Button → Class Name Overrides.
+- What renders differently, checked element by element across every story and the apps that use Drydock: the
+  vertical ToolTab tiles at 124 take the `p-md` they ask for (16 a side, as Figma draws them; it was 12), and a
+  `className` meant as an override now applies. **When you update**, look at any place a `className` passes spacing
+  or corners to a Drydock component: it used to lose quietly and now wins. In CombJelly Fleet that was a Help card
+  gap (fixed to keep its look), in the portal the phone banner's gutter (now lined up with the page, as intended).
 
 ## 0.4.0 — 2026-11-01
 
