@@ -43,6 +43,18 @@ import {Card, CardTitle, CardBody, CardCaption} from 'drydock-design-system'
 
 ---
 
+## Tint and Elevation
+
+The Figma card is the brand glass with Mist Shadow lg: right on a **consumer page**, where the cards are part of the
+product's character. On an **internal tool or a text-heavy page** (help, docs, settings, an admin console), a page of
+tinted, shadowed cards is decoration that competes with the words. Use `tint="neutral"` (the brand taken out of the
+fill and stroke) and `elevated={false}` (a flat panel: no inner glow, shadow or blur) there.
+
+<Canvas of={CardStories.Neutral} />
+<Canvas of={CardStories.Flat} />
+
+---
+
 ## Interactive
 
 `interactive` renders the card as a Base UI `Button` (a real `<button>`, or a link through `render`) with the
@@ -105,6 +117,7 @@ focus ring and disabled at 40 %.
 | Give a grid of cards more room than usual: loosen the `gap-density-*` between them when it feels dense. | Shrink the card's own `px-xl py-density-md` to fit more in. |
 | Size the column, not the card: the card is `w-full` and takes its width from the container (the stories use a 400px wrapper). | Set a fixed width on the card itself. |
 | Build bespoke cards on the same tokens: `corner-md`, the `stroke-subtle` hairline, the Mist Shadow, the composite text styles. | Invent a radius, a shadow or a font size for one card. |
+| Use the brand glass with its shadow on consumer pages; `tint="neutral"` with `elevated={false}` on internal and text-heavy pages. | Fill a help or settings page with tinted, shadowed cards. |
 | Use `CardCaption` for a few words of metadata (a date range, a status) in the top-right corner. | Give the caption a sentence; it is positioned absolutely and runs into the title. |
 
 ---

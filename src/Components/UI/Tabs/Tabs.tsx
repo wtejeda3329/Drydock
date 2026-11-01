@@ -65,6 +65,8 @@ export type TabBarContextValue = {
     orientation?: "horizontal" | "vertical"
     /** Tool Tab Bar, vertical only: square tiles (`stacked`) or full-width pills (`inline`). */
     layout?: "stacked" | "inline"
+    /** Tool Tab Bar: neutral tabs instead of brand-tinted. */
+    generic?: boolean
 }
 export const TabBarContext = createContext<TabBarContextValue | null>(null)
 export const useTabBar = () => useContext(TabBarContext)

@@ -53,6 +53,17 @@ Padding is `density-sm` × `density-xs` at every size; the text style and icon s
 
 ---
 
+## Generic
+
+`generic` takes the brand out: a 10 % neutral fill, the `stroke-neutral-subtle` outline, a stronger neutral outline
+on hover, focus and while filled, and a neutral caret. Brand-tinted is the default for consumer pages; use `generic`
+on internal tools and text-heavy pages (help, docs, settings, admin consoles), with the page's other components in
+their generic or neutral forms.
+
+<Canvas of={SearchBarStories.Generic} />
+
+---
+
 ## Keyboard
 
 - **⌘K / Ctrl+K** focuses the bar from anywhere on the page while a shortcut badge is shown (`bindShortcut={false}` to opt out).
@@ -109,6 +120,7 @@ The badge is display only — pass the label that matches the platform, or `shor
 | Show the shortcut the platform uses (`"⌘K"` on macOS, `"Ctrl K"` elsewhere); the badge is display only. | Show a badge the bar doesn't honor; when `bindShortcut` is off, hide the badge too. No guessing. |
 | Name the scope in the placeholder: "Search markets…", "Search the docs…". | Leave "Search" alone when the scope is unclear, or put instructions in the placeholder. |
 | Pick the size from the surface: `sm` (34px) inside menus and toolbars, `md` (40px) in navigation and page headers, `lg` (46px) in a hero. | Use `sm` where fingers are the pointer. |
+| Use the brand-tinted bar on consumer pages and `generic` on internal tools and text-heavy pages. | Put a tinted bar on a page whose other components are generic. |
 | Use `onSubmit` for a query that runs on Enter and `onValueChange` for live filtering; debounce anything that hits the network. | Fire a request on every keystroke. |
 | Keep `clearable` (the default): the × and Escape both clear and return focus to the input. | Add a clear button of your own beside the bar. |
 | Let the bar fill its container and cap the width (the site uses 520 to 620px). | Stretch it across a wide content column, or fix it narrower than its placeholder. |

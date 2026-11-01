@@ -38,6 +38,8 @@ const meta: Meta<typeof ToolTabBar> = {
         labels: {control: "select", options: ["active", "always"]},
         orientation: {control: "select", options: ["horizontal", "vertical"]},
         layout: {control: "select", options: ["stacked", "inline"], if: {arg: "orientation", eq: "vertical"}},
+        generic: {control: "boolean"},
+        elevated: {control: "boolean"},
         activateOnFocus: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
@@ -99,6 +101,30 @@ export const VerticalInLine: Story = {
                     ))}
                 </ToolTabBar>
             ))}
+        </div>
+    ),
+};
+
+/** `generic`: the neutral bar for internal tools and text-heavy pages; `elevated={false}` drops the shadow on a plain page. */
+export const Generic: Story = {
+    args: {generic: true, labels: "always"},
+    render: (args) => (
+        <div style={{display: "grid", gap: 24, justifyItems: "start"}}>
+            <ToolTabBar {...args} aria-label="Help sections">
+                {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
+                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                ))}
+            </ToolTabBar>
+            <ToolTabBar {...args} elevated={false} size="md" aria-label="Help sections, flat">
+                {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
+                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                ))}
+            </ToolTabBar>
+            <ToolTabBar {...args} labels="active" aria-label="Help sections, collapsed">
+                {TOOLS.slice(0, 8).map(([value, label, Icon]) => (
+                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                ))}
+            </ToolTabBar>
         </div>
     ),
 };

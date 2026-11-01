@@ -19,6 +19,7 @@ const meta: Meta<typeof SearchBar> = {
     },
     argTypes: {
         size: {control: "select", options: ["sm", "md", "lg"]},
+        generic: {control: "boolean"},
         shortcut: {control: "text"},
         clearable: {control: "boolean"},
         disabled: {control: "boolean"},
@@ -39,6 +40,16 @@ export default meta;
 type Story = StoryObj<typeof SearchBar>;
 
 export const Playground: Story = {};
+
+/** `generic`: the neutral bar for internal tools and text-heavy pages. Empty, and filled. */
+export const Generic: Story = {
+    render: (args) => (
+        <div style={col}>
+            <SearchBar {...args} generic placeholder="Search help…" aria-label="Generic, empty" />
+            <SearchBar {...args} generic defaultValue="tailscale" shortcut={false} aria-label="Generic, filled" />
+        </div>
+    ),
+};
 
 export const Sizes: Story = {
     render: (args) => (

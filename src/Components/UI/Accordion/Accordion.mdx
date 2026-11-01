@@ -94,6 +94,17 @@ stagger elevations for depth.
 
 ---
 
+## Tint
+
+`tint="brand"` (the default) puts the rows on the brand's `surface-primary-elevation-*`: right on a **consumer page**,
+where the accordions are part of the product's character. `tint="neutral"` puts them on the generic
+`surface-elevation-*`, and it is the default choice for **internal tools and text-heavy pages** (help, docs, FAQs,
+settings), where a wall of branded pills reads as decoration rather than as a list to scan.
+
+<Canvas of={AccordionStories.NeutralTint} />
+
+---
+
 ## Motion
 
 Every transition is 500 ms ease-in-out: the connector's center-outward scale, the + rotating into ×, and the corners,
@@ -137,6 +148,7 @@ gap and panel height animating together. Base UI measures the panel into `--acco
 | Hold the group's state yourself: one open index for a single-open group, a set when several may stay open. Both `isOpen` and `onToggle` are required. | Expect the accordion to remember its own state; it has none. |
 | Stagger `elevation` down a group (2 → 5) for depth, and leave headroom for the hover step. | Put every accordion on elevation 5; hover has nowhere to go and falls back to the 10 % tint. |
 | Match the size to the job: `sm` for dense lists and sidebars, `md` as the standard, `lg` for a few prominent sections. | Stack many Large accordions; at 124–128px a row, a handful fills a screen. |
+| Use `tint="neutral"` on internal tools and text-heavy pages; keep the brand tint for consumer pages. | Put branded pills on a help or settings page. |
 | Give every accordion a Phosphor Light icon that says what is inside; it is the scan cue down a group. | Reuse one icon down the whole group. |
 | Put text, lists, links or a short form in the panel; it opens to fit whatever sits inside it. | Nest an accordion inside a panel. |
 | Give the row room: `gap-density-xl` between accordions and a column up to about 900px (the stories). | Squeeze a Large accordion into a column narrower than its pill, circle and 24px gap need. |

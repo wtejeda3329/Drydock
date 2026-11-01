@@ -128,6 +128,7 @@ function components(distDir) {
         out[name] = {
             module: `drydock-design-system`,
             types: `dist/${file}.d.ts`,
+            usage: usageGuide(file, name),
             description: docOf(sym).slice(0, 320) || undefined,
             required: required.length ? required : undefined,
             props,
@@ -136,8 +137,22 @@ function components(distDir) {
     return out
 }
 
+/**
+ * A component's usage guide: its Storybook docs page, which build-package ships as `docs/components/<Name>.md`.
+ * Its own page when it has one (AlertBanner), else the page of the file it lives in (CardTitle → Card).
+ */
+function usageGuide(file, name) {
+    const dir = path.dirname(file)
+    for (const base of [name, path.basename(file)]) {
+        if (existsSync(path.join(root, 'src', dir, `${base}.mdx`))) return `docs/components/${base}.md`
+    }
+    return undefined
+}
+
 /** The rules a generated file can state as facts, so an agent does not have to infer them from prose. */
 const RULES = [
+    'Before you use a component, read its usage guide (components.<Name>.usage, under docs/components/): when to use it, when not to, and its Do / Don\'t table. The props say what a component CAN do; the guide says how it is meant to be used, and it is not optional.',
+    'Brand-tinted is the default for consumer pages. On internal tools and text-heavy pages (help, docs, settings, admin consoles) use each component\'s generic or neutral form and drop decorative shadows: Card tint="neutral" elevated={false}, Accordion tint="neutral", ToolTabBar generic, Toolbar generic, SearchBar generic.',
     'Never write a raw hex, rgb, pixel or font value. Every colour, space, radius and type style comes from a token.',
     'Vertical padding and gaps use the density scale (py-density-md, gap-density-sm); horizontal padding uses the plain spacing scale (px-md). p-* when both axes take the same fixed value. A design that puts a plain spacing value on the Y axis is deciding that element does NOT breathe with data-density — ask the design owner instead of converting it or keeping it on your own judgement.',
     'Set text with one composite class (header-lg-semibold, body-xl). Never assemble font family, size, line height and weight by hand.',
@@ -183,6 +198,7 @@ const manifest = {
         tailwindNames: 'generated/tailwind.theme.css',
         textStyleDefinitions: 'styles/utilities.css',
         componentTypes: 'dist/',
+        componentUsageGuides: 'docs/components/',
         agentSkill: 'skills/drydock-design-system/SKILL.md',
         eslintPlugin: 'eslint/index.js',
         installGuide: 'README.md',

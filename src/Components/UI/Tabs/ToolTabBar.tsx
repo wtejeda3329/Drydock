@@ -42,11 +42,21 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         layout?: "stacked" | "inline"
         /** Labelled tabs grow to fill the bar's width (Figma: "the tab items can be extended to fill the width"). */
         stretch?: boolean
+        /**
+         * Neutral instead of brand-tinted, as `Toolbar generic`: the tray on
+         * `surface-elevation-1` with a `stroke-neutral-subtle` edge, tertiary
+         * ink, and the active tab on a 25 % neutral fill in primary ink. The
+         * default for internal tools and text-heavy pages (help, docs,
+         * settings); brand-tinted is for consumer pages (Tej, 2026-10-31).
+         */
+        generic?: boolean
+        /** The tray's Mist Shadow (md). Default true: the bar floats over content. `false` on a plain page. */
+        elevated?: boolean
     }
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
-    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation, layout}), [size, stretch, labels, orientation, layout])
+    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation, layout, generic}), [size, stretch, labels, orientation, layout, generic])
         const vertical = orientation === "vertical"
         return (
             <TabBarContext.Provider value={context}>
@@ -61,7 +71,9 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
                                   size === "lg" ? "gap-xs" : "gap-2xs",
                               ]
                             : [
-                                  "inline-flex items-center rounded-pill bg-surface-transparent-primary-action-10-inverted mist-shadow-md",
+                                  "inline-flex items-center rounded-pill",
+                                  generic ? "border border-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
+                                  elevated && "mist-shadow-md",
                                   // The tray tightens at Xs (Figma ToolTabBar Size=Xsmall,
                                   // 4881:11780): 2xs padding and gap instead of xs, so the
                                   // bar is 50 tall around a 42 tab.

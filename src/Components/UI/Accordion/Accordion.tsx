@@ -112,7 +112,6 @@ export function Accordion({
     const triggerRef = useRef<HTMLButtonElement>(null)
     const itemRef = useRef<HTMLDivElement>(null)
     const rowRef = useRef<HTMLDivElement>(null)
-    const headerRef = useRef<HTMLHeadingElement>(null)
     // The requested size is a ceiling, not a promise: an accordion in a narrow column steps down to the size that
     // actually fits, so a phone gets the small one without the page having to know (Tej 2026-09-14). `responsive={false}`
     // pins it. Measured off the element, not the viewport, so it holds in a sidebar or a split too.
@@ -133,17 +132,23 @@ export function Accordion({
 
     useLayoutEffect(() => {
         const item = itemRef.current
-        const header = headerRef.current
-        if (!item || !header) return
+        const trigger = triggerRef.current
+        if (!item || !trigger) return
+        // ⚠️ Measure the TRIGGER (the title's own content), never the header.
+        // The header's min-height is set FROM closedHeight, so measuring it
+        // was a ratchet: the height could grow but never shrink. One tall
+        // moment — a title wrapping a word per line while the page was still
+        // laying out at zero width — left every row a giant oval on a phone
+        // (Fleet's Help, 2026-10-31).
         const measure = () => {
             if (isOpen) return
             const cs = getComputedStyle(item)
-            setClosedHeight(Math.max(s.buttonSize, header.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)))
+            setClosedHeight(Math.max(s.buttonSize, trigger.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)))
         }
         measure()
         const observer = new ResizeObserver(measure)
         observer.observe(item)
-        observer.observe(header)
+        observer.observe(trigger)
         return () => observer.disconnect()
     }, [isOpen, s.buttonSize])
     const showConnector = hovered && !isOpen
@@ -213,7 +218,6 @@ export function Accordion({
                 }}
             >
                 <BaseAccordion.Header
-                    ref={headerRef}
                     className="flex items-center shrink-0 relative min-w-0"
                     // The closed content box, so a one-line title centres
                     // inside exactly the space it used to centre inside.

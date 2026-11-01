@@ -21,14 +21,15 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * Built on Base UI Input. Enter calls `onSubmit`, Escape clears (or blurs an
  * empty bar), and ⌘K / Ctrl+K focuses the bar while a shortcut is shown.
  * Sizes set the body text style (md / xl / 3xl) and icon size (14 / 16 / 18).
+ *
+ * `generic` (Tej, 2026-10-31) takes the brand out, for internal tools and
+ * text-heavy pages: a 10 % neutral fill, the neutral stroke, a stronger
+ * neutral outline on hover / focus / filled, a neutral caret.
  */
 export const searchBarStyles = cva(
     [
-        "group flex w-full items-center overflow-clip rounded-pill border border-stroke-subtle bg-surface-transparent-primary-action-10",
+        "group flex w-full items-center overflow-clip rounded-pill border",
         "px-sm py-density-xs text-text-tertiary transition-[border-color,background-color,color] duration-300",
-        "hover:border-primary-action",
-        "focus-within:border-primary-action data-focused:border-primary-action",
-        "data-filled:border-primary-action",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {
@@ -38,8 +39,18 @@ export const searchBarStyles = cva(
                 md: "gap-xs body-xl",
                 lg: "gap-xs body-3xl",
             },
+            generic: {
+                false: [
+                    "border-stroke-subtle bg-surface-transparent-primary-action-10",
+                    "hover:border-primary-action focus-within:border-primary-action data-focused:border-primary-action data-filled:border-primary-action",
+                ],
+                true: [
+                    "border-stroke-neutral-subtle bg-surface-transparent-neutral-10",
+                    "hover:border-stroke-neutral-primary focus-within:border-text-secondary data-focused:border-text-secondary data-filled:border-stroke-neutral-primary",
+                ],
+            },
         },
-        defaultVariants: {size: "md"},
+        defaultVariants: {size: "md", generic: false},
     },
 )
 
@@ -56,6 +67,8 @@ const clearPadding: Record<SearchBarSize, string> = {sm: "p-2xs", md: "p-2xs", l
 export type SearchBarProps = Omit<ComponentProps<"input">, "size" | "value" | "defaultValue" | "onChange" | "onSubmit"> & {
     /** Figma Size. */
     size?: SearchBarSize
+    /** Neutral instead of brand-tinted: for internal tools and text-heavy pages (help, docs, settings). Default false. */
+    generic?: boolean
     value?: string
     defaultValue?: string
     onValueChange?: (value: string) => void
@@ -86,6 +99,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
     (
         {
             size = "md",
+            generic = false,
             value,
             defaultValue,
             onValueChange,
@@ -154,7 +168,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 // screen reader (axe landmark-unique, 2026-09-14). It takes the same name as its input, and sits after
                 // the spread so an explicit `undefined` can't leave it nameless.
                 aria-label={rootProps?.["aria-label"] ?? inputProps["aria-label"] ?? placeholder}
-                className={cn(searchBarStyles({size}), className, rootProps?.className)}
+                className={cn(searchBarStyles({size, generic}), className, rootProps?.className)}
             >
                 <MagnifyingGlassIcon size={searchBarIconSize[size]} weight="regular" className="shrink-0" aria-hidden />
                 <Input
@@ -168,7 +182,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                     disabled={disabled}
                     placeholder={placeholder}
                     className={cn(
-                        "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action",
+                        "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary",
+                        generic ? "caret-text-primary" : "caret-primary-action",
                         "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
                         inputClassName,
                     )}
@@ -187,7 +202,8 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                                 tabIndex={-1}
                                 className={cn(
                                     "flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-tertiary transition-[background-color,color] duration-300",
-                                    "hover:bg-surface-transparent-primary-action-10 hover:text-text-primary",
+                                    generic ? "hover:bg-surface-transparent-primary-10-inverted" : "hover:bg-surface-transparent-primary-action-10",
+                                    "hover:text-text-primary",
                                     "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
                                     clearPadding[size],
                                 )}

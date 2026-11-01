@@ -19,6 +19,7 @@ const meta: Meta<typeof ClassicTabBar> = {
     argTypes: {
         size: {control: "select", options: ["lg", "md", "sm"]},
         align: {control: "select", options: ["center", "start"]},
+        filled: {control: "boolean"},
         activateOnFocus: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
@@ -64,6 +65,35 @@ export const DisplaySize: Story = {
                 <ClassicTab key={t} value={t}>{t}</ClassicTab>
             ))}
         </ClassicTabBar>
+    ),
+};
+
+/**
+ * Plain (the default) sits on the page, flush with the content under it. `filled` is the Figma strip, for a bar that
+ * runs edge to edge as its own band, here under a stand-in app header.
+ */
+export const PlainAndFilled: Story = {
+    name: "Plain and Filled",
+    args: {align: "start"},
+    render: (args) => (
+        <div style={{display: "grid", gap: 48}}>
+            <div className="px-3xl">
+                <ClassicTabBar {...args} aria-label="Plain tabs">
+                    {TABS.slice(0, 5).map((t) => (
+                        <ClassicTab key={t} value={t}>{t}</ClassicTab>
+                    ))}
+                </ClassicTabBar>
+                <p className="body-lg text-text-secondary py-density-md">The first tab lines up with the content.</p>
+            </div>
+            <div>
+                <div className="bg-surface-elevation-1 px-3xl py-density-md header-md-semibold text-text-primary">App Header</div>
+                <ClassicTabBar {...args} filled aria-label="Filled tabs">
+                    {TABS.slice(0, 5).map((t) => (
+                        <ClassicTab key={t} value={t}>{t}</ClassicTab>
+                    ))}
+                </ClassicTabBar>
+            </div>
+        </div>
     ),
 };
 

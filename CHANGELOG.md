@@ -4,7 +4,34 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`ToolTabBar generic`**: the neutral bar, Toolbar's generic look (tray on `surface-elevation-1` with a
+  `stroke-neutral-subtle` edge, tabs in `text-tertiary`, the active tab on a 25 % neutral fill). And **`elevated`**
+  (default true) to drop the tray's Mist Shadow on a plain page. Story: ToolTabBar → Generic.
+- **`SearchBar generic`**: the neutral bar (10 % neutral fill, neutral outline and caret). Story: Search Bar → Generic.
+- **`Card tint` and `elevated`**: `tint="neutral"` takes the brand out of the fill and stroke (Modal's neutral
+  surface); `elevated={false}` is a flat panel, without the inner glow, Mist Shadow or blur. Story: Card → Flat.
+- **Usage guides ship in the package**: every component's Storybook docs page as Markdown in `docs/components/`, and
+  `drydock.json` points at each one (`components.<Name>.usage`). Read the guide before using a component.
+- **Brand-tinted or generic**: documented on Card, Accordion and ToolTabBar, in the skill and in `drydock.json`'s
+  rules. Consumer pages are brand-tinted; internal tools and text-heavy pages (help, docs, settings) are generic,
+  without decorative shadows.
+
+### Changed
+
+- **`ClassicTabBar` is plain by default**: the tabs sit on the page over the baseline, with no fill and no side
+  padding, so the first tab lines up with the content. `filled` brings back the Figma strip, for a bar that runs edge
+  to edge as its own band. **To keep the old look, add `filled`.** Story: ClassicTabBar → Plain and Filled.
+- **AlertBanner's guide** says plainly: full width only (edge to edge of the screen or of its container), and only
+  for a condition, never for standing content like a rule or a tip.
+
+### Fixed
+
+- **Accordion rows could balloon into ovals and stay that way**: the closed height was measured from the title row,
+  whose minimum height is set from that same closed height, so it could grow but never shrink. One tall moment (a
+  title wrapping a word per line while the page laid out at zero width) left every row a giant oval on a phone. It
+  now measures the title's own content.
 
 ## 0.3.9 — 2026-10-29
 

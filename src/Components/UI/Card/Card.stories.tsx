@@ -1,7 +1,7 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {CubeTransparentIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
-import {Card, CardBody, CardCaption, CardTitle, neutralSurface, tintedSurface, type SurfaceTint} from './Card';
+import {Card, CardBody, CardCaption, CardTitle, tintedSurface, type SurfaceTint} from './Card';
 
 const LINES = Array.from({length: 6}, () => "Put whatever content you want in here");
 
@@ -10,9 +10,13 @@ const meta: Meta<typeof Card> = {
     component: Card,
     args: {
         interactive: false,
+        elevated: true,
+        tint: "brand",
     },
     argTypes: {
         interactive: {control: "boolean"},
+        elevated: {control: "boolean"},
+        tint: {control: "select", options: ["brand", "neutral"]},
         render: {control: false},
     },
     render: (args) => (
@@ -80,14 +84,37 @@ export const Surfaces: Story = {
     ),
 };
 
-/** `neutralSurface` on its own, for anywhere the brand should not be speaking. */
+/** `tint="neutral"`: the same card with the brand taken out of it, for anywhere the brand should not be speaking. */
 export const Neutral: Story = {
     render: () => (
         <div style={{width: 400}}>
-            <Card className={neutralSurface}>
+            <Card tint="neutral">
                 <CardTitle>This is also a Headline</CardTitle>
                 <CardBody>
                     <p>The same card with the brand taken out of it.</p>
+                </CardBody>
+            </Card>
+        </div>
+    ),
+};
+
+/**
+ * Internal and text-heavy pages (help, docs, settings, admin consoles): `tint="neutral"` and `elevated={false}`, a
+ * plain panel with no shadow or blur. The brand glass with Mist Shadow is for consumer pages.
+ */
+export const Flat: Story = {
+    render: () => (
+        <div style={{display: "grid", gridTemplateColumns: "repeat(2, 320px)", gap: 24}}>
+            <Card tint="neutral" elevated={false}>
+                <CardTitle>Servers</CardTitle>
+                <CardBody>
+                    <p>Neutral and flat, for a page that is mostly reading.</p>
+                </CardBody>
+            </Card>
+            <Card tint="neutral" elevated={false} interactive>
+                <CardTitle>Travel Routers</CardTitle>
+                <CardBody>
+                    <p>Interactive: the stroke and fill step up on hover.</p>
                 </CardBody>
             </Card>
         </div>

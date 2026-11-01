@@ -7,6 +7,7 @@
  *   styles/, fonts/  base rules, the open-license faces (commercial faces never ship — Tej's rule), the utilities
  *   generated/, tokens/   the token pipeline's outputs and sources (the Tailwind v3 preset as .cjs)
  *   skills/          the Drydock agent skill
+ *   docs/components/ every component's usage guide (its Storybook docs page as Markdown); drydock.json points at them
  *   eslint/          the ESLint plugin that enforces the house rules (drydock-design-system/eslint)
  *   drydock.json     the machine-readable index: tokens, text styles, components and their props, house rules
  *   README.md        docs/DRYDOCK-INSTALL.md
@@ -38,6 +39,23 @@ run('npx vite build -c vite.lib.config.ts')
 run('npx tsc -p tsconfig.lib.json')
 run('npx vite build -c vite.css.config.ts')
 for (const f of readdirSync(out)) if (f.endsWith('.js') && f !== 'dist') rmSync(path.join(out, f)) // Vite's stub chunk for a CSS-only entry
+
+// 2b. every component's usage guide (its Storybook docs page, as Markdown), so an agent in any project can read when
+// and how a component is meant to be used, not only its props (Tej, 2026-10-31). Storybook's blocks go; its
+// internal links point at the live Storybook instead.
+const guides = path.join(out, 'docs/components')
+mkdirSync(guides, {recursive: true})
+const walk = (dir) => readdirSync(dir, {withFileTypes: true}).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))
+for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith('.mdx'))) {
+    const md = readFileSync(f, 'utf8')
+        // Only the page's own imports, at the top: the examples' imports inside code fences stay.
+        .replace(/^(?:(?:import .*|\s*)\n)+/, '')
+        .replace(/^<(Meta|Canvas|Controls|ArgTypes|Story|Stories|Primary)\b[^>]*\/>[ \t]*\n?/gm, '')
+        .replace(/\]\(\?path=/g, '](https://drydock.design/storybook/?path=')
+        .replace(/\n{3,}/g, '\n\n')
+        .trimStart()
+    writeFileSync(path.join(guides, `${path.basename(f, '.mdx')}.md`), md)
+}
 
 // 3. the machine-readable index — after the types, since it reads them
 run('node scripts/build-manifest.mjs dist-package')
@@ -100,6 +118,7 @@ const pkg = {
         './tokens/*': './tokens/*',
         './fonts/*': './fonts/*',
         './skills/*': './skills/*',
+        './docs/*': './docs/*',
         './package.json': './package.json',
     },
     peerDependencies: {

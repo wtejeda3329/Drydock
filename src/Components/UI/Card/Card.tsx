@@ -34,8 +34,11 @@ import {cn} from '../../../lib/cn'
  * collision. `glassSurface` below keeps the old pairing so nothing outside
  * moves.
  */
-export const glassBase =
-    "border border-stroke-subtle bg-surface-transparent-primary-action-10-inverted text-text-primary after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_20px_var(--dd-surface-transparent-10-inverted)]"
+export const glassFill = "border border-stroke-subtle bg-surface-transparent-primary-action-10-inverted text-text-primary"
+/** The glass's 20px inner glow, painted by `::after` so it stacks over any drop shadow. */
+export const glassGlow =
+    "after:pointer-events-none after:absolute after:inset-0 after:rounded-[inherit] after:shadow-[inset_0_0_20px_var(--dd-surface-transparent-10-inverted)]"
+export const glassBase = `${glassFill} ${glassGlow}`
 
 /**
  * The Figma glass as a card wears it: `glassBase` plus Mist Shadow lg and
@@ -94,14 +97,34 @@ export function tintedSurface(tint: SurfaceTint, overlay: boolean): string {
     return overlay ? overlaySurface : ""
 }
 
-export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassSurface], {
+/**
+ * ★ `elevated` and `tint` (Tej, 2026-10-31). The Figma card is the brand glass
+ * with Mist Shadow lg, right for a consumer page where the card is part of the
+ * product's character. On an internal tool or a text-heavy page (help, docs,
+ * settings, an admin console) a page of shadowed, tinted cards is decoration:
+ * use `tint="neutral"` and `elevated={false}` there.
+ */
+export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassFill], {
     variants: {
         interactive: {
-            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color] duration-300 hover:border-primary-action hover:bg-surface-transparent-primary-action-25-inverted focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color] duration-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
             false: "",
         },
+        /** The Figma card: the inner glow, Mist Shadow lg and the 16px backdrop blur. `false` is a flat panel: none of them. */
+        elevated: {
+            true: [glassGlow, "mist-shadow-lg backdrop-blur-[16px]"],
+            false: "",
+        },
+        tint: {
+            brand: "",
+            neutral: neutralSurface,
+        },
     },
-    defaultVariants: {interactive: false},
+    compoundVariants: [
+        {interactive: true, tint: "brand", className: "hover:border-primary-action hover:bg-surface-transparent-primary-action-25-inverted"},
+        {interactive: true, tint: "neutral", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted"},
+    ],
+    defaultVariants: {interactive: false, elevated: true, tint: "brand"},
 })
 
 export type CardVariantProps = VariantProps<typeof cardStyles>
@@ -111,16 +134,20 @@ export type CardProps = ComponentProps<"div"> & {
     interactive?: boolean
     render?: ComponentProps<typeof BaseButton>["render"]
     disabled?: boolean
+    /** The inner glow, Mist Shadow lg and backdrop blur. Default true (Figma); `false`, a flat panel, on internal and text-heavy pages. */
+    elevated?: boolean
+    /** `brand` (default, Figma) or `neutral`: the brand taken out of the fill and stroke, for internal and text-heavy pages. */
+    tint?: SurfaceTint
 }
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(({interactive = false, render, disabled, className, children, ...props}, ref) => {
+export const Card = forwardRef<HTMLDivElement, CardProps>(({interactive = false, elevated = true, tint = "brand", render, disabled, className, children, ...props}, ref) => {
     if (interactive) {
         return (
             <BaseButton
                 ref={ref as never}
                 render={render}
                 disabled={disabled}
-                className={cn(cardStyles({interactive: true}), "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none", className)}
+                className={cn(cardStyles({interactive: true, elevated, tint}), "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none", className)}
                 {...(props as ComponentProps<typeof BaseButton>)}
             >
                 {children}
@@ -128,7 +155,7 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(({interactive = false,
         )
     }
     return (
-        <div ref={ref} className={cn(cardStyles({interactive: false}), className)} {...props}>
+        <div ref={ref} className={cn(cardStyles({interactive: false, elevated, tint}), className)} {...props}>
             {children}
         </div>
     )

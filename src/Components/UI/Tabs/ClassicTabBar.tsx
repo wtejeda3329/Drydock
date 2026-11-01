@@ -17,6 +17,13 @@ import {type ClassicTabSize, type StandaloneSelectionProps, TabBarContext, TabLi
  * At **Display** (Figma Size=Display, node 4892:26842) the indicator carries
  * the **Brand Gradient** instead of a flat `primary-action`, matching the
  * Display tab's own underline. Everything else about the strip is unchanged.
+ *
+ * ★ Plain by default (Tej, 2026-10-31): just the tabs on the page's own
+ * surface over the baseline, with no side padding so the first tab lines up
+ * with the content under it. `filled` is the Figma strip (the fill and `3xl`
+ * side padding), for a bar that runs edge to edge as its own band — under an
+ * app header, across a full-width region. A filled strip inside a reading
+ * column looks like a stray banner.
  */
 export type ClassicTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
@@ -29,10 +36,16 @@ export type ClassicTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "o
         loopFocus?: boolean
         /** Class for the inner tab list. */
         listClassName?: string
+        /**
+         * The Figma strip: `surface-primary-elevation-1` and `3xl` side padding. Only for a bar that runs edge to
+         * edge as its own band (under an app header, across a full-width region). Default false: the tabs sit on
+         * the page over the baseline, flush with the content.
+         */
+        filled?: boolean
     }
 
 export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
-    ({size = "sm", align = "center", value, defaultValue, onValueChange, activateOnFocus, loopFocus, listClassName, className, children, ...props}, ref) => {
+    ({size = "sm", align = "center", filled = false, value, defaultValue, onValueChange, activateOnFocus, loopFocus, listClassName, className, children, ...props}, ref) => {
         const context = useMemo(() => ({size, stretch: false, labels: "always" as const, indicator: true}), [size])
         return (
             <TabBarContext.Provider value={context}>
@@ -53,8 +66,9 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                         //
                         // No visible scrollbar: it would sit across the
                         // bottom border, where the indicator lives.
-                        "flex flex-col w-full overflow-x-auto overflow-y-clip px-3xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
-                        "bg-surface-primary-elevation-1 border-b border-stroke-neutral-subtle",
+                        "flex flex-col w-full overflow-x-auto overflow-y-clip [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+                        "border-b border-stroke-neutral-subtle",
+                        filled && "bg-surface-primary-elevation-1 px-3xl",
                         align === "center" ? "items-center" : "items-start",
                         className,
                     )}

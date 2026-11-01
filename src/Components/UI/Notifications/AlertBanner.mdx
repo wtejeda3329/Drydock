@@ -62,6 +62,10 @@ Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-s
 
 ### When Not to Use
 
+- For anything that is always true: a rule, a tip, a standing caution in a guide or a help page. That is content —
+  write it in the page (a sentence, a callout in the copy, a rule in a list). A banner is a CONDITION, and it leaves
+  when the condition clears.
+
 - For a confirmation of something the user just did — a save, a trade — use a
   [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs); it clears itself.
 - When the user must decide before continuing, use an
@@ -75,7 +79,7 @@ Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-s
 
 | Do | Don't |
 |---|---|
-| Dock it flush — under the nav bar or at the top of the card; it has no radius so it can sit edge to edge. | Don't float it in the middle of content with margins; that is a Snackbar's place. |
+| Run it FULL WIDTH: edge to edge of the screen (docked under the nav bar), or edge to edge of the container it sits in (flush at the top of a card or panel). It has no radius for exactly that reason. | Don't inset it in a reading column with page showing on both sides, or float it in the middle of content with margins; that is a Snackbar's place. |
 | Show one banner per page; when two conditions apply, show the more severe reason. | Don't stack banners; three rules of color at the top bury the page. |
 | Control it with `open` / `onOpenChange` when the condition can clear on its own (reconnected, upgraded) so the banner leaves with it. | Don't leave "We Couldn't Reach the Exchange" up after the retry succeeds. |
 | Match the reason to the condition: `info` for a notice, `warning` for something coming, `error` for something broken, `success` for a completed state that should stay visible. | Don't use `success` for a passing confirmation; that clears itself as a Snackbar. |

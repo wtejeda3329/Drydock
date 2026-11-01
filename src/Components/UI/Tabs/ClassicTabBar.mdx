@@ -5,10 +5,12 @@ import * as ClassicTabBarStories from './ClassicTabBar.stories';
 
 # ClassicTabBar
 
-A full-width strip of [`ClassicTab`](?path=/docs/components-universal-tabs-classictab--docs)s, mirroring the Figma
-**ClassicTabBar** component: `surface-primary-elevation-1` with a `stroke-neutral-subtle` baseline, `3xl` side
-padding, tabs spaced by `xl`. Figma centres the tab group; `align="start"` left-aligns it. Content wider than the
-bar is clipped, as in Figma. The active underline is a Base UI `Tabs.Indicator` that slides between tabs.
+A row of [`ClassicTab`](?path=/docs/components-universal-tabs-classictab--docs)s over a `stroke-neutral-subtle`
+baseline, tabs spaced by `xl`. By default it is **plain**: the tabs sit on the page's own surface with no side
+padding, so the first tab lines up with the content under it. `filled` is the Figma **ClassicTabBar** strip
+(`surface-primary-elevation-1`, `3xl` side padding), for a bar that runs edge to edge as its own band. Figma centres
+the tab group; `align="start"` left-aligns it. A bar wider than its box scrolls sideways. The active underline is a
+Base UI `Tabs.Indicator` that slides between tabs.
 
 The tab group is a Base UI `Tabs.List`: `role="tablist"`, arrow keys move focus, Home / End, Enter / Space activates.
 
@@ -29,6 +31,17 @@ import {Tabs, TabPanel, ClassicTabBar, ClassicTab} from 'drydock-design-system'
 
 <Canvas of={ClassicTabBarStories.Playground} />
 <Controls of={ClassicTabBarStories.Playground} />
+
+---
+
+## Plain and Filled
+
+Plain is the default and the right choice almost everywhere: in a reading column, a card, a panel, a help or settings
+page. Use `filled` only when the bar is its own full-width band — directly under the app header, or across the full
+width of a region, edge to edge. A filled strip inside a column, with page showing on both sides, reads as a stray
+banner.
+
+<Canvas of={ClassicTabBarStories.PlainAndFilled} />
 
 ---
 
@@ -79,8 +92,9 @@ import {Tabs, TabPanel, ClassicTabBar, ClassicTab} from 'drydock-design-system'
 
 | Do | Don't |
 |---|---|
-| Run one bar full width at the top of the region it controls; the strip is `surface-primary-elevation-1` with a `stroke-neutral-subtle` baseline. | Don't float it or stack two Classic Tab Bars. |
-| Keep two to six tabs; the bar clips anything wider, as in Figma. | Don't rely on scrolling — more sections call for a ToolTabBar with `labels="active"`. |
+| Run one bar at the top of the region it controls, plain by default, flush with the content under it. | Don't float it or stack two Classic Tab Bars. |
+| Use `filled` only for a bar that runs edge to edge as its own band (under the app header, across a full-width region). | Don't put a filled strip inside a reading column or a card, with page showing on both sides. |
+| Keep two to six tabs; a wider bar scrolls sideways, which is a fallback for narrow screens. | Don't rely on scrolling — more sections call for a ToolTabBar with `labels="active"`. |
 | Keep `align="center"` for page sections (Figma); use `align="start"` when the bar heads a left-aligned layout or a table. | Don't mix alignments across one page. |
 | Pick one `size` for the bar — Figma's bar is `sm`; `lg` suits a primary layer. | Don't size individual tabs. |
 | Wrap the bar in `Tabs` with a `TabPanel` per value so `aria-controls` and focus line up. | Don't render panels by hand next to a standalone bar. |

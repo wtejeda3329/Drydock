@@ -41,6 +41,21 @@ next one opens instantly).
 
 ---
 
+## Generic
+
+`generic` is the neutral bar, the same look as [`Toolbar generic`](?path=/docs/components-universal-toolbar-toolbar--docs):
+the tray on `surface-elevation-1` with a `stroke-neutral-subtle` edge, tabs in `text-tertiary`, a 10 % neutral fill
+on hover, and the active tab on a 25 % neutral fill in `text-primary`. `elevated={false}` drops the Mist Shadow for a
+bar that sits on a plain page rather than floating over content.
+
+**Which one:** brand-tinted is the default for consumer pages, where the bar is part of the product's character.
+Use `generic` on internal tools and text-heavy pages — help, docs, settings, admin consoles — where colour should
+be left to the content and the status it carries.
+
+<Canvas of={ToolTabBarStories.Generic} />
+
+---
+
 ## Vertical
 
 Two vertical bars, both a column with **no tray** — no fill, no padding, no shadow; only the active tab is filled.
@@ -120,7 +135,8 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 | Build an icon-only toolbar only from recognizable icons, each tab with an `aria-label`. | Don't mix icon-only and labeled tabs in one bar. |
 | Pair `stretch` with `labels="always"` so the labeled tabs grow to fill the width. | Don't stretch a collapsing bar. |
 | Pick the size once: Figma's bar is `lg`; `md` for dense tools; `sm` for compact toolbars (the site drops the tray padding with `className="p-0"` at Small). | Don't mix sizes in one bar. |
-| Let the tray carry its own Mist Shadow md and blur, whether over content or on a plain surface. | Don't add another shadow, blur or background. |
+| Let the tray carry its own Mist Shadow md and blur over content; on a plain internal or text-heavy page use `generic` with `elevated={false}`. | Don't add another shadow, blur or background. |
+| Use the brand-tinted bar on consumer pages and `generic` on internal tools and text-heavy pages. | Don't put the tinted bar on a page that is itself mostly text or status colour. |
 | Wrap the bar in `Tabs` with `TabPanel`s when the tabs switch content; use it alone as a value picker otherwise. | Don't render panels by hand. |
 | Give the bar an `aria-label`. | Don't rely on the tabs to name the bar. |
 | Use `orientation="vertical"` for tiles in a rail; ↑ / ↓ move focus and every tile keeps its label. | Don't expect `labels="active"` to collapse vertical tiles — they are fixed squares. |

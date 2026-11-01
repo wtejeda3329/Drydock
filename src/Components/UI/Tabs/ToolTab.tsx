@@ -40,11 +40,10 @@ import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
 export const toolTabStyles = cva(
     [
         "group inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
-        "text-surface-transparent-primary-action-50",
         "transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
-        // Hover lives in `ownBackground` below: it differs between a bar that
+        // Ink, hover and the active fill live in the compound variants below:
+        // they differ between brand-tinted and generic, and between a bar that
         // paints its own fills and one with a sliding indicator.
-        "data-active:text-primary-contrast",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "data-disabled:opacity-40 data-disabled:text-text-disabled data-disabled:pointer-events-none",
     ],
@@ -64,20 +63,18 @@ export const toolTabStyles = cva(
             },
             /** False inside a bar whose sliding indicator paints the active pill instead. */
             ownBackground: {
-                true: [
-                    "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
-                    "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
-                    "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
-                ],
-                // SegmentedControl (Tej, 2026-10-14): hover paints NO fill, so
-                // the sliding pill is the only filled segment and a hovered one
-                // never reads as a second selection. The label and icon step up
-                // from 50 to 75 instead — brighter, still short of selected.
-                false: [
-                    "relative z-10",
-                    "hover:text-surface-transparent-primary-action-75 data-hover:text-surface-transparent-primary-action-75",
-                    "data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
-                ],
+                true: "",
+                false: "relative z-10",
+            },
+            /**
+             * Neutral instead of brand-tinted (Tej, 2026-10-31: internal and
+             * text-heavy pages are generic, consumer pages tinted). Toolbar's
+             * generic look: tertiary ink at rest, a 10 % neutral fill on hover,
+             * and the active tab on Toolbar's "on" fill (25 %) in primary ink.
+             */
+            generic: {
+                true: "text-text-tertiary data-active:text-text-primary",
+                false: "text-surface-transparent-primary-action-50 data-active:text-primary-contrast",
             },
             // Figma ToolTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
             // The pill radius lives here, not in the base: tailwind-merge doesn't know `rounded-pill`, so a
@@ -88,6 +85,41 @@ export const toolTabStyles = cva(
             },
         },
         compoundVariants: [
+            {
+                generic: false,
+                ownBackground: true,
+                className: [
+                    "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
+                    "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
+                    "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
+                ],
+            },
+            // SegmentedControl (Tej, 2026-10-14): hover paints NO fill, so
+            // the sliding pill is the only filled segment and a hovered one
+            // never reads as a second selection. The label and icon step up
+            // from 50 to 75 instead — brighter, still short of selected.
+            {
+                generic: false,
+                ownBackground: false,
+                className: [
+                    "hover:text-surface-transparent-primary-action-75 data-hover:text-surface-transparent-primary-action-75",
+                    "data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
+                ],
+            },
+            {
+                generic: true,
+                ownBackground: true,
+                className: [
+                    "hover:bg-surface-transparent-primary-10-inverted hover:text-text-primary",
+                    "data-hover:bg-surface-transparent-primary-10-inverted data-hover:text-text-primary",
+                    "data-active:bg-surface-transparent-primary-25-inverted data-active:hover:bg-surface-transparent-primary-25-inverted",
+                ],
+            },
+            {
+                generic: true,
+                ownBackground: false,
+                className: "hover:text-text-secondary data-hover:text-text-secondary data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
+            },
             {orientation: "vertical", size: "lg", className: "size-[124px] p-md gap-xs rounded-md"},
             {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
             {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
@@ -99,6 +131,7 @@ export const toolTabStyles = cva(
             size: "lg",
             stretch: false,
             ownBackground: true,
+            generic: false,
             orientation: "horizontal",
         },
     },
@@ -153,7 +186,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                 ref={ref}
                 value={value}
                 className={cn(
-                    toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, orientation: vertical ? "vertical" : "horizontal"}),
+                    toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, generic: bar?.generic ?? false, orientation: vertical ? "vertical" : "horizontal"}),
                     inline && "w-full justify-start",
                     className,
                 )}

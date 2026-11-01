@@ -16,9 +16,9 @@ Whenever you build or change UI in a project that uses Drydock: a new page, a co
 
 Find it first; never guess token or component names from memory.
 
-**Start with `drydock.json`.** The installed package ships a generated index at `node_modules/drydock-design-system/drydock.json` (a repo checkout builds it into `dist-package/`). One file, written from the same outputs the package ships, so it describes exactly the version installed: every token with the Tailwind utilities it spells, every composite text style and shadow, the brands / themes / densities, every component with its own props, their types and their documentation, and these rules. Read it — or grep it for a name — before reaching for the files below. It answers "is there a `text-text-tertiary`?" and "what does `Dropdown` take?" in one read instead of five.
+**Start with `drydock.json`.** The installed package ships a generated index at `node_modules/drydock-design-system/drydock.json` (a repo checkout builds it into `dist-package/`). One file, written from the same outputs the package ships, so it describes exactly the version installed: every token with the Tailwind utilities it spells, every composite text style and shadow, the brands / themes / densities, every component with its own props, their types, their documentation and a pointer to its usage guide (`usage`), and these rules. Read it — or grep it for a name — before reaching for the files below. It answers "is there a `text-text-tertiary`?" and "what does `Dropdown` take?" in one read instead of five.
 
-- **Installed package** (`node_modules/drydock-design-system/`): the index `drydock.json`, components and types in `dist/`, the stylesheet `drydock.css`, the token names in `generated/tailwind.theme.css`, the values per brand and theme in `generated/drydock.css`, the composite text styles in `styles/utilities.css`, the token sources in `tokens/`. README.md is the install guide.
+- **Installed package** (`node_modules/drydock-design-system/`): the index `drydock.json`, every component's usage guide in `docs/components/`, components and types in `dist/`, the stylesheet `drydock.css`, the token names in `generated/tailwind.theme.css`, the values per brand and theme in `generated/drydock.css`, the composite text styles in `styles/utilities.css`, the token sources in `tokens/`. README.md is the install guide.
 - **A checkout of the Drydock repo**: the same files at the root (`generated/`, `tokens/`, `src/drydock.css`, `src/styles/`), components under `src/Components/UI/`, Storybook stories next to each component.
 - **A Builder brand bundle** in the project: read its `LLM-INSTRUCTIONS.md` and `manifest.json` before touching the brand.
 
@@ -111,7 +111,26 @@ When Base UI has no primitive for a pattern, you own the full APG keyboard and A
 
 ## Existing Components
 
-Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Read a component's types (or its Storybook page at <https://drydock.design/storybook/>) for the API before using it, and reuse it instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Reuse a component instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+
+### Read the Usage Guide Before You Use a Component
+
+**Not optional.** Every component has a usage guide: When to Use, When Not to Use, a Do / Don't table, Content and Accessibility. The props say what a component *can* do; the guide says how it is meant to be used, and following it is what lets the owner skip designing every screen in Figma first.
+
+- In the installed package: `drydock.json` → `components.<Name>.usage` (e.g. `docs/components/AlertBanner.md`). In a Drydock checkout: the `.mdx` beside the component. Online: its Storybook docs page at <https://drydock.design/storybook/>.
+- Read the guide for **every** component a screen uses, before writing it, and build to its Do column. If the guide and the screen you had in mind disagree, the guide wins; if you think the guide is wrong, say so instead of quietly working around it.
+- Before you call the UI done, check each component on the screen against its Don't column.
+
+Mistakes these guides already rule out, made on 2026-10-31 (CombJelly Fleet's Help page): an AlertBanner inset in a reading column for a standing rule (a banner is a *condition*, full width: edge to edge of the screen or of its container); a filled ClassicTabBar strip inside a column; brand-tinted accordions and shadowed glass cards on a text-heavy internal page.
+
+### Brand-Tinted or Generic
+
+Pick per page, before choosing components:
+
+- **Consumer pages** (what customers see: the product, marketing, onboarding): brand-tinted by default — the components as they ship, with their shadows.
+- **Internal tools and text-heavy pages** (admin consoles, help, docs, settings, runbooks): generic by default, no decorative shadows. `Card tint="neutral" elevated={false}`, `Accordion tint="neutral"`, `ToolTabBar generic` (plus `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl tint="neutral"`, `Modal`/`Drawer` `tint="neutral"`. Colour is left to the content and to status.
+
+The owner names the exceptions; never mix the two on one page on your own.
 
 ## Brand, Theme and Density
 
@@ -165,4 +184,6 @@ Always the compound text styles via `.drydockText(_:)`; always `.drydockPaddingX
 7. Every interactive element has a hover state, and the other states it needs.
 8. Confirm Figma tokens with `get_variable_defs`; read the generated files for current names.
 9. Title Case titles and button labels; question titles in sentence case. Type sizes come from the design; the guidance above is only for when there isn't one.
-10. The project owner's explicit instruction overrides any rule here.
+10. Read each component's usage guide before using it, and build to it.
+11. Consumer pages are brand-tinted; internal and text-heavy pages are generic, without decorative shadows.
+12. The project owner's explicit instruction overrides any rule here.
