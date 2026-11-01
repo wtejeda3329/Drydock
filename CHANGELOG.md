@@ -9,6 +9,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **A Button rendered as a link stays a link.** `render={<a href=… />}` (or a router link) went through Base UI's
   Button, which stamped `type="button"` and `tabindex` on the `<a>` and warned that it wasn't a `<button>`. The
   element now takes the button's look directly and keeps its own role. Story: Button → As Link.
+- **A side-scrolling Stepper keeps the current step in view.** On a phone the row stayed at its start, so a few
+  steps in, the step you were on was off the screen; the row now scrolls itself (not the page). Story: Stepper →
+  Current Step In View.
 
 ## 0.4.1 — 2026-11-01
 

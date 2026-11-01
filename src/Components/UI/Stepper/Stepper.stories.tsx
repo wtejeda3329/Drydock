@@ -1,3 +1,4 @@
+import {expect} from 'storybook/test';
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {Button} from '../Button/Button';
@@ -91,6 +92,28 @@ export const OnAPhone: Story = {
             </div>
         </div>
     ),
+};
+
+/**
+ * **The current step stays in view.** Three steps in on a phone-width row, the row has scrolled itself so the step
+ * you're on is showing (it used to sit at the start, with the current step off the screen). The test measures it.
+ */
+export const CurrentStepInView: Story = {
+    args: {current: 3},
+    parameters: {layout: "fullscreen"},
+    render: (args) => (
+        <div style={{width: 358, padding: 16}}>
+            <Stepper {...args} label="Checkout steps" onStepChange={() => {}} />
+        </div>
+    ),
+    play: async ({canvas}) => {
+        const row = canvas.getByRole("list", {name: "Checkout steps"});
+        const pill = row.children[3] as HTMLElement;
+        await new Promise((r) => setTimeout(r, 600));
+        const rowBox = row.getBoundingClientRect(), pillBox = pill.getBoundingClientRect();
+        await expect(row.scrollLeft, "the row scrolled").toBeGreaterThan(0);
+        await expect(pillBox.left >= rowBox.left - 1 && pillBox.left < rowBox.right, "the current step is in view").toBe(true);
+    },
 };
 
 /**

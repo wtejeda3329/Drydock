@@ -1,5 +1,5 @@
 import {cva, type VariantProps} from 'class-variance-authority'
-import type {ReactNode} from 'react'
+import {type ReactNode, useEffect, useRef} from 'react'
 import {cn} from '../../../lib/cn'
 import {StepperPill, type StepperPillSize, type StepperStatus} from './StepperPill'
 
@@ -112,8 +112,20 @@ export function Stepper({
     className,
 }: StepperProps) {
     const horizontal = orientation === "horizontal"
+    // ⚠️ A horizontal stepper that side-scrolls keeps the CURRENT step in view
+    // (2026-11-01, Fleet's Set Up on a phone): left alone it stayed at the
+    // start, so three steps in, the step you were on was off the screen. The
+    // row scrolls, not the page, so it never jumps the page under someone.
+    const list = useRef<HTMLOListElement>(null)
+    useEffect(() => {
+        const row = list.current
+        const item = row?.children[current] as HTMLElement | undefined
+        if (!horizontal || !row || !item || row.scrollWidth <= row.clientWidth) return
+        const left = item.offsetLeft - row.offsetLeft - (row.clientWidth - item.offsetWidth) / 2
+        row.scrollTo({left: Math.max(0, left), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})
+    }, [current, horizontal])
     return (
-        <ol aria-label={label} className={cn(stepperStyles({orientation}), "list-none", className)}>
+        <ol ref={list} aria-label={label} className={cn(stepperStyles({orientation}), "list-none", className)}>
             {steps.map((step, index) => {
                 const status = statusOf(steps, current, index)
                 const reachable = Boolean(onStepChange) && (canNavigateTo?.(index) ?? defaultReachable(steps, current, index))
