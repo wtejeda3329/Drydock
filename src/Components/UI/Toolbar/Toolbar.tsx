@@ -4,7 +4,7 @@ import {ToggleGroup} from '@base-ui/react/toggle-group'
 import {Toolbar as BaseToolbar} from '@base-ui/react/toolbar'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cn} from '../../../lib/cn'
-import {controlHeight, controlMinWidth, controlWidth, stepDown} from '../../../lib/controlSize'
+import {controlHeight, controlWidth, stepDown} from '../../../lib/controlSize'
 import {Button, type ButtonProps, type ButtonSize} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
 import {Tooltip, TooltipProvider, type TooltipSide} from '../Tooltip/Tooltip'
@@ -59,15 +59,7 @@ export type ToolbarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
 // as the `sm` chips and fields beside it (Tej, 2026-10-31). It used to be its
 // items plus padding, 38 / 52 / 64 / 80, on no scale anything else shared.
 const trayHeight: Record<ToolbarSize, string> = {xs: controlHeight.xs, sm: controlHeight.sm, md: controlHeight.md, lg: controlHeight.lg, xl: controlHeight.xl, "2xl": controlHeight["2xl"]}
-// A width AND a minimum: a declared width alone gives way in a flex row short of room (see Button's iconOnly).
-const trayWidth: Record<ToolbarSize, string[]> = {
-    xs: [controlWidth.xs, controlMinWidth.xs],
-    sm: [controlWidth.sm, controlMinWidth.sm],
-    md: [controlWidth.md, controlMinWidth.md],
-    lg: [controlWidth.lg, controlMinWidth.lg],
-    xl: [controlWidth.xl, controlMinWidth.xl],
-    "2xl": [controlWidth["2xl"], controlMinWidth["2xl"]],
-}
+const trayWidth: Record<ToolbarSize, string> = {xs: controlWidth.xs, sm: controlWidth.sm, md: controlWidth.md, lg: controlWidth.lg, xl: controlWidth.xl, "2xl": controlWidth["2xl"]}
 
 /** "On": a pressed toggle, or a tool whose menu is open. Hover keeps it on. */
 const on = {

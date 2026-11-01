@@ -4,7 +4,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {SpinnerGapIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
-import {controlHeight, controlMinWidth, controlWidth} from '../../../lib/controlSize'
+import {controlHeight, controlWidth} from '../../../lib/controlSize'
 import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
 
 /**
@@ -108,15 +108,15 @@ export const buttonStyles = cva(
             // iconOnly: a square, as wide as the size is tall. The width is
             // declared like the height: padding plus an icon only ever
             // approximated it, and `aspect-square` squares the content box.
-            // ⚠️ The min-width is what keeps it square: with no padding, a
-            // flex row short of room squeezed a 48 square to 34 × 48 (Fleet's
-            // header, Tej 2026-11-01). A width alone gives way; a minimum doesn't.
-            {iconOnly: true, size: "xl", className: [controlWidth.xl, controlMinWidth.xl]},
-            {iconOnly: true, size: "lg", className: [controlWidth.lg, controlMinWidth.lg]},
-            {iconOnly: true, size: "md", className: [controlWidth.md, controlMinWidth.md]},
-            {iconOnly: true, size: "sm", className: [controlWidth.sm, controlMinWidth.sm]},
-            {iconOnly: true, size: "xs", className: [controlWidth.xs, controlMinWidth.xs]},
-            {iconOnly: true, size: "2xs", className: [controlWidth["2xs"], controlMinWidth["2xs"]]},
+            // The scale's widths carry their minimum, so a flex row short of
+            // room can't squeeze the square (it drew a 48 one 34 wide in
+            // Fleet's header, Tej 2026-11-01; see src/lib/controlSize.ts).
+            {iconOnly: true, size: "xl", className: controlWidth.xl},
+            {iconOnly: true, size: "lg", className: controlWidth.lg},
+            {iconOnly: true, size: "md", className: controlWidth.md},
+            {iconOnly: true, size: "sm", className: controlWidth.sm},
+            {iconOnly: true, size: "xs", className: controlWidth.xs},
+            {iconOnly: true, size: "2xs", className: controlWidth["2xs"]},
             // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.
             // ⚠️ Secondary / tertiary hover is `surface-error` at 25 %, not the solid token
             // (Tej, 2026-10-20): there are no transparent error tokens, and the solid dark

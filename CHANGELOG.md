@@ -56,9 +56,11 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
-- **Icon-only buttons stay square in a row short of room**: with the scale's declared width and no padding, a flex
-  row squeezed them (a 48 button drew 34 × 48). They now have a minimum width as well, and so does a vertical
-  Toolbar's tray. Story: IconButton → In A Tight Row, which measures every size.
+- **Controls keep their size when a container is short of room**: a flex row or column shrinks a plain height or
+  width, so an icon-only button drew 34 × 48 in a crowded row and a 40 button was crushed to 24 in a fixed-height
+  column. Every size on the scale is now a height (or width) and a minimum, so the control holds and the container
+  overflows or scrolls instead. Stories: IconButton → In A Tight Row and Button → In A Short Column, which measure
+  every size.
 - **Accordion icons sit on the title's first line**: centred against a two-line title, the icon floated between the
   lines.
 

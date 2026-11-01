@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {ArrowRightIcon, PlusIcon, TrashIcon} from '@phosphor-icons/react';
+import {expect} from 'storybook/test';
 import {Button} from './Button';
 
 const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
@@ -17,7 +18,7 @@ const meta: Meta<typeof Button> = {
         },
         size: {
             control: "select",
-            options: ["lg", "md", "sm", "xs"],
+            options: ["xl", "lg", "md", "sm", "xs", "2xs"],
         },
         pill: {control: "boolean"},
         fullWidth: {control: "boolean"},
@@ -60,12 +61,38 @@ export const Hierarchies: Story = {
 export const Sizes: Story = {
     render: (args) => (
         <div style={row}>
+            <Button {...args} size="xl">XL</Button>
             <Button {...args} size="lg">Large</Button>
             <Button {...args} size="md">Medium</Button>
             <Button {...args} size="sm">Small</Button>
             <Button {...args} size="xs">Xs</Button>
+            <Button {...args} size="2xs">2xs</Button>
         </div>
     ),
+};
+
+const SCALE = {xl: 64, lg: 56, md: 48, sm: 40, xs: 32, "2xs": 24} as const;
+
+/**
+ * Buttons in a column too short for them: each keeps its height and the column overflows (or scrolls, when it
+ * scrolls). A declared height alone gave way: combjelly.io's hero, a fixed-height column, crushed its 40 "Learn More"
+ * to 24 (2026-11-01). The test measures every size.
+ */
+export const InAShortColumn: Story = {
+    args: {hierarchy: "secondary"},
+    render: (args) => (
+        <div style={{display: "flex", flexDirection: "column", height: 120, gap: 4, alignItems: "flex-start"}}>
+            {(Object.keys(SCALE) as (keyof typeof SCALE)[]).map((size) => (
+                <Button key={size} {...args} size={size}>{`Learn More ${size}`}</Button>
+            ))}
+        </div>
+    ),
+    play: async ({canvas}) => {
+        for (const [size, px] of Object.entries(SCALE)) {
+            const box = canvas.getByRole("button", {name: `Learn More ${size}`}).getBoundingClientRect();
+            await expect(box.height, `${size} height`).toBe(px);
+        }
+    },
 };
 
 export const Destructive: Story = {
