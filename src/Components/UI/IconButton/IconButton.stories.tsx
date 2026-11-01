@@ -1,5 +1,6 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {HeartIcon, PlusIcon, ShareNetworkIcon, TrashIcon} from '@phosphor-icons/react';
+import {expect} from 'storybook/test';
 import {IconButton} from './IconButton';
 
 const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
@@ -13,7 +14,7 @@ const meta: Meta<typeof IconButton> = {
     },
     argTypes: {
         hierarchy: {control: "select", options: ["primary", "secondary", "tertiary"]},
-        size: {control: "select", options: ["lg", "md", "sm", "xs"]},
+        size: {control: "select", options: ["xl", "lg", "md", "sm", "xs", "2xs"]},
         circle: {control: "boolean"},
         destructive: {control: "boolean"},
         generic: {control: "boolean"},
@@ -42,12 +43,39 @@ export const Hierarchies: Story = {
 export const Sizes: Story = {
     render: (args) => (
         <div style={row}>
+            <IconButton {...args} size="xl" />
             <IconButton {...args} size="lg" />
             <IconButton {...args} size="md" />
             <IconButton {...args} size="sm" />
             <IconButton {...args} size="xs" />
+            <IconButton {...args} size="2xs" />
         </div>
     ),
+};
+
+const SCALE = {xl: 64, lg: 56, md: 48, sm: 40, xs: 32, "2xs": 24} as const;
+
+/**
+ * Squares in a row with no room: each keeps its size and the row overflows rather than squeezing them. A declared
+ * width alone gave way, and Fleet's header drew its 48 theme button 34 × 48 (Tej, 2026-11-01). The test measures
+ * every size.
+ */
+export const InATightRow: Story = {
+    args: {circle: true, hierarchy: "secondary"},
+    render: (args) => (
+        <div style={{display: "flex", width: 120, gap: 4}} data-testid="tight-row">
+            {(Object.keys(SCALE) as (keyof typeof SCALE)[]).map((size) => (
+                <IconButton key={size} {...args} size={size} aria-label={`Add ${size}`} tooltip={false} />
+            ))}
+        </div>
+    ),
+    play: async ({canvas}) => {
+        for (const [size, px] of Object.entries(SCALE)) {
+            const box = canvas.getByRole("button", {name: `Add ${size}`}).getBoundingClientRect();
+            await expect(box.width, `${size} width`).toBe(px);
+            await expect(box.height, `${size} height`).toBe(px);
+        }
+    },
 };
 
 export const Circle: Story = {
