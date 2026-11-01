@@ -9,6 +9,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`ToolTabBar generic`**: the neutral bar, Toolbar's generic look (tray on `surface-elevation-1` with a
   `stroke-neutral-subtle` edge, tabs in `text-tertiary`, the active tab on a 25 % neutral fill). And **`elevated`**
   (default true) to drop the tray's Mist Shadow on a plain page. Story: ToolTabBar → Generic.
+- **`ToolTabBar fill`**: the tray's colour straight from a token (`surface-transparent-10`), as Accordion's. Story:
+  ToolTabBar → Generic.
 - **`Accordion fill`**: the colour straight from a token, overriding `tint` and `elevation`. A translucent fill
   (`surface-transparent-neutral-10`) takes on the page; hover lays a 10 % neutral layer on top, painted solid (the
   colour it makes over the page) while hovered so the connector joins the pill and circle without seams. Story: Accordion → Fill.

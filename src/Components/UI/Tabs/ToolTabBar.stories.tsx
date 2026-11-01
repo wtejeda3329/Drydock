@@ -40,6 +40,7 @@ const meta: Meta<typeof ToolTabBar> = {
         layout: {control: "select", options: ["stacked", "inline"], if: {arg: "orientation", eq: "vertical"}},
         generic: {control: "boolean"},
         elevated: {control: "boolean"},
+        fill: {control: "text"},
         activateOnFocus: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
@@ -116,6 +117,11 @@ export const Generic: Story = {
                 ))}
             </ToolTabBar>
             <ToolTabBar {...args} elevated={false} size="md" aria-label="Help sections, flat">
+                {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
+                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                ))}
+            </ToolTabBar>
+            <ToolTabBar {...args} elevated={false} size="md" fill="surface-transparent-10" aria-label="Help sections, 10 % surface">
                 {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
                     <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
                 ))}

@@ -52,10 +52,15 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         generic?: boolean
         /** The tray's Mist Shadow (md). Default true: the bar floats over content. `false` on a plain page. */
         elevated?: boolean
+        /**
+         * The tray's colour straight from a token, e.g. `surface-transparent-10` (Tej, 2026-10-31), as Accordion's
+         * `fill`. A translucent one takes on the page under the bar. The tabs keep their own look (`generic` or not).
+         */
+        fill?: string
     }
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
-    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, className, children, ...props}, ref) => {
+    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, fill, className, style, children, ...props}, ref) => {
         const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation, layout, generic}), [size, stretch, labels, orientation, layout, generic])
         const vertical = orientation === "vertical"
         return (
@@ -82,6 +87,8 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
                         stretch ? "flex w-full" : "w-max",
                         className,
                     )}
+                    // A token has no class until Tailwind sees its name written out, so `fill` is a style.
+                    style={fill && !vertical ? {backgroundColor: `var(--dd-${fill})`, ...style} : style}
                     {...props}
                 >
                     <TooltipProvider>{children}</TooltipProvider>
