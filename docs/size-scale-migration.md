@@ -105,5 +105,9 @@ Counts from the scanner on 2026-10-31, before any app moved:
 | CombJelly portal | 6 | 40 | 0 |
 | drydock.design | 67 | 62 | 10 |
 
-Dock's editor toolbars are `xs` bars today (50 tall, 42 tabs). The faithful move is `md` (48, 40 tabs); `sm` (40, 32
+**Converted 2026-10-31**, each on a `drydock-0.4` branch that waits for this release: Fleet, combjelly.io, Dock and
+the portal; drydock.design moved on Drydock's own `main`. After the release, in each app: `npm install`, commit the
+lock, merge the branch.
+
+Dock's editor toolbars were `xs` bars (50 tall, 42 tabs). The faithful move is `md` (48, 40 tabs); `sm` (40, 32
 tabs) is the compact one if the editor should get tighter.

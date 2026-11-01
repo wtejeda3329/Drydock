@@ -60,6 +60,23 @@ function openTag(src, i) {
 
 const names = [...Object.keys(MIGRATION), ...ROWS].sort((a, b) => b.length - a.length)
 const tagRe = new RegExp(`<(${names.join('|')})\\b`, 'g')
+
+/**
+ * The Drydock components a file imports, by the name it uses for them: only those tags are Drydock's. An app can have
+ * its own component with the same name (Dock's editor has its own `Toolbar`), and that one is none of our business.
+ * From the package, or by path from Drydock's own components (the site inside the Drydock repo).
+ */
+function drydockImports(src) {
+    const local = new Map()
+    for (const m of src.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]([^'"]+)['"]/g)) {
+        if (m[2] !== 'drydock-design-system' && !m[2].includes('/Components/UI/')) continue
+        for (const part of m[1].split(',')) {
+            const [imported, alias] = part.replace(/\btype\s+/, '').trim().split(/\s+as\s+/)
+            if (imported) local.set((alias ?? imported).trim(), imported.trim())
+        }
+    }
+    return local
+}
 const write = process.argv.includes('--write')
 const dirs = process.argv.slice(2).filter((a) => a !== '--write')
 if (!dirs.length) {
@@ -72,8 +89,10 @@ for (const dir of dirs) {
         const src = readFileSync(file, 'utf8')
         /** [start, end, replacement] edits for --write, applied back to front. */
         const edits = []
+        const imported = drydockImports(src)
         for (const m of src.matchAll(tagRe)) {
             const name = m[1]
+            if (imported.get(name) !== name) continue // not Drydock's (or imported under another name)
             const tag = openTag(src, m.index + m[0].length)
             const line = src.slice(0, m.index).split('\n').length
             const where = `${path.relative(process.cwd(), file)}:${line}`
