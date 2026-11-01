@@ -113,7 +113,7 @@ function TypefaceField({label, tooltip, value, onChange}: {label: string; toolti
             menuClassName="h-[80vh] w-[400px]"
             popupHeader={
                 <Dropdown
-                    size="sm"
+                    size="lg"
                     multiple
                     placeholder="All styles"
                     options={STYLE_OPTIONS}
@@ -245,7 +245,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
         <aside ref={aside} aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto overscroll-contain scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl py-density-5xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-var(--panel-top,calc(76px+var(--dd-density-xl)))-var(--dd-density-xl))] lg:w-[550px]">
             <Tabs defaultValue="brand" className="flex flex-col gap-density-5xl">
                 <div className="sticky -top-density-5xl z-10 -mx-xl -mt-density-5xl w-[calc(100%+var(--dd-space-xl)*2)] overflow-x-auto scrollbar-none bg-surface-transparent-50 px-xl pt-density-5xl pb-density-md backdrop-blur-[12px]">
-                    <ToolTabBar aria-label="Customize" size="sm" labels="always">
+                    <ToolTabBar aria-label="Customize" size="lg" labels="always">
                         <ToolTab value="brand">Brand Details</ToolTab>
                         <ToolTab value="colors">Colors</ToolTab>
                         <ToolTab value="type">Typography</ToolTab>

@@ -34,7 +34,9 @@ Run the scanner on an app's source. It lists every sized component, its size tod
 node scripts/size-migration-scan.mjs ../your-app/src
 ```
 
-It is the table below, applied. Two things it can't decide: a size passed as a variable (`size={x}`), which it lists to
+`--write` applies the edits in place; review the diff after. **Run it once per app, on code still on the old
+sizes**: it cannot tell an old `sm` from a new one, so a second run would map the new sizes again. It is the table
+below, applied. Two things it can't decide: a size passed as a variable (`size={x}`), which it lists to
 check by hand, and whether a page now WANTS two controls to match. The table keeps each control's look; when a page
 puts a segmented control beside chips, give them the same size name instead and they'll line up exactly, which is the
 point of the scale.

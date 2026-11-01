@@ -5,7 +5,7 @@ import {Button} from '../../../Components/UI/Button/Button'
 export default function IconsContent() {
     return (
         <section className="flex w-full items-center justify-center px-xl md:px-22xl">
-            <Button hierarchy="tertiary" size="lg" leadingIcon={PhosphorLogoIcon} trailingIcon={ArrowSquareOutIcon} render={<a href="https://phosphoricons.com" target="_blank" rel="noreferrer" />}>
+            <Button hierarchy="tertiary" size="xl" leadingIcon={PhosphorLogoIcon} trailingIcon={ArrowSquareOutIcon} render={<a href="https://phosphoricons.com" target="_blank" rel="noreferrer" />}>
                 Checkout Phosphor Icons
             </Button>
         </section>

@@ -101,7 +101,7 @@ export default function CardsContent() {
                             {/* Pie Card: transparent-neutral-10 stroke, transparent-10 glass with a 20px backdrop blur, the mist lg shadow and inner glow. */}
                             <div className="relative flex w-full flex-col gap-xl overflow-clip rounded-xl border border-surface-transparent-neutral-10 p-xl mist-shadow-lg">
                                 <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-surface-transparent-10 backdrop-blur-[20px]" />
-                                <ToolTabBar aria-label="Card tabs" size="sm" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md">
+                                <ToolTabBar aria-label="Card tabs" size="lg" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md">
                                     {([['buttons', 'Buttons', NumberSquareOneIcon], ['card', 'Card Tab', NumberSquareTwoIcon], ['tab', 'Tab Item', NumberSquareThreeIcon]] as const).map(([v, l, Icon]) => (
                                         <ToolTab key={v} value={v} icon={Icon} className="text-text-primary data-active:border data-active:border-surface-transparent-10 data-active:bg-surface-transparent-90 data-active:text-text-primary">{l}</ToolTab>
                                     ))}
@@ -112,8 +112,8 @@ export default function CardsContent() {
                                 </div>
                                 <div className="relative flex w-full items-center justify-end gap-md">
                                     {/* Drydock Buttons: tertiary pill in the secondary ink, and a secondary pill dressed as glass (transparent-10 + blur, subtle stroke, mist sm). */}
-                                    <Button hierarchy="tertiary" size="lg" pill className="text-text-secondary hover:text-text-primary">Cancel</Button>
-                                    <Button hierarchy="secondary" size="lg" pill className="border-stroke-subtle bg-surface-transparent-10 text-text-primary backdrop-blur-[12px] mist-shadow-sm hover:border-stroke-primary hover:bg-surface-transparent-10-inverted">Buy</Button>
+                                    <Button hierarchy="tertiary" size="xl" pill className="text-text-secondary hover:text-text-primary">Cancel</Button>
+                                    <Button hierarchy="secondary" size="xl" pill className="border-stroke-subtle bg-surface-transparent-10 text-text-primary backdrop-blur-[12px] mist-shadow-sm hover:border-stroke-primary hover:bg-surface-transparent-10-inverted">Buy</Button>
                                 </div>
                             </div>
                         </div>

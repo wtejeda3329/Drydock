@@ -2,11 +2,14 @@
 /**
  * Lists every sized Drydock component in an app and what its size becomes on the control scale, so the move keeps
  * each control looking as it did (docs/size-scale-migration.md has the reasoning; this is the same table, applied).
- *   node scripts/size-migration-scan.mjs <app-src-dir> [more dirs…]
- * Prints file:line, the component, its size today (or "default") and the size to write. "keep" means the old size
+ *   node scripts/size-migration-scan.mjs [--write] <app-src-dir> [more dirs…]
+ * `--write` applies the edits in place (a literal size is replaced; a missing one is added after the tag name) and
+ * leaves the "check by hand" ones alone. Review the diff after.
+ * ⚠️ Run it ONCE per app, on code still on the old sizes: it cannot tell an old `sm` from a new one, so a second run
+ * would map the new sizes again. Prints file:line, the component, its size today (or "default") and the size to write. "keep" means the old size
  * lands on the same name; "→ x" means change it to x; "unchanged" means the component isn't on the control scale.
  */
-import {readdirSync, readFileSync, statSync} from 'node:fs'
+import {readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs'
 import path from 'node:path'
 
 /** Old size → new size, per component. `default` is what to write where the app passes no size today. */
@@ -57,7 +60,8 @@ function openTag(src, i) {
 
 const names = [...Object.keys(MIGRATION), ...ROWS].sort((a, b) => b.length - a.length)
 const tagRe = new RegExp(`<(${names.join('|')})\\b`, 'g')
-const dirs = process.argv.slice(2)
+const write = process.argv.includes('--write')
+const dirs = process.argv.slice(2).filter((a) => a !== '--write')
 if (!dirs.length) {
     console.error('usage: node scripts/size-migration-scan.mjs <app-src-dir> [more dirs…]')
     process.exit(1)
@@ -66,6 +70,8 @@ const counts = {change: 0, keep: 0, unchanged: 0, check: 0}
 for (const dir of dirs) {
     for (const file of files(dir)) {
         const src = readFileSync(file, 'utf8')
+        /** [start, end, replacement] edits for --write, applied back to front. */
+        const edits = []
         for (const m of src.matchAll(tagRe)) {
             const name = m[1]
             const tag = openTag(src, m.index + m[0].length)
@@ -85,6 +91,8 @@ for (const dir of dirs) {
                 counts.check++
                 continue
             }
+            // A chip inside a FilterRow takes the row's size: writing one on it would override the row.
+            if (name === 'Chip' && !literal && src.lastIndexOf('<FilterRow', m.index) > src.lastIndexOf('</FilterRow>', m.index)) continue
             const old = literal ? literal[1] : rule.default
             if (old == null) continue // takes its size from the bar or toolbar around it
             const next = rule.map[old]
@@ -96,8 +104,20 @@ for (const dir of dirs) {
             } else {
                 console.log(`${where}\t${name}\t${literal ? old : `default (${old})`}\t→ size="${next}"`)
                 counts.change++
+                const tagStart = m.index + m[0].length
+                if (literal) {
+                    const at = tagStart + literal.index
+                    edits.push([at, at + literal[0].length, `size="${next}"`])
+                } else {
+                    edits.push([tagStart, tagStart, ` size="${next}"`])
+                }
             }
+        }
+        if (write && edits.length) {
+            let out = src
+            for (const [start, end, text] of edits.sort((a, b) => b[0] - a[0])) out = out.slice(0, start) + text + out.slice(end)
+            writeFileSync(file, out)
         }
     }
 }
-console.log(`\n${counts.change} to change, ${counts.keep} already right, ${counts.check} to check by hand, ${counts.unchanged} unchanged`)
+console.log(`\n${counts.change} ${write ? 'changed' : 'to change'}, ${counts.keep} already right, ${counts.check} to check by hand, ${counts.unchanged} unchanged`)

@@ -3,11 +3,14 @@ import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {Labelled, SectionCard, Well} from '../shared'
 
+// The control scale (src/lib/controlSize.ts): a size is the chip's height, shared with every control of that size.
 const SIZES = [
-    ['lg', 'Large', '68px tall, 24px label, 28px icons'],
-    ['md', 'Medium', '54px tall, 20px label, 24px icons'],
-    ['sm', 'Small', '40px tall, 16px label, 18px icons'],
-    ['xs', 'Xs', '26px tall, 12px label, 14px icons'],
+    ['2xl', '2XL', '72px tall, 28px icons'],
+    ['xl', 'XL', '64px tall, 24px icons'],
+    ['lg', 'LG', '56px tall, 24px icons'],
+    ['md', 'MD', '48px tall, 20px icons'],
+    ['sm', 'SM', '40px tall, 18px icons'],
+    ['xs', 'XS', '32px tall, 14px icons'],
 ] as const
 const FILTERS = ['Open', 'Assigned to me', 'Urgent', 'Done']
 
@@ -28,20 +31,20 @@ export default function ChipsContent() {
                     <Well>
                         <Labelled label="States — default, hover, selected, selected and hovered, disabled">
                             <div className="flex flex-wrap items-center justify-center gap-xl">
-                                <Chip elevated={false}>Default</Chip>
-                                <Chip elevated={false} {...({'data-hover': ''} as object)}>Hover</Chip>
-                                <Chip elevated={false} defaultSelected>Selected</Chip>
-                                <Chip elevated={false} defaultSelected {...({'data-hover': ''} as object)}>Selected Hover</Chip>
-                                <Chip elevated={false} disabled>Disabled</Chip>
-                                <Chip elevated={false} disabled defaultSelected>Selected, Disabled</Chip>
+                                <Chip size="lg" elevated={false}>Default</Chip>
+                                <Chip size="lg" elevated={false} {...({'data-hover': ''} as object)}>Hover</Chip>
+                                <Chip size="lg" elevated={false} defaultSelected>Selected</Chip>
+                                <Chip size="lg" elevated={false} defaultSelected {...({'data-hover': ''} as object)}>Selected Hover</Chip>
+                                <Chip size="lg" elevated={false} disabled>Disabled</Chip>
+                                <Chip size="lg" elevated={false} disabled defaultSelected>Selected, Disabled</Chip>
                             </div>
                         </Labelled>
                         <Labelled label="Icons — leading, trailing, the trailing × while selected, and the mist shadow over content">
                             <div className="flex flex-wrap items-center justify-center gap-xl">
-                                <Chip elevated={false} leadingIcon={TargetIcon}>Leading Icon</Chip>
-                                <Chip elevated={false} trailingIcon={CaretDownIcon}>Trailing Icon</Chip>
-                                <Chip elevated={false} defaultSelected dismissible>Dismissible</Chip>
-                                <Chip elevated leadingIcon={FunnelIcon}>Elevated</Chip>
+                                <Chip size="lg" elevated={false} leadingIcon={TargetIcon}>Leading Icon</Chip>
+                                <Chip size="lg" elevated={false} trailingIcon={CaretDownIcon}>Trailing Icon</Chip>
+                                <Chip size="lg" elevated={false} defaultSelected dismissible>Dismissible</Chip>
+                                <Chip size="lg" elevated leadingIcon={FunnelIcon}>Elevated</Chip>
                             </div>
                         </Labelled>
                     </Well>
@@ -50,7 +53,7 @@ export default function ChipsContent() {
                 <SectionCard
                     title="Sizes"
                     elevation={3}
-                    intro={<p className="body-3xl">Four sizes. Each one sets the padding, the header-medium label style and the icon size together, and the leading and trailing icons always match. Large and Medium sit beside the buttons of the same size; Small and Xs are for dense rows and tags inside cards.</p>}
+                    intro={<p className="body-3xl">Six sizes on the control scale every Drydock control shares: a size is the chip's height, so a SM chip sits level with the SM buttons, fields and segmented controls beside it. Each size also sets the header-medium label style and the icon size, and the leading and trailing icons always match. XS and SM are for dense rows and tags inside cards.</p>}
                 >
                     <Well>
                         {SIZES.map(([size, label, note]) => (
@@ -72,12 +75,12 @@ export default function ChipsContent() {
                 >
                     <Well>
                         <Labelled label="Multiple selection (the default)">
-                            <FilterRow aria-label="Filters" defaultValue={['Open', 'Assigned to me']}>
+                            <FilterRow size="lg" aria-label="Filters" defaultValue={['Open', 'Assigned to me']}>
                                 {FILTERS.map((f) => <Chip key={f} value={f}>{f}</Chip>)}
                             </FilterRow>
                         </Labelled>
                         <Labelled label="Single selection — one on at a time, like a radio group">
-                            <FilterRow aria-label="Sort" selection="single" defaultValue={['Newest']} dismissible={false}>
+                            <FilterRow size="lg" aria-label="Sort" selection="single" defaultValue={['Newest']} dismissible={false}>
                                 <Chip value="Newest">Newest</Chip>
                                 <Chip value="Oldest">Oldest</Chip>
                                 <Chip value="A → Z">A → Z</Chip>

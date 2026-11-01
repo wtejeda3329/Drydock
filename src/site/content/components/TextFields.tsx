@@ -4,7 +4,8 @@ import {TextField} from '../../../Components/UI/TextField/TextField'
 import {VerificationCode} from '../../../Components/UI/TextField/VerificationCode'
 import {Labelled, SectionCard, Well} from '../shared'
 
-const SIZE_LABEL = {sm: 'Small', md: 'Medium', lg: 'Large'} as const
+// The control scale (src/lib/controlSize.ts): a size is the box's height, shared with every control of that size.
+const SIZE_LABEL = {sm: 'SM · 40', md: 'MD · 48', lg: 'LG · 56', xl: 'XL · 64'} as const
 
 /** Components → Text Fields (Figma "Forms", 3341:4914). Our copy on the site's section-card pattern; Search folds in here (Tej 2026-09-08). */
 export default function TextFieldsContent() {
@@ -23,21 +24,21 @@ export default function TextFieldsContent() {
                     <Well>
                         <Labelled align="start" label="Anatomy — label, tooltip, leading icon, placeholder, hint and error">
                             <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
-                                <TextField label="Email" tooltip="We only use this to send your receipt." icon={EnvelopeSimpleIcon} placeholder="bryan@drydock.design" helper="This is a hint text to help user." required />
-                                <TextField label="Password" icon={LockIcon} type="password" placeholder="At least 8 characters" error="Passwords need a number." defaultValue="sailboat" />
-                                <TextField label="Name" icon={UserIcon} placeholder="Disabled field" disabled />
+                                <TextField size="lg" label="Email" tooltip="We only use this to send your receipt." icon={EnvelopeSimpleIcon} placeholder="bryan@drydock.design" helper="This is a hint text to help user." required />
+                                <TextField size="lg" label="Password" icon={LockIcon} type="password" placeholder="At least 8 characters" error="Passwords need a number." defaultValue="sailboat" />
+                                <TextField size="lg" label="Name" icon={UserIcon} placeholder="Disabled field" disabled />
                                 <TextField label="Display size" size="display" placeholder="For hero forms" />
                             </div>
                         </Labelled>
                     </Well>
-                    <p className="body-3xl text-text-secondary">Four sizes — small, medium, large and display — change the type, the icon and the padding together.</p>
+                    <p className="body-3xl text-text-secondary">SM to XL on the control scale every Drydock control shares, so a field sits level with the buttons and dropdowns of its size, plus Display in the display face for hero forms. Size sets the type and the icon too.</p>
                     <Well>
-                        {(['sm', 'md', 'lg'] as const).map((s) => (
+                        {(['sm', 'md', 'lg', 'xl'] as const).map((s) => (
                             <Labelled key={s} align="start" label={SIZE_LABEL[s]}>
                                 <TextField size={s} placeholder="Placeholder" aria-label={`${SIZE_LABEL[s]} field`} className="w-full max-w-[420px]" />
                             </Labelled>
                         ))}
-                        <Labelled align="start" label="Display">
+                        <Labelled align="start" label="Display · 72">
                             <TextField size="display" placeholder="Placeholder" aria-label="Display field" className="w-full max-w-[520px]" />
                         </Labelled>
                     </Well>
@@ -50,10 +51,10 @@ export default function TextFieldsContent() {
                 >
                     <Well>
                         <Labelled align="start" label="Six digits, with a hint">
-                            <VerificationCode digits={6} label="Verification code" helper="Enter the 6-digit code we sent you." />
+                            <VerificationCode size="xl" digits={6} label="Verification code" helper="Enter the 6-digit code we sent you." />
                         </Labelled>
                         <Labelled align="start" label="Four digits, large, masked">
-                            <VerificationCode digits={4} size="lg" label="PIN" mask />
+                            <VerificationCode digits={4} size="3xl" label="PIN" mask />
                         </Labelled>
                     </Well>
                 </SectionCard>
@@ -65,10 +66,10 @@ export default function TextFieldsContent() {
                 >
                     <Well>
                         <Labelled align="start" label="With the shortcut badge">
-                            <SearchBar placeholder="Search the docs…" shortcut="⌘K" aria-label="Search" className="w-full max-w-[520px]" />
+                            <SearchBar size="sm" placeholder="Search the docs…" shortcut="⌘K" aria-label="Search" className="w-full max-w-[520px]" />
                         </Labelled>
                         <Labelled align="start" label="Large, with a value — the badge gives way to the clear button">
-                            <SearchBar size="lg" placeholder="Large search" defaultValue="anchors" aria-label="Large search" className="w-full max-w-[620px]" />
+                            <SearchBar size="md" placeholder="Large search" defaultValue="anchors" aria-label="Large search" className="w-full max-w-[620px]" />
                         </Labelled>
                     </Well>
                 </SectionCard>

@@ -98,7 +98,7 @@ export default function NavigationContent() {
             </div>
 
             <Tabs defaultValue="top" className="flex w-full flex-col gap-density-10xl">
-                <ClassicTabBar size="lg" align="start" listClassName="w-full" aria-label="Navigation bars">
+                <ClassicTabBar size="2xl" align="start" listClassName="w-full" aria-label="Navigation bars">
                     <ClassicTab value="top" className="flex-1">Top Nav</ClassicTab>
                     <ClassicTab value="side" className="flex-1">Side Nav</ClassicTab>
                     <ClassicTab value="bottom" className="flex-1">Bottom Nav</ClassicTab>

@@ -35,7 +35,7 @@ export function PageTabs({base, tabs, current, label}: {base: string; tabs: Page
             className="sticky z-30 -mx-md -mb-[36px] overflow-x-auto pl-md pr-[calc(var(--dd-space-md)+28px)] pt-density-xl pb-[calc(var(--dd-density-xs)+36px)] scrollbar-none"
             style={{top: HEADER_HEIGHT}}
         >
-            <ToolTabBar aria-label={label} value={current} onValueChange={(value) => { if (String(value) !== current) track('hub_tab_switched', {hub: base, from: current, to: String(value), via: 'tab_bar'}); navigate(`/${base}/${value}`) }}>
+            <ToolTabBar size="3xl" aria-label={label} value={current} onValueChange={(value) => { if (String(value) !== current) track('hub_tab_switched', {hub: base, from: current, to: String(value), via: 'tab_bar'}); navigate(`/${base}/${value}`) }}>
                 {tabs.map((tab) => (
                     <ToolTab key={tab.value} value={tab.value} icon={tab.icon}>
                         {tab.label}

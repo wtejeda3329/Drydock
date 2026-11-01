@@ -4,8 +4,9 @@ import {ArrowRightIcon, DownloadSimpleIcon, HeartIcon, PlusIcon, ShareNetworkIco
 import {Button} from '../../../Components/UI/Button/Button'
 import {IconButton} from '../../../Components/UI/IconButton/IconButton'
 
-const SIZES = ['lg', 'md', 'sm', 'xs'] as const
-const SIZE_LABEL = {lg: 'Large', md: 'Medium', sm: 'Small', xs: 'Xs'} as const
+// The control scale (src/lib/controlSize.ts): a size is the button's height, shared with every control of that size.
+const SIZES = ['xl', 'lg', 'md', 'sm', 'xs', '2xs'] as const
+const SIZE_LABEL = {xl: 'XL · 64', lg: 'LG · 56', md: 'MD · 48', sm: 'SM · 40', xs: 'XS · 32', '2xs': '2XS · 24'} as const
 
 /** Figma Frame 56541: a corner-lg elevation-2 card — display title, body copy, then the demo row 32 apart. */
 function SectionCard({title, description, children}: {title: string; description: ReactNode; children: ReactNode}) {
@@ -29,7 +30,7 @@ export default function ButtonsContent() {
             <div className="flex w-full flex-col gap-density-5xl text-text-secondary">
                 <h2 className="header-xl-bold">Drydock Button Overview</h2>
                 <div className="flex flex-col gap-density-md header-lg">
-                    <p>A button is a labeled action. Drydock's buttons come in three hierarchies, four sizes and a handful of variants — pill, icon-only, destructive, generic — and every one of them is the same component underneath, so a brand restyles all of them at once through its tokens.</p>
+                    <p>A button is a labeled action. Drydock's buttons come in three hierarchies, six sizes and a handful of variants — pill, icon-only, destructive, generic — and every one of them is the same component underneath, so a brand restyles all of them at once through its tokens.</p>
                     <p>Every button has a hover state, a keyboard focus ring and a disabled look, and can show a loading spinner centered over its content while an action runs.</p>
                 </div>
             </div>
@@ -37,12 +38,12 @@ export default function ButtonsContent() {
             {/* Figma Frame 56564: the section cards, 40 apart. */}
             <div className="flex w-full flex-col gap-density-5xl">
                 <SectionCard title="Hierarchy" description="Hierarchy conveys importance. Primary is the one action you want taken; secondary is the alternative beside it; tertiary is quiet — no box at rest, a soft fill on hover — for low-emphasis actions like “cancel” or “learn more”. Use one primary per view.">
-                    <Button hierarchy="primary" size="lg">Primary</Button>
-                    <Button hierarchy="secondary" size="lg">Secondary</Button>
-                    <Button hierarchy="tertiary" size="lg">Tertiary</Button>
+                    <Button hierarchy="primary" size="xl">Primary</Button>
+                    <Button hierarchy="secondary" size="xl">Secondary</Button>
+                    <Button hierarchy="tertiary" size="xl">Tertiary</Button>
                 </SectionCard>
 
-                <SectionCard title="Sizes" description="Large through Xs. Size changes the padding, the label style, the corner radius and the icon size together, so a small button is a small button everywhere.">
+                <SectionCard title="Sizes" description="XL through 2XS, on the control scale every Drydock control shares: a size is the button's height, so a SM button is exactly as tall as the SM chips, fields and tabs beside it. Size also sets the label style, the corner radius and the icon size together.">
                     {SIZES.map((s) => (
                         <Button key={s} size={s} leadingIcon={PlusIcon}>{SIZE_LABEL[s]}</Button>
                     ))}
@@ -54,7 +55,7 @@ export default function ButtonsContent() {
                     <Button hierarchy="tertiary" leadingIcon={ShareNetworkIcon} trailingIcon={ArrowRightIcon}>Both</Button>
                 </SectionCard>
 
-                <SectionCard title="Icon Buttons" description="When the icon says it all, the label moves into a tooltip and the button becomes a square — or a circle. Icon buttons always carry an accessible name, and show it on hover. Large through Xs, left to right.">
+                <SectionCard title="Icon Buttons" description="When the icon says it all, the label moves into a tooltip and the button becomes a square — or a circle. Icon buttons always carry an accessible name, and show it on hover. XL through 2XS, left to right, each a square as wide as it is tall.">
                     {SIZES.map((s) => (
                         <div key={s} className="flex items-center gap-sm">
                             <IconButton size={s} icon={HeartIcon} aria-label={`Favorite (${SIZE_LABEL[s]})`} />

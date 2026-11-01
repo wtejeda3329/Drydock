@@ -10,6 +10,8 @@ import {Labelled, SectionCard, Well} from '../shared'
 
 const PALETTES = ['Abyssal gray', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
 const SIZES = [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large'], ['display', 'Display']] as const
+// A dropdown's sizes are the control scale (its trigger's height); its menu rows keep their own.
+const DROPDOWN_SIZES = [['sm', 'SM · 40'], ['md', 'MD · 48'], ['lg', 'LG · 56'], ['xl', 'XL · 64'], ['display', 'Display · 72']] as const
 
 /** The Figma menu example's rows: an icon before each label, the last one destructive. */
 function OverflowItems({onPick}: {onPick: (label: string) => void}) {
@@ -142,21 +144,21 @@ export default function MenusContent() {
                     <Well>
                         <Labelled label="Selection modes — single, radio, multiple, and searchable">
                             <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
-                                <Dropdown label="Palette" placeholder="Pick a palette" options={PALETTES} />
-                                <Dropdown label="Palette (radio)" type="radio" placeholder="Pick a palette" options={PALETTES} />
-                                <Dropdown label="Palettes (multiple)" placeholder="Pick several" options={PALETTES} multiple />
-                                <Dropdown label="Palette (searchable)" placeholder="Search palettes" options={PALETTES} searchable helper="Type to filter." />
+                                <Dropdown size="lg" label="Palette" placeholder="Pick a palette" options={PALETTES} />
+                                <Dropdown size="lg" label="Palette (radio)" type="radio" placeholder="Pick a palette" options={PALETTES} />
+                                <Dropdown size="lg" label="Palettes (multiple)" placeholder="Pick several" options={PALETTES} multiple />
+                                <Dropdown size="lg" label="Palette (searchable)" placeholder="Search palettes" options={PALETTES} searchable helper="Type to filter." />
                             </div>
                         </Labelled>
-                        <Labelled label="Sizes — small, medium, large and display; the popup rows follow">
+                        <Labelled label="Sizes — the trigger on the control scale, SM to XL, plus Display; the popup rows follow">
                             <div className="flex w-full flex-col gap-xl">
-                                {SIZES.map(([size, label]) => <Dropdown key={size} size={size} aria-label={`${label} dropdown`} placeholder={`${label} dropdown`} options={PALETTES} fieldClassName="w-full max-w-[420px]" />)}
+                                {DROPDOWN_SIZES.map(([size, label]) => <Dropdown key={size} size={size} aria-label={`${label} dropdown`} placeholder={`${label} dropdown`} options={PALETTES} fieldClassName="w-full max-w-[420px]" />)}
                             </div>
                         </Labelled>
                         <Labelled label="Label, tooltip, leading icon, helper — and disabled">
                             <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
-                                <Dropdown label="Region" tooltip="Where your markets are listed." icon={GlobeIcon} placeholder="Choose a region" options={[{value: 'us', label: 'United States'}, {value: 'uk', label: 'United Kingdom'}, {value: 'eu', label: 'European Union'}]} helper="You can change this later." />
-                                <Dropdown label="Region" icon={GlobeIcon} placeholder="Unavailable" options={PALETTES} disabled helper="Set by your organization." />
+                                <Dropdown size="lg" label="Region" tooltip="Where your markets are listed." icon={GlobeIcon} placeholder="Choose a region" options={[{value: 'us', label: 'United States'}, {value: 'uk', label: 'United Kingdom'}, {value: 'eu', label: 'European Union'}]} helper="You can change this later." />
+                                <Dropdown size="lg" label="Region" icon={GlobeIcon} placeholder="Unavailable" options={PALETTES} disabled helper="Set by your organization." />
                             </div>
                         </Labelled>
                     </Well>
