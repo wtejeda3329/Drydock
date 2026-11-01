@@ -88,10 +88,17 @@ export const verificationSlotStyles = cva(
             // Square and sized by its width (fluid, capped per size), the digit
             // in the header face (Space Grotesk in CombJelly, as the original).
             // No padding: it would come out of a phone-width slot.
+            // ★ The slot is as tall as a field of its size on the control scale (Tej 2026-10-31), so a code sits level
+            // with the fields and buttons beside it. It was 48 / 64 / 84; each step keeps the digit of the old slot
+            // that maps to it (docs/size-scale-migration.md): `md` the old Small, `xl` the old Medium, `3xl` the old
+            // Large.
             size: {
-                sm: "max-w-[48px] header-md",
-                md: "max-w-[64px] header-lg",
-                lg: "max-w-[84px] header-xl",
+                sm: "max-w-[40px] header-sm",
+                md: "max-w-[48px] header-md",
+                lg: "max-w-[56px] header-md",
+                xl: "max-w-[64px] header-lg",
+                "2xl": "max-w-[72px] header-lg",
+                "3xl": "max-w-[80px] header-xl",
             },
         },
         defaultVariants: {size: "md"},
@@ -187,8 +194,9 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
         {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, fullWidth = false, className, ...props},
         ref,
     ) => {
-        const gap = size === "sm" ? "gap-xs" : "gap-sm"
-        const dashStyle = {sm: "header-md", md: "header-lg", lg: "header-xl"}[size]
+        const gap = size === "sm" || size === "md" ? "gap-xs" : "gap-sm"
+        // The dash between the halves takes the slot's digit style.
+        const dashStyle = {sm: "header-sm", md: "header-md", lg: "header-md", xl: "header-lg", "2xl": "header-lg", "3xl": "header-xl"}[size]
         const lit = useReveal(accepted, digits, revealStep)
         return (
             <Field.Root

@@ -12,23 +12,22 @@ import {cn} from '../../../lib/cn'
  * `<SegmentedControl value onValueChange>` works without `<Tabs>`.
  */
 export type TabValue = string | number
+/** The three sizes every tab family has had since Figma. Kept for products that import it. */
 export type TabSize = "lg" | "md" | "sm"
 /**
- * Tool Tab and Tool Tab Bar carry one step below Small (Figma
- * `ToolTab/Horizontal` State=*, Size=XSmall, node 4881:11843, and
- * `ToolTabBar` Size=Xsmall, node 4881:11780). Classic Tab and Segmented
- * Control have no Xs in Figma, so they stay on `TabSize`.
+ * ★ Tab sizes are steps on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): a size is the outer height.
+ * A Tool Tab runs `2xs` to `2xl`; its bar, and a Segmented Control, run `xs` to `3xl` and hold tabs one size down.
+ * docs/size-scale-migration.md maps the sizes products used before.
  */
-export type ToolTabSize = TabSize | "xs"
+export type ToolTabSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
+/** A Tool Tab Bar's sizes: its tray's height on the control scale. Its tabs are one size down (`2xs` inside `xs`). */
+export type ToolTabBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
 /**
- * Classic Tab and Classic Tab Bar carry one step ABOVE Large (Figma
- * `ClassicTab` State=*, Size=Display, node 4892:26916, and `ClassicTabBar`
- * Size=Display, node 4892:26842). It is not simply a bigger Large: the label
- * is the DISPLAY typeface at `display-sm-bold` rather than Brand Label Text,
- * and the selected underline is the Brand Gradient rather than a flat
- * `primary-action`. Tool Tab and Segmented Control have no Display in Figma.
+ * Classic Tab and Classic Tab Bar: `sm` to `3xl` on the control scale, plus `display` (Figma `ClassicTab`
+ * Size=Display, node 4892:26916): `3xl` tall, but the label is the DISPLAY typeface at `display-sm-bold` rather than
+ * Brand Label Text, and the selected underline is the Brand Gradient rather than a flat `primary-action`.
  */
-export type ClassicTabSize = TabSize | "display"
+export type ClassicTabSize = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "display"
 
 /** True when a Base UI Tabs root is already above us. */
 const TabsScopeContext = createContext(false)
@@ -53,8 +52,8 @@ function useTrackedValue(value: TabValue | null | undefined, defaultValue: TabVa
 
 /** Settings a bar hands to the tabs it contains. */
 export type TabBarContextValue = {
-    /** Widest of the bar sizes: only Tool Tab Bar can be `xs`, only Classic Tab Bar can be `display`. */
-    size: ToolTabSize | "display"
+    /** The size the bar hands its tabs: a Tool Tab size (already one step down from a tray) or a Classic Tab size. */
+    size: ToolTabSize | ClassicTabSize
     /** Tabs share the bar's width equally (Segmented Control). */
     stretch: boolean
     /** Show labels on every tab, or only on the active one (Figma Tool Tab Bar). */

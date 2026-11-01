@@ -57,6 +57,9 @@ for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith
     writeFileSync(path.join(guides, `${path.basename(f, '.mdx')}.md`), md)
 }
 
+// The size scale's migration map: which size to write where an app used the sizes from before the control scale.
+cpSync(path.join(root, 'docs/size-scale-migration.md'), path.join(out, 'docs/size-scale-migration.md'))
+
 // 3. the machine-readable index — after the types, since it reads them
 run('node scripts/build-manifest.mjs dist-package')
 

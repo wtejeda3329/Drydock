@@ -132,6 +132,17 @@ Pick per page, before choosing components:
 
 The owner names the exceptions; never mix the two on one page on your own.
 
+## Sizes: One Height Scale
+
+Every control that sits in a row shares one scale, and a size is its OUTER height in every brand and density:
+`2xs` 24 · `xs` 32 · `sm` 40 · `md` 48 · `lg` 56 · `xl` 64 · `2xl` 72 · `3xl` 80. Controls of the same size line up:
+a `sm` chip, button, field, search bar and segmented control are all 40. Trays (ToolTabBar, SegmentedControl, Toolbar)
+are their size tall and hold items one size down. Rows (MenuItem, Accordion) keep their own scale. To put things in a
+row, give them the same size name; never nudge heights with padding or classes.
+
+Moving an app from the sizes before the scale: `docs/size-scale-migration.md` in the package maps every old size to
+the one that keeps its look, and `node scripts/size-migration-scan.mjs <src>` in the Drydock repo lists every edit.
+
 ## Brand, Theme and Density
 
 `data-brand` on the root (or a subtree) selects the brand: `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyfeboat`, `swaytide`, or a Builder brand's slug. `data-theme="light|dark"`, `data-density="tight|normal|loose"` on the same element or below it. Commercial brand fonts are never in the package: a brand that uses one falls back until the project licenses and self-hosts the face.

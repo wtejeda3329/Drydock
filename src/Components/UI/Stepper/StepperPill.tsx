@@ -2,6 +2,7 @@ import {forwardRef, type ComponentProps, type ReactNode} from 'react'
 import {CheckIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight} from '../../../lib/controlSize'
 
 /**
  * StepperPill — one step in a `Stepper`. Mirrors the Figma `StepperPill` set
@@ -26,9 +27,13 @@ export const stepperPillStyles = cva(
     {
         variants: {
             /* eslint-disable drydock/no-raw-values -- a control's own geometry, measured off the Figma StepperPill set (4920:2914): 58 / 44 tall with a 30px side inset at BOTH sizes. It is not on the spacing scale because it is not spacing — it is the inset a fully-round pill needs to look balanced against its own radius, and it does not move with density or brand. Density reaches the pill through the label's line height. */
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31), as tall as the buttons beside
+            // a stepper. They were Figma's 58 / 44: the old Medium is `lg` now and the old Small is `sm`; `md` fills
+            // in between (docs/size-scale-migration.md).
             size: {
-                md: "h-[58px] px-[30px]",
-                sm: "h-[44px] px-[30px]",
+                lg: [controlHeight.lg, "px-[30px]"],
+                md: [controlHeight.md, "px-[30px]"],
+                sm: [controlHeight.sm, "px-[30px]"],
             },
             /* eslint-enable drydock/no-raw-values */
             status: {
@@ -72,7 +77,8 @@ export type StepperPillSize = NonNullable<StepperPillVariantProps["size"]>
  * (Tej, 2026-09-24).
  */
 const typography: Record<StepperPillSize, {number: string; label: string; check: number; slot: string}> = {
-    md: {number: "header-md", label: "header-sm-semibold", check: 32, slot: "w-[32px]"},
+    lg: {number: "header-md", label: "header-sm-semibold", check: 32, slot: "w-[32px]"},
+    md: {number: "header-sm", label: "header-sm-semibold", check: 28, slot: "w-[28px]"},
     sm: {number: "header-sm", label: "header-xs-semibold", check: 24, slot: "w-[24px]"},
 }
 

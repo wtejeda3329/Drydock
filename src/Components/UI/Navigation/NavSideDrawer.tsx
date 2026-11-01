@@ -32,7 +32,7 @@ export const NavSideDrawerItem = forwardRef<HTMLAnchorElement, NavSideDrawerItem
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         // Figma leaves the Classic Tab underline off in this component (Tej 2026-09-07): the active link reads by ink alone.
-        className: cn(classicTabStyles({size: "sm", ownUnderline: false}), "w-full justify-start no-underline", className),
+        className: cn(classicTabStyles({size: "lg", ownUnderline: false}), "w-full justify-start no-underline", className),
         ...props,
     }
     return (

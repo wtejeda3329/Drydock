@@ -1,7 +1,8 @@
 import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {cn} from '../../../lib/cn'
+import {controlHeight, stepDown} from '../../../lib/controlSize'
 import {TooltipProvider} from '../Tooltip/Tooltip'
-import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabSize} from './Tabs'
+import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSize} from './Tabs'
 
 /**
  * ToolTabBar — mirrors the Figma `ToolTabBar` set:
@@ -29,8 +30,11 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabSize}
  */
 export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
-        /** Sizes every tab in the bar. Figma's bar uses Large. */
-        size?: ToolTabSize
+        /**
+         * The tray's height on the control scale (56 / 48 / 40 / 32); its tabs are one size down, so 4px of tray
+         * shows around them (Tej, 2026-10-31). A vertical bar has no tray: its tiles take the size itself.
+         */
+        size?: ToolTabBarSize
         /** `active` (Figma): only the active tab shows its label. */
         labels?: "always" | "active"
         /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
@@ -61,7 +65,8 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
 
 export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
     ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, fill, className, style, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch, labels, indicator: false, orientation, layout, generic}), [size, stretch, labels, orientation, layout, generic])
+        const tabSize = orientation === "vertical" ? size : stepDown[size]
+        const context = useMemo(() => ({size: tabSize, stretch, labels, indicator: false, orientation, layout, generic}), [tabSize, stretch, labels, orientation, layout, generic])
         const vertical = orientation === "vertical"
         return (
             <TabBarContext.Provider value={context}>
@@ -76,13 +81,12 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
                                   size === "lg" ? "gap-xs" : "gap-2xs",
                               ]
                             : [
-                                  "inline-flex items-center rounded-pill",
-                                  generic ? "border border-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
+                                  // The tray is its size tall, its tabs one size down and centred (Tej, 2026-10-31).
+                                  "inline-flex items-center gap-2xs px-2xs rounded-pill",
+                                  controlHeight[size],
+                                  // An outline, not a border: a border would add 2px to a height that is the scale.
+                                  generic ? "outline-solid outline-1 -outline-offset-1 outline-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
                                   elevated && "mist-shadow-md",
-                                  // The tray tightens at Xs (Figma ToolTabBar Size=Xsmall,
-                                  // 4881:11780): 2xs padding and gap instead of xs, so the
-                                  // bar is 50 tall around a 42 tab.
-                                  size === "xs" ? "gap-2xs p-2xs" : "gap-xs p-xs",
                               ],
                         stretch ? "flex w-full" : "w-max",
                         className,

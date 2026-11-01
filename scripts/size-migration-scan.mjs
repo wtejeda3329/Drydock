@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+/**
+ * Lists every sized Drydock component in an app and what its size becomes on the control scale, so the move keeps
+ * each control looking as it did (docs/size-scale-migration.md has the reasoning; this is the same table, applied).
+ *   node scripts/size-migration-scan.mjs <app-src-dir> [more dirs…]
+ * Prints file:line, the component, its size today (or "default") and the size to write. "keep" means the old size
+ * lands on the same name; "→ x" means change it to x; "unchanged" means the component isn't on the control scale.
+ */
+import {readdirSync, readFileSync, statSync} from 'node:fs'
+import path from 'node:path'
+
+/** Old size → new size, per component. `default` is what to write where the app passes no size today. */
+export const MIGRATION = {
+    Button: {map: {xs: 'xs', sm: 'sm', md: 'md', lg: 'xl'}, default: 'md'},
+    IconButton: {map: {xs: 'xs', sm: 'sm', md: 'md', lg: 'xl'}, default: 'md'},
+    ToolbarButton: {map: {xs: 'xs', sm: 'sm', md: 'md', lg: 'xl'}, default: null},
+    ToolbarIconButton: {map: {xs: 'xs', sm: 'sm', md: 'md', lg: 'xl'}, default: null},
+    ToolbarToggle: {map: {xs: 'xs', sm: 'sm', md: 'md', lg: 'xl'}, default: null},
+    Chip: {map: {xs: 'xs', sm: 'sm', md: 'lg', lg: '2xl'}, default: 'md'},
+    FilterRow: {map: {xs: 'xs', sm: 'sm', md: 'lg', lg: '2xl'}, default: 'md'},
+    // Trays keep their items: the tabs, segments and tools look as they did; the tray around them is slimmer.
+    ToolTabBar: {map: {xs: 'md', sm: 'lg', md: 'xl', lg: '3xl'}, default: 'lg', vertical: 'keep'},
+    ToolTab: {map: {xs: 'sm', sm: 'md', md: 'lg', lg: '2xl'}, default: null},
+    SegmentedControl: {map: {sm: 'lg', md: 'xl', lg: '3xl'}, default: 'md'},
+    Toolbar: {map: {xs: 'sm', sm: 'md', md: 'lg', lg: '2xl'}, default: 'sm'},
+    ClassicTabBar: {map: {sm: 'lg', md: 'xl', lg: '2xl', display: 'display'}, default: 'sm'},
+    ClassicTab: {map: {sm: 'lg', md: 'xl', lg: '2xl', display: 'display'}, default: null},
+    SearchBar: {map: {sm: 'xs', md: 'sm', lg: 'md'}, default: 'md'},
+    TextField: {map: {sm: 'lg', md: 'lg', lg: 'xl', display: 'display'}, default: 'md'},
+    Dropdown: {map: {sm: 'lg', md: 'lg', lg: 'xl', display: 'display'}, default: 'sm'},
+    VerificationCode: {map: {sm: 'md', md: 'xl', lg: '3xl'}, default: 'md'},
+    Stepper: {map: {sm: 'sm', md: 'lg'}, default: 'md'},
+    StepperPill: {map: {sm: 'sm', md: 'lg'}, default: 'md'},
+}
+const ROWS = new Set(['MenuItem', 'Menu', 'MenuSurface', 'Accordion', 'Checkbox', 'Radio', 'Toggle'])
+
+function* files(dir) {
+    for (const name of readdirSync(dir)) {
+        if (name === 'node_modules' || name.startsWith('.') || name === 'dist') continue
+        const full = path.join(dir, name)
+        if (statSync(full).isDirectory()) yield* files(full)
+        else if (/\.(tsx|jsx)$/.test(name) && !/\.stories\./.test(name)) yield full
+    }
+}
+
+/** The opening tag starting at `i` (just after `<Name`), braces respected so `onClick={() => x > 1}` doesn't end it. */
+function openTag(src, i) {
+    let depth = 0
+    for (let j = i; j < src.length; j++) {
+        const c = src[j]
+        if (c === '{') depth++
+        else if (c === '}') depth--
+        else if (c === '>' && depth === 0) return src.slice(i, j)
+    }
+    return src.slice(i)
+}
+
+const names = [...Object.keys(MIGRATION), ...ROWS].sort((a, b) => b.length - a.length)
+const tagRe = new RegExp(`<(${names.join('|')})\\b`, 'g')
+const dirs = process.argv.slice(2)
+if (!dirs.length) {
+    console.error('usage: node scripts/size-migration-scan.mjs <app-src-dir> [more dirs…]')
+    process.exit(1)
+}
+const counts = {change: 0, keep: 0, unchanged: 0, check: 0}
+for (const dir of dirs) {
+    for (const file of files(dir)) {
+        const src = readFileSync(file, 'utf8')
+        for (const m of src.matchAll(tagRe)) {
+            const name = m[1]
+            const tag = openTag(src, m.index + m[0].length)
+            const line = src.slice(0, m.index).split('\n').length
+            const where = `${path.relative(process.cwd(), file)}:${line}`
+            if (ROWS.has(name)) continue
+            const rule = MIGRATION[name]
+            const literal = /\bsize=["']([a-z0-9]+)["']/.exec(tag)
+            const dynamic = /\bsize=\{/.test(tag)
+            if (rule.vertical && /orientation=["']vertical["']/.test(tag)) {
+                console.log(`${where}\t${name}\tvertical\tunchanged (tiles aren't on the scale)`)
+                counts.unchanged++
+                continue
+            }
+            if (dynamic) {
+                console.log(`${where}\t${name}\t{…}\tcheck by hand: ${Object.entries(rule.map).map(([a, b]) => `${a}→${b}`).join(' ')}`)
+                counts.check++
+                continue
+            }
+            const old = literal ? literal[1] : rule.default
+            if (old == null) continue // takes its size from the bar or toolbar around it
+            const next = rule.map[old]
+            if (!next) {
+                console.log(`${where}\t${name}\t${old}\tcheck by hand (no mapping for ${old})`)
+                counts.check++
+            } else if (next === old) {
+                counts.keep++
+            } else {
+                console.log(`${where}\t${name}\t${literal ? old : `default (${old})`}\t→ size="${next}"`)
+                counts.change++
+            }
+        }
+    }
+}
+console.log(`\n${counts.change} to change, ${counts.keep} already right, ${counts.check} to check by hand, ${counts.unchanged} unchanged`)

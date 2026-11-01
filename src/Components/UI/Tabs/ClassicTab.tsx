@@ -3,6 +3,7 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight} from '../../../lib/controlSize'
 import {type ClassicTabSize, type TabValue, useTabBar} from './Tabs'
 
 /**
@@ -27,7 +28,7 @@ import {type ClassicTabSize, type TabValue, useTabBar} from './Tabs'
 export const classicTabStyles = cva(
     [
         "group relative inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
-        "py-density-md text-text-tertiary transition-colors duration-300",
+        "text-text-tertiary transition-colors duration-300",
         "after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:transition-colors after:duration-300",
         "hover:text-text-primary",
         "data-active:text-text-primary",
@@ -36,12 +37,18 @@ export const classicTabStyles = cva(
     ],
     {
         variants: {
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31), underline included. Each step
+            // keeps the look of the old tab that maps to it (docs/size-scale-migration.md): `lg` is the old Small (56),
+            // `xl` the old Medium (62), `2xl` the old Large (68), `display` the old Display (74), now `3xl` tall.
             size: {
                 // The one size that leaves Brand Label Text for the display face.
-                display: "gap-2xs display-sm-bold",
-                lg: "gap-2xs label-lg",
-                md: "gap-2xs label-md",
-                sm: "gap-2xs label-sm",
+                display: [controlHeight["3xl"], "gap-2xs display-sm-bold"],
+                "3xl": [controlHeight["3xl"], "gap-2xs label-lg"],
+                "2xl": [controlHeight["2xl"], "gap-2xs label-lg"],
+                xl: [controlHeight.xl, "gap-2xs label-md"],
+                lg: [controlHeight.lg, "gap-2xs label-sm"],
+                md: [controlHeight.md, "gap-2xs label-sm"],
+                sm: [controlHeight.sm, "gap-2xs label-sm"],
             },
             /** False inside a bar whose sliding indicator draws the underline instead. */
             ownUnderline: {
@@ -77,7 +84,7 @@ export const classicTabStyles = cva(
 export type ClassicTabVariantProps = VariantProps<typeof classicTabStyles>
 
 /** Phosphor icon size per tab size (Figma: 24 / 24 / 20 / 16). */
-export const classicTabIconSize: Record<ClassicTabSize, number> = {display: 24, lg: 24, md: 20, sm: 16}
+export const classicTabIconSize: Record<ClassicTabSize, number> = {display: 24, "3xl": 24, "2xl": 24, xl: 20, lg: 16, md: 16, sm: 16}
 
 export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
     /** Identifies the tab; matches a `TabPanel` value. */
@@ -95,7 +102,7 @@ export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
         const bar = useTabBar()
         // The bar context is typed for the widest set (Tool Tab Bar has an Xs);
         // Classic has no Xs in Figma, so treat it as Small.
-        const fromBar = bar?.size === "xs" ? "sm" : bar?.size
+        const fromBar = bar?.size === "xs" || bar?.size === "2xs" ? "sm" : bar?.size
         const resolvedSize: ClassicTabSize = size ?? fromBar ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]
         return (
