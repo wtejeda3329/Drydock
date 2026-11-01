@@ -33,6 +33,7 @@ const meta: Meta<typeof SegmentedControl> = {
         activateOnFocus: {control: "boolean"},
         elevated: {control: "boolean"},
         tint: {control: "inline-radio", options: ["base", "neutral"]},
+        generic: {control: "boolean"},
         value: {control: false},
         onValueChange: {control: false},
     },
@@ -142,6 +143,21 @@ export const NeutralTint: Story = {
                         </SegmentedControl>
                     </div>
                 ))}
+            </div>
+        </div>
+    ),
+};
+
+/** `generic` with `tint="neutral"`: the neutral pill and ink, for an internal tool on a tinted page (CombJelly Fleet). */
+export const Generic: Story = {
+    render: (args) => (
+        <div className="bg-surface-elevation-1" style={{width: 774}}>
+            <div className="bg-surface-transparent-secondary-action-10" style={{display: "grid", gap: 24, padding: 24}}>
+                <SegmentedControl {...args} tint="neutral" generic aria-label="Generic">
+                    {SEGMENTS.map(([value, label, Icon]) => (
+                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    ))}
+                </SegmentedControl>
             </div>
         </div>
     ),

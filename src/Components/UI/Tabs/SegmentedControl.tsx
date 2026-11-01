@@ -54,18 +54,25 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
          *  that takes on the page under it, for a tinted page where the base track reads as a hole — the CombJelly
          *  portal's blue-grey (Tej, 2026-10-28). The sliding pill is the same either way. */
         tint?: "base" | "neutral"
+        /**
+         * Neutral instead of brand-tinted (Tej, 2026-10-31), as `ToolTabBar generic`: the sliding pill on a 25 %
+         * neutral fill (Toolbar's "on"), the segments in tertiary ink stepping to secondary on hover and primary when
+         * selected. For internal tools and text-heavy pages; pair it with `tint="neutral"` on a tinted page.
+         */
+        generic?: boolean
     }
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
-    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: true, labels: "always" as const, indicator: true}), [size])
+    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", generic = false, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch: true, labels: "always" as const, indicator: true, generic}), [size, generic])
         return (
             <TabBarContext.Provider value={context}>
                 <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint}), className)} {...props}>
                     <BaseTabs.Indicator
                         aria-hidden
                         className={cn(
-                            "absolute left-0 top-0 z-0 rounded-pill bg-surface-primary-elevation-4",
+                            "absolute left-0 top-0 z-0 rounded-pill",
+                            generic ? "bg-surface-transparent-primary-25-inverted" : "bg-surface-primary-elevation-4",
                             "h-(--active-tab-height) w-(--active-tab-width) translate-x-(--active-tab-left) translate-y-(--active-tab-top)",
                             "transition-[translate,width,height] duration-300 ease-in-out",
                         )}

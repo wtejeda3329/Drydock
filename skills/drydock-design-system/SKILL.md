@@ -128,7 +128,7 @@ Mistakes these guides already rule out, made on 2026-10-31 (CombJelly Fleet's He
 Pick per page, before choosing components:
 
 - **Consumer pages** (what customers see: the product, marketing, onboarding): brand-tinted by default — the components as they ship, with their shadows.
-- **Internal tools and text-heavy pages** (admin consoles, help, docs, settings, runbooks): generic by default, no decorative shadows. `Card tint="neutral" elevated={false}`, `Accordion tint="neutral"` (or `fill="surface-transparent-neutral-10"` on a tinted page, to match neutral cards), `ToolTabBar generic` (plus `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl tint="neutral"`, `Modal`/`Drawer` `tint="neutral"`. Colour is left to the content and to status.
+- **Internal tools and text-heavy pages** (admin consoles, help, docs, settings, runbooks): generic by default, no decorative shadows. `Card tint="neutral" elevated={false}`, `Accordion tint="neutral"` (or `fill="surface-transparent-neutral-10"` on a tinted page, to match neutral cards), `ToolTabBar generic` (plus `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl generic tint="neutral"`, `Modal`/`Drawer` `tint="neutral"`. Colour is left to the content and to status.
 
 The owner names the exceptions; never mix the two on one page on your own.
 

@@ -362,7 +362,7 @@ The old `src/Components/UI/TabBar` component was deleted 2026-09-07 (Tej: force 
 **Consumer pages are brand-tinted; internal tools and text-heavy pages (help, docs, settings, admin consoles) are
 generic, without decorative shadows.** Every component that carries the brand has a way out: `Card tint="neutral"
 elevated={false}` (flat: no inner glow, Mist Shadow or blur), `Accordion tint="neutral"`, `ToolTabBar generic`
-(+ `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl tint="neutral"`,
+(+ `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl generic tint="neutral"`,
 `Modal` / `Drawer` `tint="neutral"`. A new component that carries the brand gets the same option.
 
 **Usage guides are the contract.** Each component's `.mdx` (When to Use / When Not to Use / Do / Don't) ships in the
