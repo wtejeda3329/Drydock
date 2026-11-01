@@ -28,11 +28,9 @@ import {controlHeight} from '../../../lib/controlSize'
 export const chipStyles = cva(
     [
         "group inline-flex shrink-0 items-center justify-center whitespace-nowrap cursor-pointer select-none",
-        "rounded-pill border border-stroke-primary bg-transparent text-primary-action",
+        "rounded-pill border bg-transparent",
         "transition-all duration-300",
-        "hover:bg-surface-transparent-primary-action-10-inverted",
-        "data-pressed:border-transparent data-pressed:bg-primary-action data-pressed:text-text-on-primary",
-        "data-pressed:hover:bg-primary-action data-pressed:hover:overlay-surface-transparent-10",
+        "data-pressed:border-transparent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -54,8 +52,24 @@ export const chipStyles = cva(
                 true: "mist-shadow-md",
                 false: "",
             },
+            /**
+             * Neutral instead of brand-tinted (Tej, 2026-10-31: internal and text-heavy pages are generic). Toolbar's
+             * generic look: a neutral outline and secondary ink at rest, a 10 % neutral fill on hover, and selected
+             * on the 25 % "on" fill in primary ink, as a pressed toolbar toggle or an active generic tab.
+             */
+            generic: {
+                false: [
+                    "border-stroke-primary text-primary-action hover:bg-surface-transparent-primary-action-10-inverted",
+                    "data-pressed:bg-primary-action data-pressed:text-text-on-primary data-pressed:hover:bg-primary-action data-pressed:hover:overlay-surface-transparent-10",
+                ],
+                true: [
+                    "border-stroke-neutral-primary text-text-secondary hover:bg-surface-transparent-primary-10-inverted hover:text-text-primary",
+                    "data-pressed:bg-surface-transparent-primary-25-inverted data-pressed:text-text-primary data-pressed:hover:bg-surface-transparent-primary-25-inverted",
+                ],
+            },
         },
         defaultVariants: {
+            generic: false,
             size: "md",
             elevated: false,
         },
@@ -73,6 +87,7 @@ export type FilterRowContextValue = {
     size: ChipSize
     dismissible: boolean
     elevated: boolean
+    generic?: boolean
 }
 
 export const FilterRowContext = createContext<FilterRowContextValue | null>(null)
@@ -91,6 +106,8 @@ export type ChipProps = Omit<ComponentProps<"button">, "value"> & {
     dismissible?: boolean
     /** Mist shadow + backdrop blur, for chips floating over content. `FilterRow` turns this on. */
     elevated?: boolean
+    /** Neutral instead of brand-tinted, for internal tools and text-heavy pages. Inside a `FilterRow` defaults to the row's. */
+    generic?: boolean
     leadingIcon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
@@ -106,6 +123,7 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(
             value,
             dismissible,
             elevated,
+            generic,
             leadingIcon: LeadingIcon,
             trailingIcon: TrailingIcon,
             iconWeight = "light",
@@ -120,7 +138,8 @@ export const Chip = forwardRef<HTMLButtonElement, ChipProps>(
         const canDismiss = dismissible ?? row?.dismissible ?? false
         const isElevated = elevated ?? row?.elevated ?? false
         const iconSize = chipIconSize[resolvedSize]
-        const classes = cn(chipStyles({size: resolvedSize, elevated: isElevated}), className)
+        const isGeneric = generic ?? row?.generic ?? false
+        const classes = cn(chipStyles({size: resolvedSize, elevated: isElevated, generic: isGeneric}), className)
 
         const content = (
             <>

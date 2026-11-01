@@ -10,7 +10,7 @@ import {overlaySurface} from '../Card/Card'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
 import {Button} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
-import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificationSurface, type NotificationAction, type NotificationReason} from './Notification'
+import {alertDialogueIcon, NotificationCloseButton, NotificationCopy, notificationGenericInfo, notificationSurface, type NotificationAction, type NotificationReason} from './Notification'
 
 /**
  * AlertDialogue — mirrors the Figma `Notification/AlertDialogue` set 1:1
@@ -44,8 +44,11 @@ export const alertDialogueStyles = cva(
                 warning: cn(notificationSurface.warning, "border-stroke-neutral-subtle"),
                 success: cn(notificationSurface.success, "border-stroke-neutral-subtle"),
             },
+            /** Info on the neutral panel instead of the brand glass (`notificationGenericInfo`). */
+            generic: {true: "", false: ""},
         },
-        defaultVariants: {reason: "info"},
+        compoundVariants: [{reason: "info", generic: true, className: notificationGenericInfo}],
+        defaultVariants: {reason: "info", generic: false},
     },
 )
 
@@ -56,6 +59,8 @@ const CLOSE_POSITION = "absolute top-sm right-sm"
 
 export type AlertDialogueCardProps = Omit<ComponentProps<"div">, "title"> & {
     /** Figma Reason. */
+    /** Info on the neutral panel instead of the brand glass, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     reason?: NotificationReason
     /** Replace the reason's icon. */
     icon?: Icon
@@ -73,10 +78,10 @@ export type AlertDialogueCardProps = Omit<ComponentProps<"div">, "title"> & {
 
 /** The panel on its own — no dialog semantics. */
 export const AlertDialogueCard = forwardRef<HTMLDivElement, AlertDialogueCardProps>(
-    ({reason = "info", icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", className, ...props}, ref) => {
+    ({reason = "info", generic = false, icon, title, description, cancel, confirm, onDismiss, dismissLabel = "Close", className, ...props}, ref) => {
         const ReasonIcon = icon ?? alertDialogueIcon[reason]
         return (
-            <div ref={ref} className={cn(alertDialogueStyles({reason}), className)} {...props}>
+            <div ref={ref} className={cn(alertDialogueStyles({reason, generic}), className)} {...props}>
                 <ReasonIcon size={48} weight="light" className="shrink-0" aria-hidden />
                 <NotificationCopy title={title} description={description} center />
                 {(cancel || confirm) && (
@@ -107,6 +112,8 @@ export type AlertDialogueProps = {
     defaultOpen?: boolean
     onOpenChange?: (open: boolean) => void
     /** Figma Reason. */
+    /** Info on the neutral panel instead of the brand glass, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     reason?: NotificationReason
     /** Replace the reason's icon. */
     icon?: Icon
@@ -132,6 +139,7 @@ export function AlertDialogue({
     defaultOpen,
     onOpenChange,
     reason = "info",
+    generic = false,
     icon,
     title,
     description,
@@ -152,9 +160,10 @@ export function AlertDialogue({
                 <AlertDialog.Popup
                     data-slot="alert-dialogue"
                     className={cn(
-                        alertDialogueStyles({reason}),
-                        // The info glass over the scrim needs the opaque base (the other reasons are solid surfaces already).
-                        reason === "info" && overlaySurface,
+                        alertDialogueStyles({reason, generic}),
+                        // The info glass over the scrim needs the opaque base (the other reasons are solid surfaces
+                        // already, and the generic info panel is opaque).
+                        reason === "info" && !generic && overlaySurface,
                         "fixed left-1/2 top-1/2 z-50 w-[598px] max-w-[calc(100vw-2*var(--spacing-xl))] -translate-x-1/2 -translate-y-1/2 outline-none",
                         "transition-[opacity,scale] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
                         className,

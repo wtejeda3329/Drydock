@@ -124,7 +124,7 @@ export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
             onSearchChange?.(next)
         }
         const predicate = useMemo(() => (search && query.trim() ? (label: string) => filter(label, query) : null), [search, query, filter])
-        const host = useMemo(() => ({size, type}), [size, type])
+        const host = useMemo(() => ({size, type, generic}), [size, type, generic])
         const slot = menuSearchSlot[size]
         return (
             <div ref={ref} className={cn(menuSurfaceStyles({size, generic}), className)} {...props}>
@@ -132,6 +132,7 @@ export const MenuSurface = forwardRef<HTMLDivElement, MenuSurfaceProps>(
                     <div className={slot.className}>
                         <SearchBar
                             size={slot.size}
+                            generic={generic}
                             shortcut={false}
                             placeholder={typeof search === "string" ? search : "Search"}
                             aria-label={searchLabel}
@@ -245,7 +246,7 @@ export type MenuProps = {
 
 export function Menu({trigger, size = "sm", generic = false, type = "single", open, defaultOpen, onOpenChange, side = "bottom", align = "start", modal = false, className, children}: MenuProps) {
     const [container, triggerRef] = useTokenScope()
-    const host = useMemo(() => ({size, type, Item: MenuHostItem, Group: MenuHostGroup}), [size, type])
+    const host = useMemo(() => ({size, type, generic, Item: MenuHostItem, Group: MenuHostGroup}), [size, type, generic])
     return (
         <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} modal={modal}>
             <BaseMenu.Trigger ref={triggerRef} render={trigger} />

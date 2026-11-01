@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, useMemo} from 'react'
+import {type ComponentProps, createContext, forwardRef, type ReactElement, type ReactNode, useContext, useMemo} from 'react'
 import {Toast} from '@base-ui/react/toast'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {XIcon} from '@phosphor-icons/react'
@@ -12,6 +12,7 @@ import {
     NotificationCopy,
     NotificationIcon,
     notificationIcon,
+    notificationGenericInfo,
     notificationSurface,
     type NotificationAction,
     type NotificationReason,
@@ -39,8 +40,11 @@ export const snackbarStyles = cva(
     {
         variants: {
             reason: notificationSurface,
+            /** Info on the neutral panel instead of the brand glass (`notificationGenericInfo`). */
+            generic: {true: "", false: ""},
         },
-        defaultVariants: {reason: "info"},
+        compoundVariants: [{reason: "info", generic: true, className: notificationGenericInfo}],
+        defaultVariants: {reason: "info", generic: false},
     },
 )
 
@@ -49,6 +53,8 @@ export type SnackbarVariantProps = VariantProps<typeof snackbarStyles>
 export type SnackbarProps = Omit<ComponentProps<"div">, "title"> & {
     /** Figma Reason. */
     reason?: NotificationReason
+    /** Info on the neutral panel instead of the brand glass, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /** Replace the reason's icon. */
     icon?: Icon
     title: ReactNode
@@ -62,10 +68,10 @@ export type SnackbarProps = Omit<ComponentProps<"div">, "title"> & {
 }
 
 export const Snackbar = forwardRef<HTMLDivElement, SnackbarProps>(
-    ({reason = "info", icon, title, description, action, onDismiss, dismissLabel = "Dismiss", className, ...props}, ref) => {
+    ({reason = "info", generic = false, icon, title, description, action, onDismiss, dismissLabel = "Dismiss", className, ...props}, ref) => {
         const ReasonIcon = icon ?? notificationIcon[reason]
         return (
-            <div ref={ref} role="status" className={cn(snackbarStyles({reason}), className)} {...props}>
+            <div ref={ref} role="status" className={cn(snackbarStyles({reason, generic}), className)} {...props}>
                 <NotificationIcon icon={ReasonIcon}>
                     <NotificationCopy title={title} description={description} />
                 </NotificationIcon>
@@ -98,7 +104,11 @@ const toastMotion: Record<SnackbarPosition, string> = {
 
 export type SnackbarToastData = {
     icon?: Icon
+    generic?: boolean
 }
+
+/** Set by `SnackbarProvider generic`: every toast's info reason is neutral unless the toast says otherwise. */
+const SnackbarGenericContext = createContext(false)
 
 export type SnackbarOptions = {
     reason?: NotificationReason
@@ -107,6 +117,8 @@ export type SnackbarOptions = {
     action?: NotificationAction
     /** Replace the reason's icon. */
     icon?: Icon
+    /** Info on the neutral panel. Defaults to the provider's `generic`. */
+    generic?: boolean
     /** ms before auto-dismiss; `0` keeps it until dismissed. Defaults to the provider's `timeout`. */
     timeout?: number
     /** Re-using an id updates that toast instead of adding one. */
@@ -119,11 +131,12 @@ export type SnackbarOptions = {
 function SnackbarToast({toast, position}: {toast: Toast.Root.ToastObject<SnackbarToastData>; position: SnackbarPosition}) {
     const reason = (toast.type as NotificationReason | undefined) ?? "info"
     const ReasonIcon = toast.data?.icon ?? notificationIcon[reason]
+    const providerGeneric = useContext(SnackbarGenericContext)
     return (
         <Toast.Root
             toast={toast}
             className={cn(
-                snackbarStyles({reason}),
+                snackbarStyles({reason, generic: toast.data?.generic ?? providerGeneric}),
                 "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0",
                 toastMotion[position],
             )}
@@ -170,14 +183,18 @@ export type SnackbarProviderProps = {
     position?: SnackbarPosition
     /** Extra classes for the stack container. */
     className?: string
+    /** Every toast's info reason on the neutral panel, for internal tools (Tej, 2026-10-31). Default false. */
+    generic?: boolean
 }
 
 /** Put one of these around the app (inside the `[data-brand]` scope) to enable `useSnackbar()`. */
-export function SnackbarProvider({children, timeout = 5000, limit = 3, position = "bottom-center", className}: SnackbarProviderProps) {
+export function SnackbarProvider({children, timeout = 5000, limit = 3, position = "bottom-center", className, generic = false}: SnackbarProviderProps) {
     return (
         <Toast.Provider timeout={timeout} limit={limit}>
-            {children}
-            <SnackbarViewport position={position} className={className} />
+            <SnackbarGenericContext.Provider value={generic}>
+                {children}
+                <SnackbarViewport position={position} className={className} />
+            </SnackbarGenericContext.Provider>
         </Toast.Provider>
     )
 }
@@ -187,7 +204,7 @@ export function useSnackbar() {
     const manager = Toast.useToastManager()
     return useMemo(
         () => ({
-            show: ({reason = "info", title, description, action, icon, timeout, id, priority, onClose}: SnackbarOptions) =>
+            show: ({reason = "info", title, description, action, icon, generic, timeout, id, priority, onClose}: SnackbarOptions) =>
                 manager.add<SnackbarToastData>({
                     id,
                     type: reason,
@@ -196,7 +213,7 @@ export function useSnackbar() {
                     timeout,
                     priority,
                     onClose,
-                    data: icon ? {icon} : undefined,
+                    data: icon || generic != null ? {icon, generic} : undefined,
                     actionProps: action ? {children: action.label, onClick: action.onClick} : undefined,
                 }),
             close: (id: string) => manager.close(id),
@@ -207,7 +224,7 @@ export function useSnackbar() {
                     description: options.description,
                     timeout: options.timeout,
                     priority: options.priority,
-                    data: options.icon ? {icon: options.icon} : undefined,
+                    data: options.icon || options.generic != null ? {icon: options.icon, generic: options.generic} : undefined,
                     actionProps: options.action ? {children: options.action.label, onClick: options.action.onClick} : undefined,
                 }),
             toasts: manager.toasts,

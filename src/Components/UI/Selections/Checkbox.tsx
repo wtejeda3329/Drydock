@@ -55,17 +55,19 @@ function glyphBox(size: CheckboxSize) {
 
 export type CheckboxProps = Omit<ComponentProps<typeof BaseCheckbox.Root>, "render"> & {
     size?: CheckboxSize
+    /** A neutral check instead of the brand's, for internal tools and text-heavy pages (Tej, 2026-10-31). */
+    generic?: boolean
     children?: ReactNode
 }
 
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-    ({size = "md", className, children, ...props}, ref) => {
+    ({size = "md", generic = false, className, children, ...props}, ref) => {
         const glyph = menuItemGlyphSize[size].leading
         return (
             <BaseCheckbox.Root ref={ref} className={cn(shared, className)} {...props}>
                 <span aria-hidden className={glyphBox(size)}>
                     <SquareIcon size={glyph} weight="light" className="shrink-0 group-data-checked:hidden" />
-                    <CheckSquareIcon size={glyph} weight="fill" className="hidden shrink-0 text-primary-action group-data-checked:block" />
+                    <CheckSquareIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", generic ? "text-text-primary" : "text-primary-action")} />
                 </span>
                 {children != null && <span className={cn("min-w-0", labelStyles[size])}>{children}</span>}
             </BaseCheckbox.Root>
@@ -81,17 +83,19 @@ Checkbox.displayName = "Checkbox"
  */
 export type RadioProps = Omit<ComponentProps<typeof BaseRadio.Root>, "render"> & {
     size?: CheckboxSize
+    /** A neutral check instead of the brand's, for internal tools and text-heavy pages (Tej, 2026-10-31). */
+    generic?: boolean
     children?: ReactNode
 }
 
 export const Radio = forwardRef<HTMLButtonElement, RadioProps>(
-    ({size = "md", className, children, ...props}, ref) => {
+    ({size = "md", generic = false, className, children, ...props}, ref) => {
         const glyph = menuItemGlyphSize[size].leading
         return (
             <BaseRadio.Root ref={ref} className={cn(shared, className)} {...props}>
                 <span aria-hidden className={glyphBox(size)}>
                     <CircleIcon size={glyph} weight="light" className="shrink-0 group-data-checked:hidden" />
-                    <RadioButtonIcon size={glyph} weight="fill" className="hidden shrink-0 text-primary-action group-data-checked:block" />
+                    <RadioButtonIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", generic ? "text-text-primary" : "text-primary-action")} />
                 </span>
                 {children != null && <span className={cn("min-w-0", labelStyles[size])}>{children}</span>}
             </BaseRadio.Root>

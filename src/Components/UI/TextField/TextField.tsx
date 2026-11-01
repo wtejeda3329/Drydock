@@ -37,11 +37,8 @@ import {Tooltip} from '../Tooltip/Tooltip'
  */
 export const textFieldBoxStyles = cva(
     [
-        "group/box flex w-full rounded-sm border border-stroke-primary bg-surface-transparent-primary-10",
+        "group/box flex w-full rounded-sm border",
         "px-md transition-all duration-300",
-        "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
-        // Active beats hover: the pointer is still over the box after the click, so the rest fill and the action outline must win.
-        "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-action! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-action!",
         "group-data-invalid:border-status-error",
     ],
     {
@@ -59,12 +56,30 @@ export const textFieldBoxStyles = cva(
             },
             /** A growing textarea starts at the top of the box; icons beside it
                 align to the first line rather than floating to the middle. */
+            /**
+             * Neutral instead of brand-tinted (Tej, 2026-10-31: internal and text-heavy pages are generic): a 10 %
+             * neutral fill and the neutral stroke, a brighter neutral outline on hover, and a strong neutral outline
+             * while focused, as `SearchBar generic`. Active beats hover in both: the pointer is still over the box
+             * after the click, so the rest fill and the focused outline must win.
+             */
+            generic: {
+                false: [
+                    "border-stroke-primary bg-surface-transparent-primary-10",
+                    "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
+                    "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-action! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-action!",
+                ],
+                true: [
+                    "border-stroke-neutral-primary bg-surface-transparent-neutral-10",
+                    "hover:bg-surface-transparent-primary-10-inverted hover:border-surface-transparent-primary-50-inverted",
+                    "group-data-focused:bg-surface-transparent-neutral-10! group-data-focused:border-text-secondary! data-focused:bg-surface-transparent-neutral-10! data-focused:border-text-secondary!",
+                ],
+            },
             multiline: {
                 true: "items-start py-density-sm",
                 false: "items-center",
             },
         },
-        defaultVariants: {size: "md", multiline: false},
+        defaultVariants: {generic: false, size: "md", multiline: false},
     },
 )
 
@@ -163,6 +178,8 @@ export type TextFieldProps = Omit<ComponentProps<"input">, "size" | "value" | "d
     fieldClassName?: string
     /** Extra props for the box element (e.g. `data-hover` / `data-focused` to render a state statically). */
     boxProps?: ComponentProps<"div">
+    /** Neutral instead of brand-tinted, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /** Render a textarea that grows with its content instead of a single-line input. */
     multiline?: boolean
     /** Lines to start at while `multiline`. Default 1. */
@@ -175,6 +192,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
     (
         {
             size = "md",
+            generic = false,
             label,
             tooltip,
             helper,
@@ -240,7 +258,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                         )}
                     </Field.Label>
                 )}
-                <div {...boxProps} className={cn(textFieldBoxStyles({size, multiline}), className, boxProps?.className)}>
+                <div {...boxProps} className={cn(textFieldBoxStyles({size, multiline, generic}), className, boxProps?.className)}>
                     {/* ⚠️ Each icon sits in a box one line of the field's type tall
                         (`h-lh`), so in a multiline field it centres on the FIRST
                         line instead of riding the top edge of the box — an 18px
@@ -260,7 +278,8 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                         // `resize-none`: the box's height is the content's, so a
                         // drag handle would only fight it.
                         className={cn(
-                            "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action",
+                            "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary",
+                            generic ? "caret-text-primary" : "caret-primary-action",
                             multiline && "resize-none overflow-hidden",
                         )}
                         {...(multiline ? {render: <textarea rows={rows ?? 1} />} : {})}

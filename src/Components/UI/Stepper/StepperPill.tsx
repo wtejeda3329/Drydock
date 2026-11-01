@@ -43,6 +43,11 @@ export const stepperPillStyles = cva(
             },
             /** Whether this step can be navigated to. Drives the hover state and nothing else. */
             reachable: {true: "cursor-pointer", false: "cursor-default"},
+            /**
+             * Neutral instead of brand-tinted (Tej, 2026-10-31): the active step outlined in `text-primary`, a
+             * completed one on the 25 % neutral "on" fill. The compounds below swap the colours.
+             */
+            generic: {true: "", false: ""},
         },
         compoundVariants: [
             // ⚠️ Hover is a COMPOUND of status and reachability, never status
@@ -57,8 +62,11 @@ export const stepperPillStyles = cva(
             // over the accent lifts it visibly and cannot change what the
             // ink is sitting on by more than a few percent.
             {reachable: true, status: "complete", className: "hover:overlay-surface-transparent-10-inverted"},
+            {generic: true, status: "active", className: "border-text-primary"},
+            {generic: true, status: "complete", className: "bg-surface-transparent-primary-25-inverted"},
+            {generic: true, reachable: true, status: "upcoming", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted"},
         ],
-        defaultVariants: {size: "md", status: "upcoming", reachable: false},
+        defaultVariants: {generic: false, size: "md", status: "upcoming", reachable: false},
     },
 )
 
@@ -145,6 +153,8 @@ function StepLabel({label, size, swap}: {label: ReactNode; size: StepperPillSize
 export type StepperPillProps = Omit<ComponentProps<"button">, "type"> & {
     status?: StepperStatus
     size?: StepperPillSize
+    /** Neutral instead of brand-tinted, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /** The step's number. Rendered where the check goes once it is complete. */
     index?: number
     label: ReactNode
@@ -158,7 +168,7 @@ export type StepperPillProps = Omit<ComponentProps<"button">, "type"> & {
 }
 
 export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
-    ({status = "upcoming", size = "md", index, label, reachable = false, current = false, className, ...props}, ref) => {
+    ({status = "upcoming", size = "md", generic = false, index, label, reachable = false, current = false, className, ...props}, ref) => {
         const type = typography[size]
         const colours = ink[status]
         // A completed step is the only one that offers to take you back, so
@@ -178,7 +188,7 @@ export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
                 // stated once and stays put — a name that changes under the
                 // cursor is a name that gets announced twice.
                 aria-label={swap ? `Go back to ${typeof label === "string" ? label : "this step"}` : undefined}
-                className={cn(stepperPillStyles({size, status, reachable}), className)}
+                className={cn(stepperPillStyles({size, status, reachable, generic}), className)}
                 {...props}
             >
                 {/* One slot, one width, whichever of the two is in it. */}

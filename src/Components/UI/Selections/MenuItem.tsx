@@ -40,9 +40,7 @@ export const menuItemStyles = cva(
     [
         "group flex w-full items-center text-left cursor-pointer select-none outline-none",
         "px-md py-density-sm gap-2xs text-text-tertiary transition-colors duration-300",
-        "hover:bg-surface-transparent-primary-action-10 data-highlighted:bg-surface-transparent-primary-action-10",
-        "data-on:bg-surface-transparent-primary-action-10 data-on:text-text-primary",
-        "data-on:hover:bg-surface-transparent-primary-action-25 data-on:data-highlighted:bg-surface-transparent-primary-action-25",
+        "data-on:text-text-primary",
         "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-action",
         "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -65,12 +63,28 @@ export const menuItemStyles = cva(
              * wash" shape. Selected state is left alone: a destructive row is
              * an action, not a choice you sit on.
              */
+            /**
+             * Neutral instead of brand-tinted (Tej, 2026-10-31): a 10 % neutral wash on hover and while selected, 25 %
+             * on a hovered selected row, as a generic Menu's rows. Set by the host (a generic Menu or Dropdown).
+             */
+            generic: {
+                false: [
+                    "hover:bg-surface-transparent-primary-action-10 data-highlighted:bg-surface-transparent-primary-action-10",
+                    "data-on:bg-surface-transparent-primary-action-10",
+                    "data-on:hover:bg-surface-transparent-primary-action-25 data-on:data-highlighted:bg-surface-transparent-primary-action-25",
+                ],
+                true: [
+                    "hover:bg-surface-transparent-primary-10-inverted data-highlighted:bg-surface-transparent-primary-10-inverted",
+                    "data-on:bg-surface-transparent-primary-10-inverted",
+                    "data-on:hover:bg-surface-transparent-primary-25-inverted data-on:data-highlighted:bg-surface-transparent-primary-25-inverted",
+                ],
+            },
             destructive: {
                 true: "text-status-error! hover:bg-surface-error/25 data-highlighted:bg-surface-error/25",
                 false: "",
             },
         },
-        defaultVariants: {size: "sm", pill: true, destructive: false},
+        defaultVariants: {size: "sm", pill: true, generic: false, destructive: false},
     },
 )
 
@@ -122,6 +136,8 @@ export type MenuItemHost = {
     Item?: ComponentType<MenuItemHostItemProps>
     /** The host's radio-group part, used by `MenuItemGroup`. */
     Group?: ComponentType<MenuItemGroupHostProps>
+    /** Neutral rows (a generic Menu or Dropdown). */
+    generic?: boolean
 }
 
 export const MenuItemHostContext = createContext<MenuItemHost | null>(null)
@@ -141,6 +157,8 @@ export type MenuItemProps = Omit<ComponentProps<"span">, "value" | "type" | "onS
     pill?: boolean
     /** The row that deletes something: `status-error` ink, `surface-error` wash. */
     destructive?: boolean
+    /** Neutral row instead of brand-tinted. Defaults to the host's (a generic Menu or Dropdown). */
+    generic?: boolean
     /** Figma Selected (controlled). */
     selected?: boolean
     defaultSelected?: boolean
@@ -155,7 +173,7 @@ export type MenuItemProps = Omit<ComponentProps<"span">, "value" | "type" | "onS
 }
 
 export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
-    ({size, type, pill, destructive, selected, defaultSelected, onSelectedChange, value, onSelect, label, disabled, className, children, ...props}, ref) => {
+    ({size, type, pill, destructive, generic, selected, defaultSelected, onSelectedChange, value, onSelect, label, disabled, className, children, ...props}, ref) => {
         const host = useContext(MenuItemHostContext)
         const group = useContext(MenuItemGroupContext)
         const filter = useContext(MenuItemFilterContext)
@@ -167,7 +185,7 @@ export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
 
         if (filter && !filter(text)) return null
 
-        const classes = cn(menuItemStyles({size: resolvedSize, pill: isPill, destructive}), className)
+        const classes = cn(menuItemStyles({size: resolvedSize, pill: isPill, generic: generic ?? host?.generic ?? false, destructive}), className)
         const content = (
             <MenuItemContent type={resolvedType} size={resolvedSize}>
                 {children}

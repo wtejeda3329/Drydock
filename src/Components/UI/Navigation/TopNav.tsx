@@ -53,8 +53,10 @@ export type TopNavProps = Omit<ComponentProps<"header">, "children"> & {
      * changeable per product. `false` drops the rule.
      */
     rule?: TopNavRule | "gradient" | false
-    /** Brand mark at the start. Default: the Drydock wordmark in `primary-action`; `false` removes it. */
+    /** Brand mark at the start. Default: the Drydock wordmark in `primary-action` (`text-primary` when `generic`); `false` removes it. */
     brand?: ReactNode | false
+    /** Neutral default wordmark, for internal tools (Tej, 2026-10-31). The rule is already neutral by default (`rule`). */
+    generic?: boolean
     /** `TopNavItem`s. */
     children?: ReactNode
     /** Controls at the end (the call to action, avatar, theme toggle). */
@@ -63,8 +65,8 @@ export type TopNavProps = Omit<ComponentProps<"header">, "children"> & {
     navLabel?: string
 }
 
-export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, actions, navLabel = "Primary", rule = "neutral-subtle", className, ...props}, ref) => {
-    const mark = brand === undefined ? <DrydockLogo className="h-[40px] w-auto text-primary-action" /> : brand
+export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, actions, navLabel = "Primary", rule = "neutral-subtle", generic = false, className, ...props}, ref) => {
+    const mark = brand === undefined ? <DrydockLogo className={cn("h-[40px] w-auto", generic ? "text-text-primary" : "text-primary-action")} /> : brand
     return (
         <header
             ref={ref}

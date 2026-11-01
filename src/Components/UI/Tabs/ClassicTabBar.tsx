@@ -42,11 +42,16 @@ export type ClassicTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "o
          * the page over the baseline, flush with the content.
          */
         filled?: boolean
+        /**
+         * A neutral underline (`text-primary`) instead of the brand's (Tej, 2026-10-31), for internal tools and
+         * text-heavy pages. At `display` it replaces the Brand Gradient too.
+         */
+        generic?: boolean
     }
 
 export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
-    ({size = "sm", align = "center", filled = false, value, defaultValue, onValueChange, activateOnFocus, loopFocus, listClassName, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: false, labels: "always" as const, indicator: true}), [size])
+    ({size = "sm", align = "center", filled = false, generic = false, value, defaultValue, onValueChange, activateOnFocus, loopFocus, listClassName, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size, stretch: false, labels: "always" as const, indicator: true, generic}), [size, generic])
         return (
             <TabBarContext.Provider value={context}>
                 <div
@@ -97,7 +102,7 @@ export const ClassicTabBar = forwardRef<HTMLDivElement, ClassicTabBarProps>(
                                 // pixels tall — the whole sweep lands in about four
                                 // pixels of height and the end stops never appear, so
                                 // this read as two colours rather than four.
-                                size === "display" ? "h-[2px] gradient-brand-x" : "h-0 border-b-2 border-primary-action",
+                                generic ? "h-0 border-b-2 border-text-primary" : size === "display" ? "h-[2px] gradient-brand-x" : "h-0 border-b-2 border-primary-action",
                                 "w-(--active-tab-width) translate-x-(--active-tab-left)",
                                 "transition-[translate,width] duration-300 ease-in-out",
                             )}

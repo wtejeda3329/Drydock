@@ -4,6 +4,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Added — generic everywhere the brand shows
+
+- **`generic`** on Chip and FilterRow, TextField, VerificationCode, Dropdown (trigger and menu), Menu and MenuItem,
+  Checkbox and Radio, Toggle, ClassicTabBar and ClassicTab, Stepper and StepperPill, Loader and LightLoader, SideNav,
+  BottomNav, TopNav, Snackbar (and `SnackbarProvider`, and `show({generic})`), AlertBanner and AlertDialogue: the
+  neutral form for internal tools and text-heavy pages. Focus rings stay brand. Anchors → Tinted and Generic shows
+  every component both ways; each usage guide has a Generic section. Figma has no generic variants yet.
+
 ### Changed — the control height scale (a breaking change: see docs/size-scale-migration.md)
 
 - **One height scale for every control in a row**: `2xs` 24 · `xs` 32 · `sm` 40 · `md` 48 · `lg` 56 · `xl` 64 ·

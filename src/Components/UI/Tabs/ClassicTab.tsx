@@ -52,11 +52,18 @@ export const classicTabStyles = cva(
             },
             /** False inside a bar whose sliding indicator draws the underline instead. */
             ownUnderline: {
-                true: "data-active:after:border-primary-action",
+                true: "",
+                false: "",
+            },
+            /** The underline's colour: the brand's, or `text-primary` (Tej, 2026-10-31). */
+            generic: {
+                true: "",
                 false: "",
             },
         },
         compoundVariants: [
+            {ownUnderline: true, generic: false, className: "data-active:after:border-primary-action"},
+            {ownUnderline: true, generic: true, className: "data-active:after:border-text-primary"},
             {
                 // Display's underline is the Brand Gradient, so it is a 2px
                 // background rather than a border — a border cannot carry a
@@ -73,11 +80,12 @@ export const classicTabStyles = cva(
                 // way, so the tab still measures the same in every state.
                 size: "display",
                 ownUnderline: true,
+                generic: false,
                 // ⚠️ `gradient-brand-x` — see the note in ClassicTabBar.
                 className: "data-active:after:h-[2px] data-active:after:border-b-0 data-active:after:gradient-brand-x",
             },
         ],
-        defaultVariants: {size: "sm", ownUnderline: true},
+        defaultVariants: {size: "sm", ownUnderline: true, generic: false},
     },
 )
 
@@ -91,6 +99,8 @@ export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
     value: TabValue
     /** Figma Size. Inside a bar defaults to the bar's size. */
     size?: ClassicTabSize | null
+    /** A neutral underline instead of the brand's. Inside a bar defaults to the bar's. */
+    generic?: boolean
     icon?: Icon
     trailingIcon?: Icon
     iconWeight?: IconWeight
@@ -98,7 +108,7 @@ export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
 }
 
 export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
-    ({value, size, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", className, children, ...props}, ref) => {
+    ({value, size, generic, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", className, children, ...props}, ref) => {
         const bar = useTabBar()
         // The bar context is typed for the widest set (Tool Tab Bar has an Xs);
         // Classic has no Xs in Figma, so treat it as Small.
@@ -106,7 +116,7 @@ export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
         const resolvedSize: ClassicTabSize = size ?? fromBar ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]
         return (
-            <BaseTabs.Tab ref={ref} value={value} className={cn(classicTabStyles({size: resolvedSize, ownUnderline: !bar?.indicator}), className)} {...props}>
+            <BaseTabs.Tab ref={ref} value={value} className={cn(classicTabStyles({size: resolvedSize, ownUnderline: !bar?.indicator, generic: generic ?? bar?.generic ?? false}), className)} {...props}>
                 {LeadingIcon && <LeadingIcon size={iconSize} weight={iconWeight} />}
                 {children}
                 {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}

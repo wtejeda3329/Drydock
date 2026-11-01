@@ -1,7 +1,10 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
+import {type ComponentProps, createContext, forwardRef, type ReactElement, type ReactNode, useContext} from 'react'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cn} from '../../../lib/cn'
 import {RenderAs} from '../../../lib/renderAs'
+
+/** Set by `BottomNav`: its items are neutral. */
+const BottomNavContext = createContext<{generic: boolean}>({generic: false})
 
 /**
  * BottomNav — mirrors the Figma `Navigation/BottomNav` (393 × 52 tab row)
@@ -33,6 +36,7 @@ export type BottomNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 }
 
 export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>(({icon: ItemIcon, active = false, render, className, children, ...props}, ref) => {
+    const {generic} = useContext(BottomNavContext)
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
@@ -41,7 +45,7 @@ export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>((
             // count, and `items-center` centres each one in its share.
             "group flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-md-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
             "hover:text-text-primary",
-            "data-active:text-primary-action",
+            generic ? "data-active:text-text-primary" : "data-active:text-primary-action",
             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action focus-visible:rounded-xs",
             className,
         ),
@@ -68,17 +72,26 @@ export type BottomNavProps = Omit<ComponentProps<"nav">, "children"> & {
      * one. Needs `viewport-fit=cover` in the page's viewport meta on iOS. Default true.
      */
     safeArea?: boolean
+    /** Neutral active item and rule instead of brand-tinted, for internal tools (Tej, 2026-10-31). Default false. */
+    generic?: boolean
 }
 
-export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, safeArea = true, className, ...props}, ref) => (
-    <nav
-        ref={ref}
-        aria-label="Primary"
-        className={cn("flex w-full flex-col border-t border-stroke-subtle bg-surface-elevation-0 text-text-primary backdrop-blur-[10px]", safeArea && "pb-[max(env(safe-area-inset-bottom),var(--dd-safe-area-inset-bottom,0px))]", className)}
-        {...props}
-    >
-        {/* eslint-disable-next-line drydock/spacing-axis -- the bar is a fixed 51 + its rule (Figma 719:6985); density padding inside it would overflow. */}
-        <div className="flex h-[51px] items-start pt-xs">{children}</div>
-    </nav>
+export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, safeArea = true, generic = false, className, ...props}, ref) => (
+    <BottomNavContext.Provider value={{generic}}>
+        <nav
+            ref={ref}
+            aria-label="Primary"
+            className={cn(
+                "flex w-full flex-col border-t bg-surface-elevation-0 text-text-primary backdrop-blur-[10px]",
+                generic ? "border-stroke-neutral-subtle" : "border-stroke-subtle",
+                safeArea && "pb-[max(env(safe-area-inset-bottom),var(--dd-safe-area-inset-bottom,0px))]",
+                className,
+            )}
+            {...props}
+        >
+            {/* eslint-disable-next-line drydock/spacing-axis -- the bar is a fixed 51 + its rule (Figma 719:6985); density padding inside it would overflow. */}
+            <div className="flex h-[51px] items-start pt-xs">{children}</div>
+        </nav>
+    </BottomNavContext.Provider>
 ))
 BottomNav.displayName = "BottomNav"

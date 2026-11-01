@@ -375,7 +375,10 @@ a missing Figma generic variant as a reason to drop one.
 generic, without decorative shadows.** Every component that carries the brand has a way out: `Card tint="neutral"
 elevated={false}` (flat: no inner glow, Mist Shadow or blur), `Accordion tint="neutral"`, `ToolTabBar generic`
 (+ `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl generic tint="neutral"`,
-`Modal` / `Drawer` `tint="neutral"`. A new component that carries the brand gets the same option.
+`Modal` / `Drawer` `tint="neutral"`, and `generic` on Chip, FilterRow, TextField, VerificationCode, Dropdown, Menu,
+MenuItem, Checkbox, Radio, Toggle, ClassicTabBar, Stepper, Loader, LightLoader, SideNav, BottomNav, TopNav, Snackbar
+(+ `SnackbarProvider`), AlertBanner and AlertDialogue (Anchors → Tinted and Generic shows them all, side by side). Focus
+rings stay brand in both. A new component that carries the brand gets the same option.
 
 **Usage guides are the contract.** Each component's `.mdx` (When to Use / When Not to Use / Do / Don't) ships in the
 package as `docs/components/<Name>.md`, and `drydock.json` points at it (`components.<Name>.usage`). Agents are told

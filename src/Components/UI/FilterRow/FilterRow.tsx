@@ -29,16 +29,18 @@ export type FilterRowProps = Omit<ComponentProps<"div">, "defaultValue" | "dir">
     dismissible?: boolean
     /** Chips get the mist shadow + backdrop blur. Default true (Figma). */
     elevated?: boolean
+    /** Neutral chips instead of brand-tinted, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /** Disables every chip in the row. */
     disabled?: boolean
 }
 
 export const FilterRow = forwardRef<HTMLDivElement, FilterRowProps>(
     (
-        {size = "md", selection = "multiple", value, defaultValue, onValueChange, dismissible = true, elevated = true, disabled, className, children, ...props},
+        {size = "md", selection = "multiple", value, defaultValue, onValueChange, dismissible = true, elevated = true, generic = false, disabled, className, children, ...props},
         ref,
     ) => {
-        const context = useMemo(() => ({size, dismissible, elevated}), [size, dismissible, elevated])
+        const context = useMemo(() => ({size, dismissible, elevated, generic}), [size, dismissible, elevated, generic])
         return (
             <FilterRowContext.Provider value={context}>
                 <ToggleGroup

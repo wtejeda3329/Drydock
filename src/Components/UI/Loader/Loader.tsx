@@ -47,18 +47,24 @@ export type LoaderProps = Omit<ComponentProps<"span">, "children"> & {
     srLabel?: string
     /** Force the spinner even on CombJelly (e.g. inside a square). */
     spinnerOnly?: boolean
+    /**
+     * Neutral instead of brand-tinted (Tej, 2026-10-31): always the spinner (never the CJ Lights), in the
+     * surrounding ink, or `text-primary` beside a label. For internal tools and text-heavy pages.
+     */
+    generic?: boolean
 }
 
-export const Loader = forwardRef<HTMLSpanElement, LoaderProps>(({size, label, caption, srLabel = "Loading", spinnerOnly = false, className, ...props}, ref) => {
+export const Loader = forwardRef<HTMLSpanElement, LoaderProps>(({size, label, caption, srLabel = "Loading", spinnerOnly = false, generic = false, className, ...props}, ref) => {
+    const plain = spinnerOnly || generic
     // Figma's labeled Loader spins at 32; a bare spinner defaults to the Button icon size.
     const resolvedSize = size ?? (label != null || caption != null ? "lg" : "md")
     const px = loaderPixelSize[resolvedSize]
     const spinner = (
         <>
-            <span className={cn("inline-flex", !spinnerOnly && "dd-loader-default")}>
+            <span className={cn("inline-flex", !plain && "dd-loader-default")}>
                 <SpinnerGapIcon size={px} className="animate-spin" aria-hidden />
             </span>
-            {!spinnerOnly && <CJLightsInline className="dd-loader-cj hidden" style={{height: px}} />}
+            {!plain && <CJLightsInline className="dd-loader-cj hidden" style={{height: px}} />}
         </>
     )
     if (label == null && caption == null) {
@@ -71,7 +77,7 @@ export const Loader = forwardRef<HTMLSpanElement, LoaderProps>(({size, label, ca
     }
     return (
         <span ref={ref} role="status" aria-live="polite" className={cn("inline-flex flex-col items-center text-center", className)} {...props}>
-            <span className={cn(loaderStyles({size: resolvedSize}), "text-primary-action")}>{spinner}</span>
+            <span className={cn(loaderStyles({size: resolvedSize}), generic ? "text-text-primary" : "text-primary-action")}>{spinner}</span>
             {label != null ? <span className="header-sm-medium text-text-primary">{label}</span> : <span className="sr-only">{srLabel}</span>}
             {caption != null && <span className="body-lg text-text-secondary">{caption}</span>}
         </span>

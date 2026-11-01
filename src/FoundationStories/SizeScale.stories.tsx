@@ -156,7 +156,7 @@ const ROWS: {group: string; rows: Row[]}[] = [
     {
         group: 'Rows',
         rows: [
-            {name: 'MenuItem', sizes: each(MENU, (s) => <div style={{width: 160}}><MenuItem size={s} label="Label" type="checkbox" /></div>)},
+            {name: 'MenuItem', sizes: each(MENU, (s) => <div style={{width: 160}}><MenuItem size={s} type="checkbox">Label</MenuItem></div>)},
             {name: 'StepperPill', sizes: each(ROWS3, (s) => <StepperPill size={s} label="Label" index={0} status="active" />)},
             {
                 name: 'Accordion',

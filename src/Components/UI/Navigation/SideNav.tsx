@@ -38,7 +38,7 @@ import {Tooltip, TooltipProvider} from '../Tooltip/Tooltip'
  * Semantics: `nav` + links with `aria-current="page"`; the toggle is a
  * button with `aria-expanded`. `expanded` can be controlled.
  */
-const SideNavContext = createContext<{expanded: boolean}>({expanded: true})
+const SideNavContext = createContext<{expanded: boolean; generic: boolean}>({expanded: true, generic: false})
 
 export type SideNavItemProps = Omit<ComponentProps<"a">, "children"> & {
     icon: Icon
@@ -48,13 +48,13 @@ export type SideNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 }
 
 export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({icon: ItemIcon, active = false, render, className, children, ...props}, ref) => {
-    const {expanded} = useContext(SideNavContext)
+    const {expanded, generic} = useContext(SideNavContext)
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
             // The old Large Tool Tab, which is `2xl` on the control scale (72 tall); the rail is built around it.
-            toolTabStyles({size: "2xl", ownBackground: true}),
+            toolTabStyles({size: "2xl", ownBackground: true, generic}),
             "flex w-full justify-start overflow-hidden no-underline",
             className,
         ),
@@ -102,19 +102,21 @@ export type SideNavProps = Omit<ComponentProps<"nav">, "children"> & {
     /** The rule under the items (Figma "Dicier"). `false` removes it — a rail
         with no footer and no toggle has nothing to divide from. */
     divider?: boolean
+    /** Neutral items, rule and mark instead of brand-tinted, for internal tools and text-heavy pages (Tej, 2026-10-31). */
+    generic?: boolean
 }
 
 export const SideNav = forwardRef<HTMLElement, SideNavProps>(
-    ({expanded, defaultExpanded = true, onExpandedChange, children, footer, collapsible = true, divider = true, className, ...props}, ref) => {
+    ({expanded, defaultExpanded = true, onExpandedChange, children, footer, collapsible = true, divider = true, generic = false, className, ...props}, ref) => {
         const [internal, setInternal] = useState(defaultExpanded)
         const isExpanded = expanded ?? internal
         const toggle = () => {
             if (expanded === undefined) setInternal(!isExpanded)
             onExpandedChange?.(!isExpanded)
         }
-        const art = footer === undefined ? <DrydockLogo variant="mark" title="" preserveAspectRatio="xMinYMax meet" className="h-auto max-h-full w-full text-primary-action" /> : footer
+        const art = footer === undefined ? <DrydockLogo variant="mark" title="" preserveAspectRatio="xMinYMax meet" className={cn("h-auto max-h-full w-full", generic ? "text-text-tertiary" : "text-primary-action")} /> : footer
         return (
-            <SideNavContext.Provider value={{expanded: isExpanded}}>
+            <SideNavContext.Provider value={{expanded: isExpanded, generic}}>
                 <TooltipProvider>
                     <nav
                         ref={ref}
@@ -132,7 +134,7 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                             {/* Figma "Dicier" (4531:23224): a 1px primary-accent rule centered in a 32px box */}
                             {divider && (
                                 <div role="separator" aria-orientation="horizontal" className="flex h-[32px] w-full shrink-0 items-center">
-                                    <span className="block w-full border-t border-primary-accent" />
+                                    <span className={cn("block w-full border-t", generic ? "border-stroke-neutral-subtle" : "border-primary-accent")} />
                                 </div>
                             )}
                             {art && (

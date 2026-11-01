@@ -44,11 +44,8 @@ import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemP
  */
 export const dropdownTriggerStyles = cva(
     [
-        "group flex w-full items-center rounded-pill border border-stroke-primary bg-surface-transparent-primary-10",
+        "group flex w-full items-center rounded-pill border",
         "px-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-[border-color,background-color,color,box-shadow] duration-300",
-        "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
-        // Active beats hover: the pointer is still over the trigger after the click.
-        "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
         "data-filled:text-text-primary",
         // ⚠️ `group-data-invalid`, matching TextField's box. The flag lives on
         // `Field.Root` two levels up, so the trigger reads it through the
@@ -70,8 +67,25 @@ export const dropdownTriggerStyles = cva(
                 xl: [controlMinHeight.xl, "gap-2xs body-2xl-medium"],
                 display: [controlMinHeight["2xl"], "gap-xs px-xl display-sm-medium"],
             },
+            /**
+             * Neutral instead of brand-tinted (Tej, 2026-10-31), as `TextField generic`: a 10 % neutral fill and the
+             * neutral stroke, a brighter neutral outline on hover, a strong one while open. Active beats hover: the
+             * pointer is still over the trigger after the click.
+             */
+            generic: {
+                false: [
+                    "border-stroke-primary bg-surface-transparent-primary-10",
+                    "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
+                    "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
+                ],
+                true: [
+                    "border-stroke-neutral-primary bg-surface-transparent-neutral-10",
+                    "hover:bg-surface-transparent-primary-10-inverted hover:border-surface-transparent-primary-50-inverted",
+                    "data-popup-open:bg-surface-transparent-neutral-10! data-popup-open:border-text-secondary! focus-visible:border-text-secondary",
+                ],
+            },
         },
-        defaultVariants: {size: "sm"},
+        defaultVariants: {size: "sm", generic: false},
     },
 )
 
@@ -171,10 +185,12 @@ export type DropdownProps = {
     onOpenChange?: (open: boolean) => void
     /** Class for the trigger. */
     className?: string
+    /** Neutral trigger AND menu instead of brand-tinted, for internal tools and text-heavy pages (Tej, 2026-10-31). Default false. */
+    generic?: boolean
     /**
-     * Open the popup on the GENERIC surface rather than the branded one.
+     * Open the popup on the GENERIC surface rather than the branded one, with a branded trigger.
      * A green menu dropping out of a neutral panel is the tint sneaking back
-     * in through a component nobody thought to re-read.
+     * in through a component nobody thought to re-read. `generic` covers it.
      */
     genericMenu?: boolean
     /** Class for the outer field (label + trigger + helper). */
@@ -252,6 +268,8 @@ const POPUP_COLLISION = {side: "flip", align: "shift", fallbackAxisSide: "end"} 
 
 type EngineProps = {
     size: MenuItemSize
+    /** The popup's search bar and rows are neutral. */
+    generic: boolean
     options: readonly DropdownOption[]
     popupHeader?: ReactNode
     multiple: boolean
@@ -372,11 +390,11 @@ function DropdownCombobox(p: EngineProps) {
                 <Combobox.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} className="z-50 outline-none">
                     <Combobox.Popup data-slot="dropdown" aria-label={p.popupLabel} className={p.popupClassName}>
                         <div className={slot.className}>
-                            <div role="search" aria-label={p.searchPlaceholder} className={searchBarStyles({size: slot.size})}>
+                            <div role="search" aria-label={p.searchPlaceholder} className={searchBarStyles({size: slot.size, generic: p.generic})}>
                                 <MagnifyingGlassIcon size={searchBarIconSize[slot.size]} weight="regular" className="shrink-0" aria-hidden />
                                 <Combobox.Input
                                     placeholder={p.searchPlaceholder}
-                                    className="min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary caret-primary-action"
+                                    className={cn("min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary", p.generic ? "caret-text-primary" : "caret-primary-action")}
                                 />
                             </div>
                         </div>
@@ -419,6 +437,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             helper,
             error,
             invalid,
+            generic = false,
             genericMenu = false,
             searchable = false,
             popupHeader,
@@ -456,9 +475,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         }, [options])
         const icons = dropdownIconSize[size]
         const rowSize: MenuItemSize = size === "xl" ? "lg" : size
+        const menuGeneric = generic || genericMenu
         const host = useMemo<MenuItemHost>(
-            () => ({size: rowSize, type: multiple ? "checkbox" : type, Item: searchable ? ComboboxHostItem : SelectHostItem}),
-            [rowSize, multiple, type, searchable],
+            () => ({size: rowSize, type: multiple ? "checkbox" : type, generic: menuGeneric, Item: searchable ? ComboboxHostItem : SelectHostItem}),
+            [rowSize, multiple, type, menuGeneric, searchable],
         )
 
         const setValue = (next: DropdownValue) => {
@@ -480,6 +500,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
 
         const engine: EngineProps = {
             size: rowSize,
+            generic: menuGeneric,
             options,
             popupHeader,
             multiple,
@@ -496,7 +517,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             name,
             container,
             attachTrigger: triggerRef,
-            triggerClassName: cn(dropdownTriggerStyles({size}), className, triggerProps?.className),
+            triggerClassName: cn(dropdownTriggerStyles({size, generic}), className, triggerProps?.className),
             triggerProps,
             filled,
             leading: LeadingIcon ? <LeadingIcon size={icons.leading} weight={iconWeight} className={cn("shrink-0 text-text-secondary", iconClassName)} aria-hidden /> : null,
@@ -512,7 +533,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             // outgrows the viewport: Base UI's --available-height caps it and the list scrolls.
             // The popup is a dialog: name it after whatever names the control itself.
             popupLabel: [typeof label === 'string' ? label : undefined, ariaLabel, typeof placeholder === 'string' ? placeholder : undefined].find(Boolean) ?? 'Options',
-            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: genericMenu}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
+            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: menuGeneric}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
             side: popupSide,
             align: popupAlign,
             searchPlaceholder,

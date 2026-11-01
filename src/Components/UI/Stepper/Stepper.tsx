@@ -60,6 +60,8 @@ export type StepperProps = {
     onStepChange?: (index: number) => void
     orientation?: StepperOrientation
     size?: StepperPillSize
+    /** Neutral pills instead of brand-tinted, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /**
      * Override which steps can be navigated to. The default is the rule
      * above: anything behind you, plus anything whose preceding steps are
@@ -104,6 +106,7 @@ export function Stepper({
     onStepChange,
     orientation = "horizontal",
     size = "md",
+    generic = false,
     canNavigateTo,
     label = "Progress",
     className,
@@ -122,6 +125,7 @@ export function Stepper({
                         <StepperPill
                             status={status}
                             size={size}
+                            generic={generic}
                             index={index + 1}
                             label={step.label}
                             reachable={reachable}

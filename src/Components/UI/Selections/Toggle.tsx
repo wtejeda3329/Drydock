@@ -26,8 +26,6 @@ export const toggleStyles = cva(
         "bg-surface-transparent-neutral-50 transition-colors duration-300",
         // The track lights up when its own label is hovered too (`Toggle` is the `group/toggle`).
         "hover:bg-surface-transparent-neutral-75 group-hover/toggle:bg-surface-transparent-neutral-75",
-        "data-checked:bg-primary-action data-checked:hover:bg-primary-action data-checked:hover:overlay-surface-transparent-25",
-        "data-checked:group-hover/toggle:bg-primary-action data-checked:group-hover/toggle:overlay-surface-transparent-25",
         "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -37,19 +35,38 @@ export const toggleStyles = cva(
                 md: "h-[20px] w-[48px]",
                 lg: "h-[24px] w-[56px]",
             },
+            /**
+             * On: the brand's action colour, or with `generic` (Tej, 2026-10-31) the inverted surface — white in dark
+             * mode, ink in light, as a generic primary Button — for internal tools and text-heavy pages.
+             */
+            generic: {
+                false: [
+                    "data-checked:bg-primary-action data-checked:hover:bg-primary-action data-checked:hover:overlay-surface-transparent-25",
+                    "data-checked:group-hover/toggle:bg-primary-action data-checked:group-hover/toggle:overlay-surface-transparent-25",
+                ],
+                true: [
+                    "data-checked:bg-surface-elevation-0-inverted data-checked:hover:bg-surface-elevation-0-inverted data-checked:hover:overlay-surface-transparent-primary-25",
+                    "data-checked:group-hover/toggle:bg-surface-elevation-0-inverted data-checked:group-hover/toggle:overlay-surface-transparent-primary-25",
+                ],
+            },
         },
-        defaultVariants: {size: "md"},
+        defaultVariants: {size: "md", generic: false},
     },
 )
 
-export const toggleThumbStyles = cva(["block h-full rounded-pill bg-text-on-primary transition-transform duration-300"], {
+export const toggleThumbStyles = cva(["block h-full rounded-pill transition-transform duration-300"], {
     variants: {
         size: {
             md: "w-[28px] data-checked:translate-x-[16px]",
             lg: "w-[32px] data-checked:translate-x-[20px]",
         },
+        /** The thumb in the ink that reads on the track's "on" colour. */
+        generic: {
+            false: "bg-text-on-primary",
+            true: "bg-text-primary-inverted",
+        },
     },
-    defaultVariants: {size: "md"},
+    defaultVariants: {size: "md", generic: false},
 })
 
 export type ToggleVariantProps = VariantProps<typeof toggleStyles>
@@ -59,6 +76,8 @@ export type ToggleSize = NonNullable<ToggleVariantProps["size"]>
 type SwitchProps = {
     /** Figma Size — Medium / Large. */
     size?: ToggleSize
+    /** Neutral "on" instead of the brand's, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /** Figma On (controlled). */
     checked?: boolean
     defaultChecked?: boolean
@@ -73,7 +92,7 @@ type SwitchProps = {
 export type ToggleBaseProps = Omit<ComponentProps<"span">, "onChange" | "value"> & SwitchProps
 
 export const ToggleBase = forwardRef<HTMLSpanElement, ToggleBaseProps>(
-    ({size = "md", checked, defaultChecked, onCheckedChange, disabled, name, value, className, ...props}, ref) => (
+    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, name, value, className, ...props}, ref) => (
         <Switch.Root
             ref={ref}
             checked={checked}
@@ -82,10 +101,10 @@ export const ToggleBase = forwardRef<HTMLSpanElement, ToggleBaseProps>(
             disabled={disabled}
             name={name}
             value={value}
-            className={cn(toggleStyles({size}), className)}
+            className={cn(toggleStyles({size, generic}), className)}
             {...props}
         >
-            <Switch.Thumb className={toggleThumbStyles({size})} />
+            <Switch.Thumb className={toggleThumbStyles({size, generic})} />
         </Switch.Root>
     ),
 )
@@ -115,7 +134,7 @@ export type ToggleProps = Omit<ComponentProps<"label">, "onChange"> &
  * on hover. The ref goes to the switch, so it can be focused.
  */
 export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
-    ({size = "md", checked, defaultChecked, onCheckedChange, disabled, name, value, label, labelSide = "end", className, ...props}, ref) => (
+    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, name, value, label, labelSide = "end", className, ...props}, ref) => (
         <label
             className={cn(
                 "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-start gap-xs transition-colors duration-300",
@@ -135,6 +154,7 @@ export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
                 <ToggleBase
                     ref={ref}
                     size={size}
+                    generic={generic}
                     checked={checked}
                     defaultChecked={defaultChecked}
                     onCheckedChange={onCheckedChange}

@@ -61,14 +61,14 @@ export const verificationSlotStyles = cva(
         // 4px ring, then ruled it out at 1px (2026-10-21): no flash. The
         // width and offset sit at rest too, or they animate (from Chrome's 3px
         // default width, from a 0 offset) and the ring briefly looks doubled.
-        "text-text-primary placeholder:text-text-disabled focus:placeholder:text-transparent caret-primary-action outline-none outline-1 outline-primary-action -outline-offset-1 transition-all duration-300",
+        "text-text-primary placeholder:text-text-disabled focus:placeholder:text-transparent outline-none outline-1 -outline-offset-1 transition-all duration-300",
         "hover:border-stroke-neutral-primary",
         // Focused (native :focus; Base UI's data-focused is group-level): the
         // 1px primary-action ring, drawn over the border, and a 10%
         // primary-action fill. Filled slots look like empty ones, so green
         // means "typing here" or "accepted" and the cascade has something to
         // change from.
-        "focus:outline-solid focus:outline-1 focus:-outline-offset-1 focus:outline-primary-action focus:bg-surface-transparent-primary-action-10",
+        "focus:outline-solid focus:outline-1 focus:-outline-offset-1",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
         "data-invalid:outline-solid data-invalid:outline-1 data-invalid:-outline-offset-1 data-invalid:outline-status-error",
         // ⚠️ ACCEPTED: the focused look, cascading. Each slot takes the 1px
@@ -81,7 +81,7 @@ export const verificationSlotStyles = cva(
         // emitted last (measured: `data-filled`, whose fill would win). Same
         // idiom the Dropdown trigger uses for "active beats hover"; these are
         // colour and outline utilities with nothing hidden inside them.
-        "data-accepted:outline-solid! data-accepted:outline-1! data-accepted:-outline-offset-1! data-accepted:outline-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
+        "data-accepted:outline-solid! data-accepted:outline-1! data-accepted:-outline-offset-1!",
     ],
     {
         variants: {
@@ -100,8 +100,16 @@ export const verificationSlotStyles = cva(
                 "2xl": "max-w-[72px] header-lg",
                 "3xl": "max-w-[80px] header-xl",
             },
+            /**
+             * The ring, the wash and the caret: brand by default; neutral with `generic` (Tej, 2026-10-31) — a strong
+             * neutral ring and a 10 % neutral wash on the slot being typed in and on an accepted code.
+             */
+            generic: {
+                false: "caret-primary-action outline-primary-action focus:outline-primary-action focus:bg-surface-transparent-primary-action-10 data-accepted:outline-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
+                true: "caret-text-primary outline-text-secondary focus:outline-text-secondary focus:bg-surface-transparent-primary-10-inverted data-accepted:outline-text-secondary! data-accepted:bg-surface-transparent-primary-10-inverted!",
+            },
         },
-        defaultVariants: {size: "md"},
+        defaultVariants: {size: "md", generic: false},
     },
 )
 
@@ -111,6 +119,8 @@ export type VerificationCodeSize = NonNullable<VerificationCodeVariantProps["siz
 export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> & {
     /** Figma Size. */
     size?: VerificationCodeSize
+    /** Neutral ring and wash instead of the brand's, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     /** Figma Digits. Six digits are split 3 – 3 around a dash. */
     digits?: 4 | 6
     label?: ReactNode
@@ -191,7 +201,7 @@ function useReveal(accepted: boolean, digits: number, step: number): number {
 
 export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps>(
     (
-        {size = "md", digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, fullWidth = false, className, ...props},
+        {size = "md", generic = false, digits = 4, label, helper, error, value, defaultValue, onValueChange, onComplete, accepted = false, revealStep = 100, mask, disabled, required, name, autoSubmit, fullWidth = false, className, ...props},
         ref,
     ) => {
         const gap = size === "sm" || size === "md" ? "gap-xs" : "gap-sm"
@@ -248,7 +258,7 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                                 // the group. The stagger is the point, and a
                                 // group-level flag can only light all six.
                                 data-accepted={i < lit ? "" : undefined}
-                                className={verificationSlotStyles({size})}
+                                className={verificationSlotStyles({size, generic})}
                             />
                         </Fragment>
                     ))}

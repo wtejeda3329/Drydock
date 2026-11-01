@@ -23,13 +23,26 @@ export const lightLoaderFills: readonly string[] = [
     shade('--dd-splash-3', 100), shade('--dd-splash-3', 80), shade('--dd-splash-3', 60),
 ]
 
-type StripProps = Omit<ComponentProps<typeof CJLights>, 'fills'>
+/**
+ * Generic: the same strip in the page's own ink (`text-primary`, so white in dark and ink in light) at 18 steps of
+ * strength, for internal tools and text-heavy pages (Tej, 2026-10-31). Six groups of three, as the brand set.
+ */
+export const lightLoaderGenericFills: readonly string[] = [100, 85, 70, 90, 75, 60, 80, 65, 50, 95, 80, 65, 85, 70, 55, 75, 60, 45].map((pct) =>
+    shade('--dd-text-primary', pct),
+)
+
+type StripProps = Omit<ComponentProps<typeof CJLights>, 'fills'> & {
+    /** The strip in neutral ink instead of the brand's colours. Default false. */
+    generic?: boolean
+}
+
+const fillsFor = (generic?: boolean) => (generic ? lightLoaderGenericFills : lightLoaderFills)
 
 /** Cascade — pills sweep in from the right and out to the left. Page loaders, splash screens, transitions. */
-export const LightLoader = (props: StripProps) => <CJLights fills={lightLoaderFills} {...props} />
+export const LightLoader = ({generic, ...props}: StripProps) => <CJLights fills={fillsFor(generic)} {...props} />
 /** Wave — a stadium-wave ripple. Ambient dividers. */
-export const LightLoaderWave = (props: StripProps) => <CJLightsWave fills={lightLoaderFills} {...props} />
+export const LightLoaderWave = ({generic, ...props}: StripProps) => <CJLightsWave fills={fillsFor(generic)} {...props} />
 /** Interactive — hover lifts a pill and its neighbours. Navigation, interactive dividers. */
-export const LightLoaderInteractive = (props: StripProps) => <CJLightsInteractive fills={lightLoaderFills} {...props} />
+export const LightLoaderInteractive = ({generic, ...props}: StripProps) => <CJLightsInteractive fills={fillsFor(generic)} {...props} />
 /** Static — no motion. Print, reduced motion. */
-export const LightLoaderStatic = (props: StripProps) => <CJLightsStatic fills={lightLoaderFills} {...props} />
+export const LightLoaderStatic = ({generic, ...props}: StripProps) => <CJLightsStatic fills={fillsFor(generic)} {...props} />

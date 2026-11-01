@@ -57,6 +57,12 @@ export const notificationSurface: Record<NotificationReason, string> = {
     success: "bg-surface-success text-surface-success-inverted",
 }
 
+/**
+ * Info, generic (Tej, 2026-10-31): the neutral panel instead of the brand glass, opaque so it reads over a scrim or
+ * a map, for internal tools and text-heavy pages. The other reasons are status colours and stay as they are.
+ */
+export const notificationGenericInfo = "bg-surface-elevation-1 bg-none text-text-primary border-stroke-neutral-subtle"
+
 /** Reason icons for Snackbar / Alert Banner (Figma: Cheese, Bug, Warning, Trophy). */
 export const notificationIcon: Record<NotificationReason, Icon> = {
     info: CheeseIcon,

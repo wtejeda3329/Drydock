@@ -8,6 +8,7 @@ import {
     NotificationCopy,
     NotificationIcon,
     notificationIcon,
+    notificationGenericInfo,
     notificationSurface,
     type NotificationAction,
     type NotificationReason,
@@ -41,14 +42,19 @@ export const alertBannerStyles = cva(["relative flex w-full items-start gap-xs b
             warning: cn(notificationSurface.warning, "border-stroke-neutral-primary"),
             success: cn(notificationSurface.success, "border-stroke-neutral-primary"),
         },
+        /** Info on the neutral panel instead of the brand glass (`notificationGenericInfo`). */
+        generic: {true: "", false: ""},
     },
-    defaultVariants: {reason: "info"},
+    compoundVariants: [{reason: "info", generic: true, className: notificationGenericInfo}],
+    defaultVariants: {reason: "info", generic: false},
 })
 
 export type AlertBannerVariantProps = VariantProps<typeof alertBannerStyles>
 
 export type AlertBannerProps = Omit<ComponentProps<"div">, "title"> & {
     /** Figma Reason. */
+    /** Info on the neutral panel instead of the brand glass, for internal tools and text-heavy pages. Default false. */
+    generic?: boolean
     reason?: NotificationReason
     /** Replace the reason's icon. */
     icon?: Icon
@@ -68,7 +74,7 @@ export type AlertBannerProps = Omit<ComponentProps<"div">, "title"> & {
 
 export const AlertBanner = forwardRef<HTMLDivElement, AlertBannerProps>(
     (
-        {reason = "info", icon, title, description, action, dismissible = true, dismissLabel = "Dismiss", open, defaultOpen = true, onOpenChange, className, role, ...props},
+        {reason = "info", generic = false, icon, title, description, action, dismissible = true, dismissLabel = "Dismiss", open, defaultOpen = true, onOpenChange, className, role, ...props},
         ref,
     ) => {
         const [internal, setInternal] = useState(defaultOpen)
@@ -83,7 +89,7 @@ export const AlertBanner = forwardRef<HTMLDivElement, AlertBannerProps>(
             <div
                 ref={ref}
                 role={role ?? (reason === "error" || reason === "warning" ? "alert" : "status")}
-                className={cn(alertBannerStyles({reason}), className)}
+                className={cn(alertBannerStyles({reason, generic}), className)}
                 {...props}
             >
                 {/* ⚠️ Below md the action goes UNDER the copy (Tej's CombJelly
