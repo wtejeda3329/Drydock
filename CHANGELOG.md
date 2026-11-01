@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.4.0 — 2026-11-01
+
 ### Added — generic everywhere the brand shows
 
 - **`generic`** on Chip and FilterRow, TextField, VerificationCode, Dropdown (trigger and menu), Menu and MenuItem,
