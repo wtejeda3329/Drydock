@@ -19,7 +19,9 @@ export type TabSize = "lg" | "md" | "sm"
  * `ToolTabBar` Size=Xsmall, node 4881:11780). Classic Tab and Segmented
  * Control have no Xs in Figma, so they stay on `TabSize`.
  */
-export type ToolTabSize = TabSize | "xs"
+export type ToolTabSize = TabSize | "xs" | "2xs"
+/** A Tool Tab Bar's sizes: its tray's height on the control scale. Its tabs are one size down (`2xs` inside `xs`). */
+export type ToolTabBarSize = Exclude<ToolTabSize, "2xs">
 /**
  * Classic Tab and Classic Tab Bar carry one step ABOVE Large (Figma
  * `ClassicTab` State=*, Size=Display, node 4892:26916, and `ClassicTabBar`

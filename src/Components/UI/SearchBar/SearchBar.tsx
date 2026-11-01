@@ -4,6 +4,7 @@ import {Input} from '@base-ui/react/input'
 import {MagnifyingGlassIcon, XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight} from '../../../lib/controlSize'
 import {Tooltip} from '../Tooltip/Tooltip'
 
 /**
@@ -29,15 +30,17 @@ import {Tooltip} from '../Tooltip/Tooltip'
 export const searchBarStyles = cva(
     [
         "group flex w-full items-center overflow-clip rounded-pill border",
-        "px-sm py-density-xs text-text-tertiary transition-[border-color,background-color,color] duration-300",
+        "px-sm text-text-tertiary transition-[border-color,background-color,color] duration-300",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {
         variants: {
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 40 / 48 / 56, as tall as the
+            // fields, buttons and chips of the same size. They were 36 / 42 / 48, padding plus a line of text.
             size: {
-                sm: "gap-2xs body-md",
-                md: "gap-xs body-xl",
-                lg: "gap-xs body-3xl",
+                sm: [controlHeight.sm, "gap-2xs body-md"],
+                md: [controlHeight.md, "gap-xs body-xl"],
+                lg: [controlHeight.lg, "gap-xs body-3xl"],
             },
             generic: {
                 false: [

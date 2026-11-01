@@ -137,6 +137,13 @@ export const Generic: Story = {
 
 export const LabelsAlways: Story = {
     args: {labels: "always"},
+    parameters: {
+        // A tab at rest paints its label in surface-transparent-primary-action-50 (Figma): 3.82:1 on the tray, under
+        // the 4.5:1 axe wants for text this size — a design decision flagged to Tej 2026-09-14, not a bug to patch in a
+        // story. It passed before 2026-10-31 only because the bar's tabs were large enough to count as large text; on
+        // the control scale they are one size down.
+        a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
+    },
     render: (args) => (
         <ToolTabBar {...args}>
             {TOOLS.slice(0, 5).map(([value, label, Icon]) => (

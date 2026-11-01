@@ -3,6 +3,7 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight, controlMinWidth} from '../../../lib/controlSize'
 import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
 import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
 
@@ -49,13 +50,15 @@ export const toolTabStyles = cva(
     ],
     {
         variants: {
+            // ★ A horizontal tab's HEIGHT is the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 56 / 48 /
+            // 40 / 32, and 24 for the tabs inside an `xs` bar; the compound variants below declare it. These set the
+            // side padding, gap and label. Tabs used to be 72 / 56 / 48 / 42, their padding plus a line of label.
             size: {
-                lg: "p-md gap-xs label-lg",
-                md: "p-sm gap-xs label-md",
-                sm: "p-sm gap-2xs label-sm",
-                // Figma ToolTab/Horizontal Size=XSmall (4881:11843): sm padding,
-                // 2xs gap, Brand Label Text/Xs. 12 + 18 (1 line of 12/1.5) + 12 = 42.
-                xs: "p-sm gap-2xs label-xs",
+                lg: "px-md gap-xs label-lg",
+                md: "px-sm gap-xs label-md",
+                sm: "px-sm gap-2xs label-sm",
+                xs: "px-sm gap-2xs label-xs",
+                "2xs": "px-xs gap-3xs label-xs",
             },
             stretch: {
                 true: "flex-1 min-w-0",
@@ -125,12 +128,18 @@ export const toolTabStyles = cva(
                     "data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
                 ],
             },
+            // Horizontal: the declared height, and never narrower than tall, so a tab with no visible label is a circle.
+            {orientation: "horizontal", size: "lg", className: [controlHeight.lg, controlMinWidth.lg]},
+            {orientation: "horizontal", size: "md", className: [controlHeight.md, controlMinWidth.md]},
+            {orientation: "horizontal", size: "sm", className: [controlHeight.sm, controlMinWidth.sm]},
+            {orientation: "horizontal", size: "xs", className: [controlHeight.xs, controlMinWidth.xs]},
+            {orientation: "horizontal", size: "2xs", className: [controlHeight["2xs"], controlMinWidth["2xs"]]},
             {orientation: "vertical", size: "lg", className: "size-[124px] p-md gap-xs rounded-md"},
             {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
             {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
             // Figma ToolTab/Vertical Size=XSmall (4954:1752): a 62 square like the other tiles (Tej, 2026-10-18).
             // Figma's `py-sm` is implicit: 16 icon + 2xs + 18 label = 38, centred in 62, leaves 12 above and below.
-            {orientation: "vertical", size: "xs", className: "size-[62px] px-xs gap-2xs rounded-xs"},
+            {orientation: "vertical", size: ["xs", "2xs"], className: "size-[62px] px-xs gap-2xs rounded-xs"},
         ],
         defaultVariants: {
             size: "lg",
@@ -144,9 +153,23 @@ export const toolTabStyles = cva(
 
 export type ToolTabVariantProps = VariantProps<typeof toolTabStyles>
 
-/** Phosphor icon sizes per tab size (Figma: leading 40 / 32 / 20 / 16, trailing 28 / 24 / 16 / 16). */
-export const toolTabIconSize: Record<ToolTabSize, number> = {lg: 40, md: 32, sm: 20, xs: 16}
-export const toolTabTrailingIconSize: Record<ToolTabSize, number> = {lg: 28, md: 24, sm: 16, xs: 16}
+/**
+ * Phosphor icon sizes per tab size. A horizontal tab's icons follow its height on the control scale: leading
+ * 32 / 24 / 20 / 16 / 14, trailing 24 / 20 / 16 / 14 / 12 (the Button's, near enough). A vertical tile keeps Figma's
+ * 40 / 32 / 20 / 16: tiles are their own squares, not on the scale.
+ */
+export const toolTabIconSize: Record<ToolTabSize, number> = {lg: 32, md: 24, sm: 20, xs: 16, "2xs": 14}
+export const toolTabTrailingIconSize: Record<ToolTabSize, number> = {lg: 24, md: 20, sm: 16, xs: 14, "2xs": 12}
+export const toolTileIconSize: Record<ToolTabSize, number> = {lg: 40, md: 32, sm: 20, xs: 16, "2xs": 16}
+
+/** An active tab's side padding, where a collapsed one has none (see `labelOnlyWhenActive` below). */
+const activePadding: Record<ToolTabSize, string> = {
+    lg: "data-active:px-md!",
+    md: "data-active:px-sm!",
+    sm: "data-active:px-sm!",
+    xs: "data-active:px-sm!",
+    "2xs": "data-active:px-xs!",
+}
 
 type Labelled = {children: ReactNode; "aria-label"?: string}
 type IconOnly = {children?: undefined; "aria-label": string}
@@ -193,13 +216,18 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                 className={cn(
                     toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, generic: bar?.generic ?? false, orientation: vertical ? "vertical" : "horizontal"}),
                     inline && "w-full justify-start",
+                    // With a declared height, padding no longer makes the circle: a tab with no label showing drops
+                    // its side padding and its minimum width (= height) does. A collapsed tab gets its padding back
+                    // as it opens.
+                    !vertical && children == null && "px-0!",
+                    labelOnlyWhenActive && ["px-0! transition-[color,background-color,border-color,box-shadow,opacity,padding]", activePadding[resolvedSize]],
                     className,
                 )}
                 {...props}
             >
                 {LeadingIcon && (
                     <LeadingIcon
-                        size={toolTabIconSize[tileSize]}
+                        size={vertical ? toolTileIconSize[tileSize] : toolTabIconSize[tileSize]}
                         weight={iconWeight}
                         className={cn(
                             "shrink-0",

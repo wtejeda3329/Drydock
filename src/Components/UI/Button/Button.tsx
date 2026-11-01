@@ -4,13 +4,15 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {SpinnerGapIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight, controlWidth} from '../../../lib/controlSize'
 import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
 
 /**
  * Button — mirrors the Figma `Button` component set 1:1
  * (Hierarchy × State × Size × Destructive × Generic × Pill).
  *
- * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`.
+ * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`;
+ * `2xs` for dense toolbars. Heights follow the control scale (56 / 48 / 40 / 32 / 24).
  * Labels use the Brand Label Text styles (`label-lg` … `label-xs`): header
  * typeface, brand-tokenized weight (`--dd-weight-label-text-weight`), density
  * line height. Icon sizes: 32 / 24 / 20 / 14, Phosphor Light by default (every
@@ -41,8 +43,6 @@ export const buttonStyles = cva(
                 secondary: "bg-transparent border border-stroke-primary text-primary-action hover:bg-surface-transparent-primary-action-10",
                 tertiary: "bg-transparent text-primary-action hover:bg-surface-transparent-primary-action-10",
             },
-            /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches
-               the button through the label's line height, which every text style takes from --dd-density-line-height. */
             // ⚠️ HEIGHTS ARE DECLARED, where they used to be emergent. Only
             // `xs` stated one; every other size was whatever its padding plus
             // its label's line-height happened to add up to — so the scale
@@ -61,19 +61,22 @@ export const buttonStyles = cva(
             // asks for. Drydock's own dialog × is exactly that control, so
             // the most-tapped thing in any dialog was below the minimum. The
             // declared 44 fixes it, and nothing else had to change.
+            // ★ The control height scale (src/lib/controlSize.ts, Tej 2026-10-31): 56 / 48 / 40 / 32, and 24 for
+            // the items inside an `xs` toolbar. Sizes used to be 64 / 48 / 44 / 30, a scale of their own that no
+            // other control shared. 40 for `sm` is under the 44 of the strictest touch guideline; WCAG's AA target
+            // is 24, and a size beside the `sm` chips and fields matters more on a page than four pixels.
             size: {
-                lg: "h-[64px] px-2xl py-md gap-xs label-lg rounded-button-sm",
+                lg: [controlHeight.lg, "px-2xl gap-xs label-lg rounded-button-sm"],
                 // ⚠️ `md` AND `sm` are `px-xl` (Tej, 2026-09-22). Both, not
                 // just md — md moved off `lg` and sm off the all-round `p-sm`.
-                md: "h-[48px] px-xl py-sm gap-xs label-md rounded-button-xs",
-                sm: "h-[44px] px-xl py-sm gap-2xs label-sm rounded-button-xs",
-                // Figma (2026-09-07): Xs is a fixed 30 tall. Padding-x is
-                // `md` (Tej, 2026-09-22) — the icon-only square comes from
-                // the declared height and its equalizer below, not from
-                // starving the label of padding.
-                xs: "h-[30px] px-md py-0 gap-2xs label-xs rounded-button-3xs",
+                md: [controlHeight.md, "px-xl gap-xs label-md rounded-button-xs"],
+                sm: [controlHeight.sm, "px-xl gap-2xs label-sm rounded-button-xs"],
+                // Padding-x is `md` (Tej, 2026-09-22) — the icon-only square
+                // comes from the declared width below, not from starving the
+                // label of padding.
+                xs: [controlHeight.xs, "px-md gap-2xs label-xs rounded-button-3xs"],
+                "2xs": [controlHeight["2xs"], "px-sm gap-3xs label-xs rounded-button-3xs"],
             },
-            /* eslint-enable drydock/spacing-axis */
             pill: {
                 true: "rounded-pill! hover:rounded-pill!",
                 false: "",
@@ -91,24 +94,22 @@ export const buttonStyles = cva(
                 false: "",
             },
             iconOnly: {
-                true: "aspect-square",
+                true: "px-0!",
                 false: "",
             },
         },
         compoundVariants: [
             // Corner contraction on hover — primary & secondary only, never pill.
             {hierarchy: ["primary", "secondary"], size: ["lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
-            {hierarchy: ["primary", "secondary"], size: "xs", pill: false, className: "hover:rounded-button-sharp"},
-            // iconOnly: equalize padding so the button is a square — 64 / 48 / 44 / 30 (Figma IconButton sizes; Xs is a fixed 30 since 2026-09-07).
-            // ⚠️ `sm` needs its equalizer now that it is `px-xl` like the
-            // others: without one the icon plus that padding is wider than
-            // the declared 44 and the square stops being square.
-            {iconOnly: true, size: "lg", className: "px-md!"},
-            {iconOnly: true, size: "md", className: "px-sm!"},
-            {iconOnly: true, size: "sm", className: "px-sm!"},
-            // xs is `px-md` for a label; icon-only it needs the narrow
-            // padding back or the 14px icon plus md is wider than 30.
-            {iconOnly: true, size: "xs", className: "px-xs!"},
+            {hierarchy: ["primary", "secondary"], size: ["xs", "2xs"], pill: false, className: "hover:rounded-button-sharp"},
+            // iconOnly: a square, as wide as the size is tall. The width is
+            // declared like the height: padding plus an icon only ever
+            // approximated it, and `aspect-square` squares the content box.
+            {iconOnly: true, size: "lg", className: controlWidth.lg},
+            {iconOnly: true, size: "md", className: controlWidth.md},
+            {iconOnly: true, size: "sm", className: controlWidth.sm},
+            {iconOnly: true, size: "xs", className: controlWidth.xs},
+            {iconOnly: true, size: "2xs", className: controlWidth["2xs"]},
             // Destructive — status-error ink, hover lightens/darkens with an inverted primary overlay.
             // ⚠️ Secondary / tertiary hover is `surface-error` at 25 %, not the solid token
             // (Tej, 2026-10-20): there are no transparent error tokens, and the solid dark
@@ -137,8 +138,8 @@ export type ButtonVariantProps = VariantProps<typeof buttonStyles>
 export type ButtonSize = NonNullable<ButtonVariantProps["size"]>
 export type ButtonHierarchy = NonNullable<ButtonVariantProps["hierarchy"]>
 
-/** Phosphor icon size per button size (Figma: 32 / 24 / 20 / 14). */
-export const buttonIconSize: Record<ButtonSize, number> = {lg: 32, md: 24, sm: 20, xs: 14}
+/** Phosphor icon size per button size (Figma: 32 / 24 / 20 / 14; 12 at 2xs). */
+export const buttonIconSize: Record<ButtonSize, number> = {lg: 32, md: 24, sm: 20, xs: 14, "2xs": 12}
 
 type IconOnlyProps = {
     iconOnly: true

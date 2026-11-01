@@ -5,6 +5,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {InfoIcon, WarningCircleIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlMinHeight} from '../../../lib/controlSize'
 import {RequiredMark} from './RequiredMark'
 import {Tooltip} from '../Tooltip/Tooltip'
 
@@ -37,7 +38,7 @@ import {Tooltip} from '../Tooltip/Tooltip'
 export const textFieldBoxStyles = cva(
     [
         "group/box flex w-full rounded-sm border border-stroke-primary bg-surface-transparent-primary-10",
-        "px-md py-density-md transition-all duration-300",
+        "px-md transition-all duration-300",
         "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
         // Active beats hover: the pointer is still over the box after the click, so the rest fill and the action outline must win.
         "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-action! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-action!",
@@ -45,16 +46,19 @@ export const textFieldBoxStyles = cva(
     ],
     {
         variants: {
+            // ★ The box's height is the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 40 / 48 / 56 / 64, as
+            // tall as the buttons and dropdowns of the same size; a minimum, so a multi-line field still grows. They
+            // were 55 / 58 / 61 / 76, padding plus a line of text, three sizes three pixels apart.
             size: {
-                sm: "gap-2xs body-lg-medium",
-                md: "gap-2xs body-xl-medium",
-                lg: "gap-2xs body-2xl-medium",
-                display: "gap-xs px-xl rounded-md display-sm-medium",
+                sm: [controlMinHeight.sm, "gap-2xs body-lg-medium"],
+                md: [controlMinHeight.md, "gap-2xs body-xl-medium"],
+                lg: [controlMinHeight.lg, "gap-2xs body-2xl-medium"],
+                display: [controlMinHeight.display, "gap-xs px-xl rounded-md display-sm-medium"],
             },
             /** A growing textarea starts at the top of the box; icons beside it
                 align to the first line rather than floating to the middle. */
             multiline: {
-                true: "items-start",
+                true: "items-start py-density-sm",
                 false: "items-center",
             },
         },

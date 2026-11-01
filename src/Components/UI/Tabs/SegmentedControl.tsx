@@ -2,14 +2,15 @@ import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cva} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight, stepDown} from '../../../lib/controlSize'
 import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
 
 /**
  * SegmentedControl — mirrors the Figma `SegmentedControl` set (Size).
  *
  * A full-width pill on the base surface whose `ToolTab`s share the width
- * equally. Small has no inner padding (the active pill fills the control);
- * Medium and Large inset the tabs by `xs`. The active pill is a Base UI
+ * equally. Its size is its height on the control scale; the segments are one
+ * size down, inset 4px. The active pill is a Base UI
  * `Tabs.Indicator` that slides between segments. Carries the Mist Shadow md
  * by default (`elevated`); pass `elevated={false}` on a plain surface. `tint`
  * picks the track: `base` (the Figma track, `surface-elevation-0`) or `neutral`
@@ -20,7 +21,9 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} fro
  * immediately.
  */
 export const segmentedControlStyles = cva(
-    ["relative flex items-stretch gap-xs w-full rounded-pill"],
+    // ★ The track is its size tall on the control scale (40 / 48 / 56) and its segments one size down, centred,
+    // so 4px of track shows around the sliding pill (Tej, 2026-10-31). It was 48 / 72 / 88.
+    ["relative flex items-center gap-2xs px-2xs w-full rounded-pill"],
     {
         variants: {
             tint: {
@@ -28,9 +31,9 @@ export const segmentedControlStyles = cva(
                 neutral: "bg-surface-transparent-neutral-10",
             },
             size: {
-                lg: "p-xs",
-                md: "p-xs",
-                sm: "p-0",
+                lg: controlHeight.lg,
+                md: controlHeight.md,
+                sm: controlHeight.sm,
             },
             elevated: {
                 true: "mist-shadow-md",
@@ -64,7 +67,7 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
     ({size = "md", activateOnFocus = true, elevated = true, tint = "base", generic = false, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, stretch: true, labels: "always" as const, indicator: true, generic}), [size, generic])
+        const context = useMemo(() => ({size: stepDown[size], stretch: true, labels: "always" as const, indicator: true, generic}), [size, generic])
         return (
             <TabBarContext.Provider value={context}>
                 <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint}), className)} {...props}>

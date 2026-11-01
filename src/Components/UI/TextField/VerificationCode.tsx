@@ -88,10 +88,12 @@ export const verificationSlotStyles = cva(
             // Square and sized by its width (fluid, capped per size), the digit
             // in the header face (Space Grotesk in CombJelly, as the original).
             // No padding: it would come out of a phone-width slot.
+            // ★ The slot is as tall as a field of its size on the control scale (40 / 48 / 56, Tej 2026-10-31), so
+            // a code sits level with the fields and buttons beside it. It was 48 / 64 / 84.
             size: {
-                sm: "max-w-[48px] header-md",
-                md: "max-w-[64px] header-lg",
-                lg: "max-w-[84px] header-xl",
+                sm: "max-w-[40px] header-md",
+                md: "max-w-[48px] header-lg",
+                lg: "max-w-[56px] header-xl",
             },
         },
         defaultVariants: {size: "md"},

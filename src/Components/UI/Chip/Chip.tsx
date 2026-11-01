@@ -4,6 +4,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight} from '../../../lib/controlSize'
 
 /**
  * Chip — mirrors the Figma `Chip` component set 1:1
@@ -37,14 +38,14 @@ export const chipStyles = cva(
     ],
     {
         variants: {
-            /* eslint-disable drydock/spacing-axis -- a control's padding is its Figma-spec'd geometry; density reaches it through the label's line height, which every text style takes from --dd-density-line-height. */
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 56 / 48 / 40 / 32, as tall as
+            // the buttons, tabs and fields of the same size. They were 70 / 56 / 42 / 28, padding plus line height.
             size: {
-                lg: "p-md gap-xs header-lg-medium",
-                md: "p-sm gap-2xs header-md-medium",
-                sm: "px-sm py-xs gap-2xs header-sm-medium",
-                xs: "px-sm py-2xs gap-2xs header-xs-medium",
+                lg: [controlHeight.lg, "px-md gap-xs header-lg-medium"],
+                md: [controlHeight.md, "px-sm gap-2xs header-md-medium"],
+                sm: [controlHeight.sm, "px-sm gap-2xs header-sm-medium"],
+                xs: [controlHeight.xs, "px-sm gap-2xs header-xs-medium"],
             },
-            /* eslint-enable drydock/spacing-axis */
             elevated: {
                 true: "mist-shadow-md",
                 false: "",

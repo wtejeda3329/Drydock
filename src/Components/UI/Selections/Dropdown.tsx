@@ -7,6 +7,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {CaretDownIcon, InfoIcon, MagnifyingGlassIcon, WarningCircleIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlMinHeight} from '../../../lib/controlSize'
 import {useTokenScope} from '../../../lib/tokenScope'
 import {searchBarStyles, searchBarIconSize} from '../SearchBar/SearchBar'
 import {RequiredMark} from '../TextField/RequiredMark'
@@ -44,7 +45,7 @@ import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemP
 export const dropdownTriggerStyles = cva(
     [
         "group flex w-full items-center rounded-pill border border-stroke-primary bg-surface-transparent-primary-10",
-        "px-md py-density-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-[border-color,background-color,color,box-shadow] duration-300",
+        "px-md text-left text-text-tertiary cursor-pointer select-none outline-none transition-[border-color,background-color,color,box-shadow] duration-300",
         "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
         // Active beats hover: the pointer is still over the trigger after the click.
         "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
@@ -58,11 +59,13 @@ export const dropdownTriggerStyles = cva(
     ],
     {
         variants: {
+            // ★ The trigger's height is the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 40 / 48 / 56 /
+            // 64, as tall as a TextField of the same size. They were 55 / 58 / 61 / 76.
             size: {
-                sm: "gap-2xs body-lg-medium",
-                md: "gap-2xs body-xl-medium",
-                lg: "gap-2xs body-2xl-medium",
-                display: "gap-xs px-xl display-sm-medium",
+                sm: [controlMinHeight.sm, "gap-2xs body-lg-medium"],
+                md: [controlMinHeight.md, "gap-2xs body-xl-medium"],
+                lg: [controlMinHeight.lg, "gap-2xs body-2xl-medium"],
+                display: [controlMinHeight.display, "gap-xs px-xl display-sm-medium"],
             },
         },
         defaultVariants: {size: "sm"},

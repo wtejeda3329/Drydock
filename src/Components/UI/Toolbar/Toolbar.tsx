@@ -4,6 +4,7 @@ import {ToggleGroup} from '@base-ui/react/toggle-group'
 import {Toolbar as BaseToolbar} from '@base-ui/react/toolbar'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cn} from '../../../lib/cn'
+import {controlHeight, controlWidth, stepDown} from '../../../lib/controlSize'
 import {Button, type ButtonProps, type ButtonSize} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
 import {Tooltip, TooltipProvider, type TooltipSide} from '../Tooltip/Tooltip'
@@ -45,19 +46,20 @@ import {Tooltip, TooltipProvider, type TooltipSide} from '../Tooltip/Tooltip'
 type Orientation = "horizontal" | "vertical"
 
 const ToolbarContext = createContext<{size: ButtonSize; orientation: Orientation; generic: boolean}>({
-    size: "sm",
+    size: "xs",
     orientation: "horizontal",
     generic: false,
 })
 
-/** The tray tightens with its buttons, as ToolTabBar's does at Xs. */
-const tray: Record<ButtonSize, string> = {
-    lg: "gap-xs p-xs",
-    md: "gap-xs p-xs",
-    sm: "gap-2xs p-2xs",
-    xs: "gap-2xs p-2xs",
-}
-const groupGap: Record<ButtonSize, string> = {lg: "gap-xs", md: "gap-xs", sm: "gap-2xs", xs: "gap-2xs"}
+/** A toolbar's sizes: the tray's own height on the control scale (src/lib/controlSize.ts). */
+export type ToolbarSize = keyof typeof stepDown
+
+// ★ The tray is its size tall (wide, when vertical) and its items one size
+// down, centred, so 4px of tray shows around them: a `sm` toolbar is 40, as tall
+// as the `sm` chips and fields beside it (Tej, 2026-10-31). It used to be its
+// items plus padding, 38 / 52 / 64 / 80, on no scale anything else shared.
+const trayHeight: Record<ToolbarSize, string> = {xs: controlHeight.xs, sm: controlHeight.sm, md: controlHeight.md, lg: controlHeight.lg}
+const trayWidth: Record<ToolbarSize, string> = {xs: controlWidth.xs, sm: controlWidth.sm, md: controlWidth.md, lg: controlWidth.lg}
 
 /** "On": a pressed toggle, or a tool whose menu is open. Hover keeps it on. */
 const on = {
@@ -70,8 +72,8 @@ export type ToolbarProps = Omit<ComponentProps<"div">, "dir" | "aria-label"> & {
     "aria-label": string
     /** `vertical` stacks the items and moves focus with ↑ / ↓. Default `horizontal`. */
     orientation?: Orientation
-    /** Sizes every item (Button sizes); `sm` and `xs` also tighten the tray. Default `sm`. */
-    size?: ButtonSize
+    /** The tray's height on the control scale; its items are one size down. Default `sm` (40, with `xs` items). */
+    size?: ToolbarSize
     /** Mist Shadow md, for a toolbar floating over content. Default true. */
     elevated?: boolean
     /**
@@ -89,7 +91,7 @@ export type ToolbarProps = Omit<ComponentProps<"div">, "dir" | "aria-label"> & {
 
 export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
     ({orientation = "horizontal", size = "sm", elevated = true, generic = false, loopFocus, disabled, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size, orientation, generic}), [size, orientation, generic])
+        const context = useMemo(() => ({size: stepDown[size] as ButtonSize, orientation, generic}), [size, orientation, generic])
         return (
             <ToolbarContext.Provider value={context}>
                 <BaseToolbar.Root
@@ -98,10 +100,11 @@ export const Toolbar = forwardRef<HTMLDivElement, ToolbarProps>(
                     loopFocus={loopFocus}
                     disabled={disabled}
                     className={cn(
-                        "inline-flex w-max items-center rounded-pill",
-                        generic ? "border border-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
-                        orientation === "vertical" && "flex-col",
-                        tray[size],
+                        "inline-flex w-max items-center justify-center gap-2xs rounded-pill",
+                        // An outline, not a border: a border would add 2px to a tray whose height is the scale.
+                        generic ? "outline-solid outline-1 -outline-offset-1 outline-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
+                        // eslint-disable-next-line drydock/spacing-axis -- the tray's 4px inset is its geometry on the control scale, the same on both axes; it must not move with density.
+                        orientation === "vertical" ? ["flex-col py-2xs", trayWidth[size]] : ["px-2xs", trayHeight[size]],
                         elevated && "mist-shadow-md",
                         className,
                     )}
@@ -331,7 +334,7 @@ export const ToolbarToggleGroup = forwardRef<HTMLDivElement, ToolbarToggleGroupP
                 defaultValue={defaultValue}
                 onValueChange={onValueChange ? (next) => onValueChange(next) : undefined}
                 disabled={disabled}
-                className={cn("flex items-center", toolbar.orientation === "vertical" && "flex-col", groupGap[toolbar.size], className)}
+                className={cn("flex items-center", toolbar.orientation === "vertical" && "flex-col", "gap-2xs", className)}
                 {...props}
             />
         )
@@ -367,7 +370,7 @@ export const ToolbarGroup = forwardRef<HTMLDivElement, ToolbarGroupProps>(({clas
     return (
         <BaseToolbar.Group
             ref={ref}
-            className={cn("flex items-center", toolbar.orientation === "vertical" && "flex-col", groupGap[toolbar.size], className)}
+            className={cn("flex items-center", toolbar.orientation === "vertical" && "flex-col", "gap-2xs", className)}
             {...props}
         />
     )

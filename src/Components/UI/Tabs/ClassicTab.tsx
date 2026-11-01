@@ -3,6 +3,7 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {controlHeight} from '../../../lib/controlSize'
 import {type ClassicTabSize, type TabValue, useTabBar} from './Tabs'
 
 /**
@@ -27,7 +28,7 @@ import {type ClassicTabSize, type TabValue, useTabBar} from './Tabs'
 export const classicTabStyles = cva(
     [
         "group relative inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
-        "py-density-md text-text-tertiary transition-colors duration-300",
+        "text-text-tertiary transition-colors duration-300",
         "after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:transition-colors after:duration-300",
         "hover:text-text-primary",
         "data-active:text-text-primary",
@@ -36,12 +37,14 @@ export const classicTabStyles = cva(
     ],
     {
         variants: {
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 64 / 56 / 48 / 40, underline
+            // included. They were 74 / 68 / 62 / 56, padding plus a line of label.
             size: {
                 // The one size that leaves Brand Label Text for the display face.
-                display: "gap-2xs display-sm-bold",
-                lg: "gap-2xs label-lg",
-                md: "gap-2xs label-md",
-                sm: "gap-2xs label-sm",
+                display: [controlHeight.display, "gap-2xs display-sm-bold"],
+                lg: [controlHeight.lg, "gap-2xs label-lg"],
+                md: [controlHeight.md, "gap-2xs label-md"],
+                sm: [controlHeight.sm, "gap-2xs label-sm"],
             },
             /** False inside a bar whose sliding indicator draws the underline instead. */
             ownUnderline: {
@@ -95,7 +98,7 @@ export const ClassicTab = forwardRef<HTMLButtonElement, ClassicTabProps>(
         const bar = useTabBar()
         // The bar context is typed for the widest set (Tool Tab Bar has an Xs);
         // Classic has no Xs in Figma, so treat it as Small.
-        const fromBar = bar?.size === "xs" ? "sm" : bar?.size
+        const fromBar = bar?.size === "xs" || bar?.size === "2xs" ? "sm" : bar?.size
         const resolvedSize: ClassicTabSize = size ?? fromBar ?? "sm"
         const iconSize = classicTabIconSize[resolvedSize]
         return (
