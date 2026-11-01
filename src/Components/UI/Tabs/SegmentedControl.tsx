@@ -10,7 +10,7 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSi
  *
  * A full-width pill on the base surface whose `ToolTab`s share the width
  * equally. Its size is its height on the control scale; the segments are one
- * size down, inset 4px. The active pill is a Base UI
+ * size down, inset 4px, or the same size and edge to edge with `flush`. The active pill is a Base UI
  * `Tabs.Indicator` that slides between segments. Carries the Mist Shadow md
  * by default (`elevated`); pass `elevated={false}` on a plain surface. `tint`
  * picks the track: `base` (the Figma track, `surface-elevation-0`) or `neutral`
@@ -23,9 +23,15 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSi
 export const segmentedControlStyles = cva(
     // ★ The track is its size tall on the control scale (40 / 48 / 56) and its segments one size down, centred,
     // so 4px of track shows around the sliding pill (Tej, 2026-10-31). It was 48 / 72 / 88.
-    ["relative flex items-center gap-2xs px-2xs w-full rounded-pill"],
+    ["relative flex items-center w-full rounded-pill"],
     {
         variants: {
+            // ★ `flush` (Tej, 2026-11-01): the segments are the control's own size and fill it, so the sliding pill
+            // meets the track's edge and no track shows around it — the old Small's look, at any size.
+            flush: {
+                true: "",
+                false: "gap-2xs px-2xs",
+            },
             tint: {
                 base: "bg-surface-elevation-0",
                 neutral: "bg-surface-transparent-neutral-10",
@@ -46,7 +52,7 @@ export const segmentedControlStyles = cva(
                 false: "",
             },
         },
-        defaultVariants: {size: "md", elevated: true, tint: "base"},
+        defaultVariants: {size: "md", elevated: true, tint: "base", flush: false},
     },
 )
 
@@ -69,14 +75,20 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
          * version's steps, in neutral). For internal tools and text-heavy pages; pair it with `tint="neutral"` on a tinted page.
          */
         generic?: boolean
+        /**
+         * Segments the control's own size, edge to edge: the sliding pill meets the track's edge with no inset (Tej,
+         * 2026-11-01). Without it the segments are one size down with 4px of track around them. Any size; a flush
+         * control is exactly as tall as one without, so it still lines up with its row.
+         */
+        flush?: boolean
     }
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
-    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", generic = false, className, children, ...props}, ref) => {
-        const context = useMemo(() => ({size: stepDown[size], stretch: true, labels: "always" as const, indicator: true, generic}), [size, generic])
+    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", generic = false, flush = false, className, children, ...props}, ref) => {
+        const context = useMemo(() => ({size: flush ? size : stepDown[size], stretch: true, labels: "always" as const, indicator: true, generic}), [size, generic, flush])
         return (
             <TabBarContext.Provider value={context}>
-                <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint}), className)} {...props}>
+                <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint, flush}), className)} {...props}>
                     <BaseTabs.Indicator
                         aria-hidden
                         className={cn(

@@ -30,6 +30,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Added
 
+- **`SegmentedControl flush`**: the segments are the control's own size, edge to edge, so the sliding pill meets the
+  track's edge (the old `sm`'s look, at any size). Same height either way. ToolTab gains `3xl` (80) for a flush `3xl`.
+  Story: Segmented Control → Flush.
 - **`ToolTabBar generic`**: the neutral bar, Toolbar's generic look (tray on `surface-elevation-1` with a
   `stroke-neutral-subtle` edge, tabs at 50 % ink, the active tab on a 25 % neutral fill in primary ink). And **`elevated`**
   (default true) to drop the tray's Mist Shadow on a plain page. Story: ToolTabBar → Generic.

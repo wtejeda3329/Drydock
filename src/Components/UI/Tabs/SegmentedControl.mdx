@@ -39,14 +39,30 @@ import {SegmentedControl, ToolTab} from 'drydock-design-system'
 
 ## Sizes
 
-| Size | Padding | Segment | Height |
-|---|---|---|---|
-| `sm` | none | Small ToolTab | 48px |
-| `md` | `xs` | Medium ToolTab | 72px |
-| `lg` | `xs` | Large ToolTab | 88px |
+A size is the control's height on the control scale, the same height as a chip, button or field of that size, so a
+segmented control lines up with the rest of its row. The segments are one size down, with 4px of track around them.
+
+| Size | Height | Segments |
+|---|---|---|
+| `xs` | 32 | `2xs` (24) |
+| `sm` | 40 | `xs` (32) |
+| `md` | 48 | `sm` (40) |
+| `lg` | 56 | `md` (48) |
+| `xl` | 64 | `lg` (56) |
+| `2xl` | 72 | `xl` (64) |
+| `3xl` | 80 | `2xl` (72) |
 
 <Canvas of={SegmentedControlStories.Sizes} />
 <Canvas of={SegmentedControlStories.LabelsOnly} />
+
+## Flush
+
+`flush` makes the segments the control's own size, edge to edge: the sliding pill meets the track's edge and no
+track shows around it (Tej, 2026-11-01). It works at any size, and a flush control is exactly as tall as one without,
+so it still lines up with its row. The old `sm` segmented control was this look at 48; on the scale that's
+`size="md" flush`.
+
+<Canvas of={SegmentedControlStories.Flush} />
 
 ---
 

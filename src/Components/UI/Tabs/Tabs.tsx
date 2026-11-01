@@ -19,7 +19,7 @@ export type TabSize = "lg" | "md" | "sm"
  * A Tool Tab runs `2xs` to `2xl`; its bar, and a Segmented Control, run `xs` to `3xl` and hold tabs one size down.
  * docs/size-scale-migration.md maps the sizes products used before.
  */
-export type ToolTabSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
+export type ToolTabSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
 /** A Tool Tab Bar's sizes: its tray's height on the control scale. Its tabs are one size down (`2xs` inside `xs`). */
 export type ToolTabBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
 /**

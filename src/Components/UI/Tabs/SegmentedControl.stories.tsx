@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {expect} from 'storybook/test';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon} from '@phosphor-icons/react';
 import {SegmentedControl} from './SegmentedControl';
@@ -29,7 +30,8 @@ const meta: Meta<typeof SegmentedControl> = {
         tint: "base",
     },
     argTypes: {
-        size: {control: "select", options: ["lg", "md", "sm"]},
+        size: {control: "select", options: ["xs", "sm", "md", "lg", "xl", "2xl", "3xl"]},
+        flush: {control: "boolean"},
         activateOnFocus: {control: "boolean"},
         elevated: {control: "boolean"},
         tint: {control: "inline-radio", options: ["base", "neutral"]},
@@ -57,7 +59,7 @@ export const Playground: Story = {};
 export const Sizes: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 24, width: 726}}>
-            {(["sm", "md", "lg"] as const).map((size) => (
+            {(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
                 <SegmentedControl key={size} {...args} size={size}>
                     {SEGMENTS.map(([value, label, Icon]) => (
                         <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
@@ -66,6 +68,37 @@ export const Sizes: Story = {
             ))}
         </div>
     ),
+};
+
+const SCALE = {xs: 32, sm: 40, md: 48, lg: 56, xl: 64, "2xl": 72, "3xl": 80} as const;
+
+/**
+ * `flush`: the segments are the control's own size and fill it, so the sliding pill meets the track's edge (Tej,
+ * 2026-11-01). The control is as tall as without it. The test measures every size: track and segments at the size,
+ * the first segment at the track's left edge.
+ */
+export const Flush: Story = {
+    render: (args) => (
+        <div style={{display: "grid", gap: 24, width: 726}}>
+            {(Object.keys(SCALE) as (keyof typeof SCALE)[]).map((size) => (
+                <SegmentedControl key={size} {...args} size={size} flush aria-label={`Flush ${size}`}>
+                    {SEGMENTS.map(([value, label, Icon]) => (
+                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    ))}
+                </SegmentedControl>
+            ))}
+        </div>
+    ),
+    play: async ({canvas}) => {
+        for (const [size, px] of Object.entries(SCALE)) {
+            const track = canvas.getByRole("tablist", {name: `Flush ${size}`});
+            const box = track.getBoundingClientRect();
+            const first = track.querySelector('[role="tab"]')!.getBoundingClientRect();
+            await expect(box.height, `${size} track`).toBe(px);
+            await expect(first.height, `${size} segment`).toBe(px);
+            await expect(first.left, `${size} segment at the edge`).toBe(box.left);
+        }
+    },
 };
 
 /** Labels only — segments still share the width equally. */

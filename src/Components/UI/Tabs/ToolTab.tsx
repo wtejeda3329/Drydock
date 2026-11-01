@@ -55,8 +55,9 @@ export const toolTabStyles = cva(
             // side padding, gap and label. Tabs used to be 72 / 56 / 48 / 42, their padding plus a line of label.
             // Each step keeps the look of the old tab that maps to it (docs/size-scale-migration.md): `sm` is the old
             // Xs (42), `md` the old Small (48), `lg` the old Medium (56), `2xl` the old Large (72); `xs`, `2xs` and
-            // `xl` fill in between.
+            // `xl` fill in between, and `3xl` (the `2xl` tab, 80 tall) is for a flush `3xl` Segmented Control.
             size: {
+                "3xl": "px-md gap-xs label-lg",
                 "2xl": "px-md gap-xs label-lg",
                 xl: "px-md gap-xs label-lg",
                 lg: "px-sm gap-xs label-md",
@@ -134,6 +135,7 @@ export const toolTabStyles = cva(
                 ],
             },
             // Horizontal: the declared height, and never narrower than tall, so a tab with no visible label is a circle.
+            {orientation: "horizontal", size: "3xl", className: [controlHeight["3xl"], controlMinWidth["3xl"]]},
             {orientation: "horizontal", size: "2xl", className: [controlHeight["2xl"], controlMinWidth["2xl"]]},
             {orientation: "horizontal", size: "xl", className: [controlHeight.xl, controlMinWidth.xl]},
             {orientation: "horizontal", size: "lg", className: [controlHeight.lg, controlMinWidth.lg]},
@@ -142,7 +144,7 @@ export const toolTabStyles = cva(
             {orientation: "horizontal", size: "xs", className: [controlHeight.xs, controlMinWidth.xs]},
             {orientation: "horizontal", size: "2xs", className: [controlHeight["2xs"], controlMinWidth["2xs"]]},
             // Vertical tiles are their own squares, not on the scale; the sizes above Large take the Large tile.
-            {orientation: "vertical", size: ["lg", "xl", "2xl"], className: "size-[124px] p-md gap-xs rounded-md"},
+            {orientation: "vertical", size: ["lg", "xl", "2xl", "3xl"], className: "size-[124px] p-md gap-xs rounded-md"},
             {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
             {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
             // Figma ToolTab/Vertical Size=XSmall (4954:1752): a 62 square like the other tiles (Tej, 2026-10-18).
@@ -166,12 +168,13 @@ export type ToolTabVariantProps = VariantProps<typeof toolTabStyles>
  * Large), 32 at `lg` (the old Medium), 20 at `md` (the old Small), 16 at `sm` (the old Xs). A vertical tile keeps
  * Figma's 40 / 32 / 20 / 16: tiles are their own squares, not on the scale.
  */
-export const toolTabIconSize: Record<ToolTabSize, number> = {"2xl": 40, xl: 32, lg: 32, md: 20, sm: 16, xs: 16, "2xs": 14}
-export const toolTabTrailingIconSize: Record<ToolTabSize, number> = {"2xl": 28, xl: 24, lg: 24, md: 16, sm: 16, xs: 14, "2xs": 12}
-export const toolTileIconSize: Record<ToolTabSize, number> = {"2xl": 40, xl: 40, lg: 40, md: 32, sm: 20, xs: 16, "2xs": 16}
+export const toolTabIconSize: Record<ToolTabSize, number> = {"3xl": 40, "2xl": 40, xl: 32, lg: 32, md: 20, sm: 16, xs: 16, "2xs": 14}
+export const toolTabTrailingIconSize: Record<ToolTabSize, number> = {"3xl": 28, "2xl": 28, xl: 24, lg: 24, md: 16, sm: 16, xs: 14, "2xs": 12}
+export const toolTileIconSize: Record<ToolTabSize, number> = {"3xl": 40, "2xl": 40, xl: 40, lg: 40, md: 32, sm: 20, xs: 16, "2xs": 16}
 
 /** An active tab's side padding, where a collapsed one has none (see `labelOnlyWhenActive` below). */
 const activePadding: Record<ToolTabSize, string> = {
+    "3xl": "data-active:px-md!",
     "2xl": "data-active:px-md!",
     xl: "data-active:px-md!",
     lg: "data-active:px-sm!",
@@ -206,8 +209,8 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
         const activeValue = useActiveTabValue()
         // The bar context is typed for the widest set (Classic Tab Bar has a
         // Display); Tool has no Display in Figma, so treat it as Large.
-        // A Tool Tab tops out at `2xl` (the tabs inside a `3xl` tray); a Classic bar's larger sizes clamp to it.
-        const fromBar: ToolTabSize | undefined = bar?.size === "display" || bar?.size === "3xl" ? "2xl" : bar?.size
+        // A Tool Tab tops out at `3xl` (a flush `3xl` Segmented Control); a Classic bar's Display clamps to `2xl`.
+        const fromBar: ToolTabSize | undefined = bar?.size === "display" ? "2xl" : bar?.size
         const resolvedSize: ToolTabSize = size ?? fromBar ?? "lg"
         // ToolTabBar/Vertical/InLine: a column of Horizontal pills.
         const inline = bar?.orientation === "vertical" && bar.layout === "inline"

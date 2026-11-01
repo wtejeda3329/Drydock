@@ -63,7 +63,7 @@ Old size and height → new size and height. A size not listed is unchanged.
 | Chip, FilterRow | 28 → `xs` 32 | 42 → `sm` 40 | 56 → `lg` 56 | 70 → `2xl` 72 | | `md` → write `lg` |
 | ToolTabBar | 50 → `md` 48 | 64 → `lg` 56 | 72 → `xl` 64 | 88 → `3xl` 80 | | `lg` → write `3xl` |
 | ToolTab inside it (if sized) | 42 → `sm` 40 | 48 → `md` 48 | 56 → `lg` 56 | 72 → `2xl` 72 | | from the bar |
-| SegmentedControl | | 48 → `lg` 56 | 72 → `xl` 64 | 88 → `3xl` 80 | | `md` → write `xl` |
+| SegmentedControl | | 48 → `lg` 56, or `md` + `flush` 48 | 72 → `xl` 64 | 88 → `3xl` 80 | | `md` → write `xl` |
 | Toolbar | 38 → `sm` 40 | 52 → `md` 48 | 64 → `lg` 56 | 80 → `2xl` 72 | | `sm` → write `md` |
 | ClassicTabBar, ClassicTab | | 56 → `lg` 56 | 62 → `xl` 64 | 68 → `2xl` 72 | 74 → `display` 80 | `sm` → write `lg` |
 | SearchBar | | 36 → `xs` 32 | 42 → `sm` 40 | 48 → `md` 48 | | `md` → write `sm` |
@@ -76,7 +76,8 @@ Notes:
 
 - **Trays map by their items.** A ToolTabBar's tabs, a SegmentedControl's segments and a Toolbar's tools keep the
   size they had; only the tray around them is slimmer (4px of inset where it used to be 8, or none on the old `sm`
-  segmented control, which is why that one grows from 48 to 56).
+  segmented control, which is why that one grows from 48 to 56). To keep the old `sm`'s flush look at its 48, write
+  `size="md" flush` instead: the segments fill the control edge to edge, at any size.
 - **TextField and Dropdown's three old sizes were three pixels apart** (55 / 58 / 61), so the old `sm` and `md` both
   land on `lg`. The old `sm` keeps its height and takes the old `md`'s text, one step larger.
 - **Display sizes differed by brand before** (the Drydock brand's display face made them 86–88). They are one height
