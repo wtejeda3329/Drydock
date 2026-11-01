@@ -98,7 +98,7 @@ export const AlertDialogueCard = forwardRef<HTMLDivElement, AlertDialogueCardPro
                         )}
                     </div>
                 )}
-                {onDismiss && <NotificationCloseButton onClick={onDismiss} label={dismissLabel} className={CLOSE_POSITION} />}
+                {onDismiss && <NotificationCloseButton onClick={onDismiss} label={dismissLabel} size="md" className={CLOSE_POSITION} />}
             </div>
         )
     },

@@ -150,7 +150,7 @@ function SnackbarToast({toast, position}: {toast: Toast.Root.ToastObject<Snackba
             {toast.actionProps && <Toast.Action render={<Button hierarchy="tertiary" size="sm" generic />} />}
             <Toast.Close
                 aria-label="Dismiss"
-                render={<IconButton hierarchy="tertiary" size="md" circle generic icon={XIcon} aria-label="Dismiss" />}
+                render={<IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label="Dismiss" />}
             />
         </Toast.Root>
     )

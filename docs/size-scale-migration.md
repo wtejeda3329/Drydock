@@ -36,10 +36,21 @@ node scripts/size-migration-scan.mjs ../your-app/src
 
 `--write` applies the edits in place; review the diff after. **Run it once per app, on code still on the old
 sizes**: it cannot tell an old `sm` from a new one, so a second run would map the new sizes again. It is the table
-below, applied. Two things it can't decide: a size passed as a variable (`size={x}`), which it lists to
-check by hand, and whether a page now WANTS two controls to match. The table keeps each control's look; when a page
-puts a segmented control beside chips, give them the same size name instead and they'll line up exactly, which is the
-point of the scale.
+below, applied. It can't decide a size passed as a variable (`size={x}`), which it lists to check by hand.
+
+**Then line up every row** (Tej, 2026-11-01). The table keeps each control's look, so it keeps any mismatch the app
+already had: Fleet's header came out a `lg` dropdown (56) beside `md` icon buttons (48), Dock's a 56 dropdown beside
+40 buttons. Controls side by side take the same size name; that is the point of the scale. Take out hand-set heights
+that used to force a match (`h-11`, `size-11`, `h-9`): a size now has a minimum, so they lose to it anyway. To find
+every row that's off, run the app and point the row check at it:
+
+```sh
+node scripts/row-check.mjs http://localhost:5173 /,/map,/routers
+```
+
+It lists neighbouring controls of different heights and any control drawn off its declared size, at three widths.
+`--state <file>` passes a Playwright storage state for an app behind a sign-in. A flagged pair can be fine: text-only
+tabs beside a button, or a header region whose height changes at a breakpoint. Look before you change it.
 
 ## Component by Component
 

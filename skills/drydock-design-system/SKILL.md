@@ -140,8 +140,15 @@ a `sm` chip, button, field, search bar and segmented control are all 40. Trays (
 are their size tall and hold items one size down. Rows (MenuItem, Accordion) keep their own scale. To put things in a
 row, give them the same size name; never nudge heights with padding or classes.
 
+**One row, one size** (Tej, 2026-11-01). Controls side by side — a header's dropdown and icon buttons, a toolbar's
+search and filters, a column header's sort and menu buttons — take the SAME size name, so they are one height. A
+dropdown at `lg` beside `md` buttons is a bug, even when each size is right on its own.
+
 Moving an app from the sizes before the scale: `docs/size-scale-migration.md` in the package maps every old size to
 the one that keeps its look, and `node scripts/size-migration-scan.mjs <src>` in the Drydock repo lists every edit.
+Keeping each control's old look also keeps any old mismatch, so after converting, line every row up on one size, and
+remove hand-set heights (`h-11`, `size-11`) that used to make rows match: the scale does that now, and a hand-set
+height fights it.
 
 ## Brand, Theme and Density
 

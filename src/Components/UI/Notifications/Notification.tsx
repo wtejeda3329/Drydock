@@ -42,8 +42,10 @@ import {IconButton} from '../IconButton/IconButton'
  * Title is `header-md-semibold`, the caption `body-lg` (14px — Figma drew it
  * at 12, but body copy sits on the type floor system-wide; Tej 2026-09-08).
  * Controls are the `generic`
- * (mono) Button family so they sit on any reason color: a tertiary Small
- * action and a 48px tertiary circle IconButton with a Light ×.
+ * (mono) Button family so they sit on any reason color: a tertiary `sm`
+ * action and a `sm` tertiary circle IconButton with a Light ×, both 40, so
+ * the row is one height (Tej, 2026-11-01; Figma's × is 48). The alert
+ * dialogue's corner × is in no row and stays `md`.
  */
 export type NotificationReason = "info" | "error" | "warning" | "success"
 
@@ -101,7 +103,7 @@ export type NotificationCopyProps = {
  *
  * ⚠️ Icon and copy are ONE group the row centres. Pinning the icon to the
  * row's top instead put it above a one-line title whenever something else
- * (the 48px ×) made the row taller than the copy.
+ * (the ×, or an action) made the row taller than the copy.
  */
 export function NotificationIcon({icon: Glyph, children}: {icon: Icon; children: ReactNode}) {
     return (
@@ -145,7 +147,10 @@ export function NotificationActionButton({action}: {action: NotificationAction |
     return action
 }
 
-/** The 48px generic circle × Figma draws at the end of every notification. */
-export function NotificationCloseButton({onClick, label = "Dismiss", className}: {onClick?: () => void; label?: string; className?: string}) {
-    return <IconButton hierarchy="tertiary" size="md" circle generic icon={XIcon} aria-label={label} onClick={onClick} className={className} />
+/**
+ * The generic circle × at the end of every notification. `sm` in a row, the height of the `sm` action beside it (Tej,
+ * 2026-11-01: Figma drew it 48 beside a 44 action); the alert dialogue passes `md` for its corner ×.
+ */
+export function NotificationCloseButton({onClick, label = "Dismiss", size = "sm", className}: {onClick?: () => void; label?: string; size?: "sm" | "md"; className?: string}) {
+    return <IconButton hierarchy="tertiary" size={size} circle generic icon={XIcon} aria-label={label} onClick={onClick} className={className} />
 }

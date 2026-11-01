@@ -23,6 +23,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   TextField and Dropdown `xl`, VerificationCode `xl` to `3xl`, StepperPill `lg`.
 - **Most size names now mean a different height.** `docs/size-scale-migration.md` maps every old size to the one that
   keeps its look; `node scripts/size-migration-scan.mjs <app-src>` lists every edit in an app.
+- **One row, one size**: controls side by side take the same size name. After converting, line each row up;
+  `node scripts/row-check.mjs <url> <paths>` lists neighbouring controls of different heights and anything drawn off
+  its size. See docs/size-scale-migration.md, "Then line up every row".
 - **Controls hold their height at every density and breakpoint**, as Button already did; spacing and type still move.
 
 ### Added
@@ -56,6 +59,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
+- **Snackbar and AlertBanner's × is `sm`**, the height of the `sm` action beside it (it was 48 beside 40). The Alert
+  Dialogue's corner × stays `md`.
 - **Controls keep their size when a container is short of room**: a flex row or column shrinks a plain height or
   width, so an icon-only button drew 34 × 48 in a crowded row and a 40 button was crushed to 24 in a fixed-height
   column. Every size on the scale is now a height (or width) and a minimum, so the control holds and the container
