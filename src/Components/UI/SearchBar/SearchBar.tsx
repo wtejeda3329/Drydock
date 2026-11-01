@@ -35,11 +35,13 @@ export const searchBarStyles = cva(
     ],
     {
         variants: {
-            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 40 / 48 / 56, as tall as the
-            // fields, buttons and chips of the same size. They were 36 / 42 / 48, padding plus a line of text.
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31), as tall as the fields, buttons
+            // and chips of the same size. They were 36 / 42 / 48; each step keeps the look of the old size that maps to
+            // it (docs/size-scale-migration.md): `xs` the old Small, `sm` the old Medium, `md` the old Large.
             size: {
-                sm: [controlHeight.sm, "gap-2xs body-md"],
-                md: [controlHeight.md, "gap-xs body-xl"],
+                xs: [controlHeight.xs, "gap-2xs body-md"],
+                sm: [controlHeight.sm, "gap-xs body-xl"],
+                md: [controlHeight.md, "gap-xs body-3xl"],
                 lg: [controlHeight.lg, "gap-xs body-3xl"],
             },
             generic: {
@@ -60,12 +62,12 @@ export const searchBarStyles = cva(
 export type SearchBarVariantProps = VariantProps<typeof searchBarStyles>
 export type SearchBarSize = NonNullable<SearchBarVariantProps["size"]>
 
-/** Magnifying-glass size per bar size (Figma: 14 / 16 / 18). */
-export const searchBarIconSize: Record<SearchBarSize, number> = {sm: 14, md: 16, lg: 18}
-const hintTextStyle: Record<SearchBarSize, string> = {sm: "body-md", md: "body-md", lg: "body-lg"}
+/** Magnifying-glass size per bar size (Figma: 14 / 16 / 18 for the old Small to Large, now `xs` to `md`). */
+export const searchBarIconSize: Record<SearchBarSize, number> = {xs: 14, sm: 16, md: 18, lg: 18}
+const hintTextStyle: Record<SearchBarSize, string> = {xs: "body-md", sm: "body-md", md: "body-lg", lg: "body-lg"}
 /** Clear control: × size and hit-area padding per bar size (Figma: 14 / 14 / 18 in 2xs / 2xs / xs). */
-const clearIconSize: Record<SearchBarSize, number> = {sm: 14, md: 14, lg: 18}
-const clearPadding: Record<SearchBarSize, string> = {sm: "p-2xs", md: "p-2xs", lg: "p-xs"}
+const clearIconSize: Record<SearchBarSize, number> = {xs: 14, sm: 14, md: 18, lg: 18}
+const clearPadding: Record<SearchBarSize, string> = {xs: "p-2xs", sm: "p-2xs", md: "p-xs", lg: "p-xs"}
 
 export type SearchBarProps = Omit<ComponentProps<"input">, "size" | "value" | "defaultValue" | "onChange" | "onSubmit"> & {
     /** Figma Size. */

@@ -29,7 +29,7 @@ export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({activ
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
-        className: cn(classicTabStyles({size: "sm", ownUnderline: false}), "no-underline", className),
+        className: cn(classicTabStyles({size: "lg", ownUnderline: false}), "no-underline", className),
         ...props,
     }
     return <RenderAs render={render} as="a" ref={ref} {...shared}>{children}</RenderAs>

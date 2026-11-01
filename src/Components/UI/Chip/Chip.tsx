@@ -38,10 +38,14 @@ export const chipStyles = cva(
     ],
     {
         variants: {
-            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 56 / 48 / 40 / 32, as tall as
-            // the buttons, tabs and fields of the same size. They were 70 / 56 / 42 / 28, padding plus line height.
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31), as tall as the buttons, tabs
+            // and fields of the same size. They were 70 / 56 / 42 / 28; each step keeps the look of the old chip that
+            // maps to it (docs/size-scale-migration.md): `2xl` the old Large, `lg` the old Medium, `sm` and `xs` the
+            // old Small and Xs; `md` and `xl` fill in between.
             size: {
-                lg: [controlHeight.lg, "px-md gap-xs header-lg-medium"],
+                "2xl": [controlHeight["2xl"], "px-md gap-xs header-lg-medium"],
+                xl: [controlHeight.xl, "px-md gap-xs header-lg-medium"],
+                lg: [controlHeight.lg, "px-sm gap-2xs header-md-medium"],
                 md: [controlHeight.md, "px-sm gap-2xs header-md-medium"],
                 sm: [controlHeight.sm, "px-sm gap-2xs header-sm-medium"],
                 xs: [controlHeight.xs, "px-sm gap-2xs header-xs-medium"],
@@ -62,7 +66,7 @@ export type ChipVariantProps = VariantProps<typeof chipStyles>
 export type ChipSize = NonNullable<ChipVariantProps["size"]>
 
 /** Phosphor icon size per chip size — leading and trailing alike (Figma: 28 / 24 / 18 / 14). */
-export const chipIconSize: Record<ChipSize, number> = {lg: 28, md: 24, sm: 18, xs: 14}
+export const chipIconSize: Record<ChipSize, number> = {"2xl": 28, xl: 24, lg: 24, md: 20, sm: 18, xs: 14}
 
 /** Settings a `FilterRow` hands to the chips it contains. */
 export type FilterRowContextValue = {

@@ -78,11 +78,13 @@ export const menuPopupMotion =
  * Search bar slot per size (Figma: side padding xs / xs / sm / md; bar sm / md / lg / lg;
  * bottom padding density-2xs, density-xs at Display — plus the surface gap before the first row).
  */
+// The search bar a menu of each size holds: the same bars as before the control scale (docs/size-scale-migration.md
+// — the old Small, Medium and Large search bars are `xs`, `sm` and `md` now). Menus keep their own row scale.
 export const menuSearchSlot: Record<MenuItemSize, {className: string; size: SearchBarSize}> = {
-    sm: {className: "px-xs pb-density-2xs", size: "sm"},
-    md: {className: "px-xs pb-density-2xs", size: "md"},
-    lg: {className: "px-sm pb-density-2xs", size: "lg"},
-    display: {className: "px-md pb-density-xs", size: "lg"},
+    sm: {className: "px-xs pb-density-2xs", size: "xs"},
+    md: {className: "px-xs pb-density-2xs", size: "sm"},
+    lg: {className: "px-sm pb-density-2xs", size: "md"},
+    display: {className: "px-md pb-density-xs", size: "md"},
 }
 
 /** Gap between trigger and popup: spacing `xs`. */

@@ -12,7 +12,7 @@ import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
  * (Hierarchy × State × Size × Destructive × Generic × Pill).
  *
  * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`;
- * `2xs` for dense toolbars. Heights follow the control scale (56 / 48 / 40 / 32 / 24).
+ * `xl` above them and `2xs` for dense toolbars. Heights follow the control scale (64 / 56 / 48 / 40 / 32 / 24).
  * Labels use the Brand Label Text styles (`label-lg` … `label-xs`): header
  * typeface, brand-tokenized weight (`--dd-weight-label-text-weight`), density
  * line height. Icon sizes: 32 / 24 / 20 / 14, Phosphor Light by default (every
@@ -65,8 +65,11 @@ export const buttonStyles = cva(
             // the items inside an `xs` toolbar. Sizes used to be 64 / 48 / 44 / 30, a scale of their own that no
             // other control shared. 40 for `sm` is under the 44 of the strictest touch guideline; WCAG's AA target
             // is 24, and a size beside the `sm` chips and fields matters more on a page than four pixels.
+            // Each step keeps the look of the old button that maps to it (docs/size-scale-migration.md): `xl` IS the
+            // old Large (64), `md`, `sm` and `xs` the old Medium, Small and Xs; `lg` sits between Medium and the old Large.
             size: {
-                lg: [controlHeight.lg, "px-2xl gap-xs label-lg rounded-button-sm"],
+                xl: [controlHeight.xl, "px-2xl gap-xs label-lg rounded-button-sm"],
+                lg: [controlHeight.lg, "px-xl gap-xs label-lg rounded-button-sm"],
                 // ⚠️ `md` AND `sm` are `px-xl` (Tej, 2026-09-22). Both, not
                 // just md — md moved off `lg` and sm off the all-round `p-sm`.
                 md: [controlHeight.md, "px-xl gap-xs label-md rounded-button-xs"],
@@ -100,11 +103,12 @@ export const buttonStyles = cva(
         },
         compoundVariants: [
             // Corner contraction on hover — primary & secondary only, never pill.
-            {hierarchy: ["primary", "secondary"], size: ["lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
+            {hierarchy: ["primary", "secondary"], size: ["xl", "lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
             {hierarchy: ["primary", "secondary"], size: ["xs", "2xs"], pill: false, className: "hover:rounded-button-sharp"},
             // iconOnly: a square, as wide as the size is tall. The width is
             // declared like the height: padding plus an icon only ever
             // approximated it, and `aspect-square` squares the content box.
+            {iconOnly: true, size: "xl", className: controlWidth.xl},
             {iconOnly: true, size: "lg", className: controlWidth.lg},
             {iconOnly: true, size: "md", className: controlWidth.md},
             {iconOnly: true, size: "sm", className: controlWidth.sm},
@@ -138,8 +142,8 @@ export type ButtonVariantProps = VariantProps<typeof buttonStyles>
 export type ButtonSize = NonNullable<ButtonVariantProps["size"]>
 export type ButtonHierarchy = NonNullable<ButtonVariantProps["hierarchy"]>
 
-/** Phosphor icon size per button size (Figma: 32 / 24 / 20 / 14; 12 at 2xs). */
-export const buttonIconSize: Record<ButtonSize, number> = {lg: 32, md: 24, sm: 20, xs: 14, "2xs": 12}
+/** Phosphor icon size per button size (Figma: 32 / 24 / 20 / 14 for the old Large to Xs, now `xl` to `xs`; 28 at `lg`, 12 at `2xs`). */
+export const buttonIconSize: Record<ButtonSize, number> = {xl: 32, lg: 28, md: 24, sm: 20, xs: 14, "2xs": 12}
 
 type IconOnlyProps = {
     iconOnly: true

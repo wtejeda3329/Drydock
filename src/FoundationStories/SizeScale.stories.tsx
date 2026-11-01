@@ -24,7 +24,7 @@ import {Toolbar, ToolbarButton} from '../Components/UI/Toolbar/Toolbar';
 // chip, a field's box, a bar's tray. Scripts read the same numbers through
 // `data-measure` (scripts/verify/size-audit.mjs).
 
-const SIZES = ['xs', 'sm', 'md', 'lg', 'display'] as const;
+const SIZES = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl', 'display'] as const;
 type Size = (typeof SIZES)[number];
 
 /** A sample and its measured height. `target` picks the element that counts, inside the sample. */
@@ -57,26 +57,33 @@ type Row = {name: string; target?: string; sizes: Partial<Record<Size, ReactNode
 const each = <S extends string>(sizes: readonly S[], render: (size: S) => ReactNode) =>
     Object.fromEntries(sizes.map((s) => [s, render(s)])) as Partial<Record<Size, ReactNode>>;
 
-const TABS4 = ['xs', 'sm', 'md', 'lg'] as const;
-const TABS3 = ['sm', 'md', 'lg'] as const;
-const FIELDS = ['sm', 'md', 'lg', 'display'] as const;
+const BUTTONS = ['2xs', 'xs', 'sm', 'md', 'lg', 'xl'] as const;
+const CHIPS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
+const TRAYS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const;
+const TOOLBARS = ['xs', 'sm', 'md', 'lg', 'xl', '2xl'] as const;
+const CLASSIC = ['sm', 'md', 'lg', 'xl', '2xl', '3xl', 'display'] as const;
+const SEARCH = ['xs', 'sm', 'md', 'lg'] as const;
+const FIELDS = ['sm', 'md', 'lg', 'xl', 'display'] as const;
+const CODES = ['sm', 'md', 'lg', 'xl', '2xl', '3xl'] as const;
+const ROWS3 = ['sm', 'md', 'lg'] as const;
+const MENU = ['sm', 'md', 'lg', 'display'] as const;
 
 const ROWS: {group: string; rows: Row[]}[] = [
     {
         group: 'Buttons and chips',
         rows: [
-            {name: 'Button', sizes: each(TABS4, (s) => <Button size={s}>Label</Button>)},
-            {name: 'IconButton', sizes: each(TABS4, (s) => <IconButton size={s} icon={PlusIcon} aria-label="Add" tooltip={false} />)},
-            {name: 'Chip', sizes: each(TABS4, (s) => <Chip size={s} value="a">Label</Chip>)},
+            {name: 'Button', sizes: each(BUTTONS, (s) => <Button size={s}>Label</Button>)},
+            {name: 'IconButton', sizes: each(BUTTONS, (s) => <IconButton size={s} icon={PlusIcon} aria-label="Add" tooltip={false} />)},
+            {name: 'Chip', sizes: each(CHIPS, (s) => <Chip size={s} value="a">Label</Chip>)},
         ],
     },
     {
         group: 'Tabs and toolbars',
         rows: [
             {
-                name: 'ToolTab',
+                name: 'Tabs inside that bar',
                 target: '[role="tab"]',
-                sizes: each(TABS4, (s) => (
+                sizes: each(TRAYS, (s) => (
                     <ToolTabBar size={s} labels="always" aria-label={`ToolTab ${s}`} defaultValue="a" elevated={false} className="bg-transparent p-0">
                         <ToolTab value="a" icon={TabsIcon}>Label</ToolTab>
                     </ToolTabBar>
@@ -85,7 +92,7 @@ const ROWS: {group: string; rows: Row[]}[] = [
             {
                 name: 'ToolTabBar',
                 target: '[role="tablist"]',
-                sizes: each(TABS4, (s) => (
+                sizes: each(TRAYS, (s) => (
                     <ToolTabBar size={s} labels="always" aria-label={`ToolTabBar ${s}`} defaultValue="a">
                         <ToolTab value="a" icon={TabsIcon}>Label</ToolTab>
                         <ToolTab value="b" icon={CompassRoseIcon}>Label</ToolTab>
@@ -95,8 +102,8 @@ const ROWS: {group: string; rows: Row[]}[] = [
             {
                 name: 'SegmentedControl',
                 target: '[role="tablist"]',
-                sizes: each(TABS3, (s) => (
-                    <div style={{width: 220}}>
+                sizes: each(TRAYS, (s) => (
+                    <div style={{width: 200}}>
                         <SegmentedControl size={s} aria-label={`Segmented ${s}`} defaultValue="a">
                             <ToolTab value="a" icon={TabsIcon}>One</ToolTab>
                             <ToolTab value="b" icon={CompassRoseIcon}>Two</ToolTab>
@@ -107,7 +114,7 @@ const ROWS: {group: string; rows: Row[]}[] = [
             {
                 name: 'Toolbar',
                 target: '[role="toolbar"]',
-                sizes: each(TABS4, (s) => (
+                sizes: each(TOOLBARS, (s) => (
                     <Toolbar size={s} aria-label={`Toolbar ${s}`}>
                         <ToolbarButton leadingIcon={CursorClickIcon}>Label</ToolbarButton>
                     </Toolbar>
@@ -116,7 +123,7 @@ const ROWS: {group: string; rows: Row[]}[] = [
             {
                 name: 'ClassicTab',
                 target: '[role="tab"]',
-                sizes: each(FIELDS, (s) => (
+                sizes: each(CLASSIC, (s) => (
                     <ClassicTabBar size={s} align="start" aria-label={`Classic ${s}`} defaultValue="a">
                         <ClassicTab value="a">Label</ClassicTab>
                         <ClassicTab value="b">Label</ClassicTab>
@@ -128,32 +135,32 @@ const ROWS: {group: string; rows: Row[]}[] = [
     {
         group: 'Inputs',
         rows: [
-            {name: 'SearchBar', target: '[role="search"]', sizes: each(TABS3, (s) => <div style={{width: 220}}><SearchBar size={s} aria-label={`Search ${s}`} shortcut={false} /></div>)},
+            {name: 'SearchBar', target: '[role="search"]', sizes: each(SEARCH, (s) => <div style={{width: 160}}><SearchBar size={s} aria-label={`Search ${s}`} shortcut={false} /></div>)},
             {
                 name: 'TextField',
                 target: '*:has(> input)',
-                sizes: each(FIELDS, (s) => <div style={{width: 220}}><TextField size={s} aria-label={`Field ${s}`} placeholder="Label" icon={MagnifyingGlassIcon} /></div>),
+                sizes: each(FIELDS, (s) => <div style={{width: 160}}><TextField size={s} aria-label={`Field ${s}`} placeholder="Label" icon={MagnifyingGlassIcon} /></div>),
             },
             {
                 name: 'Dropdown',
                 target: 'button, [role="combobox"]',
                 sizes: each(FIELDS, (s) => (
-                    <div style={{width: 220}}>
+                    <div style={{width: 160}}>
                         <Dropdown size={s} aria-label={`Dropdown ${s}`} placeholder="Label" options={[{value: 'a', label: 'One'}, {value: 'b', label: 'Two'}]} />
                     </div>
                 )),
             },
-            {name: 'VerificationCode', target: 'input', sizes: each(TABS3, (s) => <VerificationCode size={s} digits={4} aria-label={`Code ${s}`} />)},
+            {name: 'VerificationCode', target: 'input', sizes: each(CODES, (s) => <VerificationCode size={s} digits={4} aria-label={`Code ${s}`} />)},
         ],
     },
     {
         group: 'Rows',
         rows: [
-            {name: 'MenuItem', sizes: each(FIELDS, (s) => <div style={{width: 220}}><MenuItem size={s} label="Label" type="checkbox" /></div>)},
-            {name: 'StepperPill', sizes: each(['sm', 'md'] as const, (s) => <StepperPill size={s} label="Label" index={0} status="active" />)},
+            {name: 'MenuItem', sizes: each(MENU, (s) => <div style={{width: 160}}><MenuItem size={s} label="Label" type="checkbox" /></div>)},
+            {name: 'StepperPill', sizes: each(ROWS3, (s) => <StepperPill size={s} label="Label" index={0} status="active" />)},
             {
                 name: 'Accordion',
-                sizes: each(TABS3, (s) => (
+                sizes: each(ROWS3, (s) => (
                     <div style={{width: 300}}>
                         <Accordion size={s} icon={TabsIcon} title="Label" isOpen={false} onToggle={() => {}} responsive={false}>
                             <p>Body</p>

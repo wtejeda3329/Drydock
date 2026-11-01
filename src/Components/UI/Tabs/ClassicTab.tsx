@@ -37,13 +37,17 @@ export const classicTabStyles = cva(
     ],
     {
         variants: {
-            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 64 / 56 / 48 / 40, underline
-            // included. They were 74 / 68 / 62 / 56, padding plus a line of label.
+            // ★ Heights on the control scale (src/lib/controlSize.ts, Tej 2026-10-31), underline included. Each step
+            // keeps the look of the old tab that maps to it (docs/size-scale-migration.md): `lg` is the old Small (56),
+            // `xl` the old Medium (62), `2xl` the old Large (68), `display` the old Display (74), now `3xl` tall.
             size: {
                 // The one size that leaves Brand Label Text for the display face.
-                display: [controlHeight.display, "gap-2xs display-sm-bold"],
-                lg: [controlHeight.lg, "gap-2xs label-lg"],
-                md: [controlHeight.md, "gap-2xs label-md"],
+                display: [controlHeight["3xl"], "gap-2xs display-sm-bold"],
+                "3xl": [controlHeight["3xl"], "gap-2xs label-lg"],
+                "2xl": [controlHeight["2xl"], "gap-2xs label-lg"],
+                xl: [controlHeight.xl, "gap-2xs label-md"],
+                lg: [controlHeight.lg, "gap-2xs label-sm"],
+                md: [controlHeight.md, "gap-2xs label-sm"],
                 sm: [controlHeight.sm, "gap-2xs label-sm"],
             },
             /** False inside a bar whose sliding indicator draws the underline instead. */
@@ -80,7 +84,7 @@ export const classicTabStyles = cva(
 export type ClassicTabVariantProps = VariantProps<typeof classicTabStyles>
 
 /** Phosphor icon size per tab size (Figma: 24 / 24 / 20 / 16). */
-export const classicTabIconSize: Record<ClassicTabSize, number> = {display: 24, lg: 24, md: 20, sm: 16}
+export const classicTabIconSize: Record<ClassicTabSize, number> = {display: 24, "3xl": 24, "2xl": 24, xl: 20, lg: 16, md: 16, sm: 16}
 
 export type ClassicTabProps = Omit<ComponentProps<"button">, "value"> & {
     /** Identifies the tab; matches a `TabPanel` value. */

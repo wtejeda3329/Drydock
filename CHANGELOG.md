@@ -4,6 +4,19 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Changed — the control height scale (a breaking change: see docs/size-scale-migration.md)
+
+- **One height scale for every control in a row**: `2xs` 24 · `xs` 32 · `sm` 40 · `md` 48 · `lg` 56 · `xl` 64 ·
+  `2xl` 72 · `3xl` 80, the component's outer height in every brand and density (`src/lib/controlSize.ts`). Button,
+  IconButton, Chip, ToolTab, ToolTabBar, SegmentedControl, Toolbar, ClassicTab, SearchBar, TextField, Dropdown,
+  VerificationCode and StepperPill are on it; trays hold items one size down. MenuItem and Accordion are unchanged.
+- **New sizes** so nothing has to shrink: Button `xl` and `2xs`, Chip `xl` and `2xl`, ToolTab `xl`, `2xl` and `2xs`,
+  ToolTabBar and SegmentedControl up to `3xl`, Toolbar up to `2xl`, ClassicTab `xl` to `3xl`, SearchBar `xs`,
+  TextField and Dropdown `xl`, VerificationCode `xl` to `3xl`, StepperPill `lg`.
+- **Most size names now mean a different height.** `docs/size-scale-migration.md` maps every old size to the one that
+  keeps its look; `node scripts/size-migration-scan.mjs <app-src>` lists every edit in an app.
+- **Controls hold their height at every density and breakpoint**, as Button already did; spacing and type still move.
+
 ### Added
 
 - **`ToolTabBar generic`**: the neutral bar, Toolbar's generic look (tray on `surface-elevation-1` with a

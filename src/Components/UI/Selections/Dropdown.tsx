@@ -59,13 +59,16 @@ export const dropdownTriggerStyles = cva(
     ],
     {
         variants: {
-            // ★ The trigger's height is the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 40 / 48 / 56 /
-            // 64, as tall as a TextField of the same size. They were 55 / 58 / 61 / 76.
+            // ★ The trigger's height is the control scale (src/lib/controlSize.ts, Tej 2026-10-31), as tall as a
+            // TextField of the same size. They were 55 / 58 / 61 / 76; each step keeps the look of the old size that
+            // maps to it (docs/size-scale-migration.md): `lg` the old Medium, `xl` the old Large, `display` the old
+            // Display, now `2xl` (72) tall.
             size: {
                 sm: [controlMinHeight.sm, "gap-2xs body-lg-medium"],
-                md: [controlMinHeight.md, "gap-2xs body-xl-medium"],
-                lg: [controlMinHeight.lg, "gap-2xs body-2xl-medium"],
-                display: [controlMinHeight.display, "gap-xs px-xl display-sm-medium"],
+                md: [controlMinHeight.md, "gap-2xs body-lg-medium"],
+                lg: [controlMinHeight.lg, "gap-2xs body-xl-medium"],
+                xl: [controlMinHeight.xl, "gap-2xs body-2xl-medium"],
+                display: [controlMinHeight["2xl"], "gap-xs px-xl display-sm-medium"],
             },
         },
         defaultVariants: {size: "sm"},
@@ -73,13 +76,15 @@ export const dropdownTriggerStyles = cva(
 )
 
 export type DropdownVariantProps = VariantProps<typeof dropdownTriggerStyles>
-export type DropdownSize = MenuItemSize
+/** The trigger's sizes on the control scale. The menu's rows keep their own scale: an `xl` trigger opens `lg` rows. */
+export type DropdownSize = MenuItemSize | "xl"
 
 /** Icon sizes per size (Figma: leading 16 / 18 / 20 / 28, caret 18 / 20 / 20 / 28). */
 export const dropdownIconSize: Record<DropdownSize, {leading: number; caret: number}> = {
     sm: {leading: 16, caret: 18},
-    md: {leading: 18, caret: 20},
-    lg: {leading: 20, caret: 20},
+    md: {leading: 16, caret: 18},
+    lg: {leading: 18, caret: 20},
+    xl: {leading: 20, caret: 20},
     display: {leading: 28, caret: 28},
 }
 
@@ -246,7 +251,7 @@ const POPUP_COLLISION = {side: "flip", align: "shift", fallbackAxisSide: "end"} 
 /* ── Shared pieces ─────────────────────────────────────────────────────── */
 
 type EngineProps = {
-    size: DropdownSize
+    size: MenuItemSize
     options: readonly DropdownOption[]
     popupHeader?: ReactNode
     multiple: boolean
@@ -450,9 +455,10 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             return (v: string) => map.get(v) ?? v
         }, [options])
         const icons = dropdownIconSize[size]
+        const rowSize: MenuItemSize = size === "xl" ? "lg" : size
         const host = useMemo<MenuItemHost>(
-            () => ({size, type: multiple ? "checkbox" : type, Item: searchable ? ComboboxHostItem : SelectHostItem}),
-            [size, multiple, type, searchable],
+            () => ({size: rowSize, type: multiple ? "checkbox" : type, Item: searchable ? ComboboxHostItem : SelectHostItem}),
+            [rowSize, multiple, type, searchable],
         )
 
         const setValue = (next: DropdownValue) => {
@@ -473,7 +479,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         }
 
         const engine: EngineProps = {
-            size,
+            size: rowSize,
             options,
             popupHeader,
             multiple,
@@ -506,7 +512,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             // outgrows the viewport: Base UI's --available-height caps it and the list scrolls.
             // The popup is a dialog: name it after whatever names the control itself.
             popupLabel: [typeof label === 'string' ? label : undefined, ariaLabel, typeof placeholder === 'string' ? placeholder : undefined].find(Boolean) ?? 'Options',
-            popupClassName: cn(menuSurfaceStyles({size, generic: genericMenu}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
+            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: genericMenu}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
             side: popupSide,
             align: popupAlign,
             searchPlaceholder,

@@ -14,7 +14,7 @@ const out = process.argv[3]
 const BRANDS = ['combjelly', 'drydock', 'lyfeboat', 'swaytide']
 
 const browser = await chromium.launch({channel: 'chrome'})
-const page = await browser.newPage({viewport: {width: 1440, height: 900}, deviceScaleFactor: 1})
+const page = await browser.newPage({viewport: {width: 2200, height: 900}, deviceScaleFactor: 1})
 const results = {}
 for (const brand of BRANDS) {
     await page.goto(`${base}/iframe.html?id=anchors-size-scale--audit&viewMode=story&globals=brand:${brand};theme:dark;density:normal`)

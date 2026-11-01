@@ -46,14 +46,16 @@ export const textFieldBoxStyles = cva(
     ],
     {
         variants: {
-            // ★ The box's height is the control scale (src/lib/controlSize.ts, Tej 2026-10-31): 40 / 48 / 56 / 64, as
-            // tall as the buttons and dropdowns of the same size; a minimum, so a multi-line field still grows. They
-            // were 55 / 58 / 61 / 76, padding plus a line of text, three sizes three pixels apart.
+            // ★ The box's height is the control scale (src/lib/controlSize.ts, Tej 2026-10-31), a minimum so a
+            // multi-line field still grows. They were 55 / 58 / 61 / 76, three sizes three pixels apart; each step
+            // keeps the look of the old size that maps to it (docs/size-scale-migration.md): `lg` the old Medium,
+            // `xl` the old Large, `display` the old Display, now `2xl` (72) tall.
             size: {
                 sm: [controlMinHeight.sm, "gap-2xs body-lg-medium"],
-                md: [controlMinHeight.md, "gap-2xs body-xl-medium"],
-                lg: [controlMinHeight.lg, "gap-2xs body-2xl-medium"],
-                display: [controlMinHeight.display, "gap-xs px-xl rounded-md display-sm-medium"],
+                md: [controlMinHeight.md, "gap-2xs body-lg-medium"],
+                lg: [controlMinHeight.lg, "gap-2xs body-xl-medium"],
+                xl: [controlMinHeight.xl, "gap-2xs body-2xl-medium"],
+                display: [controlMinHeight["2xl"], "gap-xs px-xl rounded-md display-sm-medium"],
             },
             /** A growing textarea starts at the top of the box; icons beside it
                 align to the first line rather than floating to the middle. */
@@ -72,8 +74,9 @@ export type TextFieldSize = NonNullable<TextFieldVariantProps["size"]>
 /** Phosphor icon sizes per size (Figma: leading 16 / 18 / 20 / 28, trailing 18 / 20 / 20 / 28). */
 export const textFieldIconSize: Record<TextFieldSize, {leading: number; trailing: number}> = {
     sm: {leading: 16, trailing: 18},
-    md: {leading: 18, trailing: 20},
-    lg: {leading: 20, trailing: 20},
+    md: {leading: 16, trailing: 18},
+    lg: {leading: 18, trailing: 20},
+    xl: {leading: 20, trailing: 20},
     display: {leading: 28, trailing: 28},
 }
 

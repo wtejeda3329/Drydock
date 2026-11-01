@@ -51,15 +51,15 @@ const ToolbarContext = createContext<{size: ButtonSize; orientation: Orientation
     generic: false,
 })
 
-/** A toolbar's sizes: the tray's own height on the control scale (src/lib/controlSize.ts). */
-export type ToolbarSize = keyof typeof stepDown
+/** A toolbar's sizes: the tray's own height on the control scale (src/lib/controlSize.ts), up to `2xl` (its items are `xl` buttons). */
+export type ToolbarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
 
 // ★ The tray is its size tall (wide, when vertical) and its items one size
 // down, centred, so 4px of tray shows around them: a `sm` toolbar is 40, as tall
 // as the `sm` chips and fields beside it (Tej, 2026-10-31). It used to be its
 // items plus padding, 38 / 52 / 64 / 80, on no scale anything else shared.
-const trayHeight: Record<ToolbarSize, string> = {xs: controlHeight.xs, sm: controlHeight.sm, md: controlHeight.md, lg: controlHeight.lg}
-const trayWidth: Record<ToolbarSize, string> = {xs: controlWidth.xs, sm: controlWidth.sm, md: controlWidth.md, lg: controlWidth.lg}
+const trayHeight: Record<ToolbarSize, string> = {xs: controlHeight.xs, sm: controlHeight.sm, md: controlHeight.md, lg: controlHeight.lg, xl: controlHeight.xl, "2xl": controlHeight["2xl"]}
+const trayWidth: Record<ToolbarSize, string> = {xs: controlWidth.xs, sm: controlWidth.sm, md: controlWidth.md, lg: controlWidth.lg, xl: controlWidth.xl, "2xl": controlWidth["2xl"]}
 
 /** "On": a pressed toggle, or a tool whose menu is open. Hover keeps it on. */
 const on = {

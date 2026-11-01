@@ -3,7 +3,7 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cva} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {controlHeight, stepDown} from '../../../lib/controlSize'
-import {type StandaloneSelectionProps, TabBarContext, TabList, type TabSize} from './Tabs'
+import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSize} from './Tabs'
 
 /**
  * SegmentedControl — mirrors the Figma `SegmentedControl` set (Size).
@@ -30,10 +30,16 @@ export const segmentedControlStyles = cva(
                 base: "bg-surface-elevation-0",
                 neutral: "bg-surface-transparent-neutral-10",
             },
+            // Each size keeps the segments of the old control that maps to it (docs/size-scale-migration.md): the
+            // old Small's 48 segments sit in `lg`, the old Medium's 56 in `xl`, the old Large's 72 in `3xl`.
             size: {
+                "3xl": controlHeight["3xl"],
+                "2xl": controlHeight["2xl"],
+                xl: controlHeight.xl,
                 lg: controlHeight.lg,
                 md: controlHeight.md,
                 sm: controlHeight.sm,
+                xs: controlHeight.xs,
             },
             elevated: {
                 true: "mist-shadow-md",
@@ -47,7 +53,7 @@ export const segmentedControlStyles = cva(
 export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
         /** Figma Size — sizes every segment. */
-        size?: TabSize
+        size?: ToolTabBarSize
         /** Arrow keys activate as they move focus. Default true — a segmented control is a value picker. */
         activateOnFocus?: boolean
         loopFocus?: boolean

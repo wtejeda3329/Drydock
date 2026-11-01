@@ -53,7 +53,8 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
-            toolTabStyles({size: "lg", ownBackground: true}),
+            // The old Large Tool Tab, which is `2xl` on the control scale (72 tall); the rail is built around it.
+            toolTabStyles({size: "2xl", ownBackground: true}),
             "flex w-full justify-start overflow-hidden no-underline",
             className,
         ),
@@ -62,7 +63,7 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
     const content = (
         <>
             <ItemIcon
-                size={toolTabIconSize.lg}
+                size={toolTabIconSize["2xl"]}
                 weight="light"
                 className="shrink-0"
                 aria-hidden
@@ -142,7 +143,7 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                             {collapsible && (
                                 <IconButton
                                     hierarchy="tertiary"
-                                    size="lg"
+                                    size="xl"
                                     circle
                                     icon={SidebarSimpleIcon}
                                     aria-label={isExpanded ? "Collapse Navigation" : "Expand Navigation"}
