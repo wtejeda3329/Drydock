@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.4.1 — 2026-11-01
+
 ### Fixed
 
 - **A `className` now overrides a component's spacing, corners and line height**, as anywhere else in Tailwind.
