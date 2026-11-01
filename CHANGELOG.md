@@ -7,7 +7,7 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 ### Added
 
 - **`ToolTabBar generic`**: the neutral bar, Toolbar's generic look (tray on `surface-elevation-1` with a
-  `stroke-neutral-subtle` edge, tabs in `text-tertiary`, the active tab on a 25 % neutral fill). And **`elevated`**
+  `stroke-neutral-subtle` edge, tabs at 50 % ink, the active tab on a 25 % neutral fill in primary ink). And **`elevated`**
   (default true) to drop the tray's Mist Shadow on a plain page. Story: ToolTabBar → Generic.
 - **`SegmentedControl generic`**: the sliding pill on a 25 % neutral fill and neutral segment ink, as
   `ToolTabBar generic` (`tint` still sets the track). Story: SegmentedControl → Generic.

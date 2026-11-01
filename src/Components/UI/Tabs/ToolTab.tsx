@@ -68,12 +68,14 @@ export const toolTabStyles = cva(
             },
             /**
              * Neutral instead of brand-tinted (Tej, 2026-10-31: internal and
-             * text-heavy pages are generic, consumer pages tinted). Toolbar's
-             * generic look: tertiary ink at rest, a 10 % neutral fill on hover,
-             * and the active tab on Toolbar's "on" fill (25 %) in primary ink.
+             * text-heavy pages are generic, consumer pages tinted). The brand
+             * tab's steps in neutral: 50 % ink at rest, 75 % on hover where no
+             * fill moves (segmented), primary ink when active, the active tab
+             * on Toolbar's "on" fill (25 %). Tertiary ink (70 %) at rest was too
+             * close to the selected tab's 100 % to tell them apart (Tej).
              */
             generic: {
-                true: "text-text-tertiary data-active:text-text-primary",
+                true: "text-surface-transparent-primary-50-inverted data-active:text-text-primary",
                 false: "text-surface-transparent-primary-action-50 data-active:text-primary-contrast",
             },
             // Figma ToolTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
@@ -118,7 +120,10 @@ export const toolTabStyles = cva(
             {
                 generic: true,
                 ownBackground: false,
-                className: "hover:text-text-secondary data-hover:text-text-secondary data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
+                className: [
+                    "hover:text-surface-transparent-primary-75-inverted data-hover:text-surface-transparent-primary-75-inverted",
+                    "data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
+                ],
             },
             {orientation: "vertical", size: "lg", className: "size-[124px] p-md gap-xs rounded-md"},
             {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},

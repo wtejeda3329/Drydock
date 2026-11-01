@@ -56,8 +56,8 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
         tint?: "base" | "neutral"
         /**
          * Neutral instead of brand-tinted (Tej, 2026-10-31), as `ToolTabBar generic`: the sliding pill on a 25 %
-         * neutral fill (Toolbar's "on"), the segments in tertiary ink stepping to secondary on hover and primary when
-         * selected. For internal tools and text-heavy pages; pair it with `tint="neutral"` on a tinted page.
+         * neutral fill (Toolbar's "on"), the segments at 50 % ink, 75 % on hover and primary when selected (the brand
+         * version's steps, in neutral). For internal tools and text-heavy pages; pair it with `tint="neutral"` on a tinted page.
          */
         generic?: boolean
     }

@@ -44,7 +44,7 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         stretch?: boolean
         /**
          * Neutral instead of brand-tinted, as `Toolbar generic`: the tray on
-         * `surface-elevation-1` with a `stroke-neutral-subtle` edge, tertiary
+         * `surface-elevation-1` with a `stroke-neutral-subtle` edge, 50 %
          * ink, and the active tab on a 25 % neutral fill in primary ink. The
          * default for internal tools and text-heavy pages (help, docs,
          * settings); brand-tinted is for consumer pages (Tej, 2026-10-31).
