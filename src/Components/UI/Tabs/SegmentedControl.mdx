@@ -75,9 +75,8 @@ track reads as a hole. `tint="neutral"` paints a 10 % neutral wash instead, whic
 
 <Canvas of={SegmentedControlStories.NeutralTint} />
 
-When neither track fits, `fill` paints it from any token, as `ToolTabBar` and `Accordion` take it: drydock.design's
-header is `surface-elevation-0`, so the base track and `surface-transparent-10` both vanish there, and it takes `fill="surface-transparent-10-inverted"` (Tej,
-2026-11-03).
+When neither track fits, `fill` paints it from any token, as `ToolTabBar` and `Accordion` take it. On its own surface
+(`surface-elevation-0`) the base track and `surface-transparent-10` both vanish; `surface-transparent-10-inverted` shows.
 
 <Canvas of={SegmentedControlStories.Fill} />
 

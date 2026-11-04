@@ -22,8 +22,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Added
 
-- **SegmentedControl `fill`**, a track colour from any token, as ToolTabBar and Accordion take it. drydock.design's
-  density switch is `md` flush on `surface-transparent-10-inverted`, the same height as the brand dropdown beside it.
+- **SegmentedControl `fill`**, a track colour from any token, as ToolTabBar and Accordion take it. (drydock.design's
+  density switch is now `md` flush, the same height as the brand dropdown beside it, with no track colour.)
 
 ### Fixed
 

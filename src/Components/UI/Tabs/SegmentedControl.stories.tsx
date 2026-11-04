@@ -182,8 +182,8 @@ export const NeutralTint: Story = {
 };
 
 /**
- * `fill` paints the track from any token, over `tint`. drydock.design's header, where the base track is the header's own
- * colour: a 10 % surface track (the inverted one, which shows on its own surface), flush at md beside a md dropdown and theme button (Tej, 2026-11-03).
+ * `fill` paints the track from any token, over `tint`: here a 10 % surface track (the inverted one, which shows on its
+ * own surface, where the base track is the page's colour), flush at md.
  */
 export const Fill: Story = {
     render: (args) => (
