@@ -33,10 +33,13 @@ export default function HomePage() {
             <header
                 className="flex items-center justify-center bg-surface-primary-elevation-2 px-3xl py-density-21xl rounded-xl max-h-[80vh]">
                 <div className="flex flex-col justify-center items-center gap-density-12xl">
-                    {/* The logo overlaps the title by 36px (its negative bottom margin); the stack gap is 24, so the net overlap is 12. */}
-                    <div className="flex flex-col items-center gap-xl">
-                        <DrydockLogo className="mx-auto w-[900px] max-w-full text-primary-contrast mb-[-36px]"/>
-                        <h1 className="accent-11xl text-center text-primary-action">Design System</h1>
+                    {/* "Design System" sits over the logo's bottom third (Tej, 2026-11-03), at any width: the wrapper is as wide as
+                        the logo (it sizes to it; a fixed-width box couldn't shrink on a phone), so a % margin (measured against
+                        the width) scales with it. The wordmark is 900 × 212, so a third of
+                        its height is 7.85 % of its width; the 0.1em is the script's own room above its ink. */}
+                    <div className="flex flex-col items-center">
+                        <DrydockLogo className="mx-auto w-[900px] max-w-full text-primary-contrast"/>
+                        <h1 className="accent-11xl -mt-[calc(7.85%+0.1em)] text-center text-primary-action">Design System</h1>
                     </div>
                     <div className="flex flex-col items-center gap-density-3xl">
                         <h2 className="header-5xl flex flex-col md:flex-row justify-center items-center text-text-secondary gap-3xs md:gap-md">Build
