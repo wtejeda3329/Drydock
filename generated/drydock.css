@@ -3915,6 +3915,32 @@
   --dd-opacity-subtle-stroke: 0.1;
 }
 
+/* Type factors: a display / accent style is its step × these, so each face fills the same space (type-scale.mjs) */
+[data-brand="combjelly"] {
+  --dd-type-factor-display: 1;
+  --dd-type-factor-accent: 1;
+}
+[data-brand="dd-mono-sharp"] {
+  --dd-type-factor-display: 1.13;
+  --dd-type-factor-accent: 1;
+}
+[data-brand="deadbyte"] {
+  --dd-type-factor-display: 0.65;
+  --dd-type-factor-accent: 1;
+}
+[data-brand="drydock"] {
+  --dd-type-factor-display: 1.13;
+  --dd-type-factor-accent: 1;
+}
+[data-brand="lyfeboat"] {
+  --dd-type-factor-display: 0.93;
+  --dd-type-factor-accent: 1.13;
+}
+[data-brand="swaytide"] {
+  --dd-type-factor-display: 0.9;
+  --dd-type-factor-accent: 1.34;
+}
+
 :root {
   --dd-corner-sharp: 0px;
   --dd-corner-3xs: 2px;
@@ -3996,6 +4022,24 @@
   --dd-lh-normal: 1.5;
   --dd-lh-loose: 1.75;
   --dd-lh-extra-loose: 2;
+  /* The type ladder: one size per name, in every family (type-scale.mjs) */
+  --dd-type-3xs: 8px;
+  --dd-type-2xs: 10px;
+  --dd-type-xs: 12px;
+  --dd-type-sm: 14px;
+  --dd-type-md: 16px;
+  --dd-type-lg: 18px;
+  --dd-type-xl: 20px;
+  --dd-type-2xl: 24px;
+  --dd-type-3xl: 28px;
+  --dd-type-4xl: 32px;
+  --dd-type-5xl: 36px;
+  --dd-type-6xl: 40px;
+  --dd-type-7xl: 48px;
+  --dd-type-8xl: 60px;
+  --dd-type-9xl: 72px;
+  --dd-type-10xl: 84px;
+  --dd-type-11xl: 100px;
 }
 
 @media (max-width: 768px) {
@@ -4080,6 +4124,23 @@
     --dd-lh-normal: 1.5;
     --dd-lh-loose: 1.75;
     --dd-lh-extra-loose: 2;
+    --dd-type-3xs: 8px;
+    --dd-type-2xs: 10px;
+    --dd-type-xs: 12px;
+    --dd-type-sm: 12px;
+    --dd-type-md: 12px;
+    --dd-type-lg: 14px;
+    --dd-type-xl: 16px;
+    --dd-type-2xl: 18px;
+    --dd-type-3xl: 22px;
+    --dd-type-4xl: 24px;
+    --dd-type-5xl: 28px;
+    --dd-type-6xl: 32px;
+    --dd-type-7xl: 32px;
+    --dd-type-8xl: 40px;
+    --dd-type-9xl: 48px;
+    --dd-type-10xl: 56px;
+    --dd-type-11xl: 60px;
   }
   [data-brand="combjelly"][data-theme="dark"] {
     --dd-corner-xs: 4px;

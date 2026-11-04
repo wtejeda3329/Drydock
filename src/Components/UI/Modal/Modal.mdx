@@ -56,9 +56,9 @@ modals without a trigger find the token scope on their own.
 `corner-md`, Mist Shadow lg, inner glow) — Figma `Modal` 4602:34103 / 34116 / 34129 — as an `xs` column:
 
 - **Header** — optional 32px icon disc (`surface-transparent-primary-10-inverted` fill + stroke over a 6px blur, Mist
-  Shadow xs, 8px inner glow, Light icon at 18 in `primary-contrast`), the title (`header-md-semibold`), and a generic tertiary Small circle ×
+  Shadow xs, 8px inner glow, Light icon at 18 in `primary-contrast`), the title (`header-xl-semibold`), and a generic tertiary Small circle ×
   (`dismissible`).
-- **Body** — `description` (read to assistive tech) and `children`, `body-lg` in `text-primary` (the 14px type floor), `py-density-md`.
+- **Body** — `description` (read to assistive tech) and `children`, `body-sm` in `text-primary` (the 14px type floor), `py-density-md`.
 - **Footer** — generic Small buttons `gap-md` apart: secondary `cancel`, primary `confirm`; or your own `footer`.
 
 Opened over the scrim, the panel sits on an opaque `surface-elevation-1` base under the same tint (`overlaySurface`),
@@ -188,11 +188,11 @@ A modal interrupts the user's workflow, so use one only when it is completely ne
 
 ## Content
 
-- Titles in Title Case, one line at `header-md-semibold`, naming the task or the thing: "Rename Watchlist", "Choose a
+- Titles in Title Case, one line at `header-xl-semibold`, naming the task or the thing: "Rename Watchlist", "Choose a
   Plan". A title phrased as a question is sentence case: "Change your email?".
 - `description` is one sentence in sentence case that says what the modal is for; it is the dialog's accessible
   description, so it should add to the title, not repeat it.
-- Body copy in sentence case at `body-lg`, the 14px floor. Form labels and helper text follow the Text Field rules.
+- Body copy in sentence case at `body-sm`, the 14px floor. Form labels and helper text follow the Text Field rules.
 - Button labels are Title Case verbs that finish the sentence "I want to…": "Save", "Continue", "Delete Workspace". Never
   "Yes", "No" or "OK". The cancel label is "Cancel" or "Not Now", and it is always the safe choice.
 - `dismissLabel` names the × for assistive tech and its tooltip. The default "Close" is right almost everywhere.

@@ -125,7 +125,7 @@ export const WithPanels: Story = {
                 ))}
             </SegmentedControl>
             {SEGMENTS.map(([value], i) => (
-                <TabPanel key={value} value={value} className="body-xl text-text-secondary">
+                <TabPanel key={value} value={value} className="body-md text-text-secondary">
                     Panel {i + 1} — arrow keys switch segments immediately.
                 </TabPanel>
             ))}
@@ -142,7 +142,7 @@ function ControlledExample() {
                 <ToolTab value="week">Week</ToolTab>
                 <ToolTab value="month">Month</ToolTab>
             </SegmentedControl>
-            <span className="body-lg text-text-secondary">value: {String(value)}</span>
+            <span className="body-sm text-text-secondary">value: {String(value)}</span>
         </div>
     );
 }
@@ -168,7 +168,7 @@ export const NeutralTint: Story = {
             <div className="bg-surface-transparent-secondary-action-10" style={{display: "grid", gap: 24, padding: 24}}>
                 {(["base", "neutral"] as const).map((tint) => (
                     <div key={tint} style={{display: "grid", gap: 8}}>
-                        <span className="body-lg text-text-secondary">tint="{tint}"</span>
+                        <span className="body-sm text-text-secondary">tint="{tint}"</span>
                         <SegmentedControl {...args} tint={tint} aria-label={`${tint} track`}>
                             {SEGMENTS.map(([value, label, Icon]) => (
                                 <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
@@ -177,6 +177,23 @@ export const NeutralTint: Story = {
                     </div>
                 ))}
             </div>
+        </div>
+    ),
+};
+
+/**
+ * `fill` paints the track from any token, over `tint`. drydock.design's header, where the base track is the header's own
+ * colour: a 10 % surface track (the inverted one, which shows on its own surface), flush at md beside a md dropdown and theme button (Tej, 2026-11-03).
+ */
+export const Fill: Story = {
+    render: (args) => (
+        <div className="bg-surface-elevation-0" style={{display: "grid", gap: 8, padding: 24, width: 360}}>
+            <span className="body-sm text-text-secondary">fill="surface-transparent-10-inverted"</span>
+            <SegmentedControl {...args} size="md" flush elevated={false} fill="surface-transparent-10-inverted" aria-label="Density">
+                {SEGMENTS.map(([value, label, Icon]) => (
+                    <ToolTab key={value} value={value} icon={Icon} aria-label={label} />
+                ))}
+            </SegmentedControl>
         </div>
     ),
 };
@@ -215,7 +232,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["sm", "md", "lg"] as const).map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, width: 758}}>
                         <SegmentedControl size={size} defaultValue="one">
                             {SEGMENTS.map(([value, label, Icon]) => (

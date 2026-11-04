@@ -22,7 +22,7 @@ function Annotation({label, visible, className}: { label: string, visible: boole
         <div
             className={`absolute right-full top-1/2 -translate-y-1/2 items-center gap-sm pr-sm transition-opacity duration-500 ease-in-out pointer-events-none hidden lg:flex ${className || ''}`}
             style={{opacity: visible ? 1 : 0}}>
-            <span className="body-2xl text-text-secondary whitespace-nowrap">{label}</span>
+            <span className="body-lg text-text-secondary whitespace-nowrap">{label}</span>
             <Bracket className="w-[60px] h-[100px] shrink-0"/>
         </div>
     )
@@ -66,7 +66,7 @@ export default function DrydockLayeredD({expanded = false, onToggle}: DrydockLay
                 {/* Collapsed label */}
                 <div className="flex items-center justify-center transition-all duration-500 ease-in-out"
                      style={{opacity: !expanded ? 1 : 0, height: !expanded ? 40 : 0, overflow: 'hidden', marginTop: 16}}>
-                    <span className="body-lg text-text-tertiary">Click to learn more</span>
+                    <span className="body-sm text-text-tertiary">Click to learn more</span>
                 </div>
             </div>
         </div>

@@ -91,7 +91,7 @@ Use the Tailwind utilities that the theme map defines. `generated/tailwind.theme
 - Density, on the Y axis: `py-density-md`, `gap-density-sm`. These follow `data-density`.
 - Corners: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-pill`.
 - Shadows: `primary-shadow-{sm,md,lg}`, `paper-shadow-*`, `mist-shadow-*`, `neu-shadow-*`.
-- Text: one composite class per element. It sets family, size, line height and weight together: `display-lg-bold`, `header-md-semibold`, `body-xl`, `body-lg-medium`, `accent-sm`. `styles/utilities.css` lists them all.
+- Text: one composite class per element. It sets family, size, line height and weight together: `display-7xl-bold`, `header-xl-semibold`, `body-md`, `body-sm-medium`, `accent-2xl`. `styles/utilities.css` lists them all.
 
 House rules, the ones the components already follow:
 
@@ -101,7 +101,7 @@ House rules, the ones the components already follow:
   changes density — so ask the design owner rather than converting it or keeping it on your own judgement. Several
   Drydock components hold fixed geometry this way, with the reason written beside the lint exemption.
 - Every clickable element has a hover state.
-- With no design to follow, `body-xl` (16px) reads as primary copy and `body-lg` (14px) as secondary — a starting point, not a rule. A design's own sizes always win.
+- With no design to follow, `body-md` (16px) reads as primary copy and `body-sm` (14px) as secondary — a starting point, not a rule. A design's own sizes always win.
 - Titles and button labels in Title Case; body copy in sentence case.
 
 ## 6. Fonts

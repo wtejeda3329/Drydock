@@ -3,13 +3,13 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 
 const ShadowBox = ({className, label}: {className: string; label: string}) => (
     <div className={`${className} bg-surface-elevation-1 rounded-sm p-lg`} style={{width: 180, height: 120, display: 'flex', alignItems: 'flex-end'}}>
-        <span className="body-md text-text-secondary">{label}</span>
+        <span className="body-xs text-text-secondary">{label}</span>
     </div>
 );
 
 const NeuBox = ({className, label}: {className: string; label: string}) => (
     <div className={`${className} bg-surface-elevation-1 p-lg`} style={{width: 180, height: 120, display: 'flex', alignItems: 'flex-end'}}>
-        <span className="body-md text-text-secondary">{label}</span>
+        <span className="body-xs text-text-secondary">{label}</span>
     </div>
 );
 
@@ -107,13 +107,13 @@ const ShadowShowcase = () => {
     return (
         <div>
             <div className="mb-density-lg">
-                <span className="header-sm-bold text-text-primary mb-density-xs" style={{display: 'block'}}>Background Surface:</span>
+                <span className="header-md-bold text-text-primary mb-density-xs" style={{display: 'block'}}>Background Surface:</span>
                 <div style={{display: 'flex', gap: 4, flexWrap: 'wrap'}}>
                     {elevationGroups.map(group => (
                         <div key={group.label} style={{position: 'relative'}}>
                             <button
                                 onClick={() => setOpenGroup(openGroup === group.label ? null : group.label)}
-                                className={`body-md px-sm py-xs rounded-xs cursor-pointer border ${
+                                className={`body-xs px-sm py-xs rounded-xs cursor-pointer border ${
                                     group.items.some(i => i.value === bg)
                                         ? 'border-primary-action text-primary-action bg-primary-action/10'
                                         : 'border-stroke-subtle text-text-secondary bg-surface-elevation-1'
@@ -127,7 +127,7 @@ const ShadowShowcase = () => {
                                         <button
                                             key={item.value}
                                             onClick={() => { setBg(item.value); setOpenGroup(null); }}
-                                            className={`body-md px-sm py-xs cursor-pointer w-full text-left ${bg === item.value ? 'text-primary-action' : 'text-text-secondary hover:text-text-primary'}`}
+                                            className={`body-xs px-sm py-xs cursor-pointer w-full text-left ${bg === item.value ? 'text-primary-action' : 'text-text-secondary hover:text-text-primary'}`}
                                             style={{display: 'block'}}
                                         >
                                             {item.label}
@@ -142,7 +142,7 @@ const ShadowShowcase = () => {
 
             <div className={`${bg} rounded-md p-xl`} style={{transition: 'background-color 0.3s'}}>
                 <div className="mb-density-xl">
-                    <h2 className="header-lg-bold text-text-primary mb-density-md">Primary Shadow</h2>
+                    <h2 className="header-2xl-bold text-text-primary mb-density-md">Primary Shadow</h2>
                     <div style={grid}>
                         <ShadowBox className="primary-shadow-xs" label="xs" />
                         <ShadowBox className="primary-shadow-sm" label="sm" />
@@ -154,7 +154,7 @@ const ShadowShowcase = () => {
                 </div>
 
                 <div className="mb-density-xl">
-                    <h2 className="header-lg-bold text-text-primary mb-density-md">Paper Shadow</h2>
+                    <h2 className="header-2xl-bold text-text-primary mb-density-md">Paper Shadow</h2>
                     <div style={grid}>
                         <ShadowBox className="paper-shadow-xs" label="xs" />
                         <ShadowBox className="paper-shadow-sm" label="sm" />
@@ -165,7 +165,7 @@ const ShadowShowcase = () => {
                 </div>
 
                 <div className="mb-density-xl">
-                    <h2 className="header-lg-bold text-text-primary mb-density-md">Mist Shadow</h2>
+                    <h2 className="header-2xl-bold text-text-primary mb-density-md">Mist Shadow</h2>
                     <div style={grid}>
                         <ShadowBox className="mist-shadow-xs" label="xs" />
                         <ShadowBox className="mist-shadow-sm" label="sm" />
@@ -177,7 +177,7 @@ const ShadowShowcase = () => {
                 </div>
 
                 <div className="mb-density-xl">
-                    <h2 className="header-lg-bold text-text-primary mb-density-md">Neu Shadow — Regular</h2>
+                    <h2 className="header-2xl-bold text-text-primary mb-density-md">Neu Shadow — Regular</h2>
                     <div style={grid}>
                         <NeuBox className="neu-shadow-sm" label="sm" />
                         <NeuBox className="neu-shadow-lg" label="lg" />
@@ -185,7 +185,7 @@ const ShadowShowcase = () => {
                 </div>
 
                 <div className="mb-density-xl">
-                    <h2 className="header-lg-bold text-text-primary mb-density-md">Neu Shadow — Always Black</h2>
+                    <h2 className="header-2xl-bold text-text-primary mb-density-md">Neu Shadow — Always Black</h2>
                     <div style={grid}>
                         <NeuBox className="neu-shadow-sm-always-black" label="sm" />
                         <NeuBox className="neu-shadow-lg-always-black" label="lg" />
@@ -193,7 +193,7 @@ const ShadowShowcase = () => {
                 </div>
 
                 <div className="mb-density-xl">
-                    <h2 className="header-lg-bold text-text-primary mb-density-md">Neu Shadow — Action</h2>
+                    <h2 className="header-2xl-bold text-text-primary mb-density-md">Neu Shadow — Action</h2>
                     <div style={grid}>
                         <NeuBox className="neu-shadow-sm-action" label="sm" />
                         <NeuBox className="neu-shadow-lg-action" label="lg" />

@@ -39,7 +39,7 @@ import {IconButton} from '../IconButton/IconButton'
  * the accessible names that become tooltips: pick the glyph for the
  * SUBJECT, and only fall back to the category when the subject has none.
  * ────────────────────────────────────────────────────────────────────────
- * Title is `header-md-semibold`, the caption `body-lg` (14px — Figma drew it
+ * Title is `header-xl-semibold`, the caption `body-sm` (14px — Figma drew it
  * at 12, but body copy sits on the type floor system-wide; Tej 2026-09-08).
  * Controls are the `generic`
  * (mono) Button family so they sit on any reason color: a tertiary `sm`
@@ -98,7 +98,7 @@ export type NotificationCopyProps = {
  * A notification row's reason icon WITH its copy: the icon in line with the
  * title's first line, not centred on title and description together (Tej,
  * 2026-10-21: "in line is better"). The icon's box is one line of the title's
- * type tall (`h-lh` under `header-md-semibold`, the title's style) at the top
+ * type tall (`h-lh` under `header-xl-semibold`, the title's style) at the top
  * of the pair, the rule Checkbox and Toggle use for their control.
  *
  * ⚠️ Icon and copy are ONE group the row centres. Pinning the icon to the
@@ -108,7 +108,7 @@ export type NotificationCopyProps = {
 export function NotificationIcon({icon: Glyph, children}: {icon: Icon; children: ReactNode}) {
     return (
         <div className="flex min-w-0 flex-1 items-start gap-xs">
-            <span className="flex h-lh shrink-0 items-center header-md-semibold" aria-hidden>
+            <span className="flex h-lh shrink-0 items-center header-xl-semibold" aria-hidden>
                 <Glyph size={24} weight="light" />
             </span>
             {children}
@@ -119,7 +119,7 @@ export function NotificationIcon({icon: Glyph, children}: {icon: Icon; children:
 export function NotificationCopy({title, description, center = false}: {title: ReactNode; description?: ReactNode; center?: boolean}) {
     return (
         // ⚠️ The CENTRED variant is the alert dialogue's stack and moves with
-        // it: `body-xl` (16px) and `density-sm` between the heading and the
+        // it: `body-md` (16px) and `density-sm` between the heading and the
         // subtext, which were flush (Tej, 2026-09-24). The row variant is a
         // toast and is unchanged — a notification line is not a dialogue.
         <div
@@ -129,8 +129,8 @@ export function NotificationCopy({title, description, center = false}: {title: R
                     : "flex min-w-0 flex-1 flex-col"
             }
         >
-            <div className="header-md-semibold">{title}</div>
-            {description != null && <div className={center ? "body-xl" : "body-lg"}>{description}</div>}
+            <div className="header-xl-semibold">{title}</div>
+            {description != null && <div className={center ? "body-md" : "body-sm"}>{description}</div>}
         </div>
     )
 }

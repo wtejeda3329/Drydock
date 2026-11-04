@@ -31,7 +31,7 @@ function ControlledExample() {
     return (
         <div style={{display: "flex", gap: 40, alignItems: "flex-start"}}>
             <IsoNav active={active} items={ITEMS.map((item) => ({item, href: `#${item}`, onClick: () => setActive(item)}))} />
-            <span className="body-lg text-text-secondary">active: {active}</span>
+            <span className="body-sm text-text-secondary">active: {active}</span>
         </div>
     );
 }
@@ -57,12 +57,12 @@ export const Matrix: Story = {
     render: () => (
         <div style={{display: "grid", gap: 24, padding: 24, gridTemplateColumns: "80px repeat(3, 213px)", alignItems: "center"}}>
             <span />
-            <span className="body-lg text-text-tertiary">Default</span>
-            <span className="body-lg text-text-tertiary">Hover</span>
-            <span className="body-lg text-text-tertiary">Active</span>
+            <span className="body-sm text-text-tertiary">Default</span>
+            <span className="body-sm text-text-tertiary">Hover</span>
+            <span className="body-sm text-text-tertiary">Active</span>
             {ITEMS.map((item) => (
                 <Fragment key={item}>
-                    <span className="body-lg text-text-tertiary">{item}</span>
+                    <span className="body-sm text-text-tertiary">{item}</span>
                     <IsoNavItem item={item} href="#" first />
                     <IsoNavItem item={item} href="#" first {...({"data-hover": ""} as object)} />
                     <IsoNavItem item={item} href="#" first active />

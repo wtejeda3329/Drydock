@@ -61,11 +61,11 @@ export const dropdownTriggerStyles = cva(
             // maps to it (docs/size-scale-migration.md): `lg` the old Medium, `xl` the old Large, `display` the old
             // Display, now `2xl` (72) tall.
             size: {
-                sm: [controlMinHeight.sm, "gap-2xs body-lg-medium"],
-                md: [controlMinHeight.md, "gap-2xs body-lg-medium"],
-                lg: [controlMinHeight.lg, "gap-2xs body-xl-medium"],
-                xl: [controlMinHeight.xl, "gap-2xs body-2xl-medium"],
-                display: [controlMinHeight["2xl"], "gap-xs px-xl display-sm-medium"],
+                sm: [controlMinHeight.sm, "gap-2xs body-sm-medium"],
+                md: [controlMinHeight.md, "gap-2xs body-sm-medium"],
+                lg: [controlMinHeight.lg, "gap-2xs body-md-medium"],
+                xl: [controlMinHeight.xl, "gap-2xs body-lg-medium"],
+                display: [controlMinHeight["2xl"], "gap-xs px-xl display-3xl-medium"],
             },
             /**
              * Neutral instead of brand-tinted (Tej, 2026-10-31), as `TextField generic`: a 10 % neutral fill and the
@@ -399,7 +399,7 @@ function DropdownCombobox(p: EngineProps) {
                             </div>
                         </div>
                         {p.popupHeader != null && <div className={slot.className}>{p.popupHeader}</div>}
-                        <Combobox.Empty className={cn("empty:hidden px-md py-density-sm text-text-tertiary", p.size === "display" ? "px-xl header-lg-medium" : "body-lg-medium")}>
+                        <Combobox.Empty className={cn("empty:hidden px-md py-density-sm text-text-tertiary", p.size === "display" ? "px-xl header-2xl-medium" : "body-sm-medium")}>
                             {p.emptyMessage}
                         </Combobox.Empty>
                         <MenuItemHostContext.Provider value={p.host}>
@@ -545,7 +545,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         return (
             <Field.Root disabled={disabled} invalid={isInvalid} name={name} className={cn("group flex w-full flex-col gap-xs data-disabled:opacity-40 data-disabled:pointer-events-none", fieldClassName)}>
                 {label != null && (
-                    <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary data-invalid:text-status-error">
+                    <Field.Label className="flex items-center gap-2xs header-md-medium text-text-tertiary data-invalid:text-status-error">
                         {isInvalid && <WarningCircleIcon size={14} weight="regular" aria-hidden />}
                         {label}
                         {required && <RequiredMark />}
@@ -560,11 +560,11 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                 )}
                 {searchable ? <DropdownCombobox {...engine} /> : <DropdownSelect {...engine} />}
                 {error != null ? (
-                    <Field.Error match className="body-lg-medium text-status-error">
+                    <Field.Error match className="body-sm-medium text-status-error">
                         {error}
                     </Field.Error>
                 ) : (
-                    helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>
+                    helper != null && <Field.Description className="body-sm-medium text-text-tertiary">{helper}</Field.Description>
                 )}
             </Field.Root>
         )

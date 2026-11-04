@@ -162,7 +162,7 @@ export function Drawer({
                     <DialogHeader
                         icon={icon}
                         tint={tint}
-                        title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
+                        title={<Dialog.Title className="header-xl-semibold">{title}</Dialog.Title>}
                         back={onBack && dialogBackButton(backLabel, onBack)}
                         actions={actions}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}

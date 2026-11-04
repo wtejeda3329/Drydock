@@ -1,0 +1,45 @@
+{
+  "$about": "The type ladder (Tej, 2026-11-03): one size name, one size, in every family. Each step names the Breakpoint font-size token that holds its pixels; each family runs from one step to another. type-scale.mjs explains it and builds from it; the stories and the site read it too.",
+  "ladder": [
+    ["3xs", "body-3xs"],
+    ["2xs", "body-2xs"],
+    ["xs", "body-xs"],
+    ["sm", "body-sm"],
+    ["md", "body-default"],
+    ["lg", "body-lg"],
+    ["xl", "body-xl"],
+    ["2xl", "body-2xl"],
+    ["3xl", "body-3xl"],
+    ["4xl", "body-4xl"],
+    ["5xl", "body-5xl"],
+    ["6xl", "header-lg"],
+    ["7xl", "header-2xl"],
+    ["8xl", "header-4xl"],
+    ["9xl", "header-5xl"],
+    ["10xl", "display-lg"],
+    ["11xl", "display-xl"]
+  ],
+  "families": {
+    "display": {
+      "role": "display",
+      "from": "3xl",
+      "to": "11xl",
+      "factor": true,
+      "weights": [["", "display-regular"], ["light", "display-light"], ["medium", "display-medium"], ["semibold", "display-semibold"], ["bold", "display-bold"], ["extrabold", "display-extra-bold"]]
+    },
+    "header": {
+      "role": "header",
+      "from": "xs",
+      "to": "6xl",
+      "weights": [["", "header-regular"], ["medium", "header-medium"], ["semibold", "header-semibold"], ["bold", "header-bold"]]
+    },
+    "body": {
+      "role": "body",
+      "from": "3xs",
+      "to": "2xl",
+      "weights": [["", "body-regular"], ["medium", "body-medium"], ["semibold", "body-semibold"], ["bold", "body-bold"]]
+    },
+    "accent": { "role": "accent", "from": "xs", "to": "11xl", "factor": true, "weights": [["", "accent"]] },
+    "label": { "role": "header", "from": "xs", "to": "2xl", "weights": [["", "label-text-weight"]] }
+  }
+}

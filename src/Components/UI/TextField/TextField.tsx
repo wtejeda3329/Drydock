@@ -48,11 +48,11 @@ export const textFieldBoxStyles = cva(
             // keeps the look of the old size that maps to it (docs/size-scale-migration.md): `lg` the old Medium,
             // `xl` the old Large, `display` the old Display, now `2xl` (72) tall.
             size: {
-                sm: [controlMinHeight.sm, "gap-2xs body-lg-medium"],
-                md: [controlMinHeight.md, "gap-2xs body-lg-medium"],
-                lg: [controlMinHeight.lg, "gap-2xs body-xl-medium"],
-                xl: [controlMinHeight.xl, "gap-2xs body-2xl-medium"],
-                display: [controlMinHeight["2xl"], "gap-xs px-xl rounded-md display-sm-medium"],
+                sm: [controlMinHeight.sm, "gap-2xs body-sm-medium"],
+                md: [controlMinHeight.md, "gap-2xs body-sm-medium"],
+                lg: [controlMinHeight.lg, "gap-2xs body-md-medium"],
+                xl: [controlMinHeight.xl, "gap-2xs body-lg-medium"],
+                display: [controlMinHeight["2xl"], "gap-xs px-xl rounded-md display-3xl-medium"],
             },
             /** A growing textarea starts at the top of the box; icons beside it
                 align to the first line rather than floating to the middle. */
@@ -232,7 +232,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                 className={cn("group flex w-full flex-col gap-xs data-disabled:opacity-40 data-disabled:pointer-events-none", fieldClassName)}
             >
                 {label != null && (
-                    <Field.Label className="flex items-center gap-2xs header-sm-medium text-text-tertiary data-invalid:text-status-error">
+                    <Field.Label className="flex items-center gap-2xs header-md-medium text-text-tertiary data-invalid:text-status-error">
                         {isInvalid && <WarningCircleIcon size={14} weight="regular" aria-hidden />}
                         {label}
                         {required && <RequiredMark />}
@@ -292,11 +292,11 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                     )}
                 </div>
                 {error != null ? (
-                    <Field.Error match className="body-lg-medium text-status-error">
+                    <Field.Error match className="body-sm-medium text-status-error">
                         {error}
                     </Field.Error>
                 ) : (
-                    helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>
+                    helper != null && <Field.Description className="body-sm-medium text-text-tertiary">{helper}</Field.Description>
                 )}
                 {/* ⚠️ The tooltip's text, BOUND TO THE INPUT. A `Field.Description`
                     is what Base UI wires into the control's `aria-describedby`,

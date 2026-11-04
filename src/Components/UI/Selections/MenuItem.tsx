@@ -47,10 +47,10 @@ export const menuItemStyles = cva(
     {
         variants: {
             size: {
-                sm: "body-lg-medium",
-                md: "body-xl-medium",
-                lg: "body-2xl-medium",
-                display: "px-xl gap-xs header-lg-medium",
+                sm: "body-sm-medium",
+                md: "body-md-medium",
+                lg: "body-lg-medium",
+                display: "px-xl gap-xs header-2xl-medium",
             },
             pill: {
                 true: "rounded-pill",

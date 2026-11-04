@@ -66,7 +66,7 @@ function ControlledExample() {
                     </SideNavItem>
                 ))}
             </SideNav>
-            <div style={{padding: 24}} className="body-lg text-text-secondary">
+            <div style={{padding: 24}} className="body-sm text-text-secondary">
                 expanded: {String(expanded)} · active: {active}
             </div>
         </div>

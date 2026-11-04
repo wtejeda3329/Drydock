@@ -59,7 +59,7 @@ function CheckboxExample() {
                     </MenuItem>
                 ))}
             </Menu>
-            <span className="body-lg text-text-secondary">picked: {picked.join(", ") || "—"}</span>
+            <span className="body-sm text-text-secondary">picked: {picked.join(", ") || "—"}</span>
         </div>
     );
 }
@@ -80,7 +80,7 @@ function RadioExample() {
                     <MenuItem value="closing">Closing soon</MenuItem>
                 </MenuItemGroup>
             </Menu>
-            <span className="body-lg text-text-secondary">sort: {sort}</span>
+            <span className="body-sm text-text-secondary">sort: {sort}</span>
         </div>
     );
 }
@@ -144,7 +144,7 @@ export const Generic: Story = {
     render: () => (
         <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Themed (default)</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>Themed (default)</h2>
                 <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Markets</Button>}>
                     {MARKETS.slice(0, 4).map((name) => (
                         <MenuItem key={name}>{name}</MenuItem>
@@ -152,7 +152,7 @@ export const Generic: Story = {
                 </Menu>
             </section>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Generic</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>Generic</h2>
                 <Menu generic trigger={<Button hierarchy="secondary" generic trailingIcon={CaretDownIcon}>Markets</Button>}>
                     {MARKETS.slice(0, 4).map((name) => (
                         <MenuItem key={name}>{name}</MenuItem>
@@ -170,7 +170,7 @@ export const GenericSurface: StoryObj<typeof MenuSurface> = {
         <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
             {[false, true].map((generic) => (
                 <section key={String(generic)}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>
                         {generic ? "Generic" : "Themed (default)"}
                     </h2>
                     <MenuSurface generic={generic} size="sm">
@@ -193,7 +193,7 @@ export const Matrix: StoryObj<typeof MenuSurface> = {
         <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
             {SIZES.map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <MenuSurface size={size} search="Search markets..." searchLabel={`Search markets, ${size}`}>
                         {MARKETS.map((name, i) => (
                             <MenuItem key={name} defaultSelected={i === 2}>

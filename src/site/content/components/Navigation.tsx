@@ -21,8 +21,8 @@ const stop = (e: React.MouseEvent) => e.preventDefault()
 function SectionCard({title, children, demo}: {title: string; children: ReactNode; demo: ReactNode}) {
     return (
         <div className="flex w-full flex-col gap-density-3xl rounded-lg bg-surface-primary-elevation-2 px-xl py-density-5xl md:px-15xl">
-            <div className="flex w-full max-w-[900px] flex-col gap-density-md body-3xl text-text-secondary">
-                <h3 className="display-lg-semibold">{title}</h3>
+            <div className="flex w-full max-w-[900px] flex-col gap-density-md body-xl text-text-secondary">
+                <h3 className="display-7xl-semibold">{title}</h3>
                 {children}
             </div>
             {demo}
@@ -39,7 +39,7 @@ function PageLink({to, children}: {to: string; children: ReactNode}) {
 function StatusBar() {
     return (
         <div className="flex h-[60px] w-full shrink-0 items-center justify-between px-lg text-text-primary">
-            <span className="body-lg-semibold">9:41</span>
+            <span className="body-sm-semibold">9:41</span>
             <div aria-hidden className="h-[37px] w-[125px] rounded-pill bg-unchanging-black" />
             <div aria-hidden className="flex items-center gap-2xs">
                 <CellSignalFullIcon size={16} weight="fill" />
@@ -93,7 +93,7 @@ export default function NavigationContent() {
 
     return (
         <section className="flex w-full flex-col gap-density-22xl">
-            <div className="mx-auto w-full max-w-[968px] header-lg text-text-secondary">
+            <div className="mx-auto w-full max-w-[968px] header-2xl text-text-secondary">
                 <p>There are three types of navigation bars in Drydock. Top nav, side nav, and bottom nav. Each of these have specific purposes detailed in their respective sections.</p>
             </div>
 
@@ -117,7 +117,7 @@ export default function NavigationContent() {
                             </div>
                         }
                     >
-                        <p>The top nav is a simple navigation element allowing users to select their desired location within an app or a site. If too many items become necessary for top level navigation, consider using the <strong className="header-lg-bold">side navigation.</strong></p>
+                        <p>The top nav is a simple navigation element allowing users to select their desired location within an app or a site. If too many items become necessary for top level navigation, consider using the <strong className="header-2xl-bold">side navigation.</strong></p>
                         <p>The nav items in the TopNav use the “<PageLink to="/components/tabs-toolbars">ClassicTab</PageLink>” component, but the selected state OMITS the bottom stroke of the selected state to distinguish it from any tabs that may be within a page’s content.</p>
                     </SectionCard>
 
@@ -160,11 +160,11 @@ export default function NavigationContent() {
                         demo={
                             <div className="flex w-full flex-wrap items-start gap-10xl">
                                 <div className="flex flex-col items-center gap-density-xl">
-                                    <p className="body-3xl-semibold text-text-secondary">Side Nav Bar</p>
+                                    <p className="body-xl-semibold text-text-secondary">Side Nav Bar</p>
                                     <div className="flex flex-wrap items-start gap-density-5xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl">
                                         {([['Expanded', true], ['Collapsed', false]] as const).map(([label, expanded]) => (
                                             <div key={label} className="flex flex-col items-center gap-density-xl">
-                                                <p className="body-xl-medium text-text-secondary">{label}</p>
+                                                <p className="body-md-medium text-text-secondary">{label}</p>
                                                 <div className="h-[800px] max-h-[70vh] overflow-hidden rounded-sm">
                                                     <SideNav defaultExpanded={expanded}>
                                                         {SIDE_ITEMS.map(([l, Icon]) => (
@@ -177,11 +177,11 @@ export default function NavigationContent() {
                                     </div>
                                 </div>
                                 <div className="flex flex-col items-center gap-density-xl">
-                                    <p className="header-lg text-primary-contrast">Nav Item</p>
+                                    <p className="header-2xl text-primary-contrast">Nav Item</p>
                                     <div className="flex flex-col gap-density-xl rounded-md bg-surface-primary-elevation-3 px-xl py-density-5xl md:px-5xl">
                                         {([['Default', {}], ['Hover', {'data-hover': ''}], ['Selected', {active: true}]] as const).map(([label, props]) => (
                                             <div key={label} className="flex flex-col items-center gap-density-xs">
-                                                <p className="body-xl-medium text-text-secondary">{label}</p>
+                                                <p className="body-md-medium text-text-secondary">{label}</p>
                                                 <SideNavItem icon={HouseIcon} href="#" onClick={stop} {...(props as object)}>Nav Item</SideNavItem>
                                             </div>
                                         ))}
@@ -190,7 +190,7 @@ export default function NavigationContent() {
                             </div>
                         }
                     >
-                        <p><strong className="header-lg-bold">Note:</strong> This section does not detail the side navigation component used on this site — that is a one-off component created only for use on the Drydock Design System website. The component featured here is a more universal version.</p>
+                        <p><strong className="header-2xl-bold">Note:</strong> This section does not detail the side navigation component used on this site — that is a one-off component created only for use on the Drydock Design System website. The component featured here is a more universal version.</p>
                         <p>The side nav component becomes necessary when there is complex navigation or a high quantity of primary navigation items available. The side nav should expand and collapse at user preference. When collapsed, the item labels should appear as a tooltip on hover.</p>
                         <p>The nav items take advantage of the “<PageLink to="/components/tabs-toolbars">ToolTab</PageLink>” component, with the exception of left aligning the icon/text instead of centering it. Collapsing never moves an icon: only the labels fold away.</p>
                     </SectionCard>

@@ -67,9 +67,9 @@ styles, and the expanded corner.
 
 | Size | Minimum row | Padding (y × x) | Icon / + | Title | Body | Expanded corner |
 |---|---|---|---|---|---|---|
-| `sm` | 48 | `space-sm` × `space-md` | 20 / 20 | `header-sm-medium` (16) | `body-lg` (14) | `corner-sm` |
-| `md` | 70 | `space-lg` × `space-4xl` | 28 / 28 | `header-md-medium` (20) | `body-xl` (16) | `corner-md` |
-| `lg` | 124 (128 at normal density) | `space-5xl` × `space-4xl` | 48 / 40 | `header-2xl-medium` (32) | `body-2xl` (18) | `corner-xl` |
+| `sm` | 48 | `space-sm` × `space-md` | 20 / 20 | `header-md-medium` (16) | `body-sm` (14) | `corner-sm` |
+| `md` | 70 | `space-lg` × `space-4xl` | 28 / 28 | `header-xl-medium` (20) | `body-md` (16) | `corner-md` |
+| `lg` | 124 (128 at normal density) | `space-5xl` × `space-4xl` | 48 / 40 | `header-4xl-medium` (32) | `body-lg` (18) | `corner-xl` |
 
 The icon and title sit `space-xs` apart, and the body keeps the title's indent (icon width + `space-xs`) so the copy
 reads as part of the same item. Small suits dense lists and settings, Medium is the standard, Large is for a few
@@ -169,7 +169,7 @@ gap and panel height animating together. Base UI measures the panel into `--acco
 ## Content
 
 - Titles in Title Case, a noun phrase, one line: "Depth & Character", "Brand Flexibility & Customization".
-- Body copy in sentence case at the size's body scale (`body-lg` / `body-xl` / `body-2xl`) in `text-secondary`. Start
+- Body copy in sentence case at the size's body scale (`body-sm` / `body-md` / `body-lg`) in `text-secondary`. Start
   with the answer; separate paragraphs with `mb-density-md` as the stories do.
 - Nothing labels the + or the ×: the circle is decoration, and the title is the button's name.
 

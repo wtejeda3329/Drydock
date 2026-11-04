@@ -27,8 +27,8 @@ export function DemoCard({title, caption, children, className, contentClassName,
         <div className={cn('flex w-full flex-col gap-density-md rounded-lg px-xl py-density-xl', surface, className)}>
             {(title != null || caption != null) && (
                 <div className="flex flex-col gap-density-3xs">
-                    {title != null && <h3 className="header-md-semibold text-text-primary">{title}</h3>}
-                    {caption != null && <p className="body-xl text-text-secondary">{caption}</p>}
+                    {title != null && <h3 className="header-xl-semibold text-text-primary">{title}</h3>}
+                    {caption != null && <p className="body-md text-text-secondary">{caption}</p>}
                 </div>
             )}
             <div className={cn('flex flex-wrap items-center gap-md', scroll && SCROLLER, contentClassName)}>{children}</div>
@@ -41,7 +41,7 @@ export function Example({label, children, className}: {label: ReactNode; childre
     return (
         <div className={cn('flex flex-col items-start gap-density-xs', className)}>
             {children}
-            <span className="body-lg text-text-tertiary">{label}</span>
+            <span className="body-sm text-text-tertiary">{label}</span>
         </div>
     )
 }
@@ -52,7 +52,7 @@ export function Principles({items, ordered = true}: {items: {title: ReactNode; b
     return (
         <Tag className={cn('flex flex-col gap-density-lg pl-2xl', ordered ? 'list-decimal' : 'list-disc')}>
             {items.map((item, i) => (
-                <li key={i} className="body-3xl text-text-secondary">
+                <li key={i} className="body-xl text-text-secondary">
                     <strong className="text-text-primary">{item.title}</strong> {item.body}
                 </li>
             ))}
@@ -64,8 +64,8 @@ export function Principles({items, ordered = true}: {items: {title: ReactNode; b
 export function Callout({title, children}: {title?: ReactNode; children: ReactNode}) {
     return (
         <div className="flex flex-col gap-density-xs rounded-lg border border-stroke-subtle bg-surface-transparent-primary-action-10 px-xl py-density-lg">
-            {title != null && <h3 className="header-lg-semibold text-text-primary">{title}</h3>}
-            <div className="body-2xl text-text-secondary">{children}</div>
+            {title != null && <h3 className="header-2xl-semibold text-text-primary">{title}</h3>}
+            <div className="body-lg text-text-secondary">{children}</div>
         </div>
     )
 }
@@ -88,7 +88,7 @@ export function useTokenValue(cssVar: string) {
 
 /** Inline token name. */
 export function Token({children}: {children: ReactNode}) {
-    return <code className="rounded-xs bg-surface-transparent-primary-action-10 px-2xs body-xl text-text-primary">{children}</code>
+    return <code className="rounded-xs bg-surface-transparent-primary-action-10 px-2xs body-md text-text-primary">{children}</code>
 }
 
 /**
@@ -108,7 +108,7 @@ export function SectionCard({title, intro, elevation, gap = '3xl', className, ch
     return (
         <div className={cn('flex w-full flex-col rounded-lg px-xl py-density-5xl md:px-15xl', gap === '3xl' ? 'gap-density-3xl' : 'gap-density-5xl', surface, className)}>
             <div className="flex flex-col gap-density-md text-text-secondary">
-                <h3 ref={useSectionViewed(title)} className="display-lg-semibold">{title}</h3>
+                <h3 ref={useSectionViewed(title)} className="display-7xl-semibold">{title}</h3>
                 {intro}
             </div>
             {children}
@@ -125,7 +125,7 @@ export function Well({children, className}: {children: ReactNode; className?: st
 export function Labelled({label, align = 'center', children, className}: {label: ReactNode; align?: 'center' | 'start'; children: ReactNode; className?: string}) {
     return (
         <div className={cn('flex w-full flex-col gap-density-xl', align === 'center' ? 'items-center' : 'items-start', className)}>
-            <p className={cn('body-xl-medium text-text-secondary', align === 'center' && 'text-center')}>{label}</p>
+            <p className={cn('body-md-medium text-text-secondary', align === 'center' && 'text-center')}>{label}</p>
             {/* safe centring: centered when the demo fits, start-aligned (and scrollable) when it is wider than the well */}
             {/* `self-stretch`, never `w-full`: an explicit width cancels SCROLLER's negative margins, so the scroll
                 window came out 96px narrower than the well and — under `items-start` — sat 48px off the card's left

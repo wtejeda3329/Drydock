@@ -18,7 +18,7 @@ import {type ClassicTabSize, type TabValue, useTabBar} from './Tabs'
  * instead. Optional leading / trailing icons: 16 / 20 / 24 / 24.
  *
  * **Display** (Figma Size=Display, node 4892:26916) is not a bigger Large.
- * Two things change: the label is the DISPLAY typeface at `display-sm-bold`
+ * Two things change: the label is the DISPLAY typeface at `display-3xl-bold`
  * instead of Brand Label Text, and the selected underline is the **Brand
  * Gradient** — `gradient-brand`, the same secondary-accent → tertiary-action
  * → splash-1 → primary-action ramp the brand uses elsewhere — rather than a
@@ -42,13 +42,13 @@ export const classicTabStyles = cva(
             // `xl` the old Medium (62), `2xl` the old Large (68), `display` the old Display (74), now `3xl` tall.
             size: {
                 // The one size that leaves Brand Label Text for the display face.
-                display: [controlHeight["3xl"], "gap-2xs display-sm-bold"],
-                "3xl": [controlHeight["3xl"], "gap-2xs label-lg"],
-                "2xl": [controlHeight["2xl"], "gap-2xs label-lg"],
-                xl: [controlHeight.xl, "gap-2xs label-md"],
-                lg: [controlHeight.lg, "gap-2xs label-sm"],
-                md: [controlHeight.md, "gap-2xs label-sm"],
-                sm: [controlHeight.sm, "gap-2xs label-sm"],
+                display: [controlHeight["3xl"], "gap-2xs display-3xl-bold"],
+                "3xl": [controlHeight["3xl"], "gap-2xs label-2xl"],
+                "2xl": [controlHeight["2xl"], "gap-2xs label-2xl"],
+                xl: [controlHeight.xl, "gap-2xs label-xl"],
+                lg: [controlHeight.lg, "gap-2xs label-md"],
+                md: [controlHeight.md, "gap-2xs label-md"],
+                sm: [controlHeight.sm, "gap-2xs label-md"],
             },
             /** False inside a bar whose sliding indicator draws the underline instead. */
             ownUnderline: {

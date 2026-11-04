@@ -252,7 +252,7 @@ const FAMILIES = [
 
 function MatrixTable({family, pill}: { family: (typeof FAMILIES)[number]; pill: boolean }) {
     const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
-    const head = "body-lg-semibold text-text-secondary";
+    const head = "body-sm-semibold text-text-secondary";
     // Generic sits on a brand surface whose ink contract matches its own (see the Generic story):
     // `surface-primary-elevation-4` is dark in the dark theme and light in the light theme, so both the
     // monochrome buttons and the ordinary text tokens read on it.
@@ -282,7 +282,7 @@ function MatrixTable({family, pill}: { family: (typeof FAMILIES)[number]; pill: 
                                         {h}
                                     </th>
                                 )}
-                                <td style={cell} className="body-lg text-text-tertiary">
+                                <td style={cell} className="body-sm text-text-tertiary">
                                     {st.label}
                                 </td>
                                 {SIZES.map((s) => (
@@ -309,7 +309,7 @@ export const Matrix: Story = {
             {FAMILIES.map((family) =>
                 [false, true].map((pill) => (
                     <section key={`${family.label}-${pill}`}>
-                        <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                        <h2 className="header-md-semibold" style={{marginBottom: 12}}>
                             {family.label} · {pill ? "Pill" : "Square"}
                         </h2>
                         <MatrixTable family={family} pill={pill} />

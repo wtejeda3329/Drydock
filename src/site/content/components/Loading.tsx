@@ -31,7 +31,7 @@ function LoadingButton() {
 export default function LoadingContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="flex flex-col gap-density-md header-lg text-text-secondary">
+            <div className="flex flex-col gap-density-md header-2xl text-text-secondary">
                 <p>Drydock has two loaders. A standard spinning loader and the “Light Loader”, which has several different variations on its own.</p>
                 <p>The Light Loader should only be used if it is fitting of the brand, as it is a more expressive and non-typical loading visual, otherwise, the standard loader gets the job done just fine.</p>
             </div>
@@ -40,7 +40,7 @@ export default function LoadingContent() {
                 <SectionCard
                     title="Standard Loader"
                     elevation={2}
-                    intro={<p className="body-3xl">A spinning gap in the brand's action color. Four of its five sizes match the icon sizes of the buttons it stands in for, the fifth is for a page, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
+                    intro={<p className="body-xl">A spinning gap in the brand's action color. Four of its five sizes match the icon sizes of the buttons it stands in for, the fifth is for a page, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
                 >
                     <Well>
                         <Labelled label="Sizes — xs through xl, in pixels">
@@ -48,7 +48,7 @@ export default function LoadingContent() {
                                 {SIZES.map(([size, label]) => (
                                     <div key={size} className="flex flex-col items-center gap-density-xs">
                                         <Loader size={size} />
-                                        <span className="body-lg text-text-tertiary">{label}</span>
+                                        <span className="body-sm text-text-tertiary">{label}</span>
                                     </div>
                                 ))}
                             </div>
@@ -66,7 +66,7 @@ export default function LoadingContent() {
                     title="Light Loader"
                     elevation={3}
                     intro={
-                        <div className="flex flex-col gap-density-md body-3xl">
+                        <div className="flex flex-col gap-density-md body-xl">
                             <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen colored pills animated the way a ctenophore's cilia scatter light. The strip takes the brand's colors — the three action colors in three shades each, then the first three splash colors — so any brand can adopt it; switch the brand in the header to see it retint. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
                             <p>Every variant scales to its container's width and accepts a class name and style for sizing, so the same strip works as a page loader, a divider or a brand moment.</p>
                         </div>
@@ -93,9 +93,9 @@ export default function LoadingContent() {
                         </Labelled>
                     </Well>
                     <div className="w-full overflow-x-auto scrollbar-none">
-                        <table className="w-full min-w-[560px] border-collapse text-left body-lg text-text-secondary">
+                        <table className="w-full min-w-[560px] border-collapse text-left body-sm text-text-secondary">
                             <thead>
-                                <tr className="header-sm-semibold text-text-primary">
+                                <tr className="header-md-semibold text-text-primary">
                                     <th className="border-b border-stroke-subtle py-density-sm pr-lg">Variant</th>
                                     <th className="border-b border-stroke-subtle py-density-sm pr-lg">Animation</th>
                                     <th className="border-b border-stroke-subtle py-density-sm">Use it for</th>

@@ -53,7 +53,7 @@ export const Playground: Story = {
                         >
                             {done ? `Un-complete "${String(steps[current]?.label)}"` : `Complete "${String(steps[current]?.label)}"`}
                         </Button>
-                        <span className="body-lg text-text-tertiary">
+                        <span className="body-sm text-text-tertiary">
                             On step {current + 1} of {steps.length}
                         </span>
                     </div>

@@ -13,8 +13,8 @@ function SectionCard({title, description, children}: {title: string; description
     return (
         <div className="flex w-full flex-col justify-center gap-density-3xl rounded-lg bg-surface-primary-elevation-2 px-xl py-density-5xl md:px-15xl">
             <div className="flex w-full flex-col gap-density-md text-text-secondary">
-                <h3 ref={useSectionViewed(title)} className="display-lg-semibold">{title}</h3>
-                <p className="body-3xl">{description}</p>
+                <h3 ref={useSectionViewed(title)} className="display-7xl-semibold">{title}</h3>
+                <p className="body-xl">{description}</p>
             </div>
             <div className="flex flex-wrap items-center gap-3xl">{children}</div>
         </div>
@@ -28,8 +28,8 @@ export default function ButtonsContent() {
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             {/* Figma Frame 56561: Header xl/Bold title, Header lg/Regular copy, 40 apart. */}
             <div className="flex w-full flex-col gap-density-5xl text-text-secondary">
-                <h2 className="header-xl-bold">Drydock Button Overview</h2>
-                <div className="flex flex-col gap-density-md header-lg">
+                <h2 className="header-3xl-bold">Drydock Button Overview</h2>
+                <div className="flex flex-col gap-density-md header-2xl">
                     <p>A button is a labeled action. Drydock's buttons come in three hierarchies, six sizes and a handful of variants — pill, icon-only, destructive, generic — and every one of them is the same component underneath, so a brand restyles all of them at once through its tokens.</p>
                     <p>Every button has a hover state, a keyboard focus ring and a disabled look, and can show a loading spinner centered over its content while an action runs.</p>
                 </div>

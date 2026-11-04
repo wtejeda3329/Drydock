@@ -82,7 +82,7 @@ export default function BuilderPage() {
         set({...DEFAULT_STATE, welcomed: true})
         setSiteOpen(false)
     }
-    const pill = 'flex items-center gap-2xs rounded-pill border border-stroke-primary py-density-2xs pr-2xs pl-md header-sm-medium text-primary-action'
+    const pill = 'flex items-center gap-2xs rounded-pill border border-stroke-primary py-density-2xs pr-2xs pl-md header-md-medium text-primary-action'
     return (
         <div className="flex flex-col">
             <WelcomeModal open={welcomeOpen} onOpenChange={closeWelcome} />
@@ -108,10 +108,10 @@ export default function BuilderPage() {
                     </div>
                 }
             >
-                <div className="flex flex-col gap-density-lg body-lg text-text-secondary">
+                <div className="flex flex-col gap-density-lg body-sm text-text-secondary">
                     <p>Your brand now sits in the brand switcher at the top of every page. Pick it there and browse Anchors and Components in your own tokens.</p>
                     <div className="flex flex-col gap-density-xs">
-                        <p className="body-lg-medium text-text-tertiary">Brands in your switcher — click one of yours to edit it again; remove any you don't need (one always stays)</p>
+                        <p className="body-sm-medium text-text-tertiary">Brands in your switcher — click one of yours to edit it again; remove any you don't need (one always stays)</p>
                         <ul className="flex flex-wrap gap-sm">
                             {siteBrands.map((b) => (
                                 <li key={b} data-brand={b} className={pill}>
@@ -133,7 +133,7 @@ export default function BuilderPage() {
                                 </li>
                             ))}
                             {state.addedToSite && (
-                                <li data-brand="custom" className="flex items-center gap-2xs rounded-pill border border-stroke-primary bg-primary-action py-density-2xs pr-2xs pl-md header-sm-medium text-text-on-primary">
+                                <li data-brand="custom" className="flex items-center gap-2xs rounded-pill border border-stroke-primary bg-primary-action py-density-2xs pr-2xs pl-md header-md-medium text-text-on-primary">
                                     <span aria-hidden className="size-[10px] shrink-0 rounded-pill bg-text-on-primary" />
                                     {state.name.trim() || 'Your brand'}
                                     <IconButton hierarchy="tertiary" size="xs" circle icon={XIcon} aria-label="Remove your brand from this site" tooltip={onSite <= 1 ? 'At least one brand has to stay' : 'Remove your brand'} disabled={onSite <= 1} onClick={() => set({addedToSite: false})} className="text-text-on-primary" />
@@ -162,21 +162,21 @@ export default function BuilderPage() {
                 cancel={false}
                 confirm={{label: 'Got It'}}
             >
-                <div className="flex flex-col gap-density-md body-lg text-text-secondary">
+                <div className="flex flex-col gap-density-md body-sm text-text-secondary">
                     <p>Unzip <span className="text-text-primary">{slug}-drydock.zip</span>, then:</p>
                     <ul className="flex list-disc flex-col gap-density-sm pl-xl">
                         <li><span className="text-text-primary">With an AI agent</span> (Claude Code, Codex, Cursor): drop the folder in your project and say “Read LLM-INSTRUCTIONS.md and install Drydock with this brand.”</li>
                         <li><span className="text-text-primary">By hand:</span> load drydock-{slug}.css after Drydock's stylesheet and set data-brand="{slug}" on your root element. README.md covers the rest.</li>
                         <li><span className="text-text-primary">In Figma:</span> import tokens/figma-variables.json into the Drydock library as a new brand mode.</li>
                     </ul>
-                    <p className="body-lg text-text-tertiary">Your picks stay in this browser until you reset them.</p>
-                <p className="body-md text-text-tertiary">The site records that an export happened and which styles it used, never your brand name or logo. <NavLink to="/privacy" className="underline hover:text-text-secondary">Privacy</NavLink></p>
+                    <p className="body-sm text-text-tertiary">Your picks stay in this browser until you reset them.</p>
+                <p className="body-xs text-text-tertiary">The site records that an export happened and which styles it used, never your brand name or logo. <NavLink to="/privacy" className="underline hover:text-text-secondary">Privacy</NavLink></p>
                 </div>
             </Modal>
             {/* Figma 3490:6498: the builder's own bar under the top nav */}
             <div className="flex flex-wrap items-center justify-between gap-md bg-surface-elevation-0 px-lg py-density-xl backdrop-blur-[6px] md:px-10xl">
                 <div className="flex items-center gap-md">
-                    <h1 className="display-md-bold text-text-secondary">Drydock Design System Builder</h1>
+                    <h1 className="display-6xl-bold text-text-secondary">Drydock Design System Builder</h1>
                     <IconButton hierarchy="tertiary" size="sm" circle icon={QuestionIcon} aria-label="About the builder" tooltip="What is this? Reopen the welcome" onClick={() => setWelcomeOpen(true)} />
                 </div>
                 <div className="flex flex-wrap items-center gap-md">

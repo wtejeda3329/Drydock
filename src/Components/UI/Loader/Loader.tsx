@@ -7,7 +7,7 @@ import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
 /**
  * Loader — the Figma Loading page's `Loader` (292 × 77, node 4531:19388):
  * a SpinnerGap at 32 in `primary-action` with an optional `label`
- * (`header-sm-medium`, "Transaction in Progress") and `caption` (`body-lg`
+ * (`header-md-medium`, "Transaction in Progress") and `caption` (`body-sm`
  * `text-secondary`, "Please don't close this window until it finishes.")
  * stacked flush under it — no gap, the line heights do the spacing. On the
  * CombJelly brand the spinner becomes the CJ Lights strip — the same swap
@@ -78,8 +78,8 @@ export const Loader = forwardRef<HTMLSpanElement, LoaderProps>(({size, label, ca
     return (
         <span ref={ref} role="status" aria-live="polite" className={cn("inline-flex flex-col items-center text-center", className)} {...props}>
             <span className={cn(loaderStyles({size: resolvedSize}), generic ? "text-text-primary" : "text-primary-action")}>{spinner}</span>
-            {label != null ? <span className="header-sm-medium text-text-primary">{label}</span> : <span className="sr-only">{srLabel}</span>}
-            {caption != null && <span className="body-lg text-text-secondary">{caption}</span>}
+            {label != null ? <span className="header-md-medium text-text-primary">{label}</span> : <span className="sr-only">{srLabel}</span>}
+            {caption != null && <span className="body-sm text-text-secondary">{caption}</span>}
         </span>
     )
 })

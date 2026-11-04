@@ -93,12 +93,12 @@ export const verificationSlotStyles = cva(
             // that maps to it (docs/size-scale-migration.md): `md` the old Small, `xl` the old Medium, `3xl` the old
             // Large.
             size: {
-                sm: "max-w-[40px] header-sm",
-                md: "max-w-[48px] header-md",
-                lg: "max-w-[56px] header-md",
-                xl: "max-w-[64px] header-lg",
-                "2xl": "max-w-[72px] header-lg",
-                "3xl": "max-w-[80px] header-xl",
+                sm: "max-w-[40px] header-md",
+                md: "max-w-[48px] header-xl",
+                lg: "max-w-[56px] header-xl",
+                xl: "max-w-[64px] header-2xl",
+                "2xl": "max-w-[72px] header-2xl",
+                "3xl": "max-w-[80px] header-3xl",
             },
             /**
              * The ring, the wash and the caret: brand by default; neutral with `generic` (Tej, 2026-10-31) — a strong
@@ -206,7 +206,7 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
     ) => {
         const gap = size === "sm" || size === "md" ? "gap-xs" : "gap-sm"
         // The dash between the halves takes the slot's digit style.
-        const dashStyle = {sm: "header-sm", md: "header-md", lg: "header-md", xl: "header-lg", "2xl": "header-lg", "3xl": "header-xl"}[size]
+        const dashStyle = {sm: "header-md", md: "header-xl", lg: "header-xl", xl: "header-2xl", "2xl": "header-2xl", "3xl": "header-3xl"}[size]
         const lit = useReveal(accepted, digits, revealStep)
         return (
             <Field.Root
@@ -227,7 +227,7 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                 )}
                 {...props}
             >
-                {label != null && <Field.Label className="header-sm-medium text-text-tertiary data-invalid:text-status-error">{label}</Field.Label>}
+                {label != null && <Field.Label className="header-md-medium text-text-tertiary data-invalid:text-status-error">{label}</Field.Label>}
                 <OTPField.Root
                     length={digits}
                     value={value}
@@ -264,11 +264,11 @@ export const VerificationCode = forwardRef<HTMLDivElement, VerificationCodeProps
                     ))}
                 </OTPField.Root>
                 {error != null ? (
-                    <Field.Error match className="body-lg-medium text-status-error">
+                    <Field.Error match className="body-sm-medium text-status-error">
                         {error}
                     </Field.Error>
                 ) : (
-                    helper != null && <Field.Description className="body-lg-medium text-text-tertiary">{helper}</Field.Description>
+                    helper != null && <Field.Description className="body-sm-medium text-text-tertiary">{helper}</Field.Description>
                 )}
             </Field.Root>
         )

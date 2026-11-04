@@ -49,7 +49,7 @@ function ControlledExample() {
                     </NavSideDrawerItem>
                 ))}
             </NavSideDrawer>
-            <span className="body-lg text-text-secondary">active: {active}</span>
+            <span className="body-sm text-text-secondary">active: {active}</span>
         </div>
     );
 }

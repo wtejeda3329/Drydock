@@ -32,7 +32,7 @@ export const Static: Story = {
 /** The token order behind the 18 pills. */
 export const Palette: Story = {
     render: () => (
-        <div className="body-lg text-text-secondary" style={{display: "grid", gap: 4}}>
+        <div className="body-sm text-text-secondary" style={{display: "grid", gap: 4}}>
             <span>1–3 primary action (hover · action · accent)</span>
             <span>4–6 secondary action (hover · action · accent)</span>
             <span>7–9 tertiary action (hover · action · accent)</span>

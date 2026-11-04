@@ -318,7 +318,7 @@ export function NavigationHero({className}: {className?: string}) {
                     <div ref={field} className="pointer-events-none absolute inset-0" />
                     <BoatLayer ref={boat} data-boat className="pointer-events-none absolute left-0 top-0 overflow-visible" style={{width: BOAT.w * BOAT_SCALE, height: BOAT.h * BOAT_SCALE, filter: shadow}} />
                 </div>
-                <div className={cn('absolute right-md top-md z-10 header-2xl-bold tabular-nums transition-colors duration-700', stageClass.ink)} aria-hidden>{Math.min(dodges, GOAL)}/{GOAL}</div>
+                <div className={cn('absolute right-md top-md z-10 header-4xl-bold tabular-nums transition-colors duration-700', stageClass.ink)} aria-hidden>{Math.min(dodges, GOAL)}/{GOAL}</div>
                 <p className="sr-only" aria-live="polite" aria-atomic>{mode === 'playing' ? `${Math.min(dodges, GOAL)} of ${GOAL} dodged` : mode === 'paused' ? 'Paused' : ''}</p>
 
                 {mode === 'paused' && (
@@ -382,7 +382,7 @@ export function NavigationHero({className}: {className?: string}) {
             >
                 <div className="flex flex-col gap-md md:flex-row md:items-start">
                     <IsoNavigationSvg className="mx-auto block w-[168px] shrink-0" aria-hidden />
-                    <div className="flex flex-col gap-density-sm body-xl text-text-secondary">
+                    <div className="flex flex-col gap-density-sm body-md text-text-secondary">
                         <p>The download is a zip with the column, the four items, their vector paths, the Drydock mark, a static version for previews, and a README with the install steps and how to add your own items.</p>
                         <p>It colors itself with Drydock tokens, so it follows whatever brand, theme and density your project is set to.</p>
                     </div>

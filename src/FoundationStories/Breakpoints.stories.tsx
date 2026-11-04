@@ -17,27 +17,27 @@ const groups: {key: keyof Omit<Breakpoint, 'name'>; label: string; unit: string;
 function BreakpointsPage() {
     return (
         <div>
-            <h1 className="display-lg-bold" style={{marginBottom: 8}}>Breakpoints</h1>
-            <p className="body-lg" style={{color: 'var(--dd-text-secondary)', marginBottom: 8, maxWidth: 720}}>
+            <h1 className="display-7xl-bold" style={{marginBottom: 8}}>Breakpoints</h1>
+            <p className="body-sm" style={{color: 'var(--dd-text-secondary)', marginBottom: 8, maxWidth: 720}}>
                 Two modes: <strong>Desktop</strong> is the default; <strong>Mobile</strong> applies at
                 <code> max-width: 768px</code>. Brand size tokens alias these, so a brand's own steps follow the
-                breakpoint automatically (Drydock's display sizes sit one step up, for example).
+                breakpoint automatically. The text styles read the type ladder, which takes its pixels from these font sizes.
             </p>
-            <p className="body-lg" style={{color: 'var(--dd-text-tertiary)', marginBottom: 48}}>
+            <p className="body-sm" style={{color: 'var(--dd-text-tertiary)', marginBottom: 48}}>
                 Rows that change between modes are highlighted.
             </p>
             {groups.map((g) => (
                 <section key={g.key} style={{marginBottom: 40}}>
-                    <h2 className="header-md-semibold" style={{marginBottom: 12, color: 'var(--dd-text-secondary)'}}>{g.label}</h2>
+                    <h2 className="header-xl-semibold" style={{marginBottom: 12, color: 'var(--dd-text-secondary)'}}>{g.label}</h2>
                     <table style={{borderCollapse: 'collapse', minWidth: 520}}>
                         <thead>
-                            <tr className="body-lg-semibold" style={{color: 'var(--dd-text-tertiary)', textAlign: 'left'}}>
+                            <tr className="body-sm-semibold" style={{color: 'var(--dd-text-tertiary)', textAlign: 'left'}}>
                                 <th style={{padding: '6px 16px 6px 0'}}>Token</th>
                                 <th style={{padding: '6px 16px'}}>Desktop</th>
                                 <th style={{padding: '6px 16px'}}>Mobile</th>
                             </tr>
                         </thead>
-                        <tbody className="body-lg">
+                        <tbody className="body-sm">
                             {Object.keys(d[g.key]).map((k) => {
                                 const dv = d[g.key][k]?.value;
                                 const mv = m[g.key][k]?.value ?? dv;

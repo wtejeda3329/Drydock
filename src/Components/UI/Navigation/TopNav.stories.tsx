@@ -53,7 +53,7 @@ function ControlledExample() {
                     </TopNavItem>
                 ))}
             </TopNav>
-            <span className="body-lg text-text-secondary" style={{padding: "0 32px"}}>active: {active}</span>
+            <span className="body-sm text-text-secondary" style={{padding: "0 32px"}}>active: {active}</span>
         </div>
     );
 }
@@ -80,7 +80,7 @@ export const Rules: Story = {
                 const Frame = index === 0 ? "div" : "section";
                 return (
                     <Frame key={String(rule)} style={{display: "grid", gap: 4}}>
-                        <span className="body-lg text-text-tertiary" style={{padding: "0 56px"}}>rule = {String(rule)}</span>
+                        <span className="body-sm text-text-tertiary" style={{padding: "0 56px"}}>rule = {String(rule)}</span>
                         <TopNav rule={rule} navLabel={`Primary, rule = ${String(rule)}`} actions={<Button hierarchy="secondary" size="sm">Call to Action</Button>}>
                             {LINKS.slice(0, 3).map((link, i) => (
                                 <TopNavItem key={i} href={`#${link.toLowerCase()}-${i}`} active={i === 0}>

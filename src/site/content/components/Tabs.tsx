@@ -43,7 +43,7 @@ const LAYERS = [
 export default function TabsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="header-lg text-text-secondary">
+            <div className="header-2xl text-text-secondary">
                 <p>Drydock Design System features two different styles of tabs. The “Tab Bar” and the “Classic Tabs”. There are a few rules for their usage outlined in the “Layering Tabs” section below.</p>
             </div>
 
@@ -52,7 +52,7 @@ export default function TabsContent() {
                     title="Tab Bar"
                     elevation={2}
                     intro={
-                        <div className="flex flex-col gap-density-md body-3xl">
+                        <div className="flex flex-col gap-density-md body-xl">
                             <p>The Tab Bar component is flexible in the fact that it can be text only, icon only, or icon and text. If using labels, the tab items can be extended to fill the width as well. It is a solid choice for when there are many tab items needed (e.g. the components section of this site).</p>
                         <p>If you are using only icons for the Tab Bar, tooltips need to be shown upon hover, otherwise the user is left guessing as to what the icons mean. This is obviously not possible on mobile, so labels should be used when possible.</p>
                         </div>
@@ -96,7 +96,7 @@ export default function TabsContent() {
                         </Labelled>
                     </Well>
 
-                    <p className="body-3xl text-text-secondary">The Tab Bar comes in seven sizes on the control scale every Drydock control shares: a size is the bar's height, from XS (32) to 3XL (80), and its tabs sit one size down inside it.</p>
+                    <p className="body-xl text-text-secondary">The Tab Bar comes in seven sizes on the control scale every Drydock control shares: a size is the bar's height, from XS (32) to 3XL (80), and its tabs sit one size down inside it.</p>
                     <Well>
                         {TOOL_BAR_SIZES.map(([size, label]) => (
                             <Labelled key={size} label={label}>
@@ -120,7 +120,7 @@ export default function TabsContent() {
                     title="Classic Tabs"
                     elevation={3}
                     intro={
-                        <div className="flex flex-col gap-density-md body-3xl">
+                        <div className="flex flex-col gap-density-md body-xl">
                             <p>The Classic Tabs component is a more familiar version of tabs, but the sliding underline that marks the selected tab still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. Classic Tabs run SM to 3XL on the control scale, plus Display in the display face, and the underline slides between tabs as the selection moves.</p>
                             <p>Display is the exception in the set. It is not simply a bigger Large: the label leaves Brand Label Text for the display typeface, and the selected underline becomes the brand gradient rather than a flat primary action. That makes it loud enough to carry a page's own title row, where the tabs are the heading rather than navigation inside a panel.</p>
                         </div>
@@ -148,7 +148,7 @@ export default function TabsContent() {
                     title="Segmented Control"
                     elevation={4}
                     intro={
-                        <div className="flex flex-col gap-density-md body-3xl">
+                        <div className="flex flex-col gap-density-md body-xl">
                             <p>The Segmented Control is a full-width pill whose segments share the width equally, with the selected pill sliding between them. It is the value picker at the bottom of the hierarchy below — Layer 3 — for narrowing a view to one of a few options (a time range, a unit, a sort order) rather than switching content.</p>
                             <p>Its sizes are the Tab Bar's: the control's height on the shared scale, with the segments one size down inside it, so a SM segmented control sits level with SM chips and fields. It floats over content with the mist shadow by default, and sits flat on a plain surface with the shadow turned off. Because it is a value picker, the arrow keys switch the value immediately.</p>
                         </div>
@@ -187,7 +187,7 @@ export default function TabsContent() {
                     title="Toolbar"
                     elevation={4}
                     intro={
-                        <div className="flex flex-col gap-density-md body-3xl">
+                        <div className="flex flex-col gap-density-md body-xl">
                             <p>The Toolbar is a floating tray of tools: zoom in and out beside a map, bold, italic and alignment over an editor, the tools of a canvas. Where the Tab Bar switches between views, exactly one at a time, a toolbar’s tools act on something. An action happens once, a toggle like Bold stays on until it’s pressed again, and a tool with options opens a menu and stays lit while it’s open. Several tools can be on at once. It shares the Tab Bar’s tray, so the two sit together naturally, horizontal or vertical.</p>
                             <p>The whole toolbar is one stop for the Tab key, and the arrow keys move along it. A disabled button stays reachable so a keyboard user still finds it. Where a product’s chrome is neutral rather than tinted, the generic toolbar swaps the brand tint for a neutral tray and ink.</p>
                         </div>
@@ -241,11 +241,11 @@ export default function TabsContent() {
                     elevation={5}
                     gap="5xl"
                     intro={
-                        <p className="body-3xl">In some cases, a user will need to switch specific contexts within an existing context switcher. These are the instructions for how to handle this.</p>
+                        <p className="body-xl">In some cases, a user will need to switch specific contexts within an existing context switcher. These are the instructions for how to handle this.</p>
                     }
                 >
                     <div className="flex flex-col gap-density-lg" style={{marginTop: 'calc(var(--dd-density-lg) - var(--dd-density-5xl))'}}>
-                        <ol className="flex list-decimal flex-col gap-density-xs pl-2xl header-md text-text-secondary">
+                        <ol className="flex list-decimal flex-col gap-density-xs pl-2xl header-xl text-text-secondary">
                             <li>Firstly, designate which tab component is going to be your primary tab component. The other component will then be your secondary tab component.</li>
                             <li>If a page only requires one set of tabs, always use whichever tab component you have designated as the primary. It doesn’t matter which you designated, either works, what matters is to be consistent throughout your site or app so as to not confuse users.</li>
                             {/* Figma leaves this item unfinished ("If a page requires two sets "); the rest of the sentence is ours. */}
@@ -255,7 +255,7 @@ export default function TabsContent() {
                     </div>
 
                     <div className="flex flex-col gap-density-lg">
-                        <p className="header-lg text-text-secondary">Here is an example of using both tab components and a filter control</p>
+                        <p className="header-2xl text-text-secondary">Here is an example of using both tab components and a filter control</p>
                         <Well className="gap-density-xl">
                             <div className="w-full overflow-x-auto scrollbar-none">
                                 <ToolTabBar size="3xl" aria-label="Primary tabs" labels="always" defaultValue="primary">
@@ -283,9 +283,9 @@ export default function TabsContent() {
                     </div>
 
                     <div className="flex flex-col gap-density-lg">
-                        <p className="header-lg text-text-secondary">Navigational Hierarchy:</p>
+                        <p className="header-2xl text-text-secondary">Navigational Hierarchy:</p>
                         {LAYERS.map(([layer, title, body]) => (
-                            <div key={layer} className="flex gap-lg header-md text-text-secondary">
+                            <div key={layer} className="flex gap-lg header-xl text-text-secondary">
                                 <p className="w-[80px] shrink-0">{layer}</p>
                                 <p className="min-w-0 flex-1">
                                     <span className="text-text-primary">{title}</span>

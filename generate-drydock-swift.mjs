@@ -19,6 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { loadTokens, createResolver, parseColor } from "./drydock-tokens.mjs";
+import { STEPS, factorsFor, ladderPixels } from "./type-scale.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -45,11 +46,12 @@ const tokens = loadTokens(TOKENS_DIR);
 const R = createResolver(tokens);
 const { brands, breakpoints, densities, themes } = tokens;
 
-// Composite text styles are authored (not in tokens/) as @utility blocks in
-// src/drydock.css, referencing --dd-* vars. We read that file as the source of
-// truth for the style→token mapping and emit Swift that references the same
-// tokens (never baked values), so a token change cascades to every style.
-const DRYDOCK_CSS_PATH = join(TOKENS_DIR, "..", "src", "drydock.css");
+// Composite text styles are @utility blocks in src/styles/utilities.css (written there from type-scale.mjs by
+// scripts/build-type-styles.mjs), referencing --dd-* vars. We read that file as the source of truth for the
+// style→token mapping and emit Swift that references the same tokens (never baked values), so a token change
+// cascades to every style. (It read src/drydock.css, which has held only imports since the stylesheet was split
+// on 2026-09-09, so the generator stopped there until the type ladder, 2026-11-03.)
+const DRYDOCK_CSS_PATH = join(TOKENS_DIR, "..", "src", "styles", "utilities.css");
 
 // Canonical brand ordering + Swift enum case names. Throws if the token set
 // diverges, so the hand-written DrydockBrand enum can never silently drift.
@@ -235,6 +237,24 @@ function emitTypography() {
   for (const b of BRAND_KEYS) for (const k of sizeKeys) s += `        case (${brandCase(b)}, .${caseName(k)}): return ${fmt(fontSize[b][k] ?? 0)}\n`;
   s += "        }\n    }\n}\n\n";
 
+  // The type ladder (type-scale.mjs): one size per name in every family, desktop points.
+  const ladder = ladderPixels(R, "desktop");
+  s += "/// A step of the type ladder: one size per name in every family (`md` = 16). Desktop points.\n";
+  s += `public enum DrydockTypeSize: String, CaseIterable, Sendable {\n${enumCases(STEPS)}\n`;
+  s += "    public var points: CGFloat {\n        switch self {\n";
+  for (const k of STEPS) s += `        case .${caseName(k)}: return ${fmt(ladder[k])}\n`;
+  s += "        }\n    }\n}\n\n";
+
+  // Each brand's display / accent factor (type-factors.json), so a face fills the same space in every brand.
+  const factors = factorsFor(BRAND_KEYS);
+  s += "/// The families whose size a brand's factor multiplies (type-scale.mjs).\n";
+  s += "public enum DrydockTypeFactor: String, CaseIterable, Sendable {\n    case display\n    case accent\n}\n\n";
+  s += "public extension DrydockBrand {\n";
+  s += "    /// Display / accent sizes × this, measured so the brand's face covers the same area as CombJelly's.\n";
+  s += "    func typeFactor(_ family: DrydockTypeFactor) -> CGFloat {\n        switch (self, family) {\n";
+  for (const b of BRAND_KEYS) for (const f of ["display", "accent"]) s += `        case (${brandCase(b)}, .${f}): return ${fmt(factors[b][f])}\n`;
+  s += "        }\n    }\n}\n\n";
+
   const weightKeys = unionKeys(fontWeight);
   s += "/// A named font-weight token.\n";
   s += `public enum DrydockFontWeight: String, CaseIterable, Sendable {\n${enumCases(weightKeys)}\n`;
@@ -312,7 +332,8 @@ function parseTextStyles() {
   while ((m = re.exec(css))) {
     const [, name, body] = m;
     const fam = body.match(/font-family:\s*var\(--dd-font-([a-z]+)\)/);
-    const size = body.match(/font-size:\s*var\(--dd-text-([a-z0-9-]+)\)/);
+    // The ladder step, and whether the brand's factor multiplies it (display / accent): see type-scale.mjs.
+    const size = body.match(/font-size:\s*(?:calc\()?var\(--dd-type-([a-z0-9]+)\)(\s*\*\s*var\(--dd-type-factor-([a-z]+), 1\)\))?/);
     const lh = body.match(/line-height:\s*([^;]+);/);
     const wt = body.match(/font-weight:\s*var\(--dd-weight-([a-z0-9-]+)\)/);
     if (!(fam && size && lh && wt)) continue; // not a full text style (shadows, gradients…)
@@ -323,7 +344,7 @@ function parseTextStyles() {
       if (!t) throw new Error(`text style "${name}": unrecognised line-height "${lh[1].trim()}"`);
       lineHeightSource = { token: t[1] };
     }
-    styles.push({ name, role: fam[1], size: size[1], lineHeight: lineHeightSource, weight: wt[1] });
+    styles.push({ name, role: fam[1], size: size[1], factor: size[3] ?? null, lineHeight: lineHeightSource, weight: wt[1] });
   }
   return styles;
 }
@@ -332,14 +353,15 @@ function emitTextStyles() {
   const styles = parseTextStyles();
   if (!styles.length) throw new Error(`No @utility text styles found in ${DRYDOCK_CSS_PATH}`);
 
-  const sizeKeys = new Set(unionKeys(fontSize));
+  const sizeKeys = new Set(STEPS);
   const lhKeys = new Set(unionKeys(lineHeight));
   const weightKeys = new Set(unionKeys(fontWeight));
   const ROLES = new Set(["display", "header", "body", "accent"]);
   const caseSeen = new Map();
   for (const st of styles) {
     if (!ROLES.has(st.role)) throw new Error(`text style "${st.name}": unknown family role "${st.role}"`);
-    if (!sizeKeys.has(st.size)) throw new Error(`text style "${st.name}": font-size token "${st.size}" not in DrydockFontSize`);
+    if (!sizeKeys.has(st.size)) throw new Error(`text style "${st.name}": size "${st.size}" isn't a step of the type ladder`);
+    if (st.factor && !["display", "accent"].includes(st.factor)) throw new Error(`text style "${st.name}": unknown type factor "${st.factor}"`);
     if (st.lineHeight.token && !lhKeys.has(st.lineHeight.token)) throw new Error(`text style "${st.name}": line-height token "${st.lineHeight.token}" not in DrydockLineHeight`);
     if (!weightKeys.has(st.weight)) throw new Error(`text style "${st.name}": weight token "${st.weight}" not in DrydockFontWeight`);
     const c = caseName(st.name);
@@ -365,12 +387,22 @@ function emitTextStyles() {
     return b + "        }\n    }\n\n";
   };
   s += block("/// The font-family role this style uses.", "family", "Family", (st) => `.${st.role}`);
-  s += block("/// The font-size token this style references.", "size", "DrydockFontSize", (st) => `.${caseName(st.size)}`);
+  s += block("/// The type-ladder step this style is set at.", "size", "DrydockTypeSize", (st) => `.${caseName(st.size)}`);
+  s += block(
+    "/// The brand factor its size is multiplied by: display and accent styles, so each face fills the same space\n    /// in every brand (type-scale.mjs). `nil` for the rest.",
+    "factor",
+    "DrydockTypeFactor?",
+    (st) => (st.factor ? `.${st.factor}` : "nil")
+  );
   s += block("/// The line-height source this style references.", "lineHeight", "LineHeight", (st) =>
     st.lineHeight.density ? ".density" : `.token(.${caseName(st.lineHeight.token)})`
   );
   s += block("/// The font-weight token this style references.", "weight", "DrydockFontWeight", (st) => `.${caseName(st.weight)}`);
-  s = s.replace(/\n\n$/, "\n") + "}\n";
+  s = s.replace(/\n\n$/, "\n") + "}\n\n";
+  s += "public extension DrydockTextStyle {\n";
+  s += "    /// The style's size in points for a brand: its step, × the brand's factor for display and accent.\n";
+  s += "    func points(for brand: DrydockBrand) -> CGFloat {\n";
+  s += "        size.points * (factor.map { brand.typeFactor($0) } ?? 1)\n    }\n}\n";
   return s;
 }
 

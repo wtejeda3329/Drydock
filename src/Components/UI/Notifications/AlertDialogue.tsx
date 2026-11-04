@@ -171,8 +171,8 @@ export function AlertDialogue({
                 >
                     <ReasonIcon size={48} weight="light" className="shrink-0" aria-hidden />
                     <div className="flex w-full flex-col items-center gap-density-sm pt-density-xs pb-density-md text-center">
-                        <AlertDialog.Title className="header-md-semibold">{title}</AlertDialog.Title>
-                        {description != null && <AlertDialog.Description className="body-xl">{description}</AlertDialog.Description>}
+                        <AlertDialog.Title className="header-xl-semibold">{title}</AlertDialog.Title>
+                        {description != null && <AlertDialog.Description className="body-md">{description}</AlertDialog.Description>}
                     </div>
                     {(cancel || confirm) && (
                         <div className="flex items-center justify-end gap-md">

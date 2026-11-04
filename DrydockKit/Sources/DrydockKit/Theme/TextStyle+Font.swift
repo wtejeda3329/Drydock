@@ -12,8 +12,8 @@
 //  level resolves to the BRAND's own tight / normal / loose multiplier.
 //
 //  Usage:
-//      Text("Title").drydockText(.headerLg)
-//      Text("Body").drydockText(.bodyMdSemibold)
+//      Text("Title").drydockText(.header2xl)
+//      Text("Body").drydockText(.bodyXsSemibold)
 //
 
 import SwiftUI
@@ -31,7 +31,7 @@ public extension DrydockBrand {
 
     /// Build the SwiftUI `Font` for a composite text style (family + size + weight).
     func font(_ style: DrydockTextStyle) -> Font {
-        Font.drydockCustom(familyName(for: style.family), size: style.size.points(for: self))
+        Font.drydockCustom(familyName(for: style.family), size: style.points(for: self))
             .weight(Self.swiftWeight(style.weight.numeric(for: self)))
     }
 
@@ -45,7 +45,7 @@ public extension DrydockBrand {
 
     /// The line-height (points) for a composite text style: font size × multiplier.
     func lineHeight(_ style: DrydockTextStyle, density: DrydockDensity = .default) -> CGFloat {
-        style.size.points(for: self) * lineHeightMultiplier(style, density: density)
+        style.points(for: self) * lineHeightMultiplier(style, density: density)
     }
 }
 
@@ -72,7 +72,7 @@ private struct DrydockTextModifier: ViewModifier {
     @Environment(\.drydockDensity) private var density
 
     func body(content: Content) -> some View {
-        let size = style.size.points(for: theme.brand)
+        let size = style.points(for: theme.brand)
         let lineHeight = theme.brand.lineHeight(style, density: density)
         // SwiftUI lineSpacing is the gap *between* lines; CSS line-height is the
         // total line box. Approximate the box by adding the leading (lh - size).

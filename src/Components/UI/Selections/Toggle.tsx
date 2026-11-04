@@ -112,8 +112,8 @@ ToggleBase.displayName = "ToggleBase"
 
 /** Figma: Medium is Body lg / Medium, Large is Body 2xl / Medium. */
 const labelType: Record<ToggleSize, string> = {
-    md: "body-lg-medium",
-    lg: "body-2xl-medium",
+    md: "body-sm-medium",
+    lg: "body-lg-medium",
 }
 
 export type ToggleProps = Omit<ComponentProps<"label">, "onChange"> &

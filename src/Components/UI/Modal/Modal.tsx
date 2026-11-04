@@ -103,7 +103,7 @@ export function DialogHeader({
                     <HeaderIcon size={18} weight="light" className={tint === "neutral" ? "text-text-primary" : "text-primary-contrast"} />
                 </span>
             )}
-            <div className="min-w-0 flex-1 header-md-semibold">{title}</div>
+            <div className="min-w-0 flex-1 header-xl-semibold">{title}</div>
             {actions}
             {close}
         </div>
@@ -113,11 +113,11 @@ export function DialogHeader({
 export function DialogBody({className, children, ...props}: ComponentProps<"div">) {
     return (
         <div
-            // ⚠️ `body-xl` (16px), where this was `body-lg` (14). A dialog is
+            // ⚠️ `body-md` (16px), where this was `body-sm` (14). A dialog is
             // usually asking somebody to read something and then decide —
             // 14px is the size for a helper line under a field, not for the
             // body of a question (Tej, 2026-09-24).
-            className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain py-density-md body-xl text-text-primary", className)}
+            className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain py-density-md body-md text-text-primary", className)}
             {...props}
         >
             {children}
@@ -409,7 +409,7 @@ export function Modal({
                     <DialogHeader
                         icon={icon}
                         tint={tint}
-                        title={<Dialog.Title className="header-md-semibold">{title}</Dialog.Title>}
+                        title={<Dialog.Title className="header-xl-semibold">{title}</Dialog.Title>}
                         back={onBack && dialogBackButton(backLabel, onBack)}
                         actions={actions}
                         close={dismissible && <Dialog.Close render={dialogCloseButton(dismissLabel)} />}

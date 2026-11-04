@@ -105,7 +105,7 @@ export function useSitePrefs() {
 }
 
 function ControlLabel({show, children}: {show: boolean; children: string}) {
-    return show ? <span className="body-lg-medium text-text-tertiary">{children}</span> : null
+    return show ? <span className="body-sm-medium text-text-tertiary">{children}</span> : null
 }
 
 /**
@@ -191,7 +191,9 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                 {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
-                    <SegmentedControl aria-label="Density" size="md" elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
+                    {/* Flush on a 10 % surface track (Tej, 2026-11-03; the inverted one: the plain one is the header's own colour): the pill is 48 like the brand dropdown and theme button
+                        beside it, and the track shows on the header, where the base track is the header's own colour. */}
+                    <SegmentedControl aria-label="Density" size="md" flush fill="surface-transparent-10-inverted" elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
                         <ToolTab value="tight" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
                         <ToolTab value="normal" icon={RowsIcon} aria-label="Normal" />
                         <ToolTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />

@@ -49,14 +49,20 @@ final class DrydockKitTests: XCTestCase {
             for style in DrydockTextStyle.allCases {
                 _ = brand.font(style)
                 for density in DrydockDensity.allCases {
-                    let size = style.size.points(for: brand)
+                    let size = style.points(for: brand)
                     XCTAssertGreaterThanOrEqual(brand.lineHeight(style, density: density), size)
                 }
             }
         }
+        // One ladder: a size name is one size in every family, and only display / accent take the brand's factor.
+        XCTAssertEqual(DrydockTextStyle.headerMd.points(for: .drydock), 16)
+        XCTAssertEqual(DrydockTextStyle.bodyMd.points(for: .drydock), 16)
+        XCTAssertEqual(DrydockTextStyle.display7xl.points(for: .combjelly), 48)
+        XCTAssertEqual(DrydockTextStyle.display7xl.points(for: .drydock), 48 * 1.13, accuracy: 0.001)
+        XCTAssertEqual(DrydockTextStyle.accent8xl.points(for: .swaytide), 60 * 1.34, accuracy: 0.001)
         // Density-driven styles follow the brand's tight/normal/loose picks.
-        XCTAssertEqual(DrydockBrand.combjelly.lineHeightMultiplier(.bodyXl, density: .tight), DrydockLineHeight.tight.multiplier(for: .combjelly))
-        XCTAssertEqual(DrydockBrand.combjelly.lineHeightMultiplier(.bodyXl, density: .loose), DrydockLineHeight.loose.multiplier(for: .combjelly))
+        XCTAssertEqual(DrydockBrand.combjelly.lineHeightMultiplier(.bodyMd, density: .tight), DrydockLineHeight.tight.multiplier(for: .combjelly))
+        XCTAssertEqual(DrydockBrand.combjelly.lineHeightMultiplier(.bodyMd, density: .loose), DrydockLineHeight.loose.multiplier(for: .combjelly))
     }
 
     func testDeadByteIsDefaultDark() {

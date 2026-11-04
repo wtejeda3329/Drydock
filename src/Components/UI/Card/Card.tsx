@@ -10,7 +10,7 @@ import {cn} from '../../../lib/cn'
  * The glass surface is `surface-transparent-primary-action-10-inverted` with
  * a `stroke-subtle` hairline, `corner-md`, `p-xl` and the Mist Shadow lg
  * (drop shadows + backdrop blur + inner glow). Content is a `gap-density-md`
- * column; `CardTitle` (`header-lg-semibold`) and `CardBody` (`body-lg` in
+ * column; `CardTitle` (`header-2xl-semibold`) and `CardBody` (`body-sm` in
  * `text-secondary`) are the two Figma text roles.
  *
  * `interactive` turns the card into a Base UI `Button` (or a link via
@@ -164,7 +164,7 @@ Card.displayName = "Card"
 
 export function CardTitle({className, children, ...props}: ComponentProps<"h3">) {
     return (
-        <h3 className={cn("header-lg-semibold", className)} {...props}>
+        <h3 className={cn("header-2xl-semibold", className)} {...props}>
             {children}
         </h3>
     )
@@ -172,7 +172,7 @@ export function CardTitle({className, children, ...props}: ComponentProps<"h3">)
 
 export function CardBody({className, children, ...props}: ComponentProps<"div">) {
     return (
-        <div className={cn("flex flex-col gap-density-xs body-lg text-text-primary", className)} {...props}>
+        <div className={cn("flex flex-col gap-density-xs body-sm text-text-primary", className)} {...props}>
             {children}
         </div>
     )
@@ -181,7 +181,7 @@ export function CardBody({className, children, ...props}: ComponentProps<"div">)
 /** Small caption in the top-right corner (Figma "Card Caption"). */
 export function CardCaption({className, children, ...props}: ComponentProps<"span">) {
     return (
-        <span className={cn("absolute top-md right-xl body-lg text-text-tertiary", className)} {...props}>
+        <span className={cn("absolute top-md right-xl body-sm text-text-tertiary", className)} {...props}>
             {children}
         </span>
     )

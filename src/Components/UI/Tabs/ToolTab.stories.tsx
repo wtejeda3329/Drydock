@@ -123,14 +123,14 @@ function MatrixTable({variant, orientation = "horizontal"}: { variant: "icon-lab
                     <tr>
                         <th style={cell}><span className="sr-only">State</span></th>
                         {SIZES.map((s) => (
-                            <th key={s} style={{...cell, textAlign: "left"}} className="body-lg-semibold text-text-secondary">{s}</th>
+                            <th key={s} style={{...cell, textAlign: "left"}} className="body-sm-semibold text-text-secondary">{s}</th>
                         ))}
                     </tr>
                 </thead>
                 <tbody>
                     {STATES.map((st) => (
                         <tr key={st.label}>
-                            <td style={cell} className="body-lg text-text-tertiary">{st.label}</td>
+                            <td style={cell} className="body-sm text-text-tertiary">{st.label}</td>
                             {SIZES.map((s) => (
                                 <td key={s} style={cell}>
                                     {variant === "icon" ? (
@@ -162,7 +162,7 @@ export const Vertical: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {([["Icon + label", "icon-label"], ["Icon only", "icon"]] as const).map(([title, variant]) => (
                 <section key={variant}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{title}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{title}</h2>
                     <MatrixTable variant={variant} orientation="vertical" />
                 </section>
             ))}
@@ -182,7 +182,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {([["Icon + label", "icon-label"], ["Icon only", "icon"], ["Label only", "label"]] as const).map(([title, variant]) => (
                 <section key={variant}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{title}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{title}</h2>
                     <MatrixTable variant={variant} />
                 </section>
             ))}

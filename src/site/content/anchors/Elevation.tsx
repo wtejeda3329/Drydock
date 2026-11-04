@@ -33,7 +33,7 @@ function Cell({surface, shadow, label, className}: {surface: string; shadow: str
     return (
         <div className={cn('flex h-[162px] min-w-[33%] flex-1 items-start px-md py-density-5xl md:min-w-0 md:px-xl', className)}>
             <div className={cn('flex min-w-0 flex-1 items-center justify-center self-stretch rounded-lg px-2xs py-density-3xl', surface, shadow)}>
-                <p className="min-w-0 flex-1 text-center body-lg text-text-primary">{label}</p>
+                <p className="min-w-0 flex-1 text-center body-sm text-text-primary">{label}</p>
             </div>
         </div>
     )
@@ -58,7 +58,7 @@ function SizeGrid({sizes}: {sizes: {label: string; className: string}[]}) {
 function Group({label, children}: {label: string; children: React.ReactNode}) {
     return (
         <div className="flex w-full flex-col gap-density-xl">
-            <p className="header-lg text-text-primary">{label}</p>
+            <p className="header-2xl text-text-primary">{label}</p>
             {children}
         </div>
     )
@@ -72,7 +72,7 @@ export default function ElevationContent() {
         <>
             {/* 1 · Surface color — reading block, then the nested secondary-surface example (Frame 56556). */}
             <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-5xl">
-                <div className="flex w-full flex-col gap-density-xl header-lg text-text-secondary">
+                <div className="flex w-full flex-col gap-density-xl header-2xl text-text-secondary">
                     <h2>Drydock determines elevation in two distinct manners; shadow styles &amp; surface color, or a combination of both.</h2>
                     <ol className="list-decimal pl-4xl" start={1}>
                         <li className="whitespace-pre-wrap">
@@ -101,19 +101,19 @@ export default function ElevationContent() {
                 <div className="flex w-full items-center gap-density-md rounded-lg bg-surface-secondary-elevation-2 px-lg pt-density-5xl pb-density-xl md:px-5xl">
                     <div className="flex min-w-0 flex-1 flex-col gap-density-3xl">
                         <p className="text-text-primary">
-                            <span className="display-md-bold">Surface Color Usage Example </span>
-                            <span className="header-md">(for brand secondary color)</span>
+                            <span className="display-6xl-bold">Surface Color Usage Example </span>
+                            <span className="header-xl">(for brand secondary color)</span>
                         </p>
-                        <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-2</p>
+                        <p className="body-xl text-text-secondary">Surface-Secondary-Elevation-2</p>
                         <div className="flex w-full items-center gap-density-md rounded-md bg-surface-secondary-elevation-3 px-lg py-density-xl md:px-5xl">
                             <div className="flex min-w-0 flex-1 flex-col gap-density-lg">
-                                <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-3</p>
+                                <p className="body-xl text-text-secondary">Surface-Secondary-Elevation-3</p>
                                 <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-4 px-lg py-density-xl md:px-5xl">
                                     <div className="flex min-w-0 flex-1 flex-col gap-density-xl">
-                                        <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-4</p>
+                                        <p className="body-xl text-text-secondary">Surface-Secondary-Elevation-4</p>
                                         <div className="flex w-full items-center gap-density-md rounded-sm bg-surface-secondary-elevation-5 px-lg py-density-xl md:px-5xl">
                                             <div className="flex min-w-0 flex-1 flex-col gap-density-xs">
-                                                <p className="body-3xl text-text-secondary">Surface-Secondary-Elevation-5</p>
+                                                <p className="body-xl text-text-secondary">Surface-Secondary-Elevation-5</p>
                                             </div>
                                         </div>
                                     </div>
@@ -126,7 +126,7 @@ export default function ElevationContent() {
 
             {/* 2 · Drop shadow styles — reading block, then the full-width shadow usage grid (Frame 56622). */}
             <section className="flex w-full flex-col gap-density-15xl">
-                <div className="mx-auto flex w-full max-w-[968px] flex-col header-lg text-text-secondary">
+                <div className="mx-auto flex w-full max-w-[968px] flex-col header-2xl text-text-secondary">
                     <ol className="list-decimal pl-4xl" start={2}>
                         <li className="whitespace-pre-wrap">
                             Drop Shadow Styles: Drydock has 15 preset styles for drop shadows. The themed drop shadow styles and “paper shadow” style are configured with branded color tokens that serve two purposes; first, to ensure the color of the shadow has a slight tint of a brand’s primary color, and second, to handle the color’s transparency in such a way that the shadow shows up subtly in light mode, but is still visible in dark mode (except on Surface-Primary-Elevation-0)
@@ -145,7 +145,7 @@ export default function ElevationContent() {
                 </div>
 
                 <div className="flex w-full flex-col gap-density-10xl">
-                    <h2 className="display-md-semibold text-text-primary">Shadow Usage Example Grid</h2>
+                    <h2 className="display-6xl-semibold text-text-primary">Shadow Usage Example Grid</h2>
 
                     <Group label="Primary Shadow">
                         <div className={GRID}><SizeGrid sizes={PRIMARY} /></div>

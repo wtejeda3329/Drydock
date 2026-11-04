@@ -15,7 +15,7 @@ import {controlHeight} from '../../../lib/controlSize'
  * extra props.
  *
  * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`.
- * Labels use the Header Medium text styles (`header-lg-medium` …), on
+ * Labels use the Header Medium text styles (`header-2xl-medium` …), on
  * purpose — chips read as headings, not as button labels. Corners are
  * always pill. Leading and trailing icons share one size per chip size:
  * 28 / 24 / 18 / 14 (Figma 2026-09-08: Xs added, Small's vertical padding
@@ -41,11 +41,11 @@ export const chipStyles = cva(
             // maps to it (docs/size-scale-migration.md): `2xl` the old Large, `lg` the old Medium, `sm` and `xs` the
             // old Small and Xs; `md` and `xl` fill in between.
             size: {
-                "2xl": [controlHeight["2xl"], "px-md gap-xs header-lg-medium"],
-                xl: [controlHeight.xl, "px-md gap-xs header-lg-medium"],
-                lg: [controlHeight.lg, "px-sm gap-2xs header-md-medium"],
-                md: [controlHeight.md, "px-sm gap-2xs header-md-medium"],
-                sm: [controlHeight.sm, "px-sm gap-2xs header-sm-medium"],
+                "2xl": [controlHeight["2xl"], "px-md gap-xs header-2xl-medium"],
+                xl: [controlHeight.xl, "px-md gap-xs header-2xl-medium"],
+                lg: [controlHeight.lg, "px-sm gap-2xs header-xl-medium"],
+                md: [controlHeight.md, "px-sm gap-2xs header-xl-medium"],
+                sm: [controlHeight.sm, "px-sm gap-2xs header-md-medium"],
                 xs: [controlHeight.xs, "px-sm gap-2xs header-xs-medium"],
             },
             elevated: {

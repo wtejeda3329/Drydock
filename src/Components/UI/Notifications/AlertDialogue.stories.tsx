@@ -63,7 +63,7 @@ function ControlledExample() {
                 cancel={{label: "Keep It", onClick: () => setResult("kept")}}
                 confirm={{label: "Delete", onClick: () => setResult("deleted")}}
             />
-            <span className="body-lg text-text-secondary">result: {result ?? "—"}</span>
+            <span className="body-sm text-text-secondary">result: {result ?? "—"}</span>
         </div>
     );
 }

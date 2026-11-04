@@ -34,7 +34,7 @@ const ROLES = [
 /** Figma's field label: body copy in text-tertiary with a 16px info glyph carrying the tooltip. */
 function FieldLabel({children, tooltip}: {children: ReactNode; tooltip?: ReactNode}) {
     return (
-        <span className="flex items-center gap-2xs body-xl text-text-tertiary">
+        <span className="flex items-center gap-2xs body-md text-text-tertiary">
             {children}
             {tooltip != null && (
                 <Tooltip content={tooltip} openOnClick>
@@ -273,7 +273,7 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                                 </>
                             ) : (
                                 <>
-                                    <p className="body-xl text-text-tertiary">Drop an SVG here</p>
+                                    <p className="body-md text-text-tertiary">Drop an SVG here</p>
                                     <Button hierarchy="secondary" size="sm" leadingIcon={UploadSimpleIcon} onClick={() => fileInput.current?.click()}>Upload Logo</Button>
                                 </>
                             )}
@@ -285,8 +285,8 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                     <div className="flex flex-col gap-density-2xl">
                         {ROLES.map(([role, label, ink, ring, tip]) => (
                             <div key={role} className="flex flex-col gap-density-xs">
-                                <p className="flex flex-wrap items-center gap-2xs header-sm text-text-secondary">
-                                    {label}: <span className={cn('header-sm-medium', ink)}>{humanize(state.colors[role])}</span>
+                                <p className="flex flex-wrap items-center gap-2xs header-md text-text-secondary">
+                                    {label}: <span className={cn('header-md-medium', ink)}>{humanize(state.colors[role])}</span>
                                     <Tooltip content={tip} openOnClick>
                                         <span tabIndex={0} aria-label={`About ${label}`} className="inline-flex size-[16px] cursor-help items-center justify-center rounded-pill border border-stroke-subtle text-[10px] text-text-tertiary transition-colors hover:text-text-primary focus-visible:outline-2 focus-visible:outline-primary-action">?</span>
                                     </Tooltip>
@@ -296,11 +296,11 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                         ))}
                     </div>
                     <div className="flex flex-col gap-density-md">
-                        <p className="header-sm text-text-secondary">Want more control over all of the colors?</p>
+                        <p className="header-md text-text-secondary">Want more control over all of the colors?</p>
                         {/* Not built yet: the state is said out loud rather than left in a hover tooltip (Tej 2026-09-10). */}
                         <div className="flex flex-col items-start gap-density-xs">
                             <Button hierarchy="secondary" size="md" disabled className="pointer-events-none">Advanced Color Mapping</Button>
-                            <p className="body-lg text-text-tertiary"><span className="text-text-secondary">Coming soon.</span> It will map every semantic token to any palette step. Until then, edit <span className="text-text-secondary">tokens/brand.json</span> in your export to do it by hand.</p>
+                            <p className="body-sm text-text-tertiary"><span className="text-text-secondary">Coming soon.</span> It will map every semantic token to any palette step. Until then, edit <span className="text-text-secondary">tokens/brand.json</span> in your export to do it by hand.</p>
                         </div>
                     </div>
                 </TabPanel>
@@ -319,11 +319,11 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
                         <TypefaceField label="Accent Typeface" tooltip="Brand moments only — one weight, used sparingly. A script or slab that contrasts your header face works best." value={state.type.accent} onChange={(accent) => set((s) => ({...s, custom: true, type: {...s.type, accent}}))} />
                     </div>
                     <div className="flex flex-col gap-density-md">
-                        <p className="header-sm text-text-secondary">Don’t see a font you like?</p>
+                        <p className="header-md text-text-secondary">Don’t see a font you like?</p>
                         {/* Not built yet: the state is said out loud rather than left in a hover tooltip (Tej 2026-09-10). */}
                         <div className="flex flex-col items-start gap-density-xs">
                             <Button hierarchy="secondary" size="md" leadingIcon={UploadSimpleIcon} disabled className="pointer-events-none">Upload Fonts</Button>
-                            <p className="body-lg text-text-tertiary"><span className="text-text-secondary">Coming soon.</span> The menu already carries Drydock&rsquo;s faces plus an open-license library, and your export tells your coding agent how to host the ones you picked.</p>
+                            <p className="body-sm text-text-tertiary"><span className="text-text-secondary">Coming soon.</span> The menu already carries Drydock&rsquo;s faces plus an open-license library, and your export tells your coding agent how to host the ones you picked.</p>
                         </div>
                     </div>
                 </TabPanel>

@@ -75,6 +75,12 @@ track reads as a hole. `tint="neutral"` paints a 10 % neutral wash instead, whic
 
 <Canvas of={SegmentedControlStories.NeutralTint} />
 
+When neither track fits, `fill` paints it from any token, as `ToolTabBar` and `Accordion` take it: drydock.design's
+header is `surface-elevation-0`, so the base track and `surface-transparent-10` both vanish there, and it takes `fill="surface-transparent-10-inverted"` (Tej,
+2026-11-03).
+
+<Canvas of={SegmentedControlStories.Fill} />
+
 ## Generic
 
 `tint` changes only the track. `generic` takes the brand out of the rest, as `ToolTabBar generic`: the sliding pill
@@ -133,7 +139,7 @@ text-heavy pages.
 | Cap the width with `className` (the site uses `max-w-[420px]` to `max-w-[640px]`); the control is full width by default. | Don't let it stretch across a wide page. |
 | Choose the size by context: `sm` in dense toolbars (no inner padding, the active pill fills the control), `md` by default, `lg` in hero settings. | Don't mix sizes in one row of controls. |
 | Keep `elevated` over content; pass `elevated={false}` on a Card or another plain surface. | Don't stack the mist shadow on a surface that already has one. |
-| On a tinted page (the CombJelly portal's blue-grey), use `tint="neutral"`. | Don't paint over the track with `className` — that's what `tint` is for. |
+| On a tinted page (the CombJelly portal's blue-grey), use `tint="neutral"`. | Don't paint over the track with `className` — that's what `tint` and `fill` are for. |
 | On internal tools and text-heavy pages, add `generic` so the pill and labels are neutral too. | Leave a green pill on an otherwise generic page. |
 | Keep `activateOnFocus` on — this is a value picker; turn it off only when switching is expensive. | Don't turn it off for cheap panels and make users press Enter. |
 | Place it directly above the content it narrows, with an `aria-label` naming the value ("Range", "Sort"). | Don't leave it unnamed or far from what it controls. |

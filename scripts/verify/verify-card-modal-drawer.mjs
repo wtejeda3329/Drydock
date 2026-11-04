@@ -51,7 +51,7 @@ console.log("modal open: labelled:", await dlg.evaluate((e) => document.getEleme
 await page.screenshot({ path: `${S}/modal-open.png` });
 await page.locator("[data-slot=modal] input").fill("Blue chips");
 await dlg.getByRole("button", { name: "Save" }).click(); await page.waitForTimeout(400);
-console.log("Save → closed:", await page.locator("[data-slot=modal]").count() === 0, "| saved:", await page.locator("#storybook-root span.body-lg").textContent(), "| focus back:", await trig.evaluate((e) => document.activeElement === e));
+console.log("Save → closed:", await page.locator("[data-slot=modal]").count() === 0, "| saved:", await page.locator("#storybook-root span.body-sm").textContent(), "| focus back:", await trig.evaluate((e) => document.activeElement === e));
 await trig.click(); await dlg.waitFor({ state: "visible" }); await page.waitForTimeout(300);
 await page.mouse.click(30, 30); await page.waitForTimeout(400);
 console.log("scrim click → closed:", await page.locator("[data-slot=modal]").count() === 0);
@@ -83,7 +83,7 @@ await go("components-universal-modal-drawer-drawer--controlled");
 await page.locator("#storybook-root button").first().click(); await page.locator("[data-slot=drawer]").waitFor({ state: "visible" }); await page.waitForTimeout(300);
 await page.locator("[data-slot=drawer] [role=radio]").nth(2).click(); await page.waitForTimeout(200);
 await page.locator("[data-slot=drawer]").getByRole("button", { name: "Done" }).click(); await page.waitForTimeout(400);
-console.log("drawer picker → closed:", await page.locator("[data-slot=drawer]").count() === 0, "| sort:", await page.locator("#storybook-root span.body-lg").textContent());
+console.log("drawer picker → closed:", await page.locator("[data-slot=drawer]").count() === 0, "| sort:", await page.locator("#storybook-root span.body-sm").textContent());
 await go("components-universal-modal-drawer-drawer--scrolling");
 await page.locator("#storybook-root button").first().click(); await page.locator("[data-slot=drawer]").waitFor({ state: "visible" }); await page.waitForTimeout(300);
 console.log("scrolling drawer: body overflow:", await page.locator("[data-slot=drawer] .overflow-y-auto").evaluate((e) => e.scrollHeight > e.clientHeight ? "scrolls " + e.clientHeight + "/" + e.scrollHeight : "fits"), "| footer visible:", await page.locator("[data-slot=drawer]").getByRole("button", { name: "Accept" }).isVisible());

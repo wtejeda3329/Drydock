@@ -82,7 +82,7 @@ export const Radios: StoryObj<typeof Radio> = {
                         Never (disabled)
                     </Radio>
                 </RadioGroup>
-                <span className="body-lg text-text-secondary">picked: {picked}</span>
+                <span className="body-sm text-text-secondary">picked: {picked}</span>
             </div>
         )
     },

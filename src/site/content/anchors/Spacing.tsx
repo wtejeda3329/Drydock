@@ -12,7 +12,7 @@ function SpaceBar({token}: {token: string}) {
         <div className="grid items-center gap-sm" style={{gridTemplateColumns: '64px 1fr 56px'}}>
             <Token>{token}</Token>
             <div className="h-[12px] rounded-3xs bg-primary-action" style={{width: `var(--dd-space-${token})`, minWidth: 1}} />
-            <span ref={ref} className="body-lg text-text-tertiary">{value}</span>
+            <span ref={ref} className="body-sm text-text-tertiary">{value}</span>
         </div>
     )
 }
@@ -23,7 +23,7 @@ function DensityBar({token}: {token: string}) {
         <div className="grid items-center gap-sm" style={{gridTemplateColumns: '96px 1fr 56px'}}>
             <Token>density-{token}</Token>
             <div className="h-[12px] rounded-3xs bg-secondary-action" style={{width: `var(--dd-density-${token})`, minWidth: 1}} />
-            <span ref={ref} className="body-lg text-text-tertiary">{value}</span>
+            <span ref={ref} className="body-sm text-text-tertiary">{value}</span>
         </div>
     )
 }
@@ -34,7 +34,7 @@ function CornerBox({token}: {token: string}) {
         <div className="flex flex-col items-center gap-density-xs">
             <div className="size-[72px] border-2 border-primary-action bg-surface-transparent-primary-action-10" style={{borderRadius: `var(--dd-corner-${token})`}} />
             <Token>{token}</Token>
-            <span ref={ref} className="body-lg text-text-tertiary">{value}</span>
+            <span ref={ref} className="body-sm text-text-tertiary">{value}</span>
         </div>
     )
 }

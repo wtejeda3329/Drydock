@@ -305,6 +305,75 @@ public enum DrydockFontSize: String, CaseIterable, Sendable {
     }
 }
 
+/// A step of the type ladder: one size per name in every family (`md` = 16). Desktop points.
+public enum DrydockTypeSize: String, CaseIterable, Sendable {
+    case xs3 = "3xs"
+    case xs2 = "2xs"
+    case xs
+    case sm
+    case md
+    case lg
+    case xl
+    case xl2 = "2xl"
+    case xl3 = "3xl"
+    case xl4 = "4xl"
+    case xl5 = "5xl"
+    case xl6 = "6xl"
+    case xl7 = "7xl"
+    case xl8 = "8xl"
+    case xl9 = "9xl"
+    case xl10 = "10xl"
+    case xl11 = "11xl"
+
+    public var points: CGFloat {
+        switch self {
+        case .xs3: return 8
+        case .xs2: return 10
+        case .xs: return 12
+        case .sm: return 14
+        case .md: return 16
+        case .lg: return 18
+        case .xl: return 20
+        case .xl2: return 24
+        case .xl3: return 28
+        case .xl4: return 32
+        case .xl5: return 36
+        case .xl6: return 40
+        case .xl7: return 48
+        case .xl8: return 60
+        case .xl9: return 72
+        case .xl10: return 84
+        case .xl11: return 100
+        }
+    }
+}
+
+/// The families whose size a brand's factor multiplies (type-scale.mjs).
+public enum DrydockTypeFactor: String, CaseIterable, Sendable {
+    case display
+    case accent
+}
+
+public extension DrydockBrand {
+    /// Display / accent sizes × this, measured so the brand's face covers the same area as CombJelly's.
+    func typeFactor(_ family: DrydockTypeFactor) -> CGFloat {
+        switch (self, family) {
+        case (.combjelly, .display): return 1
+        case (.combjelly, .accent): return 1
+        case (.lyfeboat, .display): return 0.93
+        case (.lyfeboat, .accent): return 1.13
+        case (.swaytide, .display): return 0.9
+        case (.swaytide, .accent): return 1.34
+        case (.drydock, .display): return 1.13
+        case (.drydock, .accent): return 1
+        case (.deadbyte, .display): return 0.65
+        case (.deadbyte, .accent): return 1
+        case (.ddMonoSharp, .display): return 1.13
+        case (.ddMonoSharp, .accent): return 1
+        }
+    }
+}
+
 /// A named font-weight token.
 public enum DrydockFontWeight: String, CaseIterable, Sendable {
     case bodyLight = "body-light"

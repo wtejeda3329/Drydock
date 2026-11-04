@@ -177,7 +177,7 @@ export const WithPanels: Story = {
                 ))}
             </ToolTabBar>
             {TOOLS.slice(0, 4).map(([value, label]) => (
-                <TabPanel key={value} value={value} className="body-xl text-text-secondary">
+                <TabPanel key={value} value={value} className="body-md text-text-secondary">
                     {label} panel — arrow keys move between tabs, Enter or Space activates.
                 </TabPanel>
             ))}
@@ -194,7 +194,7 @@ function ControlledExample() {
                     <ToolTab key={v} value={v} icon={Icon}>{label}</ToolTab>
                 ))}
             </ToolTabBar>
-            <span className="body-lg text-text-secondary">value: {String(value)}</span>
+            <span className="body-sm text-text-secondary">value: {String(value)}</span>
         </div>
     );
 }
@@ -246,7 +246,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["active", "always"] as const).map((labels) => (
                 <section key={labels}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>labels = {labels}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>labels = {labels}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gap: 24, justifyItems: "start", overflowX: "auto"}}>
                         {(["lg", "md", "sm", "xs"] as const).map((size) => (
                             <ToolTabBar key={size} size={size} labels={labels} defaultValue="buttons">

@@ -59,7 +59,7 @@ export const Sizes: Story = {
 
 /**
  * Display is not a bigger Large. Two things change: the label leaves Brand
- * Label Text for the DISPLAY typeface at `display-sm-bold`, and the selected
+ * Label Text for the DISPLAY typeface at `display-3xl-bold`, and the selected
  * underline is the Brand Gradient rather than a flat `primary-action` — the
  * same secondary-accent → tertiary-action → splash-1 → primary-action ramp
  * the brand uses elsewhere, so it re-themes with the brand.
@@ -123,14 +123,14 @@ function MatrixTable({icons}: { icons: boolean }) {
                     <tr>
                         <th style={cell}><span className="sr-only">State</span></th>
                         {SIZES.map((s) => (
-                            <th key={s} style={{...cell, textAlign: "left"}} className="body-lg-semibold text-text-secondary">{s}</th>
+                            <th key={s} style={{...cell, textAlign: "left"}} className="body-sm-semibold text-text-secondary">{s}</th>
                         ))}
                     </tr>
                 </thead>
                 <tbody>
                     {STATES.map((st) => (
                         <tr key={st.label}>
-                            <td style={cell} className="body-lg text-text-tertiary">{st.label}</td>
+                            <td style={cell} className="body-sm text-text-tertiary">{st.label}</td>
                             {SIZES.map((s) => (
                                 <td key={s} style={cell}>
                                     <Solo size={s} icon={icons ? TrendUpIcon : undefined} trailingIcon={icons ? CaretDownIcon : undefined} {...st.props}>
@@ -152,11 +152,11 @@ export const Matrix: Story = {
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Label only</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>Label only</h2>
                 <MatrixTable icons={false} />
             </section>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>With icons</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>With icons</h2>
                 <MatrixTable icons />
             </section>
         </div>

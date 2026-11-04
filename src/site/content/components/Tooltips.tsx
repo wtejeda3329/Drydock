@@ -8,7 +8,7 @@ import {Labelled, SectionCard, Well} from '../shared'
 export default function TooltipsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="flex flex-col gap-density-md header-lg text-text-secondary">
+            <div className="flex flex-col gap-density-md header-2xl text-text-secondary">
                 <p>You should be generous with tooltip implementation, especially if you have a non-technical user base. It is unlikely a user will ever get upset by seeing too many tooltips, but they will certainly get frustrated if they don't know what anything in your interface is.</p>
                 <p>Drydock's rule: anything without a visible label shows its label as a tooltip — icon buttons, collapsed tabs, a collapsed side nav — and it shows quickly. Drydock doesn't make its users wait or guess.</p>
             </div>
@@ -17,7 +17,7 @@ export default function TooltipsContent() {
                 <SectionCard
                     title="Tooltip Example"
                     elevation={2}
-                    intro={<p className="body-3xl">Hover or focus the info icon. A tooltip can carry a supporting line under its label, and points from whichever side has room.</p>}
+                    intro={<p className="body-xl">Hover or focus the info icon. A tooltip can carry a supporting line under its label, and points from whichever side has room.</p>}
                 >
                     <TooltipProvider>
                         <Well>

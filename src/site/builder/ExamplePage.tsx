@@ -61,44 +61,44 @@ export function ExamplePage({state}: {state: BuilderState}) {
     const shadow = SHADOW[state.styles.shadow]
     const name = state.name.trim() || 'Your Brand Name'
     const pie = cn('flex min-w-0 flex-1 flex-col gap-density-md rounded-lg bg-surface-primary-elevation-1 p-xl', shadow.lg)
-    const tile = cn('flex items-center justify-center rounded-sm px-sm py-density-7xl header-md-bold', shadow.sm)
+    const tile = cn('flex items-center justify-center rounded-sm px-sm py-density-7xl header-xl-bold', shadow.sm)
     return (
         <div className="flex min-w-0 flex-1 flex-col gap-density-5xl">
             <div className="flex flex-col gap-density-md">
                 {state.logo ? <BrandMark logo={state.logo} label={`${name} logo`} className="h-[40px] max-w-[240px] self-start text-primary-action" /> : <DrydockLogo variant="mark" className="h-[40px] w-auto self-start text-primary-action" />}
-                <h2 className="display-lg-bold text-text-primary">{name}</h2>
+                <h2 className="display-7xl-bold text-text-primary">{name}</h2>
                 <div className="flex flex-col gap-density-xs">
-                    <p className="header-xl-medium text-text-primary">Check out your new design system at a glance</p>
-                    <p className="body-xl text-text-secondary">This is just an example of what your fonts, styles, and brand will feel like with your new design system.</p>
+                    <p className="header-3xl-medium text-text-primary">Check out your new design system at a glance</p>
+                    <p className="body-md text-text-secondary">This is just an example of what your fonts, styles, and brand will feel like with your new design system.</p>
                 </div>
             </div>
 
             <div className="flex flex-col gap-density-md rounded-md bg-surface-primary-elevation-3 px-xl py-density-xl primary-shadow-2xl">
                 <div className="flex flex-col gap-5xl md:flex-row">
                     <div className={cn(pie, 'items-center')}>
-                        <h3 className="header-lg-semibold text-center text-text-primary">This Is a Card in Your Styles</h3>
+                        <h3 className="header-2xl-semibold text-center text-text-primary">This Is a Card in Your Styles</h3>
                         <div className="relative size-[220px] max-w-full">
                             {/* The Cards page's Neu ring (thick arcs, surface-colored cutouts where they overlap) in the brand's action colors. */}
                             <NeuChart fills={['var(--dd-tertiary-action)', 'var(--dd-secondary-action)', 'var(--dd-primary-action)']} className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
                             {/* The ring's clear centre is ~64% of its width; the number is clamped to fit it in any typeface. */}
                             <div className="absolute inset-0 flex flex-col items-center justify-center px-[18%]">
-                                <FitText className="display-md-semibold text-primary-action">$15,212</FitText>
-                                <span className="header-md-bold text-text-secondary">Total</span>
+                                <FitText className="display-6xl-semibold text-primary-action">$15,212</FitText>
+                                <span className="header-xl-bold text-text-secondary">Total</span>
                             </div>
                         </div>
-                        <ul className="flex w-full flex-col gap-density-2xs body-2xl-medium">
+                        <ul className="flex w-full flex-col gap-density-2xs body-lg-medium">
                             <li className="flex items-center gap-xs text-primary-action"><span aria-hidden className="size-[12px] shrink-0 rounded-pill bg-primary-action" /><span className="flex-1">Primary Color</span><span>$11,107</span></li>
                             <li className="flex items-center gap-xs text-secondary-action"><span aria-hidden className="size-[12px] shrink-0 rounded-pill bg-secondary-action" /><span className="flex-1">Secondary Color</span><span>$2,927</span></li>
                             <li className="flex items-center gap-xs text-tertiary-action"><span aria-hidden className="size-[12px] shrink-0 rounded-pill bg-tertiary-action" /><span className="flex-1">Tertiary Color</span><span>$1,149</span></li>
                         </ul>
                     </div>
                     <div className={pie}>
-                        <h3 className="header-lg-semibold text-center text-text-primary">This Is Another One</h3>
-                        <p className="body-xl text-text-secondary">This is some random text to fill space. Check out your color palette below. Do the colors feel good together? Do they have harmony?</p>
+                        <h3 className="header-2xl-semibold text-center text-text-primary">This Is Another One</h3>
+                        <p className="body-md text-text-secondary">This is some random text to fill space. Check out your color palette below. Do the colors feel good together? Do they have harmony?</p>
                         {(['primary', 'secondary', 'tertiary'] as const).map((role) => (
                             <div key={role} className="flex flex-col gap-density-2xs">
-                                <p className="body-xl text-text-secondary">
-                                    {humanize(role)} Palette: <span className={cn('body-xl-semibold', role === 'primary' ? 'text-primary-action' : role === 'secondary' ? 'text-secondary-action' : 'text-tertiary-action')}>{humanize(state.colors[role])}</span>
+                                <p className="body-md text-text-secondary">
+                                    {humanize(role)} Palette: <span className={cn('body-md-semibold', role === 'primary' ? 'text-primary-action' : role === 'secondary' ? 'text-secondary-action' : 'text-tertiary-action')}>{humanize(state.colors[role])}</span>
                                 </p>
                                 <div className="flex h-[40px] w-full overflow-hidden rounded-sm">
                                     {paletteSteps(state.colors[role]).map(([step, hex]) => <span key={step} title={step} className="min-w-0 flex-1" style={{background: hex}} />)}
@@ -109,7 +109,7 @@ export function ExamplePage({state}: {state: BuilderState}) {
                 </div>
 
                 <div className={cn('flex flex-col gap-density-md rounded-md bg-surface-primary-elevation-1 px-xl py-density-xl', shadow.lg)}>
-                    <p className="body-3xl text-text-primary">Now checkout your surface colors. Do these feel right? If they don’t feel perfect, don’t worry, when you export the tokens, you can edit the entirety of the color mapping however you like.</p>
+                    <p className="body-xl text-text-primary">Now checkout your surface colors. Do these feel right? If they don’t feel perfect, don’t worry, when you export the tokens, you can edit the entirety of the color mapping however you like.</p>
                     <div className="flex flex-col gap-sm">
                         <div className={cn(tile, 'bg-surface-primary-elevation-3 text-text-primary')}>Primary Surface</div>
                         <div className={cn(tile, 'bg-surface-secondary-elevation-3 text-text-primary')}>Secondary Surface</div>
@@ -125,13 +125,13 @@ export function ExamplePage({state}: {state: BuilderState}) {
 
                 <div className={cn('flex flex-col gap-density-md rounded-md bg-surface-primary-elevation-1 px-xl py-density-xl', shadow.lg)}>
                     <div className="flex flex-col gap-density-md">
-                        <h3 className="header-lg-semibold text-text-primary">Want to See More?</h3>
-                        <div className="flex flex-col gap-density-md body-3xl text-text-primary">
+                        <h3 className="header-2xl-semibold text-text-primary">Want to See More?</h3>
+                        <div className="flex flex-col gap-density-md body-xl text-text-primary">
                             <p>You can click the “Add Brand to Site” button at the top of this page and it will actually temporarily add your brand as another theme to the site. Then, you can check out all of the different components across the site and really test how your design system could look in action.</p>
                             <p>Before you’re done, don’t forget to export your tokens so that you can use them in code and in Figma!</p>
                         </div>
                     </div>
-                    <p className="accent-xl text-text-primary">{name}</p>
+                    <p className="accent-9xl text-text-primary">{name}</p>
                 </div>
             </div>
         </div>

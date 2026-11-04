@@ -27,8 +27,8 @@ export function PageSection({title, children, className}: {title?: ReactNode; ch
     const headingRef = useSectionViewed(typeof title === 'string' ? title : undefined)
     return (
         <section className={cn("mx-auto flex w-full max-w-[968px] flex-col gap-density-lg", className)}>
-            {title != null && <h2 ref={headingRef} className="header-xl-bold text-text-primary">{title}</h2>}
-            <div className="flex flex-col gap-density-md body-3xl text-text-secondary">{children}</div>
+            {title != null && <h2 ref={headingRef} className="header-3xl-bold text-text-primary">{title}</h2>}
+            <div className="flex flex-col gap-density-md body-xl text-text-secondary">{children}</div>
         </section>
     )
 }
@@ -41,7 +41,7 @@ export function GraphicBlock({children, className, minHeight = 480}: {children?:
             style={{minHeight}}
         >
             {children ?? (
-                <div aria-hidden className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-stroke-neutral-primary body-xl text-text-tertiary" style={{minHeight: minHeight - 96}}>
+                <div aria-hidden className="flex h-full w-full items-center justify-center rounded-lg border border-dashed border-stroke-neutral-primary body-md text-text-tertiary" style={{minHeight: minHeight - 96}}>
                     Feature graphic — added after the content pass
                 </div>
             )}

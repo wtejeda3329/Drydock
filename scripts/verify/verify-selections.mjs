@@ -72,7 +72,7 @@ console.log("md Off:", JSON.stringify(await tgs(0)), "\nmd On: ", JSON.stringify
 await go("toggle--controlled");
 const sw = page.locator("#storybook-root [role=switch]").first();
 await sw.click(); await page.waitForTimeout(350);
-console.log("click → aria-checked:", await sw.getAttribute("aria-checked"), "| readout:", await page.locator("#storybook-root span.body-lg").textContent(), "| thumb:", await sw.locator("span").first().evaluate((e) => [e.getAttribute("data-checked"), e.className.slice(0, 60), getComputedStyle(e).transform, Math.round(e.getBoundingClientRect().left - e.parentElement.getBoundingClientRect().left)].join(" | ")));
+console.log("click → aria-checked:", await sw.getAttribute("aria-checked"), "| readout:", await page.locator("#storybook-root span.body-sm").textContent(), "| thumb:", await sw.locator("span").first().evaluate((e) => [e.getAttribute("data-checked"), e.className.slice(0, 60), getComputedStyle(e).transform, Math.round(e.getBoundingClientRect().left - e.parentElement.getBoundingClientRect().left)].join(" | ")));
 await page.locator("#storybook-root label").first().click({ position: { x: 120, y: 10 } }); await page.waitForTimeout(150);
 console.log("label click → aria-checked:", await sw.getAttribute("aria-checked"));
 await sw.focus(); await page.keyboard.press("Space"); await page.waitForTimeout(150);
@@ -110,7 +110,7 @@ await page.locator("#storybook-root button").first().click(); await page.locator
 const cbi = page.locator("[role=menuitemcheckbox]");
 console.log("checkbox items:", await cbi.count(), "| checked:", JSON.stringify(await cbi.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))));
 await cbi.nth(1).click(); await page.waitForTimeout(200);
-console.log("click 2nd → still open:", await page.locator("[role=menu]").count() === 1, "| checked:", JSON.stringify(await cbi.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))), "| readout:", await page.locator("#storybook-root span.body-lg").textContent());
+console.log("click 2nd → still open:", await page.locator("[role=menu]").count() === 1, "| checked:", JSON.stringify(await cbi.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))), "| readout:", await page.locator("#storybook-root span.body-sm").textContent());
 await page.keyboard.press("Escape"); await page.waitForTimeout(200);
 console.log("Escape → closed:", await page.locator("[role=menu]").count() === 0);
 await go("menu--radio-group");
@@ -118,7 +118,7 @@ await page.locator("#storybook-root button").first().click(); await page.locator
 const ri = page.locator("[role=menuitemradio]");
 console.log("radio items:", await ri.count(), "| checked:", JSON.stringify(await ri.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))));
 await ri.nth(2).click(); await page.waitForTimeout(200);
-console.log("click 3rd → checked:", JSON.stringify(await ri.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))), "| readout:", await page.locator("#storybook-root span.body-lg").textContent(), "| open:", await page.locator("[role=menu]").count());
+console.log("click 3rd → checked:", JSON.stringify(await ri.evaluateAll((els) => els.map((e) => e.getAttribute("aria-checked")))), "| readout:", await page.locator("#storybook-root span.body-sm").textContent(), "| open:", await page.locator("[role=menu]").count());
 
 // ── Dropdown ────────────────────────────────────────────────────────────
 await go("dropdown--states");

@@ -30,7 +30,7 @@ import {RadioGroup} from '@base-ui/react/radio-group';
 function Pair({name, children}: {name: string; children: (generic: boolean) => ReactNode}) {
     return (
         <div className="grid items-start gap-x-xl gap-y-density-xs" style={{gridTemplateColumns: '10rem 1fr 1fr'}}>
-            <span className="body-lg text-text-secondary">{name}</span>
+            <span className="body-sm text-text-secondary">{name}</span>
             <div className="flex min-w-0 flex-col items-start gap-density-xs">{children(false)}</div>
             <div className="flex min-w-0 flex-col items-start gap-density-xs">{children(true)}</div>
         </div>
@@ -56,8 +56,8 @@ function Board() {
             <div className="flex flex-col gap-density-xl bg-surface-transparent-secondary-action-10 p-xl">
                 <div className="grid gap-x-xl" style={{gridTemplateColumns: '10rem 1fr 1fr'}}>
                     <span />
-                    <span className="header-sm-semibold text-text-secondary">Brand-tinted</span>
-                    <span className="header-sm-semibold text-text-secondary">generic</span>
+                    <span className="header-md-semibold text-text-secondary">Brand-tinted</span>
+                    <span className="header-md-semibold text-text-secondary">generic</span>
                 </div>
                 <Pair name="Chip">
                     {(g) => (

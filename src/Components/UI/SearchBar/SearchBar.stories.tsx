@@ -93,8 +93,8 @@ function ControlledExample() {
     return (
         <div style={col}>
             <SearchBar value={value} onValueChange={setValue} onSubmit={setSubmitted} placeholder="Search markets..." />
-            <span className="body-lg text-text-secondary">value: {JSON.stringify(value)}{submitted !== null && ` · submitted: ${JSON.stringify(submitted)}`}</span>
-            <span className="body-lg text-text-tertiary">Press ⌘K anywhere to focus · Enter submits · Escape clears</span>
+            <span className="body-sm text-text-secondary">value: {JSON.stringify(value)}{submitted !== null && ` · submitted: ${JSON.stringify(submitted)}`}</span>
+            <span className="body-sm text-text-tertiary">Press ⌘K anywhere to focus · Enter submits · Escape clears</span>
         </div>
     );
 }
@@ -121,12 +121,12 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["sm", "md", "lg"] as const).map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gridTemplateColumns: "80px 400px", rowGap: 16, columnGap: 16, alignItems: "center"}}>
-                        <span className="body-lg text-text-tertiary">Default</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Default`} />
-                        <span className="body-lg text-text-tertiary">Hover</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Hover`} rootProps={{"data-hover": ""} as never} />
-                        <span className="body-lg text-text-tertiary">Active</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Active`} rootProps={{"data-focused": ""} as never} />
-                        <span className="body-lg text-text-tertiary">Filled</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Filled`} defaultValue="Chiefs" />
+                        <span className="body-sm text-text-tertiary">Default</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Default`} />
+                        <span className="body-sm text-text-tertiary">Hover</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Hover`} rootProps={{"data-hover": ""} as never} />
+                        <span className="body-sm text-text-tertiary">Active</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Active`} rootProps={{"data-focused": ""} as never} />
+                        <span className="body-sm text-text-tertiary">Filled</span><SearchBar size={size} placeholder="Search markets..." bindShortcut={false} aria-label={`Search, ${SIZE_LABEL[size]}, Filled`} defaultValue="Chiefs" />
                     </div>
                 </section>
             ))}

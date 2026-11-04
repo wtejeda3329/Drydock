@@ -24,10 +24,10 @@ import {menuItemGlyphSize, type MenuItemSize} from './MenuItem'
 export type CheckboxSize = MenuItemSize
 
 const labelStyles: Record<CheckboxSize, string> = {
-    sm: "body-lg",
-    md: "body-xl",
-    lg: "body-2xl",
-    display: "header-lg-medium",
+    sm: "body-sm",
+    md: "body-md",
+    lg: "body-lg",
+    display: "header-2xl-medium",
 }
 
 const shared = [
@@ -46,7 +46,7 @@ const shared = [
  * ⚠️ The box is exactly one line of the LABEL'S type (`h-lh` with the label's
  * text style), so the glyph centres on that line in every brand and density.
  * It used to be a fixed 27px, which is one line of 18px type at 1.5: wherever
- * the label's line was shorter (CombJelly's body-xl is 16px, so 24px) the
+ * the label's line was shorter (CombJelly's body-md is 16px, so 24px) the
  * glyph sat 1.5px low and the text read as too high.
  */
 function glyphBox(size: CheckboxSize) {

@@ -1,0 +1,32 @@
+{
+  "$about": "Display and accent type factors per brand: a step's pixels × the factor, so a headline covers the same area (width × cap height) as in CombJelly's faces. Written by scripts/measure-type-factors.mjs; see type-scale.mjs.",
+  "reference": "combjelly",
+  "method": "matched area",
+  "measured": "2026-11-04",
+  "brands": {
+    "combjelly": {
+      "display": 1,
+      "accent": 1
+    },
+    "dd-mono-sharp": {
+      "display": 1.13,
+      "accent": 1
+    },
+    "deadbyte": {
+      "display": 0.65,
+      "accent": 1
+    },
+    "drydock": {
+      "display": 1.13,
+      "accent": 1
+    },
+    "lyfeboat": {
+      "display": 0.93,
+      "accent": 1.13
+    },
+    "swaytide": {
+      "display": 0.9,
+      "accent": 1.34
+    }
+  }
+}

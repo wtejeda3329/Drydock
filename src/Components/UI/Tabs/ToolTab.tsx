@@ -57,11 +57,11 @@ export const toolTabStyles = cva(
             // Xs (42), `md` the old Small (48), `lg` the old Medium (56), `2xl` the old Large (72); `xs`, `2xs` and
             // `xl` fill in between, and `3xl` (the `2xl` tab, 80 tall) is for a flush `3xl` Segmented Control.
             size: {
-                "3xl": "px-md gap-xs label-lg",
-                "2xl": "px-md gap-xs label-lg",
-                xl: "px-md gap-xs label-lg",
-                lg: "px-sm gap-xs label-md",
-                md: "px-sm gap-2xs label-sm",
+                "3xl": "px-md gap-xs label-2xl",
+                "2xl": "px-md gap-xs label-2xl",
+                xl: "px-md gap-xs label-2xl",
+                lg: "px-sm gap-xs label-xl",
+                md: "px-sm gap-2xs label-md",
                 sm: "px-sm gap-2xs label-xs",
                 xs: "px-sm gap-2xs label-xs",
                 "2xs": "px-xs gap-3xs label-xs",

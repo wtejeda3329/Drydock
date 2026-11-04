@@ -29,7 +29,7 @@ The Accordion component features a unique "connect" interaction on hover.
 - \`surface-primary-elevation-{n}\` — base background per elevation
 - \`corner-sm\` / \`corner-md\` / \`corner-xl\` — expanded card and button corners per size
 - \`space-xs\` inner gap, \`space-xl\` pill-to-button gap, \`space-4xl\` expanded side padding
-- Titles \`header-sm/md/2xl-medium\`, body \`body-lg/xl/2xl\`
+- Titles \`header-md/md/2xl-medium\`, body \`body-sm/xl/2xl\`
 
 ## Accessibility
 Built on Base UI Accordion. The icon + title is an \`<h3>\` heading wrapping a \`<button aria-expanded aria-controls>\`; the body is a labeled \`region\`. Tab reaches the trigger, Enter / Space toggle it, and the panel animates through Base UI's \`data-starting-style\` / \`data-ending-style\`. The whole row is still clickable; the circle is a visual echo (\`aria-hidden\`).

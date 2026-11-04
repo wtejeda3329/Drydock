@@ -49,17 +49,17 @@ export const Types: Story = {
         void ignoredType,
         <div style={{display: "grid", gap: 24, gridTemplateColumns: "repeat(3, 245px)"}}>
             <div style={col}>
-                <span className="body-lg text-text-tertiary">checkbox</span>
+                <span className="body-sm text-text-tertiary">checkbox</span>
                 <MenuItem {...args} type="checkbox">Open Markets</MenuItem>
                 <MenuItem {...args} type="checkbox" defaultSelected>Closed Markets</MenuItem>
             </div>
             <div style={col}>
-                <span className="body-lg text-text-tertiary">single (toggle)</span>
+                <span className="body-sm text-text-tertiary">single (toggle)</span>
                 <MenuItem {...args} type="single">Open Markets</MenuItem>
                 <MenuItem {...args} type="single" defaultSelected>Closed Markets</MenuItem>
             </div>
             <div style={col}>
-                <span className="body-lg text-text-tertiary">radio (group)</span>
+                <span className="body-sm text-text-tertiary">radio (group)</span>
                 <MenuItemGroup type="radio" defaultValue="closed" aria-label="Market status">
                     <MenuItem {...args} type="radio" value="open">Open Markets</MenuItem>
                     <MenuItem {...args} type="radio" value="closed">Closed Markets</MenuItem>
@@ -100,7 +100,7 @@ function GroupExample() {
                 <MenuItem value="nba">NBA</MenuItem>
                 <MenuItem value="mlb">MLB</MenuItem>
             </MenuItemGroup>
-            <span className="body-lg text-text-secondary" style={{gridColumn: "1 / -1"}}>value: {value} · arrow keys move between rows</span>
+            <span className="body-sm text-text-secondary" style={{gridColumn: "1 / -1"}}>value: {value} · arrow keys move between rows</span>
         </div>
     );
 }
@@ -135,7 +135,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {TYPES.map((type) => (
                 <section key={type} style={{minWidth: 0}}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{TYPE_LABEL[type]}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{TYPE_LABEL[type]}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
                         <table style={{borderCollapse: "separate", borderSpacing: 16}}>
                             <thead>
@@ -143,15 +143,15 @@ export const Matrix: Story = {
                                     {/* The corner cell heads the column of state names; it is blank by design, so it carries its name for screen readers only. */}
                                     <th><span className="sr-only">State</span></th>
                                     {SIZES.flatMap((size) => [
-                                        <th key={`${size}-pill`} className="body-lg text-text-tertiary" style={{fontWeight: 400, textAlign: "left"}}>{size} · pill</th>,
-                                        <th key={`${size}-row`} className="body-lg text-text-tertiary" style={{fontWeight: 400, textAlign: "left"}}>{size} · row</th>,
+                                        <th key={`${size}-pill`} className="body-sm text-text-tertiary" style={{fontWeight: 400, textAlign: "left"}}>{size} · pill</th>,
+                                        <th key={`${size}-row`} className="body-sm text-text-tertiary" style={{fontWeight: 400, textAlign: "left"}}>{size} · row</th>,
                                     ])}
                                 </tr>
                             </thead>
                             <tbody>
                                 {STATES.map((state) => (
                                     <tr key={state.label}>
-                                        <td className="body-lg text-text-tertiary" style={{whiteSpace: "nowrap"}}>{state.label}</td>
+                                        <td className="body-sm text-text-tertiary" style={{whiteSpace: "nowrap"}}>{state.label}</td>
                                         {SIZES.flatMap((size) => [
                                             <td key={`${size}-pill`}>
                                                 <div style={{width: size === "display" ? 300 : 245}}>

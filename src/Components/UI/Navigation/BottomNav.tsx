@@ -23,7 +23,7 @@ const BottomNavContext = createContext<{generic: boolean}>({generic: false})
  * only model that also holds at two, where spacing items apart inside a side
  * inset strands them in opposite corners (Tej, 2026-09-20). An item is a
  * column of the
- * icon at 24 and a `body-md-semibold` label with `density-3xs` between
+ * icon at 24 and a `body-xs-semibold` label with `density-3xs` between
  * them: `text-disabled` at rest, `primary-action` (icon Fill) when active.
  *
  * Semantics: `nav` + links with `aria-current="page"`.
@@ -43,7 +43,7 @@ export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>((
         className: cn(
             // `flex-1`: the bar divides evenly between its items, whatever the
             // count, and `items-center` centres each one in its share.
-            "group flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-md-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
+            "group flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-xs-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
             "hover:text-text-primary",
             generic ? "data-active:text-text-primary" : "data-active:text-primary-action",
             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action focus-visible:rounded-xs",

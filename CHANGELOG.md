@@ -4,7 +4,31 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Changed — rename your text classes
+
+- **One type ladder: a size name is one size in every family** (Tej's ruling). `header-md`, `body-md`, `label-md` and
+  `accent-md` are all 16; the names are Tailwind's from `xs` (12) to `2xl` (24) and count on up to `11xl` (100).
+  Before, `sm` meant 10 in body, 16 in header, 24 in accent and 36 in display. Every family reads the same
+  `--dd-type-<step>` variable, generated from the Breakpoint font-size tokens. **To update:** run
+  `node scripts/type-scale-migration.mjs <src> --write` from a Drydock checkout, once (`--brand drydock` for a
+  Drydock-branded app); it keeps every header, body and label size's pixels. `docs/type-scale-migration.md` has the
+  whole map. Swift: `DrydockTextStyle` cases follow the new names and `style.points(for:)` gives the size.
+- **Display and accent fill the same space in every brand.** Their size is the step × the brand's factor, measured
+  so a headline covers the same area as in CombJelly's faces: Drydock and DD Mono Sharp ×1.13, Lyfeboat ×0.93,
+  Swaytide ×0.9, DeadByte ×0.65 (accent: Lyfeboat ×1.13, Swaytide ×1.34). It replaces Drydock's one-step-up display
+  sizes; DeadByte headlines, which ran about half again as big as the rest, come down. Story: Display Across Brands.
+  A new brand needs its factors (`npm run type:factors -- --write`); the build stops without them. Figma's text
+  styles have the new names but can't apply the factors, so non-CombJelly display text in Figma shows the plain step.
+
+### Added
+
+- **SegmentedControl `fill`**, a track colour from any token, as ToolTabBar and Accordion take it. drydock.design's
+  density switch is `md` flush on `surface-transparent-10-inverted`, the same height as the brand dropdown beside it.
+
 ### Fixed
+
+- **DrydockKit's generator runs again.** It read the text styles from `src/drydock.css`, which has held only imports
+  since the stylesheet was split, and stopped there; it reads `src/styles/utilities.css` now.
 
 - **A Button rendered as a link stays a link.** `render={<a href=… />}` (or a router link) went through Base UI's
   Button, which stamped `type="button"` and `tabindex` on the `<a>` and warned that it wasn't a `<button>`. The

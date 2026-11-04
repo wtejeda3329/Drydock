@@ -13,7 +13,7 @@ import {Tooltip, TooltipProvider} from '../Tooltip/Tooltip'
  * False — 290 / 96 wide, full height; nodes 4531:24265 / 24230): a
  * collapsible rail on `surface-elevation-0` (`px-sm py-density-md`) whose
  * items are **Large Tool Tabs** stacked `xs` apart — `p-md`, a Light icon at
- * 40, `label-lg` — with a 32px-tall `primary-accent` divider under them, the Drydock cube
+ * 40, `label-2xl` — with a 32px-tall `primary-accent` divider under them, the Drydock cube
  * mark filling the width above the toggle, and a 72 × 72 sidebar toggle
  * (icon 32) at the very bottom. No brand mark on top — the cube is the
  * brand.

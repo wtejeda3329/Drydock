@@ -29,8 +29,8 @@ import {Button, Chip, TextField, Tooltip} from 'drydock-design-system'
 import {ArrowRightIcon} from '@phosphor-icons/react'
 createRoot(document.getElementById('root')!).render(
     <main className="p-xl flex flex-col gap-md">
-        <h1 className="header-2xl-bold text-text-primary" data-test="title">Drydock Verify</h1>
-        <p className="body-xl text-text-primary">Installed from the tarball.</p>
+        <h1 className="header-4xl-bold text-text-primary" data-test="title">Drydock Verify</h1>
+        <p className="body-md text-text-primary">Installed from the tarball.</p>
         <div className="flex gap-md items-center">
             <Button hierarchy="primary" size="md" trailingIcon={ArrowRightIcon} data-test="button">Primary Button</Button>
             <Button hierarchy="secondary" size="md">Secondary</Button>
@@ -38,7 +38,7 @@ createRoot(document.getElementById('root')!).render(
             <Tooltip content="Hello"><Button hierarchy="tertiary" size="sm">Hover Me</Button></Tooltip>
         </div>
         <div className="max-w-[320px]"><TextField label="Email" placeholder="you@example.com" /></div>
-        <div className="p-md rounded-lg bg-surface-primary-elevation-3 primary-shadow-lg body-lg text-text-primary" data-test="card">A card on elevation 3.</div>
+        <div className="p-md rounded-lg bg-surface-primary-elevation-3 primary-shadow-lg body-sm text-text-primary" data-test="card">A card on elevation 3.</div>
     </main>
 )
 `)
@@ -52,7 +52,7 @@ const manifest = JSON.parse(readFileSync(path.join(dir, 'node_modules/drydock-de
 const manifestProblems = []
 if (manifest.version !== JSON.parse(readFileSync(path.join(pkgDir, 'package.json'), 'utf8')).version) manifestProblems.push(`drydock.json says ${manifest.version}, the package says otherwise`)
 if (!manifest.tokens.colors.includes('primary-action')) manifestProblems.push('drydock.json is missing the primary-action colour')
-if (!manifest.textStyles.includes('header-2xl-bold')) manifestProblems.push('drydock.json is missing header-2xl-bold')
+if (!manifest.textStyles.includes('header-4xl-bold')) manifestProblems.push('drydock.json is missing header-4xl-bold')
 if (!manifest.components.Button?.props?.hierarchy) manifestProblems.push('drydock.json does not describe Button.hierarchy')
 for (const name of Object.keys(manifest.components)) {
     if (!existsSync(path.join(dir, 'node_modules/drydock-design-system', manifest.components[name].types))) manifestProblems.push(`drydock.json points ${name} at ${manifest.components[name].types}, which is not in the package`)
@@ -103,7 +103,7 @@ try {
     const hoverBg = await page.evaluate(() => getComputedStyle(document.querySelector('[data-test="button"]')).backgroundColor)
     await page.screenshot({path: path.join(dir, 'consumer.png')})
     const fail = []
-    if (info.titleSize !== '32px' || info.titleWeight !== '700') fail.push(`header-2xl-bold did not apply (${info.titleSize} / ${info.titleWeight})`)
+    if (info.titleSize !== '32px' || info.titleWeight !== '700') fail.push(`header-4xl-bold did not apply (${info.titleSize} / ${info.titleWeight})`)
     if (info.buttonBg !== info.tokenBg) fail.push(`button background ${info.buttonBg} is not --dd-primary-action ${info.tokenBg}`)
     if (hoverBg === info.buttonBg) fail.push('button has no hover state')
     if (!info.cardShadow) fail.push('primary-shadow-lg did not apply')

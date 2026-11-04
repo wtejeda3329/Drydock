@@ -23,8 +23,8 @@ type Story = StoryObj<typeof Scrim>;
 const TestPage = () => (
     <div className="flex flex-col gap-density-2xl px-4xl py-density-3xl">
         <div className="flex flex-col gap-density-xs">
-            <h2 className="display-md-bold text-text-primary">Behind the Scrim</h2>
-            <p className="body-2xl text-text-secondary">
+            <h2 className="display-5xl-bold text-text-primary">Behind the Scrim</h2>
+            <p className="body-lg text-text-secondary">
                 Everything here sits under the overlay. Legible type behind a dialog reads as something you are meant to be
                 looking at, so the scrim dims it and blurs it back.
             </p>
@@ -44,8 +44,8 @@ const TestPage = () => (
                             tone === "primary" ? "h-24 rounded-sm bg-primary-action" : tone === "secondary" ? "h-24 rounded-sm bg-secondary-action" : "h-24 rounded-sm bg-tertiary-action"
                         }
                     />
-                    <h3 className="header-sm-semibold text-text-primary">Card Title</h3>
-                    <p className="body-lg text-text-secondary">A line of body copy to read through the blur.</p>
+                    <h3 className="header-md-semibold text-text-primary">Card Title</h3>
+                    <p className="body-sm text-text-secondary">A line of body copy to read through the blur.</p>
                 </Card>
             ))}
         </div>

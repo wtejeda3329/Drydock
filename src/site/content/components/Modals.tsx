@@ -10,15 +10,15 @@ import {Labelled, SectionCard, Well} from '../shared'
 export default function ModalsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="flex w-full flex-col gap-density-5xl header-lg text-text-secondary">
+            <div className="flex w-full flex-col gap-density-5xl header-2xl text-text-secondary">
                 <div className="flex flex-col gap-density-md">
                     <p>Modals should only be used when completely necessary as they interrupt the user's workflow and can cause frustration. Good times to use a modal are when you need a user to confirm an action that is destructive or irreversible, or to complete a short, focused task without losing their place.</p>
                     <p>The modal component consists of a header, a body, and a footer.</p>
                 </div>
                 <ul className="flex list-disc flex-col gap-density-md pl-4xl">
-                    <li><strong className="header-lg-bold text-text-primary">The header</strong> should always have a title and a close button. The icon is optional.</li>
-                    <li><strong className="header-lg-bold text-text-primary">The body</strong> should have whatever information or other interactions necessary for the modal.</li>
-                    <li><strong className="header-lg-bold text-text-primary">The footer</strong> should have any actions required — generic buttons, so the dialog reads the same on every brand.</li>
+                    <li><strong className="header-2xl-bold text-text-primary">The header</strong> should always have a title and a close button. The icon is optional.</li>
+                    <li><strong className="header-2xl-bold text-text-primary">The body</strong> should have whatever information or other interactions necessary for the modal.</li>
+                    <li><strong className="header-2xl-bold text-text-primary">The footer</strong> should have any actions required — generic buttons, so the dialog reads the same on every brand.</li>
                 </ul>
                 <p>On mobile, the modal should appear in 1 of three ways depending on the content and purpose of a given modal; a center modal (like desktop), a quick bottom sheet, or a side panel; a bottom sheet can grow to almost the full screen for longer content.</p>
             </div>
@@ -27,7 +27,7 @@ export default function ModalsContent() {
                 <SectionCard
                     title="Modal"
                     elevation={2}
-                    intro={<p className="body-3xl">Open it and try the ways out: the close button, Cancel, Escape, or a click on the scrim. Focus moves into the dialog and back to the button that opened it.</p>}
+                    intro={<p className="body-xl">Open it and try the ways out: the close button, Cancel, Escape, or a click on the scrim. Focus moves into the dialog and back to the button that opened it.</p>}
                 >
                     <Well>
                         <Labelled label="Center modal">
@@ -57,7 +57,7 @@ export default function ModalsContent() {
                 <SectionCard
                     title="Drawer"
                     elevation={3}
-                    intro={<p className="body-3xl">The bottom sheet is the mobile-friendly modal: the same header, body and footer, sliding up from the bottom edge. The same component can also pin to the left or right for side panels.</p>}
+                    intro={<p className="body-xl">The bottom sheet is the mobile-friendly modal: the same header, body and footer, sliding up from the bottom edge. The same component can also pin to the left or right for side panels.</p>}
                 >
                     <Well>
                         <Labelled label="Bottom sheet">
@@ -72,7 +72,7 @@ export default function ModalsContent() {
                 <SectionCard
                     title="Alert Dialogue"
                     elevation={4}
-                    intro={<p className="body-3xl">For the destructive-or-irreversible case: a centered, reason-colored dialogue that the scrim will not dismiss, so the user has to choose.</p>}
+                    intro={<p className="body-xl">For the destructive-or-irreversible case: a centered, reason-colored dialogue that the scrim will not dismiss, so the user has to choose.</p>}
                 >
                     <Well>
                         <Labelled label="Destructive confirmation">

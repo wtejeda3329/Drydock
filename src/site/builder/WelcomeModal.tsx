@@ -13,9 +13,9 @@ export function WelcomeModal({open, onOpenChange}: {open: boolean; onOpenChange:
             cancel={false}
             confirm={{label: 'Start Creating'}}
         >
-            <div className="flex flex-col gap-density-lg body-lg text-text-secondary">
+            <div className="flex flex-col gap-density-lg body-sm text-text-secondary">
                 <div className="flex flex-col gap-density-xs">
-                    <p className="body-lg-semibold text-text-primary">So... What is this?</p>
+                    <p className="body-sm-semibold text-text-primary">So... What is this?</p>
                     <ul className="flex list-disc flex-col gap-density-2xs pl-xl">
                         <li>Drydock allows you to build a fully customized design system faster than ever before.</li>
                         <li>With our easy to use interface, you can customize your design system the same way you would customize a car.</li>
@@ -24,7 +24,7 @@ export function WelcomeModal({open, onOpenChange}: {open: boolean; onOpenChange:
                     </ul>
                 </div>
                 <div className="flex flex-col gap-density-xs">
-                    <p className="body-lg-semibold text-text-primary">How does it work?</p>
+                    <p className="body-sm-semibold text-text-primary">How does it work?</p>
                     <ol className="flex list-decimal flex-col gap-density-2xs pl-xl">
                         <li>Use the customization panel on the right side of the screen to start updating variables to your liking.</li>
                         <li>Watch in real time as the interface updates to reflect your selections.</li>

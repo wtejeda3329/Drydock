@@ -67,7 +67,7 @@ export const Surfaces: Story = {
             {(["brand", "neutral"] as SurfaceTint[]).flatMap((tint) =>
                 [false, true].map((overlay) => (
                     <section key={`${tint}-${overlay}`}>
-                        <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                        <h2 className="header-md-semibold" style={{marginBottom: 12}}>
                             {tint}
                             {overlay ? " + overlay" : ""}
                         </h2>
@@ -159,8 +159,8 @@ export const Bespoke: Story = {
             </Card>
             <Card interactive className="flex-row items-center">
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <CardTitle className="header-sm-semibold">Complete Your Weekly Survey</CardTitle>
-                    <span className="body-md text-text-tertiary">Week of 6/17 - 6/24</span>
+                    <CardTitle className="header-md-semibold">Complete Your Weekly Survey</CardTitle>
+                    <span className="body-xs text-text-tertiary">Week of 6/17 - 6/24</span>
                 </div>
                 <Button hierarchy="tertiary" size="sm" render={<span />}>
                     Go

@@ -71,7 +71,7 @@ function ControlledExample() {
     return (
         <div style={col}>
             <VerificationCode label="Secure code" helper="Type or paste 4 digits." value={value} onValueChange={(v) => { setValue(v); setDone(null); }} onComplete={setDone} />
-            <span className="body-lg text-text-secondary">value: {JSON.stringify(value)} {done && `· complete: ${done}`}</span>
+            <span className="body-sm text-text-secondary">value: {JSON.stringify(value)} {done && `· complete: ${done}`}</span>
         </div>
     );
 }
@@ -88,7 +88,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {([4, 6] as const).map((digits) => (
                 <section key={digits}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{digits} digits</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{digits} digits</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gap: 32, justifyItems: "start"}}>
                         {(["sm", "md", "lg"] as const).map((size) => (
                             <VerificationCode key={size} size={size} digits={digits} label="Secure code" helper="This is a hint text to help user." />
@@ -173,7 +173,7 @@ export const RevealStep: StoryObj<typeof VerificationCode> = {
         <div style={{display: "grid", gap: 32, padding: 24}}>
             {[0, 100, 260].map((step) => (
                 <section key={step}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>
                         revealStep={step}
                         {step === 0 ? " (all at once)" : ""}
                     </h2>

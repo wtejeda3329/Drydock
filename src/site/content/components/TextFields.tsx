@@ -11,7 +11,7 @@ const SIZE_LABEL = {sm: 'SM · 40', md: 'MD · 48', lg: 'LG · 56', xl: 'XL · 6
 export default function TextFieldsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="header-lg text-text-secondary">
+            <div className="header-2xl text-text-secondary">
                 <p>Text fields are where users type. Drydock has three: the standard text field, the verification code (Figma's “mega input”), and the search bar. All three share the same behavior — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
             </div>
 
@@ -19,7 +19,7 @@ export default function TextFieldsContent() {
                 <SectionCard
                     title="Standard Input"
                     elevation={2}
-                    intro={<p className="body-3xl">This example input features each item of an input's anatomy that could exist for a given input: a label with an info tooltip, a leading icon, placeholder text, and hint text underneath that turns into the error message when validation fails.</p>}
+                    intro={<p className="body-xl">This example input features each item of an input's anatomy that could exist for a given input: a label with an info tooltip, a leading icon, placeholder text, and hint text underneath that turns into the error message when validation fails.</p>}
                 >
                     <Well>
                         <Labelled align="start" label="Anatomy — label, tooltip, leading icon, placeholder, hint and error">
@@ -31,7 +31,7 @@ export default function TextFieldsContent() {
                             </div>
                         </Labelled>
                     </Well>
-                    <p className="body-3xl text-text-secondary">SM to XL on the control scale every Drydock control shares, so a field sits level with the buttons and dropdowns of its size, plus Display in the display face for hero forms. Size sets the type and the icon too.</p>
+                    <p className="body-xl text-text-secondary">SM to XL on the control scale every Drydock control shares, so a field sits level with the buttons and dropdowns of its size, plus Display in the display face for hero forms. Size sets the type and the icon too.</p>
                     <Well>
                         {(['sm', 'md', 'lg', 'xl'] as const).map((s) => (
                             <Labelled key={s} align="start" label={SIZE_LABEL[s]}>
@@ -47,7 +47,7 @@ export default function TextFieldsContent() {
                 <SectionCard
                     title="Mega Inputs"
                     elevation={3}
-                    intro={<p className="body-3xl">Used mainly for access codes or similar situations. One box per digit, four or six digits split by a dash; typing, pasting and arrow keys all just work, and the field can hand off the code the moment it is complete.</p>}
+                    intro={<p className="body-xl">Used mainly for access codes or similar situations. One box per digit, four or six digits split by a dash; typing, pasting and arrow keys all just work, and the field can hand off the code the moment it is complete.</p>}
                 >
                     <Well>
                         <Labelled align="start" label="Six digits, with a hint">
@@ -62,7 +62,7 @@ export default function TextFieldsContent() {
                 <SectionCard
                     title="Search"
                     elevation={4}
-                    intro={<p className="body-3xl">The search bar is a text field shaped for one job: a magnifying glass, a pill, a keyboard shortcut badge that gives way to a clear button once you've typed. Enter submits, Escape clears.</p>}
+                    intro={<p className="body-xl">The search bar is a text field shaped for one job: a magnifying glass, a pill, a keyboard shortcut badge that gives way to a clear button once you've typed. Enter submits, Escape clears.</p>}
                 >
                     <Well>
                         <Labelled align="start" label="With the shortcut badge">

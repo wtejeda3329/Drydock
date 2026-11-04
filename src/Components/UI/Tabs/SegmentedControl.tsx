@@ -81,14 +81,23 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
          * control is exactly as tall as one without, so it still lines up with its row.
          */
         flush?: boolean
+        /**
+         * The track's colour straight from a token, over `tint`, as ToolTabBar's and Accordion's `fill`: e.g.
+         * `surface-transparent-10` (Tej, 2026-11-03) on a surface where neither the base track (the page's own colour
+         * on drydock.design's header) nor the neutral wash fits. The sliding pill keeps its own look.
+         */
+        fill?: string
     }
 
 export const SegmentedControl = forwardRef<HTMLDivElement, SegmentedControlProps>(
-    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", generic = false, flush = false, className, children, ...props}, ref) => {
+    ({size = "md", activateOnFocus = true, elevated = true, tint = "base", generic = false, flush = false, fill, className, style, children, ...props}, ref) => {
         const context = useMemo(() => ({size: flush ? size : stepDown[size], stretch: true, labels: "always" as const, indicator: true, generic}), [size, generic, flush])
         return (
             <TabBarContext.Provider value={context}>
-                <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint, flush}), className)} {...props}>
+                <TabList ref={ref} activateOnFocus={activateOnFocus} className={cn(segmentedControlStyles({size, elevated, tint, flush}), className)}
+                    // A token has no class until Tailwind sees its name written out, so `fill` is a style.
+                    style={fill ? {backgroundColor: `var(--dd-${fill})`, ...style} : style}
+                    {...props}>
                     <BaseTabs.Indicator
                         aria-hidden
                         className={cn(

@@ -1,150 +1,87 @@
-import type { Meta, StoryObj } from "@storybook/react-vite";
+import {useLayoutEffect, useRef, useState} from "react";
+import type {Meta, StoryObj} from "@storybook/react-vite";
+import typeLadder from "../lib/typeLadder.json";
 
-interface StyleRow {
-    label: string;
-    className: string;
-}
+// The type ladder (Tej, 2026-11-03), drawn from the same data the build uses (src/lib/typeLadder.json): one size
+// name, one size, in every family. Display and accent are the step × the brand's factor, so switch brands in the
+// toolbar to watch them change while everything else holds still.
 
-interface StyleGroup {
-    name: string;
-    rows: StyleRow[];
-}
+type FamilyName = keyof typeof typeLadder.families;
+const STEPS = typeLadder.ladder.map(([step]) => step);
+const FAMILIES = Object.entries(typeLadder.families).map(([name, f]) => ({
+    name: name as FamilyName,
+    steps: STEPS.slice(STEPS.indexOf(f.from), STEPS.indexOf(f.to) + 1),
+    weights: f.weights.map(([suffix]) => suffix),
+    factor: "factor" in f && f.factor,
+}));
+const title = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const className = (family: string, step: string, suffix = "") => (suffix ? `${family}-${step}-${suffix}` : `${family}-${step}`);
 
-const displayStyles: StyleGroup[] = [
-    { name: "Display 2xl", rows: [
-        { label: "Light", className: "display-2xl-light" },
-        { label: "Regular", className: "display-2xl" },
-        { label: "Medium", className: "display-2xl-medium" },
-        { label: "Semibold", className: "display-2xl-semibold" },
-        { label: "Bold", className: "display-2xl-bold" },
-        { label: "ExtraBold", className: "display-2xl-extrabold" },
-    ]},
-    { name: "Display xl", rows: [
-        { label: "Light", className: "display-xl-light" },
-        { label: "Regular", className: "display-xl" },
-        { label: "Medium", className: "display-xl-medium" },
-        { label: "Semibold", className: "display-xl-semibold" },
-        { label: "Bold", className: "display-xl-bold" },
-        { label: "ExtraBold", className: "display-xl-extrabold" },
-    ]},
-    { name: "Display lg", rows: [
-        { label: "Light", className: "display-lg-light" },
-        { label: "Regular", className: "display-lg" },
-        { label: "Medium", className: "display-lg-medium" },
-        { label: "Semibold", className: "display-lg-semibold" },
-        { label: "Bold", className: "display-lg-bold" },
-        { label: "ExtraBold", className: "display-lg-extrabold" },
-    ]},
-    { name: "Display md", rows: [
-        { label: "Light", className: "display-md-light" },
-        { label: "Regular", className: "display-md" },
-        { label: "Medium", className: "display-md-medium" },
-        { label: "Semibold", className: "display-md-semibold" },
-        { label: "Bold", className: "display-md-bold" },
-        { label: "ExtraBold", className: "display-md-extrabold" },
-    ]},
-    { name: "Display sm", rows: [
-        { label: "Light", className: "display-sm-light" },
-        { label: "Regular", className: "display-sm" },
-        { label: "Medium", className: "display-sm-medium" },
-        { label: "Semibold", className: "display-sm-semibold" },
-        { label: "Bold", className: "display-sm-bold" },
-        { label: "ExtraBold", className: "display-sm-extrabold" },
-    ]},
-];
-
-const headerStyles: StyleGroup[] = [
-    { name: "Header 4xl", rows: [
-        { label: "Regular", className: "header-4xl" },
-        { label: "Medium", className: "header-4xl-medium" },
-        { label: "Semibold", className: "header-4xl-semibold" },
-        { label: "Bold", className: "header-4xl-bold" },
-    ]},
-    { name: "Header 3xl", rows: [
-        { label: "Regular", className: "header-3xl" },
-        { label: "Medium", className: "header-3xl-medium" },
-        { label: "Semibold", className: "header-3xl-semibold" },
-        { label: "Bold", className: "header-3xl-bold" },
-    ]},
-    { name: "Header 2xl", rows: [
-        { label: "Regular", className: "header-2xl" },
-        { label: "Medium", className: "header-2xl-medium" },
-        { label: "Semibold", className: "header-2xl-semibold" },
-        { label: "Bold", className: "header-2xl-bold" },
-    ]},
-    { name: "Header xl", rows: [
-        { label: "Regular", className: "header-xl" },
-        { label: "Medium", className: "header-xl-medium" },
-        { label: "Semibold", className: "header-xl-semibold" },
-        { label: "Bold", className: "header-xl-bold" },
-    ]},
-    { name: "Header lg", rows: [
-        { label: "Regular", className: "header-lg" },
-        { label: "Medium", className: "header-lg-medium" },
-        { label: "Semibold", className: "header-lg-semibold" },
-        { label: "Bold", className: "header-lg-bold" },
-    ]},
-    { name: "Header md", rows: [
-        { label: "Regular", className: "header-md" },
-        { label: "Medium", className: "header-md-medium" },
-        { label: "Semibold", className: "header-md-semibold" },
-        { label: "Bold", className: "header-md-bold" },
-    ]},
-    { name: "Header sm", rows: [
-        { label: "Regular", className: "header-sm" },
-        { label: "Medium", className: "header-sm-medium" },
-        { label: "Semibold", className: "header-sm-semibold" },
-        { label: "Bold", className: "header-sm-bold" },
-    ]},
-];
-
-const bodyStyles: StyleGroup[] = [
-    { name: "Body xl", rows: [
-        { label: "Regular", className: "body-xl" },
-        { label: "Medium", className: "body-xl-medium" },
-        { label: "Semibold", className: "body-xl-semibold" },
-        { label: "Bold", className: "body-xl-bold" },
-    ]},
-    { name: "Body lg", rows: [
-        { label: "Regular", className: "body-lg" },
-        { label: "Medium", className: "body-lg-medium" },
-        { label: "Semibold", className: "body-lg-semibold" },
-        { label: "Bold", className: "body-lg-bold" },
-    ]},
-    { name: "Body md", rows: [
-        { label: "Regular", className: "body-md" },
-        { label: "Medium", className: "body-md-medium" },
-        { label: "Semibold", className: "body-md-semibold" },
-        { label: "Bold", className: "body-md-bold" },
-    ]},
-    { name: "Body sm", rows: [
-        { label: "Regular", className: "body-sm" },
-        { label: "Medium", className: "body-sm-medium" },
-        { label: "Semibold", className: "body-sm-semibold" },
-        { label: "Bold", className: "body-sm-bold" },
-    ]},
-    { name: "Body xs", rows: [
-        { label: "Regular", className: "body-xs" },
-        { label: "Medium", className: "body-xs-medium" },
-        { label: "Semibold", className: "body-xs-semibold" },
-        { label: "Bold", className: "body-xs-bold" },
-    ]},
-];
-
-function StyleSection({ title, groups }: { title: string; groups: StyleGroup[] }) {
+/** A sample with its rendered size, read off the element (so a brand's factor shows). */
+function Sample({cls, text = "Ag"}: {cls: string; text?: string}) {
+    const ref = useRef<HTMLSpanElement>(null);
+    const [px, setPx] = useState("");
+    useLayoutEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+        const read = () => setPx(getComputedStyle(el).fontSize);
+        read();
+        const observer = new MutationObserver(read);
+        observer.observe(document.documentElement, {attributes: true, subtree: true, attributeFilter: ["data-brand", "data-theme"]});
+        return () => observer.disconnect();
+    }, [cls]);
     return (
-        <section style={{ marginBottom: 64 }}>
-            <h2 className="header-xl-bold" style={{ marginBottom: 24, opacity: 0.5 }}>{title}</h2>
-            {groups.map((group) => (
-                <div key={group.name} style={{ marginBottom: 40 }}>
-                    <div className="body-lg text-text-tertiary" style={{ marginBottom: 8 }}>{group.name}</div>
-                    {group.rows.map((row) => (
-                        <div key={row.className} style={{ marginBottom: 4 }}>
-                            <span className={row.className}>Ag</span>
-                            <span className="body-lg text-text-tertiary" style={{ marginLeft: 12 }}>
-                                {row.label} &middot; {row.className}
-                            </span>
+        <span className="flex items-baseline gap-sm">
+            <span ref={ref} className={`${cls} text-text-primary`}>{text}</span>
+            <span className="body-xs tabular-nums text-text-tertiary">
+                {cls} · {px ? `${Math.round(parseFloat(px) * 10) / 10}px` : "…"}
+            </span>
+        </span>
+    );
+}
+
+/** Every step, and the families that have it: the same name is the same size across a row. */
+function Ladder() {
+    return (
+        <section className="flex flex-col gap-density-lg">
+            <div className="flex flex-col gap-density-2xs">
+                <h2 className="header-3xl-bold text-text-primary">The Ladder</h2>
+                <p className="body-sm max-w-[720px] text-text-secondary">
+                    One size name is one size in every family: <code>md</code> is 16px in body, header, label and accent alike. Display and accent
+                    are the step × the brand’s factor, so their faces fill the same space in every brand.
+                </p>
+            </div>
+            <div className="flex flex-col gap-density-md">
+                {STEPS.map((step) => (
+                    <div key={step} className="grid grid-cols-[4rem_1fr] items-baseline gap-md border-t border-stroke-neutral-subtle pt-density-sm">
+                        <span className="header-md-semibold text-text-secondary">{step}</span>
+                        <div className="flex flex-wrap items-baseline gap-x-xl gap-y-density-xs">
+                            {FAMILIES.filter((f) => f.steps.includes(step)).map((f) => (
+                                <Sample key={f.name} cls={className(f.name, step)} text={title(f.name)} />
+                            ))}
                         </div>
+                    </div>
+                ))}
+            </div>
+        </section>
+    );
+}
+
+function Family({name}: {name: FamilyName}) {
+    const f = FAMILIES.find((family) => family.name === name)!;
+    return (
+        <section className="flex flex-col gap-density-lg">
+            <div className="flex flex-col gap-density-2xs">
+                <h2 className="header-3xl-bold text-text-primary">{title(name)}</h2>
+                <p className="body-sm text-text-secondary">
+                    {f.steps[0]} to {f.steps[f.steps.length - 1]}
+                    {f.factor ? `, × the brand’s ${name} factor` : ""}. {f.weights.length > 1 ? "Weights: regular, " + f.weights.slice(1).join(", ") + "." : ""}
+                </p>
+            </div>
+            {[...f.steps].reverse().map((step) => (
+                <div key={step} className="flex flex-col gap-density-2xs">
+                    {f.weights.map((suffix) => (
+                        <Sample key={suffix} cls={className(name, step, suffix)} />
                     ))}
                 </div>
             ))}
@@ -152,56 +89,27 @@ function StyleSection({ title, groups }: { title: string; groups: StyleGroup[] }
     );
 }
 
-function TypographyPage() {
-    return (
-        <div>
-            <h1 className="display-xl-bold" style={{ marginBottom: 8 }}>Typography</h1>
-            <p className="body-xl" style={{ opacity: 0.5, marginBottom: 64 }}>
-                Use the toolbar above to switch brand and theme.
-            </p>
-            <div className="gradient-brand" style={{ height: 4, borderRadius: 9999, marginBottom: 64 }} />
-            <StyleSection title="Display" groups={displayStyles} />
-            <StyleSection title="Header" groups={headerStyles} />
-            <StyleSection title="Body" groups={bodyStyles} />
-        </div>
-    );
-}
-
 const meta: Meta = {
     title: "Anchors/Typography",
-    parameters: {
-        layout: "fullscreen",
-    },
+    parameters: {layout: "padded"},
 };
-
 export default meta;
 
 type Story = StoryObj;
 
 export const AllStyles: Story = {
-    render: () => <TypographyPage />,
-};
-
-export const Display: Story = {
     render: () => (
-        <div style={{ padding: 24 }}>
-            <StyleSection title="Display" groups={displayStyles} />
+        <div className="flex flex-col gap-density-5xl">
+            <Ladder />
+            {FAMILIES.map((f) => (
+                <Family key={f.name} name={f.name} />
+            ))}
         </div>
     ),
 };
-
-export const Header: Story = {
-    render: () => (
-        <div style={{ padding: 24 }}>
-            <StyleSection title="Header" groups={headerStyles} />
-        </div>
-    ),
-};
-
-export const Body: Story = {
-    render: () => (
-        <div style={{ padding: 24 }}>
-            <StyleSection title="Body" groups={bodyStyles} />
-        </div>
-    ),
-};
+export const TheLadder: Story = {render: () => <Ladder />};
+export const Display: Story = {render: () => <Family name="display" />};
+export const Header: Story = {render: () => <Family name="header" />};
+export const Body: Story = {render: () => <Family name="body" />};
+export const Accent: Story = {render: () => <Family name="accent" />};
+export const Label: Story = {render: () => <Family name="label" />};

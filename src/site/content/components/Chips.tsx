@@ -18,7 +18,7 @@ const FILTERS = ['Open', 'Assigned to me', 'Urgent', 'Done']
 export default function ChipsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="header-lg text-text-secondary">
+            <div className="header-2xl text-text-secondary">
                 <p>A chip is a compact, tappable tag. On its own it toggles: rest, hover, selected. In a row it becomes a filter, where one or several can be on at once. A selected chip can carry a trailing × to switch it off, and chips floating over content pick up the mist shadow so they read as controls, not labels.</p>
             </div>
 
@@ -26,7 +26,7 @@ export default function ChipsContent() {
                 <SectionCard
                     title="Chip"
                     elevation={2}
-                    intro={<p className="body-3xl">Four states — default, hover, selected and selected-hover — plus disabled. Hover lifts a faint fill behind the outline; selected fills the pill with the action color and flips the ink. Every chip below is live.</p>}
+                    intro={<p className="body-xl">Four states — default, hover, selected and selected-hover — plus disabled. Hover lifts a faint fill behind the outline; selected fills the pill with the action color and flips the ink. Every chip below is live.</p>}
                 >
                     <Well>
                         <Labelled label="States — default, hover, selected, selected and hovered, disabled">
@@ -53,7 +53,7 @@ export default function ChipsContent() {
                 <SectionCard
                     title="Sizes"
                     elevation={3}
-                    intro={<p className="body-3xl">Six sizes on the control scale every Drydock control shares: a size is the chip's height, so a SM chip sits level with the SM buttons, fields and segmented controls beside it. Each size also sets the header-medium label style and the icon size, and the leading and trailing icons always match. XS and SM are for dense rows and tags inside cards.</p>}
+                    intro={<p className="body-xl">Six sizes on the control scale every Drydock control shares: a size is the chip's height, so a SM chip sits level with the SM buttons, fields and segmented controls beside it. Each size also sets the header-medium label style and the icon size, and the leading and trailing icons always match. XS and SM are for dense rows and tags inside cards.</p>}
                 >
                     <Well>
                         {SIZES.map(([size, label, note]) => (
@@ -71,7 +71,7 @@ export default function ChipsContent() {
                 <SectionCard
                     title="Filter Row"
                     elevation={4}
-                    intro={<p className="body-3xl">A row of chips that owns the selection. Multiple selection is the default; single selection behaves like a radio group. Selected chips show the × to clear, the row sizes every chip in it, and arrow keys move between them.</p>}
+                    intro={<p className="body-xl">A row of chips that owns the selection. Multiple selection is the default; single selection behaves like a radio group. Selected chips show the × to clear, the row sizes every chip in it, and arrow keys move between them.</p>}
                 >
                     <Well>
                         <Labelled label="Multiple selection (the default)">

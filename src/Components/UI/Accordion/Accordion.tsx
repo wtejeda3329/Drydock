@@ -70,8 +70,8 @@ const sizeConfig = {
         buttonSize: 48,
         iconSize: 20,
         plusSize: 20,
-        titleClass: 'header-sm-medium',    // 16
-        bodyClass: 'body-lg',              // 14
+        titleClass: 'header-md-medium',    // 16
+        bodyClass: 'body-sm',              // 14
         cardRadius: 'var(--dd-corner-sm)',
     },
     md: {
@@ -80,8 +80,8 @@ const sizeConfig = {
         buttonSize: 70,
         iconSize: 28,
         plusSize: 28,
-        titleClass: 'header-md-medium',    // 20
-        bodyClass: 'body-xl',              // 16
+        titleClass: 'header-xl-medium',    // 20
+        bodyClass: 'body-md',              // 16
         cardRadius: 'var(--dd-corner-md)',
     },
     lg: {
@@ -90,8 +90,8 @@ const sizeConfig = {
         buttonSize: 124,
         iconSize: 48,
         plusSize: 40,
-        titleClass: 'header-2xl-medium',   // 32
-        bodyClass: 'body-2xl',             // 18
+        titleClass: 'header-4xl-medium',   // 32
+        bodyClass: 'body-lg',             // 18
         cardRadius: 'var(--dd-corner-xl)',
     },
 } as const

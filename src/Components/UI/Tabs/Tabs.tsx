@@ -24,7 +24,7 @@ export type ToolTabSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3x
 export type ToolTabBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
 /**
  * Classic Tab and Classic Tab Bar: `sm` to `3xl` on the control scale, plus `display` (Figma `ClassicTab`
- * Size=Display, node 4892:26916): `3xl` tall, but the label is the DISPLAY typeface at `display-sm-bold` rather than
+ * Size=Display, node 4892:26916): `3xl` tall, but the label is the DISPLAY typeface at `display-3xl-bold` rather than
  * Brand Label Text, and the selected underline is the Brand Gradient rather than a flat `primary-action`.
  */
 export type ClassicTabSize = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "display"

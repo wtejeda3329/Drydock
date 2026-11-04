@@ -112,9 +112,9 @@ function ControlledExample() {
     return (
         <div style={{display: "grid", gap: 24, width: 247}}>
             <Dropdown label="Category" options={OPTIONS} value={value} onValueChange={setValue} placeholder="Open Markets" />
-            <span className="body-lg text-text-secondary">value: {JSON.stringify(value)}</span>
+            <span className="body-sm text-text-secondary">value: {JSON.stringify(value)}</span>
             <Dropdown label="Categories" options={OPTIONS} multiple searchable searchPlaceholder="Search markets..." value={picked} onValueChange={setPicked} placeholder="Open Markets" />
-            <span className="body-lg text-text-secondary">picked: {JSON.stringify(picked)}</span>
+            <span className="body-sm text-text-secondary">picked: {JSON.stringify(picked)}</span>
         </div>
     );
 }
@@ -141,17 +141,17 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {SIZES.map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gridTemplateColumns: `100px ${width(size)}px`, rowGap: 24, columnGap: 16, alignItems: "start", width: "fit-content", paddingBottom: 420}}>
-                        <span className="body-lg text-text-tertiary">Default</span>
+                        <span className="body-sm text-text-tertiary">Default</span>
                         <Dropdown size={size} label="Category" placeholder="Open Markets" options={OPTIONS} />
-                        <span className="body-lg text-text-tertiary">Hover</span>
+                        <span className="body-sm text-text-tertiary">Hover</span>
                         <Dropdown size={size} label="Category" placeholder="Open Markets" options={OPTIONS} triggerProps={{"data-hover": ""} as never} />
-                        <span className="body-lg text-text-tertiary">Single-Value</span>
+                        <span className="body-sm text-text-tertiary">Single-Value</span>
                         <Dropdown size={size} label="Category" placeholder="Open Markets" options={OPTIONS} defaultValue="open" />
-                        <span className="body-lg text-text-tertiary">Multi-Value</span>
+                        <span className="body-sm text-text-tertiary">Multi-Value</span>
                         <Dropdown size={size} label="Category" placeholder="Open Markets" options={OPTIONS} multiple defaultValue={["open", "live", "sports"]} />
-                        <span className="body-lg text-text-tertiary">Active</span>
+                        <span className="body-sm text-text-tertiary">Active</span>
                         <Dropdown size={size} label="Category" placeholder="Open Markets" options={OPTIONS} multiple searchable searchPlaceholder="Search markets..." defaultValue={["live"]} defaultOpen />
                     </div>
                 </section>
@@ -176,11 +176,11 @@ export const GenericMenu: Story = {
     render: () => (
         <div style={{display: "flex", gap: 40, padding: 24, alignItems: "flex-start", flexWrap: "wrap"}}>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Themed popup (default)</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>Themed popup (default)</h2>
                 <Dropdown size="sm" label="Category" placeholder="Open Markets" options={OPTIONS} />
             </section>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Generic popup</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>Generic popup</h2>
                 <Dropdown genericMenu size="sm" label="Category" placeholder="Open Markets" options={OPTIONS} />
             </section>
         </div>

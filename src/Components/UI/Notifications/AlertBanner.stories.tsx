@@ -77,10 +77,10 @@ export const Docked: Story = {
     parameters: {layout: "fullscreen"},
     render: () => (
         <div>
-            <div className="flex h-[64px] items-center border-b border-stroke-subtle bg-surface-elevation-0 px-xl header-sm-semibold">App bar</div>
+            <div className="flex h-[64px] items-center border-b border-stroke-subtle bg-surface-elevation-0 px-xl header-md-semibold">App bar</div>
             <AlertBanner reason="error" title="We couldn't reach the exchange" description="Prices may be stale. Retrying automatically." action={{label: "Retry Now"}} />
             <AlertBanner reason="info" title="Update available" description="A new version is ready to install." action={{label: "Install Update"}} />
-            <div className="p-xl body-lg text-text-secondary">The page's content, with its own padding, starts here.</div>
+            <div className="p-xl body-sm text-text-secondary">The page's content, with its own padding, starts here.</div>
         </div>
     ),
 };

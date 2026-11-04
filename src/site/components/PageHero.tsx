@@ -33,7 +33,7 @@ export function GraphicPlaceholder({label = "Animated graphic — added after th
         <div
             aria-hidden
             className={cn(
-                "flex min-h-[280px] w-full flex-1 items-center justify-center rounded-lg border border-dashed border-stroke-neutral-primary bg-surface-transparent-primary-action-10 px-xl py-density-xl text-center body-xl text-text-tertiary",
+                "flex min-h-[280px] w-full flex-1 items-center justify-center rounded-lg border border-dashed border-stroke-neutral-primary bg-surface-transparent-primary-action-10 px-xl py-density-xl text-center body-md text-text-tertiary",
                 className,
             )}
         >
@@ -47,12 +47,12 @@ function HeroText({eyebrow, title, description}: Pick<PageHeroProps, "eyebrow" |
         <div className="relative flex min-w-0 flex-1 flex-col justify-center gap-density-xl">
             {/* Figma: the hub name in the accent face, small, pinned to the card's top-right corner (px-xl py-density-md). */}
             {eyebrow != null && (
-                <span aria-hidden className="pointer-events-none absolute -top-density-7xl -right-7xl px-xl py-density-md accent-sm text-primary-contrast">
+                <span aria-hidden className="pointer-events-none absolute -top-density-7xl -right-7xl px-xl py-density-md accent-2xl text-primary-contrast">
                     {eyebrow}
                 </span>
             )}
-            <h1 className="display-2xl-bold text-text-secondary">{title}</h1>
-            <div className="flex flex-col gap-density-md header-xl text-text-secondary">
+            <h1 className="display-9xl-bold text-text-secondary">{title}</h1>
+            <div className="flex flex-col gap-density-md header-3xl text-text-secondary">
                 {typeof description === 'string' ? description.split('\n\n').map((para, i) => <p key={i}>{para}</p>) : description}
             </div>
         </div>

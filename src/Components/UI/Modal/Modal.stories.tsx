@@ -70,7 +70,7 @@ function ControlledExample() {
             <Modal open={open} onOpenChange={setOpen} title="Rename Watchlist" cancel={{label: "Cancel"}} confirm={{label: "Save", onClick: () => setSaved(name)}}>
                 <TextField label="Name" value={name} onValueChange={setName} placeholder="My markets" />
             </Modal>
-            <span className="body-lg text-text-secondary">saved: {saved ?? "—"}</span>
+            <span className="body-sm text-text-secondary">saved: {saved ?? "—"}</span>
         </div>
     );
 }
@@ -178,7 +178,7 @@ export const HeaderActions: Story = {
         title: "Join Wi-Fi Network",
         actions: <IconButton hierarchy="tertiary" size="sm" circle generic icon={ArrowClockwiseIcon} aria-label="Scan Again" tooltip="Scan Again" />,
         trigger: <Button hierarchy="secondary">Open</Button>,
-        children: <p className="body-lg text-text-secondary">Networks near you appear here.</p>,
+        children: <p className="body-sm text-text-secondary">Networks near you appear here.</p>,
     },
 };
 

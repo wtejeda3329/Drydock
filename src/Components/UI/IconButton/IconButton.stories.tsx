@@ -141,8 +141,8 @@ const FAMILIES = [
 
 function MatrixTable({family, circle}: { family: (typeof FAMILIES)[number]; circle: boolean }) {
     const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
-    const head = "body-lg-semibold text-text-secondary";
-    const sub = "body-lg text-text-tertiary";
+    const head = "body-sm-semibold text-text-secondary";
+    const sub = "body-sm text-text-tertiary";
     return (
         <div className={family.onBrandSurface ? "bg-surface-primary-elevation-4 rounded-md" : "rounded-md border border-stroke-subtle"} style={{padding: 16, overflowX: "auto"}}>
             <table style={{borderCollapse: "collapse"}}>
@@ -181,7 +181,7 @@ export const Matrix: Story = {
             {FAMILIES.map((family) =>
                 [false, true].map((circle) => (
                     <section key={`${family.label}-${circle}`}>
-                        <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{family.label} · {circle ? "Circle" : "Square"}</h2>
+                        <h2 className="header-md-semibold" style={{marginBottom: 12}}>{family.label} · {circle ? "Circle" : "Square"}</h2>
                         <MatrixTable family={family} circle={circle} />
                     </section>
                 )),

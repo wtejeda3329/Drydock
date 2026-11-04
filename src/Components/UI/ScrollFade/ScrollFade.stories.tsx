@@ -15,7 +15,7 @@ const ROWS = Array.from({length: 24}, (_, i) => `Row ${i + 1}`);
 const List = ({count = ROWS.length}: {count?: number}) => (
     <ul className="flex flex-col gap-density-xs">
         {ROWS.slice(0, count).map((row) => (
-            <li key={row} className="rounded-sm border border-stroke-subtle px-md py-density-sm body-lg text-text-primary">
+            <li key={row} className="rounded-sm border border-stroke-subtle px-md py-density-sm body-sm text-text-primary">
                 {row}
             </li>
         ))}

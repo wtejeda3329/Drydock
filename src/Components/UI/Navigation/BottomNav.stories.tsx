@@ -57,7 +57,7 @@ function ControlledExample() {
                     </BottomNavItem>
                 ))}
             </BottomNav>
-            <span className="body-lg text-text-secondary">active: {active}</span>
+            <span className="body-sm text-text-secondary">active: {active}</span>
         </div>
     );
 }
@@ -73,7 +73,7 @@ export const Controlled: Story = {
 export const InPhone: Story = {
     render: () => (
         <div className="relative overflow-hidden rounded-lg border border-stroke-subtle bg-surface-elevation-0" style={{width: 393, height: 600, "--dd-safe-area-inset-bottom": "34px"} as CSSProperties}>
-            <div className="p-md body-lg text-text-secondary">Content scrolls behind the bar.</div>
+            <div className="p-md body-sm text-text-secondary">Content scrolls behind the bar.</div>
             <BottomNav className="absolute inset-x-0 bottom-0">
                 {ITEMS.map((item, i) => (
                     <BottomNavItem key={item.label} icon={item.icon} href="#" active={i === 1}>

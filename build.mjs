@@ -27,6 +27,8 @@ import { writeFileSync, mkdirSync } from "fs";
 import { join } from "path";
 import { loadTokens, createResolver, num, pct } from "./drydock-tokens.mjs";
 import { MOBILE_QUERY, DENSITY_ORDER, indent, brandThemeVars, breakpointVars, brandScaleVars, densityVars } from "./drydock-css.mjs";
+import { STEPS, factorVar, factorsFor, ladderPixels, typeVar } from "./type-scale.mjs";
+import { writeTypeStyles } from "./scripts/build-type-styles.mjs";
 
 const TOKENS_DIR = "./tokens";
 const DIST_DIR = "./generated";
@@ -43,6 +45,13 @@ const densityKeys = [
 ];
 
 const cssKey = (k) => k.replace(/\s+/g, "-").toLowerCase();
+
+// The type ladder (type-scale.mjs): one variable per size name, and each brand's display / accent factor.
+const typeFactors = factorsFor(brandKeys);
+const ladderVars = (bpKey) => {
+  const px = ladderPixels(R, bpKey);
+  return STEPS.map((step) => `${typeVar(step)}: ${px[step]}px;`);
+};
 
 
 
@@ -65,11 +74,24 @@ function buildCSS() {
     }
   }
 
+  // Type factors (type-scale.mjs) — theme-independent, so on the brand alone. A brand the build doesn't know
+  // (a Builder brand) has none and falls back to 1 in the text styles.
+  out.push("/* Type factors: a display / accent style is its step × these, so each face fills the same space (type-scale.mjs) */");
+  for (const b of brandKeys) {
+    out.push(`[data-brand="${b}"] {`);
+    out.push(`  ${factorVar("display")}: ${typeFactors[b].display};`);
+    out.push(`  ${factorVar("accent")}: ${typeFactors[b].accent};`);
+    out.push("}");
+  }
+  out.push("");
+
   // Breakpoints — desktop is the default
   const desktopVars = breakpointVars(R, "desktop");
   if (desktopVars.length) {
     out.push(":root {");
     out.push(...indent(desktopVars));
+    out.push("  /* The type ladder: one size per name, in every family (type-scale.mjs) */");
+    out.push(...indent(ladderVars("desktop")));
     out.push("}\n");
   }
 
@@ -77,6 +99,7 @@ function buildCSS() {
     out.push(`${MOBILE_QUERY} {`);
     out.push("  :root {");
     out.push(...indent(breakpointVars(R, "mobile"), 4));
+    out.push(...indent(ladderVars("mobile"), 4));
     out.push("  }");
 
     // [data-brand][data-theme] outranks :root, so mobile values must be
@@ -219,6 +242,7 @@ function main() {
   console.log("  ✓ generated/tailwind.preset.js");
   writeFileSync(join(DIST_DIR, "tailwind.theme.css"), themeCSS);
   console.log("  ✓ generated/tailwind.theme.css");
+  console.log(`  ✓ src/styles/utilities.css (${writeTypeStyles(R)} text styles on the type ladder)`);
 
   console.log("\n✅ Build complete.\n");
 }

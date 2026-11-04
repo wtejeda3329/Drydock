@@ -83,10 +83,10 @@ export const PlainAndFilled: Story = {
                         <ClassicTab key={t} value={t}>{t}</ClassicTab>
                     ))}
                 </ClassicTabBar>
-                <p className="body-lg text-text-secondary py-density-md">The first tab lines up with the content.</p>
+                <p className="body-sm text-text-secondary py-density-md">The first tab lines up with the content.</p>
             </div>
             <div>
-                <div className="bg-surface-elevation-1 px-3xl py-density-md header-md-semibold text-text-primary">App Header</div>
+                <div className="bg-surface-elevation-1 px-3xl py-density-md header-xl-semibold text-text-primary">App Header</div>
                 <ClassicTabBar {...args} filled aria-label="Filled tabs">
                     {TABS.slice(0, 5).map((t) => (
                         <ClassicTab key={t} value={t}>{t}</ClassicTab>
@@ -119,7 +119,7 @@ export const WithPanels: Story = {
                 ))}
             </ClassicTabBar>
             {TABS.slice(0, 4).map((t) => (
-                <TabPanel key={t} value={t} className="body-xl text-text-secondary" style={{padding: 24}}>
+                <TabPanel key={t} value={t} className="body-md text-text-secondary" style={{padding: 24}}>
                     {t} panel — arrow keys move between tabs, Enter or Space activates.
                 </TabPanel>
             ))}
@@ -136,7 +136,7 @@ function ControlledExample() {
                     <ClassicTab key={t} value={t}>{t}</ClassicTab>
                 ))}
             </ClassicTabBar>
-            <span className="body-lg text-text-secondary" style={{padding: "0 24px"}}>value: {String(value)}</span>
+            <span className="body-sm text-text-secondary" style={{padding: "0 24px"}}>value: {String(value)}</span>
         </div>
     );
 }
@@ -161,7 +161,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["sm", "md", "lg", "display"] as const).map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <ClassicTabBar size={size} defaultValue="Trending">
                         {TABS.map((t) => (
                             <ClassicTab key={t} value={t}>{t}</ClassicTab>

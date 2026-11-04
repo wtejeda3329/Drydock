@@ -47,7 +47,7 @@ function Sample({name, size, target, children}: {name: string; size: Size; targe
             <div ref={ref} data-measure={`${name}|${size}`} data-target={target} className="flex items-center">
                 {children}
             </div>
-            <span className="body-md tabular-nums text-text-tertiary">{height === null ? '…' : `${height}px`}</span>
+            <span className="body-xs tabular-nums text-text-tertiary">{height === null ? '…' : `${height}px`}</span>
         </div>
     );
 }
@@ -178,15 +178,15 @@ function AuditTable() {
             <div className="grid items-end gap-x-xl" style={{gridTemplateColumns: `11rem repeat(${SIZES.length}, minmax(0, 1fr))`}}>
                 <span />
                 {SIZES.map((s) => (
-                    <span key={s} className="header-sm-semibold text-text-secondary">{s}</span>
+                    <span key={s} className="header-md-semibold text-text-secondary">{s}</span>
                 ))}
             </div>
             {ROWS.map(({group, rows}) => (
                 <section key={group} className="flex flex-col gap-density-lg">
-                    <h2 className="header-md-semibold text-text-primary">{group}</h2>
+                    <h2 className="header-xl-semibold text-text-primary">{group}</h2>
                     {rows.map((row) => (
                         <div key={row.name} className="grid items-center gap-x-xl" style={{gridTemplateColumns: `11rem repeat(${SIZES.length}, minmax(0, 1fr))`}}>
-                            <span className="body-lg text-text-secondary">{row.name}</span>
+                            <span className="body-sm text-text-secondary">{row.name}</span>
                             {SIZES.map((s) => (
                                 <div key={s}>
                                     {row.sizes[s] ? (
@@ -194,7 +194,7 @@ function AuditTable() {
                                             {row.sizes[s]}
                                         </Sample>
                                     ) : (
-                                        <span className="body-md text-text-disabled">—</span>
+                                        <span className="body-xs text-text-disabled">—</span>
                                     )}
                                 </div>
                             ))}

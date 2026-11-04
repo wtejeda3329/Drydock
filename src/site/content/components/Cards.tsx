@@ -27,8 +27,8 @@ function Donut() {
         <div className="relative size-[258px] max-w-full">
             <NeuChart className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="display-md-bold text-primary-action">$15,212</span>
-                <span className="header-md-bold text-text-secondary">Total</span>
+                <span className="display-6xl-bold text-primary-action">$15,212</span>
+                <span className="header-xl-bold text-text-secondary">Total</span>
             </div>
         </div>
     )
@@ -39,29 +39,29 @@ export default function CardsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="flex w-full flex-col gap-density-5xl text-text-secondary">
-                <h2 className="header-xl-bold">Drydock Card Fundamentals</h2>
-                <div className="flex flex-col gap-density-md header-lg">
+                <h2 className="header-3xl-bold">Drydock Card Fundamentals</h2>
+                <div className="flex flex-col gap-density-md header-2xl">
                     <p>Cards are nearly impossible to componentize because there could be hundreds of completely different use cases for them within a single app. For this very same reason, it’s imperative to have best practices for cards within a design system.</p>
                     <p>Drydock follows these principles for making cards as consistent as possible without needing to compromise on adhering a card to a specific use case.</p>
                 </div>
-                <ol className="flex list-decimal flex-col gap-density-md pl-4xl header-lg">
+                <ol className="flex list-decimal flex-col gap-density-md pl-4xl header-2xl">
                     {PRINCIPLES.map(([title, body]) => (
-                        <li key={title}><strong className="header-lg-bold text-text-primary">{title}</strong> {body}</li>
+                        <li key={title}><strong className="header-2xl-bold text-text-primary">{title}</strong> {body}</li>
                     ))}
                 </ol>
             </div>
 
             <div className="flex w-full flex-col gap-density-3xl rounded-lg bg-surface-primary-elevation-2 px-xl py-density-5xl md:px-15xl">
-                <h3 className="display-lg-semibold text-text-secondary">Example Cards</h3>
+                <h3 className="display-7xl-semibold text-text-secondary">Example Cards</h3>
                 <div className="flex w-full max-w-[524px] flex-col gap-density-8xl">
                     {/* Full-bleed image on an elevation-0 card, the accent line over the picture, centered headline, bulleted copy. */}
                     <Labelled label="Image Card" align="start">
                         <div className="relative flex w-full flex-col overflow-hidden rounded-lg bg-surface-elevation-0 primary-shadow-lg">
                             <img src={cardImage} alt="A figure against a blurred sunset" className="h-[400px] w-full object-cover" />
-                            <span className="absolute top-md right-xl accent-sm text-text-secondary">Accent Text</span>
+                            <span className="absolute top-md right-xl accent-2xl text-text-secondary">Accent Text</span>
                             <div className="flex flex-col gap-density-lg px-xl pt-density-xl pb-density-3xl">
-                                <h4 className="header-lg text-center text-text-primary">This is Indeed a Headline</h4>
-                                <ul className="flex list-disc flex-col gap-density-sm pl-xl body-xl text-text-secondary">
+                                <h4 className="header-2xl text-center text-text-primary">This is Indeed a Headline</h4>
+                                <ul className="flex list-disc flex-col gap-density-sm pl-xl body-md text-text-secondary">
                                     <li>A bespoke card starts from the same glass surface and tokens as every other card, so it belongs to the brand before a single line is written.</li>
                                     <li>The image, the accent label and the headline are the card's own layout; the corner, the padding and the type scale stay Drydock's.</li>
                                     <li>Build the composition once and it follows every brand, theme and density on its own.</li>
@@ -74,11 +74,11 @@ export default function CardsContent() {
                     <Labelled label="Neu Style Card" align="start">
                         <div className="flex w-full flex-col items-center gap-lg rounded-lg bg-surface-primary-elevation-1 p-xl neu-shadow-lg-always-black">
                             <div className="flex flex-col items-center text-center">
-                                <h4 className="header-lg-bold text-text-primary">This is also a Headline</h4>
-                                <span className="flex items-center gap-2xs body-lg text-text-secondary">(with interest earned included) <InfoIcon size={12} aria-hidden /></span>
+                                <h4 className="header-2xl-bold text-text-primary">This is also a Headline</h4>
+                                <span className="flex items-center gap-2xs body-sm text-text-secondary">(with interest earned included) <InfoIcon size={12} aria-hidden /></span>
                             </div>
                             <Donut />
-                            <ul className="flex w-full flex-col gap-sm body-xl-medium">
+                            <ul className="flex w-full flex-col gap-sm body-md-medium">
                                 {PIE.map((row) => (
                                     <li key={row.label} className="flex items-center gap-sm" style={{color: row.color}}>
                                         <span aria-hidden className="size-[16px] shrink-0 rounded-pill" style={{background: row.color}} />
@@ -106,7 +106,7 @@ export default function CardsContent() {
                                         <ToolTab key={v} value={v} icon={Icon} className="text-text-primary data-active:border data-active:border-surface-transparent-10 data-active:bg-surface-transparent-90 data-active:text-text-primary">{l}</ToolTab>
                                     ))}
                                 </ToolTabBar>
-                                <h4 className="relative header-xl-semibold text-text-primary">Headline</h4>
+                                <h4 className="relative header-3xl-semibold text-text-primary">Headline</h4>
                                 <div className="relative flex h-[365px] w-full items-center justify-center overflow-clip rounded-lg backdrop-blur-[8px] mist-shadow-sm">
                                     <img src={mistIllustration} alt="" className="size-full object-cover" />
                                 </div>
@@ -122,7 +122,7 @@ export default function CardsContent() {
                     <Labelled label="Simple Card" align="start">
                         <div className="flex w-full items-center gap-md rounded-md bg-surface-transparent-10-inverted p-md backdrop-blur-[6px]">
                             <CubeTransparentIcon size={48} aria-hidden className="shrink-0 text-primary-action" />
-                            <span className="header-xl text-text-primary">Transparency</span>
+                            <span className="header-3xl text-text-primary">Transparency</span>
                         </div>
                     </Labelled>
 
@@ -133,8 +133,8 @@ export default function CardsContent() {
                             className="group flex w-[361px] max-w-full cursor-pointer items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-density-sm text-left primary-shadow-md transition-[background-color,box-shadow] hover:bg-surface-elevation-1 hover:primary-shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action"
                         >
                             <span className="flex min-w-0 flex-1 flex-col">
-                                <span className="label-sm text-text-primary">Complete Your Weekly Survey</span>
-                                <span className="body-md text-text-tertiary">Week of 6/17 - 6/24</span>
+                                <span className="label-md text-text-primary">Complete Your Weekly Survey</span>
+                                <span className="body-xs text-text-tertiary">Week of 6/17 - 6/24</span>
                             </span>
                             <CaretRightIcon size={32} aria-hidden className="shrink-0 text-primary-action transition-transform group-hover:translate-x-2xs" />
                         </button>
@@ -144,8 +144,8 @@ export default function CardsContent() {
                     <Labelled label="Actionable Card" align="start">
                         <div className="flex w-full items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-density-sm primary-shadow-md">
                             <div className="flex min-w-0 flex-1 flex-col">
-                                <span className="flex items-center gap-2xs body-md text-text-secondary"><span aria-hidden className="size-[10px] rounded-pill bg-splash-1" />Fulfillment Rating</span>
-                                <span className="flex items-baseline gap-2xs"><span className="header-2xl-bold text-text-primary">5</span><span className="label-sm text-text-tertiary">/ 7</span></span>
+                                <span className="flex items-center gap-2xs body-xs text-text-secondary"><span aria-hidden className="size-[10px] rounded-pill bg-splash-1" />Fulfillment Rating</span>
+                                <span className="flex items-baseline gap-2xs"><span className="header-4xl-bold text-text-primary">5</span><span className="label-md text-text-tertiary">/ 7</span></span>
                             </div>
                             <button type="button" aria-label="Delete" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-sm bg-surface-error text-unchanging-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">
                                 <TrashIcon size={20} />

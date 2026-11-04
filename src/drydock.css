@@ -5,3 +5,5 @@
 @import "./styles/fonts.css";
 @import "./styles/fonts-commercial.css";
 @import "./styles/utilities.css";
+/* Every text style written out, so stories that draw the type ladder from its data get all of them (generated). */
+@import "./styles/text-styles.css";

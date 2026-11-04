@@ -124,21 +124,21 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {[false, true].map((filled) => (
                 <section key={String(filled)}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Value = {String(filled)}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>Value = {String(filled)}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
                         <table style={{borderCollapse: "collapse"}}>
                             <thead>
                                 <tr>
                                     <th><span className="sr-only">State</span></th>
                                     {SIZES.map((s) => (
-                                        <th key={s} style={{padding: "8px 12px", textAlign: "left"}} className="body-lg-semibold text-text-secondary">{s}</th>
+                                        <th key={s} style={{padding: "8px 12px", textAlign: "left"}} className="body-sm-semibold text-text-secondary">{s}</th>
                                     ))}
                                 </tr>
                             </thead>
                             <tbody>
                                 {STATES.map((st) => (
                                     <tr key={st.label}>
-                                        <td style={{padding: "8px 12px", verticalAlign: "top"}} className="body-lg text-text-tertiary">{st.label}</td>
+                                        <td style={{padding: "8px 12px", verticalAlign: "top"}} className="body-sm text-text-tertiary">{st.label}</td>
                                         {SIZES.map((s) => (
                                             <td key={s} style={{padding: "8px 12px", verticalAlign: "top", width: s === "display" ? 420 : 247}}>
                                                 <TextField size={s} label="Label" placeholder="Placeholder" defaultValue={filled ? "Value" : undefined} {...(st.props as object)} />

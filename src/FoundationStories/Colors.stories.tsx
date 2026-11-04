@@ -64,9 +64,9 @@ function Swatch({color, name, subtitle}: { color: string; name: string; subtitle
                 }}
             />
             <div style={{minWidth: 0}}>
-                <div className="body-sm-semibold">{name}</div>
+                <div className="body-2xs-semibold">{name}</div>
                 {subtitle && (
-                    <div className="body-xs" style={{color: "var(--dd-text-tertiary)", wordBreak: "break-word"}}>{subtitle}</div>
+                    <div className="body-3xs" style={{color: "var(--dd-text-tertiary)", wordBreak: "break-word"}}>{subtitle}</div>
                 )}
             </div>
         </div>
@@ -84,22 +84,22 @@ function SemanticSwatch({varName, subtitle}: { varName: string; subtitle: string
                 }}
             />
             <div style={{minWidth: 0}}>
-                <div className="body-sm-semibold">{humanize(varName)}</div>
-                <div className="body-xs" style={{color: "var(--dd-text-tertiary)"}}>--dd-{varName}</div>
-                <div className="body-xs" style={{color: "var(--dd-text-tertiary)"}}>{subtitle}</div>
+                <div className="body-2xs-semibold">{humanize(varName)}</div>
+                <div className="body-3xs" style={{color: "var(--dd-text-tertiary)"}}>--dd-{varName}</div>
+                <div className="body-3xs" style={{color: "var(--dd-text-tertiary)"}}>{subtitle}</div>
             </div>
         </div>
     );
 }
 
 function SectionTitle({children}: { children: ReactNode }) {
-    return <h2 className="header-xl-bold" style={{marginBottom: 16, marginTop: 48}}>{children}</h2>;
+    return <h2 className="header-3xl-bold" style={{marginBottom: 16, marginTop: 48}}>{children}</h2>;
 }
 
 function SubSection({title, children}: { title: string; children: ReactNode }) {
     return (
         <div style={{marginBottom: 32}}>
-            <h2 className="header-md-semibold" style={{marginBottom: 12, color: "var(--dd-text-secondary)"}}>{title}</h2>
+            <h2 className="header-xl-semibold" style={{marginBottom: 12, color: "var(--dd-text-secondary)"}}>{title}</h2>
             {children}
         </div>
     );
@@ -115,11 +115,11 @@ function PrimitivesPage() {
     const colorCount = Object.values(primitives).reduce((n, g) => n + Object.keys(g).length, 0);
     return (
         <div>
-            <h1 className="display-lg-bold" style={{marginBottom: 8}}>Primitive Colors</h1>
-            <p className="body-lg" style={{color: "var(--dd-text-secondary)", marginBottom: 8}}>
+            <h1 className="display-7xl-bold" style={{marginBottom: 8}}>Primitive Colors</h1>
+            <p className="body-sm" style={{color: "var(--dd-text-secondary)", marginBottom: 8}}>
                 The raw palette: {paletteCount} families, {colorCount} colors. Never used directly in components — they feed the brand layer.
             </p>
-            <p className="body-md" style={{color: "var(--dd-text-tertiary)", marginBottom: 48}}>
+            <p className="body-xs" style={{color: "var(--dd-text-tertiary)", marginBottom: 48}}>
                 <strong>Primitives</strong> &rarr; Brand &rarr; Semantic
             </p>
             {Object.entries(primitives).map(([group, colors]) => (
@@ -134,8 +134,8 @@ function PrimitivesPage() {
                                         border: "1px solid var(--dd-stroke-primary)",
                                     }}
                                 />
-                                <div className="body-xs-semibold">{step}</div>
-                                <div className="body-xs" style={{color: "var(--dd-text-tertiary)"}}>{hex}</div>
+                                <div className="body-3xs-semibold">{step}</div>
+                                <div className="body-3xs" style={{color: "var(--dd-text-tertiary)"}}>{hex}</div>
                             </div>
                         ))}
                     </div>
@@ -158,11 +158,11 @@ function brandSubtitle(c: BrandColor) {
 function BrandPage() {
     return (
         <div>
-            <h1 className="display-lg-bold" style={{marginBottom: 8}}>Brand Colors</h1>
-            <p className="body-lg" style={{color: "var(--dd-text-secondary)", marginBottom: 8}}>
+            <h1 className="display-7xl-bold" style={{marginBottom: 8}}>Brand Colors</h1>
+            <p className="body-sm" style={{color: "var(--dd-text-secondary)", marginBottom: 8}}>
                 Each brand selects from the primitives to define its own identity. Same role names, different values.
             </p>
-            <p className="body-md" style={{color: "var(--dd-text-tertiary)", marginBottom: 48}}>
+            <p className="body-xs" style={{color: "var(--dd-text-tertiary)", marginBottom: 48}}>
                 Primitives &rarr; <strong>Brand</strong> &rarr; Semantic
             </p>
             {brandFiles.map((brand) => (
@@ -227,15 +227,15 @@ const semanticCount = semanticGroups.reduce((n, g) => n + g.tokens.length, 0);
 function SemanticPage() {
     return (
         <div>
-            <h1 className="display-lg-bold" style={{marginBottom: 8}}>Semantic Colors</h1>
-            <p className="body-lg" style={{color: "var(--dd-text-secondary)", marginBottom: 8}}>
+            <h1 className="display-7xl-bold" style={{marginBottom: 8}}>Semantic Colors</h1>
+            <p className="body-sm" style={{color: "var(--dd-text-secondary)", marginBottom: 8}}>
                 The {semanticCount} resolved tokens components use. Values follow the active brand and theme; the
                 caption shows how the light theme derives each one (dark swaps to the inverted brand keys).
             </p>
-            <p className="body-md" style={{color: "var(--dd-text-tertiary)", marginBottom: 16}}>
+            <p className="body-xs" style={{color: "var(--dd-text-tertiary)", marginBottom: 16}}>
                 Primitives &rarr; Brand &rarr; <strong>Semantic</strong>
             </p>
-            <p className="body-sm" style={{color: "var(--dd-text-tertiary)", marginBottom: 48}}>
+            <p className="body-2xs" style={{color: "var(--dd-text-tertiary)", marginBottom: 48}}>
                 Switch brand and theme in the toolbar above to see values change live. Tokens written as
                 “color @ opacity” are Figma composed colors, resolved per brand at build time.
             </p>
@@ -270,33 +270,33 @@ function OverviewPage() {
 
     return (
         <div>
-            <h1 className="display-lg-bold" style={{marginBottom: 8}}>Color System</h1>
-            <p className="body-lg" style={{color: "var(--dd-text-secondary)", marginBottom: 48}}>
+            <h1 className="display-7xl-bold" style={{marginBottom: 8}}>Color System</h1>
+            <p className="body-sm" style={{color: "var(--dd-text-secondary)", marginBottom: 48}}>
                 Drydock uses a three-phase color architecture. Each layer adds meaning and flexibility.
             </p>
 
             <div style={{display: "flex", alignItems: "center", gap: 16, marginBottom: 48, flexWrap: "wrap"}}>
                 <div style={box()}>
-                    <div className="header-md-bold" style={{marginBottom: 4}}>Primitives</div>
-                    <div className="body-sm" style={muted}>Raw hex values</div>
-                    <div className="body-xs" style={muted}>{paletteCount} palettes, {colorCount} colors</div>
+                    <div className="header-xl-bold" style={{marginBottom: 4}}>Primitives</div>
+                    <div className="body-2xs" style={muted}>Raw hex values</div>
+                    <div className="body-3xs" style={muted}>{paletteCount} palettes, {colorCount} colors</div>
                 </div>
-                <div className="header-lg" style={muted}>&rarr;</div>
+                <div className="header-2xl" style={muted}>&rarr;</div>
                 <div style={box()}>
-                    <div className="header-md-bold" style={{marginBottom: 4}}>Brand</div>
-                    <div className="body-sm" style={muted}>Identity mapping</div>
-                    <div className="body-xs" style={muted}>{brandFiles.length} brands, {roleCount} roles each</div>
+                    <div className="header-xl-bold" style={{marginBottom: 4}}>Brand</div>
+                    <div className="body-2xs" style={muted}>Identity mapping</div>
+                    <div className="body-3xs" style={muted}>{brandFiles.length} brands, {roleCount} roles each</div>
                 </div>
-                <div className="header-lg" style={muted}>&rarr;</div>
+                <div className="header-2xl" style={muted}>&rarr;</div>
                 <div style={box(true)}>
-                    <div className="header-md-bold" style={{marginBottom: 4}}>Semantic</div>
-                    <div className="body-sm" style={muted}>Usage-driven tokens</div>
-                    <div className="body-xs" style={muted}>{semanticCount} tokens, theme-aware</div>
+                    <div className="header-xl-bold" style={{marginBottom: 4}}>Semantic</div>
+                    <div className="body-2xs" style={muted}>Usage-driven tokens</div>
+                    <div className="body-3xs" style={muted}>{semanticCount} tokens, theme-aware</div>
                 </div>
             </div>
 
             <SectionTitle>Example: Primary Action</SectionTitle>
-            <p className="body-md" style={{color: "var(--dd-text-secondary)", marginBottom: 16}}>
+            <p className="body-xs" style={{color: "var(--dd-text-secondary)", marginBottom: 16}}>
                 How a single semantic token resolves through the system for each brand:
             </p>
             <div style={grid}>
@@ -313,7 +313,7 @@ function OverviewPage() {
                     );
                 })}
             </div>
-            <p className="body-sm" style={{...muted, marginTop: 24}}>
+            <p className="body-2xs" style={{...muted, marginTop: 24}}>
                 Live in this brand + theme:
             </p>
             <div style={{marginTop: 8}}>

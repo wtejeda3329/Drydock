@@ -14,7 +14,7 @@ import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
  *
  * Sizes (Figma → code): Large → `lg`, Medium → `md`, Small → `sm`, Xs → `xs`;
  * `xl` above them and `2xs` for dense toolbars. Heights follow the control scale (64 / 56 / 48 / 40 / 32 / 24).
- * Labels use the Brand Label Text styles (`label-lg` … `label-xs`): header
+ * Labels use the Brand Label Text styles (`label-2xl` … `label-xs`): header
  * typeface, brand-tokenized weight (`--dd-weight-label-text-weight`), density
  * line height. Icon sizes: 32 / 24 / 20 / 14, Phosphor Light by default (every
  * component icon in Figma is Light; `iconWeight` overrides).
@@ -69,12 +69,12 @@ export const buttonStyles = cva(
             // Each step keeps the look of the old button that maps to it (docs/size-scale-migration.md): `xl` IS the
             // old Large (64), `md`, `sm` and `xs` the old Medium, Small and Xs; `lg` sits between Medium and the old Large.
             size: {
-                xl: [controlHeight.xl, "px-2xl gap-xs label-lg rounded-button-sm"],
-                lg: [controlHeight.lg, "px-xl gap-xs label-lg rounded-button-sm"],
+                xl: [controlHeight.xl, "px-2xl gap-xs label-2xl rounded-button-sm"],
+                lg: [controlHeight.lg, "px-xl gap-xs label-2xl rounded-button-sm"],
                 // ⚠️ `md` AND `sm` are `px-xl` (Tej, 2026-09-22). Both, not
                 // just md — md moved off `lg` and sm off the all-round `p-sm`.
-                md: [controlHeight.md, "px-xl gap-xs label-md rounded-button-xs"],
-                sm: [controlHeight.sm, "px-xl gap-2xs label-sm rounded-button-xs"],
+                md: [controlHeight.md, "px-xl gap-xs label-xl rounded-button-xs"],
+                sm: [controlHeight.sm, "px-xl gap-2xs label-md rounded-button-xs"],
                 // Padding-x is `md` (Tej, 2026-09-22) — the icon-only square
                 // comes from the declared width below, not from starving the
                 // label of padding.

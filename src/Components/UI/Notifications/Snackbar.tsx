@@ -143,8 +143,8 @@ function SnackbarToast({toast, position}: {toast: Toast.Root.ToastObject<Snackba
         >
             <NotificationIcon icon={ReasonIcon}>
                 <div className="flex min-w-0 flex-1 flex-col">
-                    <Toast.Title className="header-md-semibold" />
-                    <Toast.Description className="body-lg" />
+                    <Toast.Title className="header-xl-semibold" />
+                    <Toast.Description className="body-sm" />
                 </div>
             </NotificationIcon>
             {toast.actionProps && <Toast.Action render={<Button hierarchy="tertiary" size="sm" generic />} />}

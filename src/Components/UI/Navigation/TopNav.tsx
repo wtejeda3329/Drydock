@@ -15,7 +15,7 @@ import {classicTabStyles} from '../Tabs/ClassicTab'
  * secondary Small Button).
  *
  * Links are Small Classic Tabs rendered as anchors without the underline —
- * `TopNavItem` takes the tab's `label-sm` type, `py-density-md` and hover,
+ * `TopNavItem` takes the tab's `label-md` type, `py-density-md` and hover,
  * `text-tertiary` at rest and `text-primary` when active
  * (`aria-current="page"`).
  */

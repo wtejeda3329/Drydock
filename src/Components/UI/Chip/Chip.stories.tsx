@@ -96,7 +96,7 @@ function ControlledExample() {
             <Chip selected={selected} onSelectedChange={setSelected} leadingIcon={StarIcon}>
                 Favorites
             </Chip>
-            <span className="body-lg text-text-secondary">selected: {String(selected)}</span>
+            <span className="body-sm text-text-secondary">selected: {String(selected)}</span>
         </div>
     );
 }
@@ -128,7 +128,7 @@ const STATES = [
 
 function MatrixTable({icons}: { icons: boolean }) {
     const cell = {padding: "8px 12px", verticalAlign: "middle"} as const;
-    const head = "body-lg-semibold text-text-secondary";
+    const head = "body-sm-semibold text-text-secondary";
     return (
         <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
             <table style={{borderCollapse: "collapse"}}>
@@ -145,7 +145,7 @@ function MatrixTable({icons}: { icons: boolean }) {
                 <tbody>
                     {STATES.map((st) => (
                         <tr key={st.label}>
-                            <td style={cell} className="body-lg text-text-tertiary">
+                            <td style={cell} className="body-sm text-text-tertiary">
                                 {st.label}
                             </td>
                             {SIZES.map((s) => (
@@ -174,11 +174,11 @@ export const Matrix: Story = {
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>With icons</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>With icons</h2>
                 <MatrixTable icons />
             </section>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>Label only</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>Label only</h2>
                 <MatrixTable icons={false} />
             </section>
         </div>

@@ -74,7 +74,7 @@ function ControlledExample() {
                     <MenuItem value="closing">Closing soon</MenuItem>
                 </MenuItemGroup>
             </Drawer>
-            <span className="body-lg text-text-secondary">sort: {sort}</span>
+            <span className="body-sm text-text-secondary">sort: {sort}</span>
         </div>
     );
 }

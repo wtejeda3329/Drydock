@@ -14,7 +14,7 @@ export default function AccordionsContent() {
     const [open, setOpen] = useState<string | null>(null)
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="flex flex-col gap-density-md header-lg text-text-secondary">
+            <div className="flex flex-col gap-density-md header-2xl text-text-secondary">
                 <p>The Drydock accordion consists of two smaller components next to each other, but the whole area remains clickable. Upon hover, these two components “connect” via a third element that is hidden until then. The connection is a simple scale animation of the hidden element. Once clicked, the connector disappears again and the accordion is expanded, with the corner tokens adjusted to a tighter radius.</p>
                 <p>Use accordions for content a user may want but doesn't need — details, settings groups, long answers — never for the one thing the page is about.</p>
             </div>
@@ -23,7 +23,7 @@ export default function AccordionsContent() {
                 <SectionCard
                     title="Sizes"
                     elevation={2}
-                    intro={<p className="body-3xl">Three sizes, each with its own row height, icon and title scale, and expanded corner radius. They are live: hover one for the connector, click it to expand, and click again to collapse.</p>}
+                    intro={<p className="body-xl">Three sizes, each with its own row height, icon and title scale, and expanded corner radius. They are live: hover one for the connector, click it to expand, and click again to collapse.</p>}
                 >
                     <Well>
                         {SIZES.map(([size, label, note]) => (

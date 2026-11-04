@@ -36,14 +36,14 @@ export default function HomePage() {
                     {/* The logo overlaps the title by 36px (its negative bottom margin); the stack gap is 24, so the net overlap is 12. */}
                     <div className="flex flex-col items-center gap-xl">
                         <DrydockLogo className="mx-auto w-[900px] max-w-full text-primary-contrast mb-[-36px]"/>
-                        <h1 className="accent-3xl text-center text-primary-action">Design System</h1>
+                        <h1 className="accent-11xl text-center text-primary-action">Design System</h1>
                     </div>
                     <div className="flex flex-col items-center gap-density-3xl">
-                        <h2 className="header-3xl flex flex-col md:flex-row justify-center items-center text-text-secondary gap-3xs md:gap-md">Build
+                        <h2 className="header-5xl flex flex-col md:flex-row justify-center items-center text-text-secondary gap-3xs md:gap-md">Build
                             Apps that
-                            <span className="text-primary-contrast accent-md">Stand Out</span>
+                            <span className="text-primary-contrast accent-5xl">Stand Out</span>
                         </h2>
-                        <p className="body-4xl flex flex-col text-center text-text-secondary max-w-[600px] items-baseline gap-md">
+                        <p className="body-2xl flex flex-col text-center text-text-secondary max-w-[600px] items-baseline gap-md">
                             A design system optimized to manage completely different brands from one set of design
                             tokens.
                         </p>
@@ -57,7 +57,7 @@ export default function HomePage() {
             {/*Brand Architecture / Layered D*/}
             <section
                 className="hidden lg:flex flex-auto flex-col gap-density-7xl py-density-7xl px-md lg:px-13xl items-start">
-                <h2 className="display-lg-bold flex flex-col text-left text-text-secondary items-baseline gap-md">
+                <h2 className="display-7xl-bold flex flex-col text-left text-text-secondary items-baseline gap-md">
                     Multi-Brand Design System Architecture
                 </h2>
                 <div
@@ -81,7 +81,7 @@ export default function HomePage() {
             {/*Accordions*/}
             <section className="flex flex-auto flex-col gap-density-7xl px-md lg:px-13xl items-start">
                 <h2
-                    className="display-lg-bold flex flex-col text-center text-text-secondary items-baseline gap-md">
+                    className="display-7xl-bold flex flex-col text-center text-text-secondary items-baseline gap-md">
                     Design Principles
                 </h2>
 
@@ -143,10 +143,10 @@ export default function HomePage() {
             <section className="flex flex-col md:flex-row gap-md">
                 <div
                     className="flex flex-1 rounded-lg px-7xl py-density-7xl gap-density-xl bg-surface-primary-elevation-2 w-full flex-col justify-center text-left text-text-secondary items-baseline">
-                    <h2 className="display-lg-bold text-left text-text-secondary items-baseline ">
+                    <h2 className="display-7xl-bold text-left text-text-secondary items-baseline ">
                         The Drydock Metaphor
                     </h2>
-                    <p className="body-4xl text-text-secondary">
+                    <p className="body-2xl text-text-secondary">
                         A drydock is a place for ships to be maintained, repaired, and improved
                         <br></br>
                         <br></br>
@@ -186,8 +186,8 @@ export default function HomePage() {
                         <div className="flex flex-col md:flex-row gap-md">
                             <AnchorIcon size={60} weight="regular" className="text-text-primary shrink-0"/>
                             <div className="flex flex-col gap-density-xs">
-                                <h3 className="display-md-semibold text-text-primary">Anchors</h3>
-                                <p className="body-3xl text-text-secondary">
+                                <h3 className="display-6xl-semibold text-text-primary">Anchors</h3>
+                                <p className="body-xl text-text-secondary">
                                     Anchors are what hold each brand down. Without these, the brands would stray too far
                                     and
                                     lose the efficiency that comes with a design system.
@@ -206,12 +206,12 @@ export default function HomePage() {
                         <div className="flex flex-col md:flex-row gap-md">
                             <DiamondsFourIcon size={60} weight="regular" className="text-text-primary shrink-0"/>
                             <div className="flex flex-col gap-density-xs">
-                                <h3 className="display-md-semibold text-text-primary">Components</h3>
-                                <p className="body-3xl text-text-secondary">
+                                <h3 className="display-6xl-semibold text-text-primary">Components</h3>
+                                <p className="body-xl text-text-secondary">
                                     Components are the common reusable elements that make up an interface such as
                                     buttons, cards, tabs, etc.
                                 </p>
-                                <p className="body-3xl text-text-secondary">
+                                <p className="body-xl text-text-secondary">
                                     Although any brands that use Drydock can customize their own components, we have a
                                     universal set to use as starting points.
                                 </p>
@@ -231,8 +231,8 @@ export default function HomePage() {
                     <div className="flex flex-col gap-md">
                         <BoatIcon size={60} weight="regular" className="text-text-primary shrink-0"/>
                         <div className="flex flex-col gap-density-xs">
-                            <h3 className="display-md-semibold text-text-primary">Drydock Design System Builder</h3>
-                            <p className="body-3xl text-text-secondary">
+                            <h3 className="display-6xl-semibold text-text-primary">Drydock Design System Builder</h3>
+                            <p className="body-xl text-text-secondary">
                                 Build your own brand and generate usable design tokens in the Drydock Design System
                                 Builder.
                             </p>

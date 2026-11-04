@@ -261,7 +261,7 @@ You are setting up the Drydock Design System for this project with a custom bran
 ${state.logo ? '4. Use `logo.svg` as the brand mark where Drydock shows a wordmark (TopNav `brand`, NavSideDrawer `brand`, SideNav footer). It is a currentColor SVG: inline it (or use it as a mask) inside an element with `text-primary-action` so it takes the brand color.\n' : ''}
 ## 3. Use the tokens, never raw values
 
-- Colors, spacing, corners and type come from the \`--dd-*\` custom properties via Tailwind utilities (\`bg-primary-action\`, \`text-text-primary\`, \`px-md\`, \`py-density-md\`, \`rounded-lg\`) or the composite text styles (\`header-lg-semibold\`, \`body-xl\`). Do not hardcode hex, pixel or font values.
+- Colors, spacing, corners and type come from the \`--dd-*\` custom properties via Tailwind utilities (\`bg-primary-action\`, \`text-text-primary\`, \`px-md\`, \`py-density-md\`, \`rounded-lg\`) or the composite text styles (\`header-2xl-semibold\`, \`body-md\`). Do not hardcode hex, pixel or font values.
 - Y-axis padding and gaps use \`density-*\` tokens; X-axis padding uses plain spacing tokens.
 - Every interactive element needs a hover state; Drydock components already have them.
 - Preferred shadow style for this brand: **${state.styles.shadow}** (\`${state.styles.shadow === 'soft' ? 'primary-shadow-*' : state.styles.shadow === 'paper' ? 'paper-shadow-*' : state.styles.shadow === 'mist' ? 'mist-shadow-*' : 'neu-shadow-*'}\` utilities) — use it for cards and floating surfaces unless a component defines its own.

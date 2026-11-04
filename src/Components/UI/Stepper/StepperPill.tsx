@@ -85,9 +85,9 @@ export type StepperPillSize = NonNullable<StepperPillVariantProps["size"]>
  * (Tej, 2026-09-24).
  */
 const typography: Record<StepperPillSize, {number: string; label: string; check: number; slot: string}> = {
-    lg: {number: "header-md", label: "header-sm-semibold", check: 32, slot: "w-[32px]"},
-    md: {number: "header-sm", label: "header-sm-semibold", check: 28, slot: "w-[28px]"},
-    sm: {number: "header-sm", label: "header-xs-semibold", check: 24, slot: "w-[24px]"},
+    lg: {number: "header-xl", label: "header-md-semibold", check: 32, slot: "w-[32px]"},
+    md: {number: "header-md", label: "header-md-semibold", check: 28, slot: "w-[28px]"},
+    sm: {number: "header-md", label: "header-xs-semibold", check: 24, slot: "w-[24px]"},
 }
 
 /**

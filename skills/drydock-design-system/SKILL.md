@@ -53,9 +53,13 @@ When implementing a Figma design, confirm the exact tokens with `get_variable_de
 
 One composite class per text element. It sets font family, size, line height and weight together. Never assemble `font-header text-[20px] leading-6 font-semibold` by hand.
 
-Pattern: `{role}-{size}` or `{role}-{size}-{weight}`. Roles `display`, `header`, `body`, `accent`; sizes from `4xl` down to `xs` (not every role has every size); weights `light`, base, `medium`, `semibold`, `bold`, `extrabold`. Examples: `header-lg-semibold`, `body-xl`, `header-sm-bold`, `display-md-bold`, `accent-sm`. The full list is the `@utility` blocks in `styles/utilities.css`.
+Pattern: `{role}-{size}` or `{role}-{size}-{weight}`. Roles `display`, `header`, `body`, `accent`, and `label` (button / chip / tab labels); weights `light`, base, `medium`, `semibold`, `bold`, `extrabold`. Examples: `header-2xl-semibold`, `body-md`, `header-md-bold`, `display-7xl-bold`, `accent-5xl`. The full list is the `@utility` blocks in `styles/utilities.css`.
 
-Picking sizes yourself, with no design to follow? Reach for `body-xl` (16px) for primary copy and `body-lg` (14px) for secondary, and think twice below 12px. That is a default, not a rule — **a design always wins.** Build what the Figma says, at the sizes it says, and take the sizes from `get_variable_defs` rather than from this guidance.
+**One ladder: a size name is one size in every role** (Tej, 2026-11-03). `md` is 16 in body, header, label and accent alike. The names are Tailwind's from `xs` to `2xl`: `3xs` 8 · `2xs` 10 · `xs` 12 · `sm` 14 · `md` 16 · `lg` 18 · `xl` 20 · `2xl` 24 · `3xl` 28 · `4xl` 32 · `5xl` 36 · `6xl` 40 · `7xl` 48 · `8xl` 60 · `9xl` 72 · `10xl` 84 · `11xl` 100 (phones are smaller from `sm` up). Body runs `3xs`–`2xl`, header `xs`–`6xl`, label `xs`–`2xl`, display `3xl`–`11xl`, accent `xs`–`11xl`. Text side by side at the same size takes the same name, whatever its role.
+
+Display and accent are the step × the brand's factor, so each brand's face fills the same space (Refrigerator Deluxe is condensed, Snowbell wide): `display-7xl` is 48 in CombJelly and about 54 in Drydock. Don't correct for a face by picking another size; the factor already does. Figma's text styles carry the same names but show display and accent at the plain step in every brand.
+
+Picking sizes yourself, with no design to follow? Reach for `body-md` (16px) for primary copy and `body-sm` (14px) for secondary, and think twice below 12px. That is a default, not a rule — **a design always wins.** Build what the Figma says, at the sizes it says, and take the sizes from `get_variable_defs` rather than from this guidance.
 
 Tailwind v3 projects port the blocks into `@layer utilities` classes of their own.
 

@@ -69,7 +69,7 @@ function ControlledExample() {
     return (
         <div style={{display: "grid", gap: 12}}>
             <Toggle checked={on} onCheckedChange={setOn} label="Live odds" />
-            <span className="body-lg text-text-secondary">checked: {String(on)}</span>
+            <span className="body-sm text-text-secondary">checked: {String(on)}</span>
         </div>
     );
 }
@@ -107,18 +107,18 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["md", "lg"] as const).map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size === "md" ? "Medium" : "Large"}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size === "md" ? "Medium" : "Large"}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gridTemplateColumns: "100px auto auto", rowGap: 20, columnGap: 32, alignItems: "center", width: "fit-content"}}>
                         <span />
-                        <span className="body-lg text-text-tertiary">Off</span>
-                        <span className="body-lg text-text-tertiary">On</span>
-                        <span className="body-lg text-text-tertiary">Default</span>
+                        <span className="body-sm text-text-tertiary">Off</span>
+                        <span className="body-sm text-text-tertiary">On</span>
+                        <span className="body-sm text-text-tertiary">Default</span>
                         <Toggle size={size} label="Label" />
                         <Toggle size={size} label="Label" defaultChecked />
-                        <span className="body-lg text-text-tertiary">Hover</span>
+                        <span className="body-sm text-text-tertiary">Hover</span>
                         <Toggle size={size} label="Label" {...({"data-hover": ""} as object)} />
                         <Toggle size={size} label="Label" defaultChecked {...({"data-hover": ""} as object)} />
-                        <span className="body-lg text-text-tertiary">Disabled</span>
+                        <span className="body-sm text-text-tertiary">Disabled</span>
                         <Toggle size={size} label="Label" disabled />
                         <Toggle size={size} label="Label" disabled defaultChecked />
                     </div>

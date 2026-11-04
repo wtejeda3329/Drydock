@@ -10,7 +10,7 @@ export default function TokensContent() {
     return (
         <>
             <PageSection title="4 Layer Model Design Token Structure">
-                <ol className="flex list-decimal flex-col gap-density-5xl pl-2xl body-3xl text-text-secondary">
+                <ol className="flex list-decimal flex-col gap-density-5xl pl-2xl body-xl text-text-secondary">
                     <li>
                         <strong>Primitives:</strong> Tokens begin with simple numbers and colors. The numbers are generally in multiples of 4 to keep everything mathematically consistent and limit the number of primitives to choose from. The colors are a specially curated set of named palettes, each with 15 shades from extremely light to almost black.
                     </li>
@@ -36,8 +36,8 @@ export default function TokensContent() {
                     </li>
                 </ol>
                 <div className="flex flex-col gap-density-lg pt-density-2xl">
-                    <h2 className="header-2xl-bold text-text-primary">TLDR; You can see all of this in action right now by using the control panel at the top of the site</h2>
-                    <p className="header-md text-text-secondary">(or shrinking your screen width to see the breakpoint tokens take effect).</p>
+                    <h2 className="header-4xl-bold text-text-primary">TLDR; You can see all of this in action right now by using the control panel at the top of the site</h2>
+                    <p className="header-xl text-text-secondary">(or shrinking your screen width to see the breakpoint tokens take effect).</p>
                 </div>
             </PageSection>
             <LayeredDBlock defaultExpanded />

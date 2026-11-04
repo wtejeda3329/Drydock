@@ -13,9 +13,9 @@ import {useTokenScope} from '../../../lib/tokenScope'
  * the trigger's own accessible name (`aria-label`, its text) carries the
  * label for assistive tech, so nothing is announced twice. The
  * popup is the inverted base surface with `corner-xs`, `sm` side padding and
- * `density-xs` vertical padding; the title is `body-md-semibold` (12px — one
+ * `density-xs` vertical padding; the title is `body-xs-semibold` (12px — one
  * of Tej's type-floor exceptions) and the optional supporting text is
- * `body-md` in secondary inverted ink.
+ * `body-xs` in secondary inverted ink.
  *
  * Figma's arrow variants map to `side` × `align`: "Bottom center" is the
  * default (`side="top"`, tooltip above the target, arrow pointing down);
@@ -137,7 +137,7 @@ export function Tooltip({
                         data-slot="tooltip"
                         className={cn(
                             "relative flex flex-col gap-xs px-sm py-density-xs rounded-xs",
-                            "bg-surface-elevation-0-inverted text-text-primary-inverted body-md-semibold",
+                            "bg-surface-elevation-0-inverted text-text-primary-inverted body-xs-semibold",
                             // Figma's supporting-text frame is 326 wide; there is no width token for this. Every tooltip wraps at it (Tej 2026-09-08).
                             "max-w-[326px]",
                             "origin-(--transform-origin) transition-[opacity,scale] duration-150 ease-out",
@@ -146,7 +146,7 @@ export function Tooltip({
                         )}
                     >
                         <div>{content}</div>
-                        {supporting != null && <div className="body-md text-text-secondary-inverted">{supporting}</div>}
+                        {supporting != null && <div className="body-xs text-text-secondary-inverted">{supporting}</div>}
                         {arrow && (
                             <BaseTooltip.Arrow
                                 className={cn(

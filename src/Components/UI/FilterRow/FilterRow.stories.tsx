@@ -79,7 +79,7 @@ function ControlledExample() {
                     <Chip key={f} value={f}>{f}</Chip>
                 ))}
             </FilterRow>
-            <span className="body-lg text-text-secondary">value: {JSON.stringify(value)}</span>
+            <span className="body-sm text-text-secondary">value: {JSON.stringify(value)}</span>
         </div>
     );
 }
@@ -126,7 +126,7 @@ export const Matrix: Story = {
         <div style={{display: "grid", gap: 40, padding: 24}}>
             {(["xs", "sm", "md", "lg"] as const).map((size) => (
                 <section key={size}>
-                    <h2 className="header-sm-semibold" style={{marginBottom: 12}}>{size}</h2>
+                    <h2 className="header-md-semibold" style={{marginBottom: 12}}>{size}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, overflowX: "auto"}}>
                         <FilterRow size={size} defaultValue={["Tooltips"]}>
                             {FILTERS.map((f) => (

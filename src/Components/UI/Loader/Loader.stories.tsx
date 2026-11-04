@@ -85,14 +85,14 @@ export const Matrix: Story = {
     render: () => (
         <div style={{display: "grid", gap: 40, padding: 24}}>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>with label and caption (Figma)</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>with label and caption (Figma)</h2>
                 <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "flex", alignItems: "flex-start", gap: 48}}>
                     <Loader label="Transaction in Progress" caption="Please don't close this window until it finishes." />
                     <Loader label="Transaction in Progress" />
                 </div>
             </section>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>brand loader</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>brand loader</h2>
                 <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "flex", alignItems: "center", gap: 32}}>
                     {SIZES.map((size) => (
                         <Loader key={size} size={size} srLabel={`Loading (${size})`} />
@@ -100,7 +100,7 @@ export const Matrix: Story = {
                 </div>
             </section>
             <section>
-                <h2 className="header-sm-semibold" style={{marginBottom: 12}}>spinner only</h2>
+                <h2 className="header-md-semibold" style={{marginBottom: 12}}>spinner only</h2>
                 <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "flex", alignItems: "center", gap: 32}}>
                     {SIZES.map((size) => (
                         <Loader key={size} size={size} spinnerOnly srLabel={`Loading (${size})`} />
