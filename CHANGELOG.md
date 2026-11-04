@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.5.0 — 2026-11-04
+
 ### Changed — rename your text classes
 
 - **One type ladder: a size name is one size in every family** (Tej's ruling). `header-md`, `body-md`, `label-md` and
