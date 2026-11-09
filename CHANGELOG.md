@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.0 — 2026-11-09
+
 ### Added
 
 - **DatePicker**, promoted from Dock. One day from a month grid, on the Dropdown's trigger and sizes (default `lg`)
