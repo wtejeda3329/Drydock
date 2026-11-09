@@ -232,8 +232,9 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                     inline && "w-full justify-start",
                     // With a declared height, padding no longer makes the circle: a tab with no label showing drops
                     // its side padding and its minimum width (= height) does. A collapsed tab gets its padding back
-                    // as it opens.
-                    !vertical && children == null && "px-0!",
+                    // as it opens. ★ Only a lone icon: an icon + trailing caret (a menu tool) keeps its padding, or
+                    // the pair runs edge to edge in the hover fill (Dock's editor toolbar, Tej 2026-11-06).
+                    !vertical && children == null && !TrailingIcon && "px-0!",
                     labelOnlyWhenActive && ["px-0! transition-[color,background-color,border-color,box-shadow,opacity,padding]", activePadding[resolvedSize]],
                     className,
                 )}

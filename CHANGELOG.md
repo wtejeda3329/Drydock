@@ -4,7 +4,20 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **DatePicker**, promoted from Dock. One day from a month grid, on the Dropdown's trigger and sizes (default `lg`)
+  so it sits level with the dropdowns in a form row; values are `YYYY-MM-DD` strings (`toDateKey` / `fromDateKey`).
+  Base UI Popover plus the WAI-ARIA date picker keyboard pattern; `min` / `max`, `weekStartsOn`, `locale`,
+  `clearable`, `generic`. On drydock.design's Text Fields page. **Dock:** delete `src/components/DatePicker.tsx`
+  and import it from the package.
+
+### Fixed
+
+- **An icon-only Tool Tab with a trailing caret keeps its side padding.** Since the control scale (0.4.0) every
+  tab without a label dropped its padding to become a circle, which also caught icon + caret menu tools, so the
+  pair ran edge to edge inside the hover fill (Dock's editor toolbar). A lone icon is still a circle. Nothing to do
+  but update.
 
 ## 0.5.0 — 2026-11-04
 

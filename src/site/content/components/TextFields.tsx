@@ -1,10 +1,16 @@
 import {EnvelopeSimpleIcon, LockIcon, UserIcon} from '@phosphor-icons/react'
+import {DatePicker, toDateKey} from '../../../Components/UI/DatePicker/DatePicker'
+import {Dropdown} from '../../../Components/UI/Selections/Dropdown'
 import {SearchBar} from '../../../Components/UI/SearchBar/SearchBar'
 import {TextField} from '../../../Components/UI/TextField/TextField'
 import {VerificationCode} from '../../../Components/UI/TextField/VerificationCode'
 import {Labelled, SectionCard, Well} from '../shared'
 
 // The control scale (src/lib/controlSize.ts): a size is the box's height, shared with every control of that size.
+// The date picker demos are relative to the day the page loads.
+const TODAY = new Date()
+const SIX_WEEKS_OUT = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getDate() + 42)
+
 const SIZE_LABEL = {sm: 'SM · 40', md: 'MD · 48', lg: 'LG · 56', xl: 'XL · 64'} as const
 
 /** Components → Text Fields (Figma "Forms", 3341:4914). Our copy on the site's section-card pattern; Search folds in here (Tej 2026-09-08). */
@@ -12,7 +18,7 @@ export default function TextFieldsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="header-2xl text-text-secondary">
-                <p>Text fields are where users type. Drydock has three: the standard text field, the verification code (Figma's “mega input”), and the search bar. All three share the same behavior — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
+                <p>Text fields are where users type. Drydock has four: the standard text field, the verification code (Figma's “mega input”), the search bar, and the date picker. All four share the same behavior — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
             </div>
 
             <div className="flex w-full flex-col gap-density-5xl">
@@ -70,6 +76,31 @@ export default function TextFieldsContent() {
                         </Labelled>
                         <Labelled align="start" label="Large, with a value — the badge gives way to the clear button">
                             <SearchBar size="md" placeholder="Large search" defaultValue="anchors" aria-label="Large search" className="w-full max-w-[620px]" />
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Date Picker"
+                    elevation={5}
+                    intro={<p className="body-xl">One day, picked from a month. The trigger is a dropdown's, on the same sizes, so a date sits level with the dropdowns beside it in a form. Arrow keys move by day and week, Page Up and Page Down turn the month, and a × clears the date.</p>}
+                >
+                    <Well>
+                        <Labelled align="start" label="In a form row, LG beside LG dropdowns">
+                            <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
+                                <Dropdown size="lg" label="Column" defaultValue="pressing" options={[{value: 'pressing', label: 'Pressing'}, {value: 'backlog', label: 'Backlog'}]} />
+                                <DatePicker size="lg" label="Due date" defaultValue={toDateKey(TODAY)} />
+                            </div>
+                        </Labelled>
+                        <Labelled align="start" label="SM, with a range and a hint">
+                            <DatePicker
+                                size="sm"
+                                label="Delivery"
+                                min={toDateKey(TODAY)}
+                                max={toDateKey(SIX_WEEKS_OUT)}
+                                helper="We deliver within the next six weeks."
+                                fieldClassName="max-w-[320px]"
+                            />
                         </Labelled>
                     </Well>
                 </SectionCard>

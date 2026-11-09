@@ -101,6 +101,18 @@ export const TrailingIcon: Story = {
     args: {trailingIcon: CaretDownIcon},
 };
 
+/** A menu tool: icon + caret, no label. It keeps its side padding (only a lone icon becomes a circle). */
+export const IconWithCaret: Story = {
+    render: (args) => (
+        <div style={row}>
+            <Solo {...args} size="md" trailingIcon={CaretDownIcon} aria-label="Alignment" children={undefined} />
+            <Solo {...args} size="sm" trailingIcon={CaretDownIcon} aria-label="Alignment" children={undefined} data-hover="" />
+            <Solo {...args} size="sm" trailingIcon={CaretDownIcon} aria-label="Alignment" children={undefined} active />
+            <Solo {...args} size="xs" trailingIcon={CaretDownIcon} aria-label="Alignment" children={undefined} />
+        </div>
+    ),
+};
+
 export const Focused: Story = {
     args: {className: "outline-2 outline-offset-2 outline-primary-action"},
 };

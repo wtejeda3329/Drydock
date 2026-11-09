@@ -1,0 +1,145 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as DatePickerStories from './DatePicker.stories';
+
+<Meta of={DatePickerStories} />
+
+# Date Picker
+
+## When to reach for this
+
+One day in a form: a due date, a delivery day, a birthday you'd rather pick than type. The trigger is a
+[Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) trigger (same sizes on the control
+scale, same label, tooltip, helper and error), so a date sits level with the dropdowns beside it. Open, it shows the
+Menu surface holding a month.
+
+```tsx
+import {DatePicker} from 'drydock-design-system'
+
+<DatePicker label="Due date" value={due} onValueChange={setDue} />
+<DatePicker label="Delivery" size="md" min="2026-11-03" max="2026-12-12" value={day} onValueChange={setDay} />
+```
+
+Values are `YYYY-MM-DD` strings in local time (what a form posts and an API stores), never `Date` objects, so a
+value can't shift a day across a time zone. `toDateKey(date)` and `fromDateKey(key)` convert. Promoted from Dock's
+task dialog, where it was built first (2026-11-06).
+
+## Playground
+
+<Canvas of={DatePickerStories.Playground} />
+<Controls of={DatePickerStories.Playground} />
+
+---
+
+## Sizes
+
+The trigger's sizes are the Dropdown's: `sm` 40 · `md` 48 · `lg` 56 (the default) · `xl` 64 · `display` 72. The
+grid scales with it: day cells are `xs` (32) at `sm` / `md`, `sm` (40) at `lg` / `xl`, `md` (48) at `display`, and
+the month arrows are tertiary circle [Icon Buttons](?path=/docs/components-universal-button-iconbutton--docs).
+
+<Canvas of={DatePickerStories.Sizes} />
+
+**One row, one size.** Give the date picker the same size as the controls beside it:
+
+<Canvas of={DatePickerStories.InAFormRow} />
+
+---
+
+## States
+
+| State | Look |
+|---|---|
+| Empty | placeholder ("No date") in `text-tertiary` |
+| Filled | the date in `text-primary`, and a × that clears it |
+| Open | `primary-action` outline, caret flipped, the month below with an `xs` gap |
+| Error | label, outline and message in `status-error` |
+| Disabled | the whole field at 40 % |
+
+In the grid: today has a `stroke-primary` ring, the picked day is filled `primary-action` with `text-on-primary`,
+days from the neighbouring months are `text-disabled` (still pickable). That fails WCAG contrast on purpose: the neighbouring months should recede, and Tej ruled the trade acceptable (2026-11-06), so these cells are the one exception to the contrast check, and days outside `min` / `max` are disabled.
+
+<Canvas of={DatePickerStories.States} />
+<Canvas of={DatePickerStories.Open} />
+
+---
+
+## Generic
+
+`generic` puts the trigger and popup on the neutral surfaces, as `Dropdown generic`, and fills the picked day
+`text-primary`. The focus ring stays brand.
+
+<Canvas of={DatePickerStories.Generic} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Picking one calendar day in a form, where seeing the month (weekdays, what's near today) helps.
+- Dates that are usually soon: due dates, appointments, deliveries.
+- A bounded range of pickable days: pass `min` / `max` and say why in `helper`.
+
+### When Not to Use
+
+- A date the user knows by heart and far away (a birth date decades back): a [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) with a format hint is faster than paging months.
+- A handful of fixed choices ("Today", "Tomorrow", "Next week"): a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) or [Chips](?path=/docs/components-universal-chip--docs).
+- A range (start and end) or a time: not supported yet. Don't fake a range with two pickers that don't know about each other.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Match `size` to the controls in the same row (`lg` beside `lg` dropdowns). | Leave the default beside controls of another size; mixed heights in a row are the bug the control scale exists to stop. |
+| Store and send the `YYYY-MM-DD` string. | Convert to a `Date` at midnight UTC; it lands on the previous day west of Greenwich. |
+| Keep `clearable` on for optional dates. | Make users pick a placeholder date to mean "none". |
+| Explain a `min` / `max` in `helper`. | Disable days without saying why. |
+| Pass `weekStartsOn={0}` and `locale` for audiences that expect Sunday first. | Hard-code an English month name in `format`. |
+
+---
+
+## Content
+
+- Labels are short nouns in sentence case: "Due date", "Delivery".
+- The placeholder says what empty means: "No date", "Any day".
+- The trigger shows "Oct 16, 2026" in the user's locale; `format` changes it.
+
+---
+
+## Accessibility
+
+Base UI has no calendar, so the popup is Base UI **Popover** (a `dialog` named by the month heading; focus moves
+in, stays in, and returns to the trigger) and the grid implements the
+[WAI-ARIA date picker dialog pattern](https://www.w3.org/WAI/ARIA/apg/patterns/dialog-modal/examples/datepicker-dialog/):
+a `grid` with one tab stop, column headers with the full weekday as `abbr`, each day a `gridcell` with
+`aria-selected` and a button named with the full date ("Friday, October 16, 2026"); today carries
+`aria-current="date"`. The month heading is a polite live region, so turning the page is announced. The trigger is
+named by the label plus the current value. The clear × is a separate button beside the trigger (a button can't hold
+one), named "Clear Date". The `Keyboard` story drives all of this as a test.
+
+| Key | Action |
+|---|---|
+| Enter / Space / ↓ on the trigger | Open, focused on the picked day (or today) |
+| ← / → | Previous / next day |
+| ↑ / ↓ | Same day last / next week |
+| Home / End | First / last day of the week |
+| PageUp / PageDown | Same day last / next month |
+| Shift + PageUp / PageDown | Same day last / next year |
+| Enter / Space | Pick the day and close |
+| Escape | Close without picking |
+| Tab | Move between the month arrows and the grid |
+
+---
+
+## Related
+
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs): the trigger and surface this shares.
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs): for a typed date.
+- [Icon Button](?path=/docs/components-universal-button-iconbutton--docs): the month arrows.
+
+---
+
+## API Reference
+
+<ArgTypes of={DatePickerStories} />
