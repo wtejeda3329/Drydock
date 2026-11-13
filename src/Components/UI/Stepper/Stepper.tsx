@@ -50,6 +50,17 @@ export type Step = {
      * can jump to a later step only when every step before it is complete.
      */
     complete?: boolean
+    /**
+     * It ran and did not succeed: a red ✗ where the tick goes (Tej,
+     * 2026-11-13). Fleet's Set Up history opened a run whose checks had
+     * failed, and the stepper put a tick on Checks while the page said
+     * "Checks failed".
+     *
+     * ⚠️ Display only, like the tick. It does not change which steps can be
+     * reached: a flow that carries on past a failed step (to retry it, or to
+     * finish the rest) still marks that step `complete`.
+     */
+    failed?: boolean
 }
 
 export type StepperProps = {
@@ -96,6 +107,9 @@ function statusOf(steps: Step[], current: number, index: number): StepperStatus 
     // ⚠️ Display only. `complete` still gates FORWARD navigation
     // (`defaultReachable`), so a step you finished stays reachable from
     // behind — it just does not wear the tick until you are past it again.
+    //
+    // A failed step behind you wears its ✗ instead, by the same rule.
+    if (index < current && steps[index]?.failed) return "failed"
     if (index < current && steps[index]?.complete) return "complete"
     return "upcoming"
 }

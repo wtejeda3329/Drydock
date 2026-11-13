@@ -52,6 +52,27 @@ The component does not know what "required" means for your form. **You tell
 it**, by marking a step `complete`; everything above follows from that. Pass
 `canNavigateTo` if your rule is stranger than this one.
 
+## A step that failed
+
+Mark a step `failed` when it ran and did not succeed — a check that did not
+pass, a payment that was declined, a run looked back on that stopped
+partway. Behind you, it wears a **red ✗** where the tick goes; the pill keeps
+the completed fill, because the step did happen. Its accessible name says
+"(failed)" too, since the ✗ is hidden from assistive tech like the tick.
+
+⚠️ **Display only, like the tick.** `failed` does not change which steps can
+be reached. If the flow carries on past the failed step — to retry it, or to
+finish what is left — mark it `complete` as well, or the steps after it
+lock.
+
+Not for a step with errors still on it: a form step with invalid fields is
+the current step, and its fields say what is wrong.
+
+The Figma `StepperPill` set has no Failed status yet; the code leads (Tej,
+2026-11-13).
+
+<Canvas of={StepperStories.Failed} />
+
 ## On a phone
 
 A horizontal stepper **side-scrolls**. Four steps do not fit 390px, and the

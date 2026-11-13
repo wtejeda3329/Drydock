@@ -4,7 +4,12 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **A Stepper step can be `failed`.** It ran and did not succeed: behind you, it shows a red ✗ where the tick
+  goes, keeps the completed fill, and its accessible name says "(failed)". Display only, like the tick: `complete`
+  still decides which steps can be reached, so a flow that carries on past a failed step marks it `complete` too.
+  For runs looked back on (CombJelly Fleet's Set Up history). Nothing to do but update.
 
 ## 0.6.0 — 2026-11-09
 

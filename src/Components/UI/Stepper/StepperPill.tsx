@@ -1,5 +1,5 @@
 import {forwardRef, type ComponentProps, type ReactNode} from 'react'
-import {CheckIcon} from '@phosphor-icons/react'
+import {CheckIcon, XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {controlHeight} from '../../../lib/controlSize'
@@ -9,7 +9,9 @@ import {controlHeight} from '../../../lib/controlSize'
  * (Status: Upcoming · Active · Complete × State: Default · Hover × Size:
  * Medium · Small).
  *
- * A COMPLETE step is filled and carries a check where its number was; an
+ * A COMPLETE step is filled and carries a check where its number was; a
+ * FAILED one is filled the same (it ran) and carries a ✗ on a red disc there
+ * instead (code-first, 2026-11-13: the Figma set has no Failed status yet); an
  * ACTIVE one is outlined in `primary-action`; an UPCOMING one is a quiet
  * outline. Heights are declared — 58 and 44 — so the row is a row whatever
  * is inside the pills.
@@ -40,6 +42,7 @@ export const stepperPillStyles = cva(
                 upcoming: "border-stroke-neutral-subtle bg-transparent",
                 active: "border-primary-action bg-transparent",
                 complete: "border-transparent bg-primary-accent",
+                failed: "border-transparent bg-primary-accent",
             },
             /** Whether this step can be navigated to. Drives the hover state and nothing else. */
             reachable: {true: "cursor-pointer", false: "cursor-default"},
@@ -61,9 +64,9 @@ export const stepperPillStyles = cva(
             // mint, and white text on it measures 2.6:1. A translucent wash
             // over the accent lifts it visibly and cannot change what the
             // ink is sitting on by more than a few percent.
-            {reachable: true, status: "complete", className: "hover:overlay-surface-transparent-10-inverted"},
+            {reachable: true, status: ["complete", "failed"], className: "hover:overlay-surface-transparent-10-inverted"},
             {generic: true, status: "active", className: "border-text-primary"},
-            {generic: true, status: "complete", className: "bg-surface-transparent-primary-25-inverted"},
+            {generic: true, status: ["complete", "failed"], className: "bg-surface-transparent-primary-25-inverted"},
             {generic: true, reachable: true, status: "upcoming", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted"},
         ],
         defaultVariants: {generic: false, size: "md", status: "upcoming", reachable: false},
@@ -84,10 +87,10 @@ export type StepperPillSize = NonNullable<StepperPillVariantProps["size"]>
  * sideways, which is the same fault as the label swap one slot to the left
  * (Tej, 2026-09-24).
  */
-const typography: Record<StepperPillSize, {number: string; label: string; check: number; slot: string}> = {
-    lg: {number: "header-xl", label: "header-md-semibold", check: 32, slot: "w-[32px]"},
-    md: {number: "header-md", label: "header-md-semibold", check: 28, slot: "w-[28px]"},
-    sm: {number: "header-md", label: "header-xs-semibold", check: 24, slot: "w-[24px]"},
+const typography: Record<StepperPillSize, {number: string; label: string; check: number; slot: string; disc: string; cross: number}> = {
+    lg: {number: "header-xl", label: "header-md-semibold", check: 32, slot: "w-[32px]", disc: "size-[28px]", cross: 18},
+    md: {number: "header-md", label: "header-md-semibold", check: 28, slot: "w-[28px]", disc: "size-[24px]", cross: 16},
+    sm: {number: "header-md", label: "header-xs-semibold", check: 24, slot: "w-[24px]", disc: "size-[20px]", cross: 14},
 }
 
 /**
@@ -111,6 +114,24 @@ const ink: Record<StepperStatus, {number: string; label: string}> = {
     upcoming: {number: "text-text-disabled", label: "text-text-tertiary"},
     active: {number: "text-text-primary", label: "text-text-primary"},
     complete: {number: "text-text-primary", label: "text-text-primary"},
+    // The ✗ is the only red: the label stays as readable as a completed one's. See `FailedMark` for why it sits on
+    // a disc.
+    failed: {number: "text-surface-error-inverted", label: "text-text-primary"},
+}
+
+/**
+ * ⚠️ The failed ✗ sits on a disc of `surface-error`, in that surface's own
+ * ink: the error notification's pairing, 11.1:1 in every brand and theme.
+ * A bare `status-error` ✗ on the pill measured 1.83–3.79:1 against the
+ * completed fill (CombJelly dark, tinted, the worst), under the 3:1 an icon
+ * needs, and `status-error-inverted` was lower still (2026-11-13).
+ */
+function FailedMark({size}: {size: StepperPillSize}) {
+    return (
+        <span className={cn("flex items-center justify-center rounded-pill bg-surface-error", typography[size].disc)}>
+            <XIcon size={typography[size].cross} weight="bold" className={ink.failed.number} />
+        </span>
+    )
 }
 
 /** What a completed pill says it will do. Figma drew "Return to Step"; Tej
@@ -171,9 +192,11 @@ export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
     ({status = "upcoming", size = "md", generic = false, index, label, reachable = false, current = false, className, ...props}, ref) => {
         const type = typography[size]
         const colours = ink[status]
-        // A completed step is the only one that offers to take you back, so
-        // it is the only one that swaps its label.
-        const swap = reachable && status === "complete"
+        const failed = status === "failed"
+        // A step behind you (done or failed) is the only one that offers to
+        // take you back, so it is the only one that swaps its label.
+        const swap = reachable && (status === "complete" || failed)
+        const name = typeof label === "string" ? label : "this step"
         return (
             <button
                 ref={ref}
@@ -187,14 +210,18 @@ export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
                 // The visible text swaps on hover, so the ACCESSIBLE NAME is
                 // stated once and stays put — a name that changes under the
                 // cursor is a name that gets announced twice.
-                aria-label={swap ? `Go back to ${typeof label === "string" ? label : "this step"}` : undefined}
+                // A failed step says so in words too: the ✗ is hidden from
+                // assistive tech like the check and the number.
+                aria-label={swap ? `Go back to ${name}${failed ? " (failed)" : ""}` : undefined}
                 className={cn(stepperPillStyles({size, status, reachable, generic}), className)}
                 {...props}
             >
-                {/* One slot, one width, whichever of the two is in it. */}
+                {/* One slot, one width, whichever of the three is in it. */}
                 <span aria-hidden className={cn("flex shrink-0 items-center justify-center", type.slot)}>
                     {status === "complete" ? (
                         <CheckIcon size={type.check} weight="bold" className={colours.number} />
+                    ) : failed ? (
+                        <FailedMark size={size} />
                     ) : (
                         index !== undefined && (
                             <span className={cn(type.number, colours.number)}>{String(index).padStart(2, "0")}</span>
@@ -213,6 +240,7 @@ export const StepperPill = forwardRef<HTMLButtonElement, StepperPillProps>(
                     between two sizes actually means. */}
                 <span className={cn("flex items-center", colours.label)}>
                     <StepLabel label={label} size={size} swap={swap} />
+                    {failed && !swap && <span className="sr-only"> (failed)</span>}
                 </span>
             </button>
         )

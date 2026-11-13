@@ -122,3 +122,36 @@ export const CurrentStepInView: Story = {
  * you.
  */
 export const ReadOnly: Story = {args: {onStepChange: undefined}};
+
+const SETUP: Step[] = [
+    {label: "Plug In", complete: true},
+    {label: "Set Up", complete: true},
+    // It ran and failed, and the flow carries on past it: `complete` keeps
+    // the step after it reachable, `failed` draws the ✗.
+    {label: "Checks", complete: true, failed: true},
+    {label: "Fleet and Label"},
+];
+
+/**
+ * **A step that failed.** A run looked back on: Checks ran and failed, and
+ * the flow went on to its last step. A failed step behind you wears a red ✗
+ * where the tick goes, and still says "Go Back" under the cursor. Like the
+ * tick, it is display only: `complete` still decides what can be reached.
+ * (Tej, 2026-11-13, for Fleet's Set Up history.)
+ */
+export const Failed: Story = {
+    args: {steps: SETUP, current: 3, generic: true},
+    render: (args) => (
+        <div className="flex flex-col gap-10xl">
+            <Stepper {...args} label="Setup steps" onStepChange={() => {}} />
+            <Stepper {...args} label="Setup steps, down the side" orientation="vertical" onStepChange={() => {}} />
+        </div>
+    ),
+    play: async ({canvas}) => {
+        const [row] = canvas.getAllByRole("list", {name: "Setup steps"});
+        const checks = row.children[2]!.querySelector("button")!;
+        await expect(checks, "named as failed").toHaveAccessibleName("Go back to Checks (failed)");
+        await expect(checks.querySelector("svg"), "a cross, not a check").not.toBeNull();
+        await expect(row.children[0]!.querySelector("button"), "a done step stays plain").toHaveAccessibleName("Go back to Plug In");
+    },
+};
