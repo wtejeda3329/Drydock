@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.1 — 2026-11-16
+
 ### Added
 
 - **A Stepper step can be `failed`.** It ran and did not succeed: behind you, it shows a red ✗ where the tick
