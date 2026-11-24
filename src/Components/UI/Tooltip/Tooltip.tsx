@@ -1,4 +1,4 @@
-import {useEffect, type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
+import {useEffect, useRef, type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
@@ -106,6 +106,8 @@ export function Tooltip({
     // Whether the current opening came from a click: a click always opens; a second click closes only what a click opened,
     // so clicking a glyph the pointer already hovered open never snaps it shut.
     const [clickOpened, setClickOpened] = useState(false)
+    // The same, readable from Base UI's close callback whatever render it closed over.
+    const pressed = useRef(false)
     const isOpen = open ?? internal
     const change = (next: boolean, details?: {reason?: string; allowPropagation?: () => void}) => {
         // Escape closes the tooltip AND whatever it sits in. A tooltip is a hint, not a layer anyone opened: holding the
@@ -113,8 +115,15 @@ export function Tooltip({
         if (details?.reason === 'escape-key') details.allowPropagation?.()
         // Base UI closes a tooltip when its trigger is pressed; with click-to-open the press is the opening gesture, so ignore that close.
         if (!next && tapToOpen && details?.reason === 'trigger-press') return
+        // What a press opened, a hover-out doesn't close. A touch screen fires pointerleave as the finger lifts, which Base
+        // UI reads as the pointer leaving the trigger: every tapped tooltip shut 26ms after it opened, so on a phone an info
+        // glyph showed nothing (combjelly.io's account page, 2026-11-23). A second press, a press outside, or Escape closes it.
+        if (!next && tapToOpen && details?.reason === 'trigger-hover' && pressed.current) return
         setInternal(next)
-        if (!next) setClickOpened(false)
+        if (!next) {
+            setClickOpened(false)
+            pressed.current = false
+        }
         onOpenChange?.(next)
     }
     const onClick = (e: React.MouseEvent) => {
@@ -125,6 +134,7 @@ export function Tooltip({
         else {
             change(true)
             setClickOpened(true)
+            pressed.current = true
         }
     }
     return (

@@ -4,7 +4,13 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **A tapped tooltip stays open on a phone.** On a touch screen the finger lifting reads as the pointer leaving the
+  trigger, and Base UI closed the tooltip 26ms after the tap opened it, so an info glyph showed nothing on a phone
+  (found on combjelly.io's account page). Now what a press opened, the pointer leaving doesn't close; a second press,
+  a press outside, or Escape does. With a mouse and `openOnClick` the same holds: a clicked-open tooltip stays put when
+  the pointer moves off. Nothing to do but update. (The `OpenOnClick` story proves it.)
 
 ## 0.6.1 — 2026-11-16
 

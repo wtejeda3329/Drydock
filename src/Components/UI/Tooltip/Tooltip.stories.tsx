@@ -4,6 +4,7 @@ import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
 import {ToolTab} from '../Tabs/ToolTab';
 import {ToolTabBar} from '../Tabs/ToolTabBar';
+import {expect, userEvent, waitFor} from 'storybook/test';
 import {Tooltip, TooltipProvider} from './Tooltip';
 
 const SUPPORTING = "Tooltips are used to describe or identify an element. In most scenarios, tooltips help the user understand the meaning, function or alt-text of an element.";
@@ -74,6 +75,31 @@ export const Alignment: Story = {
 
 export const NoArrow: Story = {
     args: {arrow: false, open: true},
+};
+
+/**
+ * `openOnClick`, for info glyphs: a press opens it, and the pointer leaving doesn't close what a press opened. On a touch
+ * screen the finger lifting reads as the pointer leaving, which used to shut a tapped tooltip at once (2026-11-23).
+ */
+export const OpenOnClick: Story = {
+    render: () => (
+        <div style={row}>
+            <Tooltip openOnClick content="The most the VPN connection can carry">
+                <IconButton icon={CompassRoseIcon} aria-label="About Maximum Speed" hierarchy="tertiary" circle tooltip={false} />
+            </Tooltip>
+        </div>
+    ),
+    play: async ({canvas, canvasElement}) => {
+        const glyph = canvas.getByRole('button', {name: 'About Maximum Speed'});
+        const shown = () => canvasElement.ownerDocument.body.textContent?.includes('The most the VPN connection can carry') ?? false;
+        await userEvent.click(glyph);
+        await waitFor(() => expect(shown(), 'a press opens it').toBe(true));
+        await userEvent.unhover(glyph);
+        await new Promise((resolve) => setTimeout(resolve, 400));
+        await expect(shown(), 'the pointer leaving keeps it open').toBe(true);
+        await userEvent.click(glyph);
+        await waitFor(() => expect(shown(), 'a second press closes it').toBe(false));
+    },
 };
 
 /** IconButton shows its `aria-label` as a tooltip out of the box. */
