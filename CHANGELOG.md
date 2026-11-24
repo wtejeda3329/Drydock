@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.2 — 2026-11-24
+
 ### Fixed
 
 - **A tapped tooltip stays open on a phone.** On a touch screen the finger lifting reads as the pointer leaving the
