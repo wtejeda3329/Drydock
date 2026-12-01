@@ -12,6 +12,12 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   (a modal body, a board) match too. A scroller with `scrollbar-none` keeps hiding its bar. Opt-in: nothing changes
   until a project adds the class. **Dock:** puts it on `<html>`.
 
+### Fixed
+
+- **Menu rows no longer draw a clipped focus box.** Arrowing through a `Menu` or `Dropdown` showed the highlighted
+  row twice — the wash AND a 2px focus ring — and on the last row the popup's rounded corner cut the ring off. A
+  highlighted row in a host now shows the wash alone (the menu's own focus marker); standalone rows keep the ring.
+
 ## 0.6.2 — 2026-11-24
 
 ### Fixed
