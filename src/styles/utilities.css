@@ -1219,6 +1219,38 @@
     }
 }
 
+/* Every scroller inside gets the scrollbar-subtle look — put it once on an app's root (Dock puts it on <html>)
+   instead of on each panel, so a scroller nobody remembered to class still matches. Same tokens as scrollbar-subtle. */
+@utility scrollbars-subtle {
+    /* :where() keeps all of this at ZERO specificity, so a class on the scroller itself — scrollbar-none on a tab
+       row, or a scroller's own scrollbar-subtle — always wins, whatever order Tailwind emits the utilities in. */
+    :where(&),
+    :where(&) * {
+        scrollbar-width: thin;
+        scrollbar-color: var(--dd-surface-transparent-25-inverted) transparent;
+    }
+    :where(&)::-webkit-scrollbar,
+    :where(&) ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+    :where(&)::-webkit-scrollbar-track,
+    :where(&) ::-webkit-scrollbar-track,
+    :where(&)::-webkit-scrollbar-corner,
+    :where(&) ::-webkit-scrollbar-corner {
+        background: transparent;
+    }
+    :where(&)::-webkit-scrollbar-thumb,
+    :where(&) ::-webkit-scrollbar-thumb {
+        background: var(--dd-surface-transparent-25-inverted);
+        border-radius: var(--dd-corner-pill);
+    }
+    :where(&)::-webkit-scrollbar-thumb:hover,
+    :where(&) ::-webkit-scrollbar-thumb:hover {
+        background: var(--dd-surface-transparent-50-inverted);
+    }
+}
+
 /* Hide the scrollbar of a sideways-scrolling row (tab pills, filter rows) while keeping it scrollable. */
 @utility scrollbar-none {
     scrollbar-width: none;

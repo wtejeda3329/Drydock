@@ -4,7 +4,13 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`scrollbars-subtle`: Drydock's scrollbar for a whole app.** The same thin, token-coloured scrollbar as
+  `scrollbar-subtle` (25 % ink thumb on a clear track, 50 % on hover), applied to every scroller inside the element
+  it's on. Put it once on the app's root instead of on each panel, so the scrollers nobody remembered to class
+  (a modal body, a board) match too. A scroller with `scrollbar-none` keeps hiding its bar. Opt-in: nothing changes
+  until a project adds the class. **Dock:** puts it on `<html>`.
 
 ## 0.6.2 — 2026-11-24
 
