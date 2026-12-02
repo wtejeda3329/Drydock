@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.3 — 2026-12-02
+
 ### Added
 
 - **`StatTile`: a headline number with its change.** Promoted from CombJelly Fleet's Analytics page so Dock's
