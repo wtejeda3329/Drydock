@@ -1,0 +1,136 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as DailyLineStories from './DailyLine.stories';
+
+<Meta of={DailyLineStories} />
+
+# Daily Line
+
+One count per day as a line with a soft wash under it: visits, downloads, sign-ups over a week or a month. Promoted
+from CombJelly Fleet's Analytics page, where it draws visits by day.
+
+```tsx
+import {DailyLine} from 'drydock-design-system'
+
+<DailyLine label="Visits by day" points={[{day: '2026-11-30', value: 41}, {day: '2026-12-01', value: 57}, …]} />
+<DailyLine label="Money in by day" points={money} format={(n) => `$${n.toLocaleString()}`} />
+```
+
+## Playground
+
+<Canvas of={DailyLineStories.Playground} />
+<Controls of={DailyLineStories.Playground} />
+
+---
+
+## How It's Drawn
+
+The dataviz rules, on Drydock's tokens:
+
+| Part | Style |
+|---|---|
+| Line | 2px, round joins and caps, in `primary-action` (`text-secondary` with `generic`) |
+| Wash | the line's colour at 10 % under it |
+| Gridlines | hairlines in `stroke-neutral-subtle` at 0, half and a round top, solid |
+| Axis text | `body-xs` in `text-tertiary`: the y ticks, and the first, middle and last days |
+| End label | the last day's value in `body-xs-semibold` `text-primary`, beside an 8px dot with a 2px ring in `surface-elevation-1` |
+| Readout | `body-xs` on `surface-elevation-1` with a `stroke-neutral-primary` hairline: the value, then the day |
+
+The top of the y axis is a round number (`niceMax`), and its middle tick is a whole one too, so "32.5 visits" never
+shows. Text wears text tokens, never the line's colour. It measures its container and draws in real pixels, so it
+fills any width and its text never scales; `height` is 180 by default.
+
+<Canvas of={DailyLineStories.Week} />
+<Canvas of={DailyLineStories.Formatted} />
+
+---
+
+## Generic
+
+The line in neutral ink instead of the brand's action colour, for internal tools and text-heavy pages.
+
+<Canvas of={DailyLineStories.Generic} />
+
+---
+
+## Empty
+
+<Canvas of={DailyLineStories.Empty} />
+
+---
+
+## Keyboard and Screen Readers
+
+<Canvas of={DailyLineStories.Keyboard} />
+
+---
+
+## In a Card
+
+<Canvas of={DailyLineStories.InACard} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- For one count over a run of days, where the shape matters: is it climbing, steady, falling, spiky.
+- Under a [Stat Tile](?path=/docs/components-universal-charts-stat-tile--docs), to show the days behind its total.
+
+### When Not to Use
+
+- For two or more series. One line, one colour; two measures of different scale want two charts, never two axes.
+- For what came in against what went out on the same days (started and ended, paid and refunded): columns up and down
+  from one baseline say that better.
+- For a single number, use a Stat Tile. For a breakdown by category (cities, plans), use bars or a table.
+- For a handful of points — three days is a list, not a trend.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Pass every day in the range, with 0 for a day with nothing. | Leave quiet days out: the line would join across them and hide the gap. |
+| Pass `format` when the values carry a unit ("$4,120", "3.2%"), so the axis, readout and end label all agree. | Format some places and not others. |
+| Name what's counted in `label`, in sentence case: "Visits by day". | Leave `label` vague ("Chart"); it is the chart's accessible name and the hidden table's caption. |
+| Give it the width of its column and let it measure itself. | Scale the SVG with CSS; its text would scale with it. |
+| Use `generic` on internal tools and text-heavy pages. | Put a brand-coloured line on a neutral admin page beside neutral tiles. |
+
+---
+
+## Content
+
+- `label` is sentence case and names the measure and the unit of time: "Visits by day", "Downloads by day".
+- Days are `YYYY-MM-DD`, read as calendar dates (never shifted by time zone) and shown in the reader's locale ("Dec 1").
+- Values are counts or amounts; `format` writes them. Keep the axis legible: compact large numbers ("12K").
+
+---
+
+## Accessibility
+
+The chart is one tab stop, a `group` named by `label` with its total and how to read it. ← and → step through the days
+(Home and End jump to the first and last, Escape clears) and the readout follows; a polite live region reads each day
+as it lands ("57 on Dec 1"). The drawing itself is `aria-hidden`; every value is also in a visually hidden table with
+`label` as its caption, so nothing is gated behind a pointer. The focus ring is the brand's 2px `primary-action`. On a
+light theme the line can sit under 3:1 against the page, which is why the values never rely on it alone.
+
+| Key | Action |
+|---|---|
+| Tab | Focus the chart |
+| ← / → | The day before / after |
+| Home / End | The first / last day |
+| Escape | Clear the readout |
+
+---
+
+## Related
+
+- [Stat Tile](?path=/docs/components-universal-charts-stat-tile--docs) — the headline number a line sits under
+- [Card](?path=/docs/components-universal-card--docs) — the panel to put it in
+
+---
+
+## API Reference
+
+<ArgTypes of={DailyLineStories} />

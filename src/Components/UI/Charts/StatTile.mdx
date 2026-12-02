@@ -1,0 +1,152 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as StatTileStories from './StatTile.stories';
+
+<Meta of={StatTileStories} />
+
+# Stat Tile
+
+A headline number with its change against the period before: what a dashboard opens on. Promoted from CombJelly
+Fleet's Analytics page, where a row of four leads the page.
+
+```tsx
+import {StatTile} from 'drydock-design-system'
+
+<StatTile label="Live Customers" value="128" change="+4" note="6 started, 2 ended" />
+<StatTile label="Refunds" value="3" change="−2" goodWhen="down" note="against the 7 days before" />
+<StatTile label="Visits" value="1,284" change="+18%" onClick={openVisits} />
+<StatTile label="Visits" value="1,284" render={<a href="/analytics/visits" />} />
+```
+
+## Playground
+
+<Canvas of={StatTileStories.Playground} />
+<Controls of={StatTileStories.Playground} />
+
+---
+
+## Anatomy
+
+| Part | Style |
+|---|---|
+| Label | `body-sm` in `text-secondary` |
+| Value | `header-3xl-semibold` in `text-primary`, tabular figures |
+| Change | an arrow and the signed figure, `body-xs-semibold`: `status-success` when it moved the good way, `status-error` when it moved the bad way, `text-secondary` when it didn't move |
+| Note | `body-xs` in `text-tertiary` |
+
+The surface is Card's: the brand glass (`surface-transparent-primary-action-10-inverted`, the `stroke-subtle` hairline,
+`corner-md`) by default, the neutral panel with `generic`. Flat in both: a row of numbers is information, not
+decoration, so there is no shadow or blur. `px-md py-density-md`, the parts a `gap-density-xs` column.
+
+---
+
+## The Change
+
+The change says which way and whether that is good, with an arrow AND a signed figure, never colour alone. A leading
+"+" picks the up arrow, a leading "−" (U+2212, the minus sign; a hyphen works too) the down arrow, and anything else —
+"No change", "Flat" — a dash in ink. `goodWhen` says which way is good: up by default, `"down"` for counts that should
+fall (refunds, errors, cancellations). Pass `null` when there's nothing fair to compare with, like a first week.
+
+<Canvas of={StatTileStories.Changes} />
+
+---
+
+## A Row
+
+<Canvas of={StatTileStories.HeadlineRow} />
+
+---
+
+## Interactive
+
+With `onClick` the tile is a Base UI `Button` that drills into what the number counts; with `render={<a href="…" />}`
+it is a link and keeps the link role. Both take Card's hover — the hairline brightens to `primary-action` and the fill
+lifts to the 25 % tint (neutral: the `stroke-neutral-primary` hairline over the 10 % lift) — and the 2px brand focus
+ring. A tile with neither is a plain `div`.
+
+<Canvas of={StatTileStories.Interactive} />
+<Canvas of={StatTileStories.AsLink} />
+
+---
+
+## Generic
+
+<Canvas of={StatTileStories.Generic} />
+
+---
+
+## Matrix
+
+<Canvas of={StatTileStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- To lead a dashboard or a report with the few numbers that matter: customers, visits, conversion, downloads.
+- When the number's movement matters as much as the number: the change against the period before is built in.
+- As the way into a fuller view — the tile opens the chart or the table behind its number.
+
+### When Not to Use
+
+- For a number that changes by the second (a live counter, a price): a tile reads as a period's total.
+- For a list of figures that don't stand alone — a breakdown by city, a table of plans. Use a table, or bars.
+- For a status (online, failed, paused), use a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) or
+  an [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs); a tile is a measure.
+- For a trend on its own, use [Daily Line](?path=/docs/components-universal-charts-daily-line--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep a row to three or four tiles of one size, and let the grid decide their width. | Mix tile sizes in a row, or squeeze six into it. |
+| Format the value before passing it: "1,284", "12.9K", "3.2%", "$4,120". | Pass a raw float ("0.03214") or a number with more precision than anyone acts on. |
+| Name the period the change compares with in the note ("against the 7 days before"), or once above the row. | Show a change with no way to tell what it's against. |
+| Set `goodWhen="down"` for counts that should fall, so fewer refunds reads green. | Let a drop in refunds read red because it went down. |
+| Pass `null` for the change when there's nothing fair to compare with. | Show "+100%" for a first week, or "+∞". |
+| Make every tile in a row interactive, or none of them. | Leave one tile in a clickable row static: nobody can tell which ones respond. |
+| Use `generic` on internal tools and text-heavy pages. | Put the brand glass on an admin console's numbers. |
+
+---
+
+## Content
+
+- The label is the measure, in Title Case, a word or three: "Live Customers", "Checkout Conversion". No trailing colon.
+- The value is the number alone; units go in it ("3.2%", "$4,120"), the explanation goes in the note.
+- The change is a signed figure: "+18%", "−3", "+0.4 pts", or "No change". Use the minus sign (−), not a hyphen, in
+  copy that people read.
+- The note is one short sentence-case line: what the change compares with, or what's behind the number ("6 started,
+  2 ended"). No period.
+
+---
+
+## Accessibility
+
+A static tile is a `div`; an interactive one is a real `<button>` (Base UI) or `<a>`, focusable, activated with Enter
+(and Space, as a button), with the 2px `primary-action` focus ring at `focus-visible`. Its accessible name is its text,
+read in order: label, value, change, note — so keep them short. The arrow is decorative (`aria-hidden`); the sign
+carries the direction, read as "plus" or "minus", and the colour is never the only signal.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move to the next / previous interactive tile |
+| Enter / Space | Open it (Enter only, when it's a link) |
+
+State for styling: `:focus-visible` draws the ring, and `data-hover` renders the hover state statically (the Matrix
+story) because Drydock's `hover:` variant also matches `[data-hover]`.
+
+---
+
+## Related
+
+- [Daily Line](?path=/docs/components-universal-charts-daily-line--docs) — the days behind a tile's number
+- [Card](?path=/docs/components-universal-card--docs) — the surface the tile shares
+
+---
+
+## API Reference
+
+<ArgTypes of={StatTileStories} />

@@ -409,7 +409,7 @@ generic, without decorative shadows.** Every component that carries the brand ha
 elevated={false}` (flat: no inner glow, Mist Shadow or blur), `Accordion tint="neutral"`, `ToolTabBar generic`
 (+ `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl generic tint="neutral"`,
 `Modal` / `Drawer` `tint="neutral"`, and `generic` on Chip, FilterRow, TextField, VerificationCode, Dropdown, Menu,
-MenuItem, Checkbox, Radio, Toggle, DatePicker, ClassicTabBar, Stepper, Loader, LightLoader, SideNav, BottomNav, TopNav, Snackbar
+MenuItem, Checkbox, Radio, Toggle, DatePicker, ClassicTabBar, Stepper, Loader, LightLoader, StatTile, DailyLine, SideNav, BottomNav, TopNav, Snackbar
 (+ `SnackbarProvider`), AlertBanner and AlertDialogue (Anchors → Tinted and Generic shows them all, side by side). Focus
 rings stay brand in both. A new component that carries the brand gets the same option.
 

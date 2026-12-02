@@ -2,6 +2,8 @@ import {type ReactNode, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {BellIcon, CompassRoseIcon, HouseIcon, MagnifyingGlassIcon, TabsIcon, UserIcon} from '@phosphor-icons/react';
 import {Chip} from '../Components/UI/Chip/Chip';
+import {DailyLine} from '../Components/UI/Charts/DailyLine';
+import {StatTile} from '../Components/UI/Charts/StatTile';
 import {FilterRow} from '../Components/UI/FilterRow/FilterRow';
 import {LightLoader} from '../Components/UI/Loader/LightLoader';
 import {Loader} from '../Components/UI/Loader/Loader';
@@ -122,6 +124,21 @@ function Board() {
                         <div className="flex items-center gap-xl">
                             <Loader generic={g} label="Loading the fleet" />
                             <LightLoader generic={g} style={{height: 24}} />
+                        </div>
+                    )}
+                </Pair>
+                <Pair name="StatTile">
+                    {(g) => <div style={{width: 240}}><StatTile generic={g} label="Live Customers" value="128" change="+4" note="6 started, 2 ended" onClick={() => {}} /></div>}
+                </Pair>
+                <Pair name="DailyLine">
+                    {(g) => (
+                        <div style={{width: 320}}>
+                            <DailyLine
+                                generic={g}
+                                height={140}
+                                label={g ? 'Visits by day (generic)' : 'Visits by day'}
+                                points={[12, 18, 15, 22, 19, 27, 24].map((value, i) => ({day: `2026-11-${String(24 + i).padStart(2, '0')}`, value}))}
+                            />
                         </div>
                     )}
                 </Pair>

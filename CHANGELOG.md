@@ -6,6 +6,17 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Added
 
+- **`StatTile`: a headline number with its change.** Promoted from CombJelly Fleet's Analytics page so Dock's
+  dashboards and Fleet draw from one component. A label, the value, the change against the period before (an arrow
+  and a signed figure, green when it moved the good way, red when it moved the bad way; `goodWhen="down"` for counts
+  that should fall) and a quiet note. `onClick` makes it a button that drills in, `render={<a href="…" />}` a link;
+  `generic` puts it on Card's neutral panel. Flat, with Card's surface and hover. Opt-in: nothing changes until a
+  project uses it.
+- **`DailyLine`: one count per day as a line.** Also from Fleet: a 2px line with a 10 % wash, gridlines at 0, half and
+  a round top, and the last day's value at the end. The pointer and ← → (Home, End, Escape) move a readout along the
+  days, a live region reads each one out, and every value is in a visually hidden table. `format` writes the values
+  everywhere they show; `generic` draws the line in neutral ink. **Fleet:** can swap its own copies for these two.
+
 - **`scrollbars-subtle`: Drydock's scrollbar for a whole app.** The same thin, token-coloured scrollbar as
   `scrollbar-subtle` (25 % ink thumb on a clear track, 50 % on hover), applied to every scroller inside the element
   it's on. Put it once on the app's root instead of on each panel, so the scrollers nobody remembered to class
