@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.4 — 2026-12-03
+
 ### Added
 
 - **`Skeleton`: the shape of content on its way.** Grey shapes where the rows, tiles or lines will land, pulsing
