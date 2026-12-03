@@ -34,7 +34,10 @@ const showSkeleton = useLoadingDelay(loading)
   line (on every breakpoint and density), the last one shorter.
 - `SkeletonGroup` — one `role="status"` for the whole skeleton; its `label` is said as it appears; the shapes inside
   are hidden.
-- `useLoadingDelay(loading)` — true once a load has lasted 300 ms, and only while it's still loading.
+- `useLoadingDelay(loading)` — true once a load has lasted 300 ms, and only while it's still loading. Unlike the
+  [Loader](?path=/docs/components-universal-loading--docs)'s rule (kept up 500 ms at least, for an ACTION in
+  progress), a skeleton has no minimum: it stands in for content, and the content wins — held back behind grey bars
+  would be worse than a skeleton seen briefly.
 
 ## Playground
 
@@ -117,8 +120,9 @@ said once; every shape is `aria-hidden`. The pulse is Tailwind's `animate-pulse`
 `prefers-reduced-motion` (`motion-reduce:animate-none`).
 
 What you do: put the content's real region (a `role="listbox"`, a `<section aria-label>`) around the group or in its
-place once loaded, so focus and landmarks don't move; mark THAT region `aria-busy` while it loads if you like (never
-the status itself, which would hold the announcement back); keep one group per region.
+place once loaded, so focus and landmarks don't move; keep one group per region, and MOUNT it for each load (its
+label is said once per mount — the pattern above does this). Don't mark the group, or anything around it, `aria-busy`:
+assistive tech holds back what changes inside a busy region, which would silence the label.
 
 The skeleton is not interactive: nothing to focus, no keyboard.
 

@@ -68,7 +68,7 @@ export type SkeletonTextProps = Omit<ComponentProps<'span'>, 'children'> & {
 }
 
 export const SkeletonText = forwardRef<HTMLSpanElement, SkeletonTextProps>(({lines = 3, size = 'md', generic = false, className, ...props}, ref) => {
-    const count = Math.max(0, Math.floor(lines))
+    const count = Number.isFinite(lines) ? Math.min(50, Math.max(0, Math.floor(lines))) : 0
     return (
         <span ref={ref} aria-hidden className={cn('flex w-full flex-col', className)} {...props}>
             {Array.from({length: count}, (_, i) => (
@@ -98,7 +98,9 @@ export type SkeletonGroupProps = ComponentProps<'div'> & {
 export const SkeletonGroup = forwardRef<HTMLDivElement, SkeletonGroupProps>(({label = 'Loading', children, className, ...props}, ref) => {
     const [said, setSaid] = useState(false)
     useEffect(() => {
-        const timer = window.setTimeout(() => setSaid(true), 0)
+        // Long enough for the browser to have exposed the empty region first; a label
+        // landing in the same update as the region is commonly missed.
+        const timer = window.setTimeout(() => setSaid(true), 150)
         return () => window.clearTimeout(timer)
     }, [])
     return (
@@ -125,6 +127,9 @@ export function useLoadingDelay(loading: boolean, {delay = 300}: {delay?: number
             window.clearTimeout(timer)
             setLate(false)
         }
-    }, [loading, delay])
+        // Only a load starting or ending restarts the beat: the delay is read as a load
+        // starts, so changing it mid-load doesn't blink the skeleton off and on.
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [loading])
     return loading && late
 }
