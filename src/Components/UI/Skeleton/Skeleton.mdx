@@ -1,0 +1,114 @@
+import {Meta, Canvas, Controls} from '@storybook/addon-docs/blocks';
+import * as SkeletonStories from './Skeleton.stories';
+
+<Meta of={SkeletonStories} />
+
+# Skeleton
+
+The shape of content that's on its way: grey shapes where the rows, tiles or lines will land, pulsing softly, so the
+page keeps its layout and nothing jumps when the content arrives. Four pieces:
+
+```tsx
+import {Skeleton, SkeletonGroup, SkeletonText, useLoadingDelay} from 'drydock-design-system'
+
+const showSkeleton = useLoadingDelay(loading)
+
+{showSkeleton && (
+  <SkeletonGroup label="Loading messages">
+    <Skeleton shape="circle" className="size-8" />
+    <Skeleton className="h-3.5 w-32" />
+    <SkeletonText size="sm" lines={2} />
+  </SkeletonGroup>
+)}
+```
+
+- `Skeleton` — one shape: `block` (a tile, a line), `circle` (an avatar), `pill` (a chip, a button). Size it with
+  numeric classes (`h-4 w-40`, `size-8`).
+- `SkeletonText` — lines of text at a type size (`xs` · `sm` · `md` · `lg`), the last one shorter.
+- `SkeletonGroup` — one `role="status"` for the whole skeleton, named by `label`; the shapes inside are hidden.
+- `useLoadingDelay(loading)` — the Loader's timing: shown after 300 ms, then kept at least 500 ms.
+
+## Playground
+
+<Canvas of={SkeletonStories.Playground} />
+<Controls of={SkeletonStories.Playground} />
+
+---
+
+## Shapes and Text
+
+<Canvas of={SkeletonStories.Shapes} />
+<Canvas of={SkeletonStories.Text} />
+
+---
+
+## In Context
+
+<Canvas of={SkeletonStories.InContext} />
+
+## Generic
+
+<Canvas of={SkeletonStories.Generic} />
+
+## Timing
+
+<Canvas of={SkeletonStories.Timing} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- When content has a known shape and a noticeable wait: a list of rows, a grid of cards, a reading pane, a stat tile.
+  The skeleton holds the layout so nothing jumps when the content lands.
+- For a first load of a section, or a section whose data is being fetched again with nothing to show meanwhile.
+
+### When Not to Use
+
+- When there's content already on screen and it's only refreshing: keep the content (a quiet indicator at most).
+- For an action in progress (saving, sending, signing in): use [Button](?path=/docs/components-universal-button-button--docs)
+  `loading` or the [Loader](?path=/docs/components-universal-loading--docs). A skeleton says "content is coming", not
+  "your action is working".
+- When the shape is unknown or the wait needs explaining ("Transaction in Progress"): use the Loader with a `label`.
+- For a wait shorter than the eye registers: show nothing (`useLoadingDelay` does this).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Match the real layout: the same rows, the same tile sizes, roughly the same line lengths. | Show a generic grey box where a list will be. |
+| Hold it back ~300 ms and keep it ~500 ms once shown (`useLoadingDelay`). | Flash a skeleton for a load that usually takes 50 ms. |
+| Wrap each loading region in one `SkeletonGroup` with a specific `label` ("Loading messages"). | Give every shape its own status, or leave the region unannounced. |
+| Show as many rows as fit the space, a handful at most. | Fill a long page with dozens of skeleton rows. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic skeletons on one page. |
+| Replace it with the content the moment it arrives. | Leave a skeleton beside content that has already loaded. |
+
+---
+
+## Content
+
+- `label` in sentence case, "Loading" plus what: "Loading messages", "Loading this month". No ellipsis; it is read,
+  not shown.
+
+---
+
+## Accessibility
+
+The component provides: `SkeletonGroup` is `role="status"` with `aria-live="polite"` and `aria-busy="true"`, named by
+a visually hidden `label`, so the wait is announced once; every shape is `aria-hidden`. The pulse is Tailwind's
+`animate-pulse`, turned off under `prefers-reduced-motion` (`motion-reduce:animate-none`).
+
+What you do: put the content's real region (a `role="listbox"`, a `<section aria-label>`) around the group or in its
+place once loaded, so focus and landmarks don't move; keep one group per region.
+
+The skeleton is not interactive: nothing to focus, no keyboard.
+
+---
+
+## Related
+
+- [Loader](?path=/docs/components-universal-loading--docs) — for actions and unexplained waits
+- [Card](?path=/docs/components-universal-card--docs) — a card's shape while its content loads

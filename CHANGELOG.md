@@ -4,7 +4,15 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **`Skeleton`: the shape of content on its way.** Grey shapes where the rows, tiles or lines will land, pulsing
+  softly (Tailwind's `animate-pulse`, still under reduced motion), so a page keeps its layout while it loads. Four
+  pieces: `Skeleton` (a `block`, `circle` or `pill`, sized by its classes), `SkeletonText` (lines at a type size, the
+  last one short), `SkeletonGroup` (one `role="status"` named by `label`, its shapes hidden) and `useLoadingDelay`
+  (the Loader's timing: shown after 300 ms, kept at least 500 ms, so a quick load shows nothing and a slow one never
+  flickers). Brand-tinted by default, `generic` for internal tools. Storybook: Loading → Skeleton. **Dock:** can drop
+  its copy and import these.
 
 ## 0.6.3 — 2026-12-02
 
