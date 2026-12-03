@@ -7,6 +7,7 @@ import {StatTile} from '../Components/UI/Charts/StatTile';
 import {FilterRow} from '../Components/UI/FilterRow/FilterRow';
 import {LightLoader} from '../Components/UI/Loader/LightLoader';
 import {Loader} from '../Components/UI/Loader/Loader';
+import {Skeleton, SkeletonText} from '../Components/UI/Skeleton/Skeleton';
 import {BottomNav, BottomNavItem} from '../Components/UI/Navigation/BottomNav';
 import {SideNav, SideNavItem} from '../Components/UI/Navigation/SideNav';
 import {AlertBanner} from '../Components/UI/Notifications/AlertBanner';
@@ -124,6 +125,14 @@ function Board() {
                         <div className="flex items-center gap-xl">
                             <Loader generic={g} label="Loading the fleet" />
                             <LightLoader generic={g} style={{height: 24}} />
+                        </div>
+                    )}
+                </Pair>
+                <Pair name="Skeleton">
+                    {(g) => (
+                        <div className="flex w-64 items-center gap-md">
+                            <Skeleton generic={g} shape="circle" className="size-10" />
+                            <SkeletonText generic={g} size="sm" lines={2} />
                         </div>
                     )}
                 </Pair>

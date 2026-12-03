@@ -13,20 +13,28 @@ import {Skeleton, SkeletonGroup, SkeletonText, useLoadingDelay} from 'drydock-de
 
 const showSkeleton = useLoadingDelay(loading)
 
-{showSkeleton && (
-  <SkeletonGroup label="Loading messages">
-    <Skeleton shape="circle" className="size-8" />
-    <Skeleton className="h-3.5 w-32" />
-    <SkeletonText size="sm" lines={2} />
-  </SkeletonGroup>
+// Three states, not two: the first 300 ms of a load show nothing (and never the content's
+// empty state, or the content without its data).
+{loading ? (
+  showSkeleton && (
+    <SkeletonGroup label="Loading messages">
+      <Skeleton shape="circle" className="size-8" />
+      <Skeleton className="h-3.5 w-32" />
+      <SkeletonText size="sm" lines={2} />
+    </SkeletonGroup>
+  )
+) : (
+  <Messages items={data} />
 )}
 ```
 
 - `Skeleton` — one shape: `block` (a tile, a line), `circle` (an avatar), `pill` (a chip, a button). Size it with
   numeric classes (`h-4 w-40`, `size-8`).
-- `SkeletonText` — lines of text at a type size (`xs` · `sm` · `md` · `lg`), the last one shorter.
-- `SkeletonGroup` — one `role="status"` for the whole skeleton, named by `label`; the shapes inside are hidden.
-- `useLoadingDelay(loading)` — the Loader's timing: shown after 300 ms, then kept at least 500 ms.
+- `SkeletonText` — lines of text at a type size (`xs` · `sm` · `md` · `lg`), each line the height of that body style's
+  line (on every breakpoint and density), the last one shorter.
+- `SkeletonGroup` — one `role="status"` for the whole skeleton; its `label` is said as it appears; the shapes inside
+  are hidden.
+- `useLoadingDelay(loading)` — true once a load has lasted 300 ms, and only while it's still loading.
 
 ## Playground
 
@@ -49,6 +57,12 @@ const showSkeleton = useLoadingDelay(loading)
 ## Generic
 
 <Canvas of={SkeletonStories.Generic} />
+
+## Matrix
+
+Code-first: until Skeleton has a Figma set, this is its reference.
+
+<Canvas of={SkeletonStories.Matrix} />
 
 ## Timing
 
@@ -80,7 +94,7 @@ const showSkeleton = useLoadingDelay(loading)
 | Do | Don't |
 |---|---|
 | Match the real layout: the same rows, the same tile sizes, roughly the same line lengths. | Show a generic grey box where a list will be. |
-| Hold it back ~300 ms and keep it ~500 ms once shown (`useLoadingDelay`). | Flash a skeleton for a load that usually takes 50 ms. |
+| Hold it back ~300 ms (`useLoadingDelay`), showing nothing meanwhile. | Flash a skeleton for a load that usually takes 50 ms, or show the empty state while it loads. |
 | Wrap each loading region in one `SkeletonGroup` with a specific `label` ("Loading messages"). | Give every shape its own status, or leave the region unannounced. |
 | Show as many rows as fit the space, a handful at most. | Fill a long page with dozens of skeleton rows. |
 | Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic skeletons on one page. |
@@ -97,12 +111,14 @@ const showSkeleton = useLoadingDelay(loading)
 
 ## Accessibility
 
-The component provides: `SkeletonGroup` is `role="status"` with `aria-live="polite"` and `aria-busy="true"`, named by
-a visually hidden `label`, so the wait is announced once; every shape is `aria-hidden`. The pulse is Tailwind's
-`animate-pulse`, turned off under `prefers-reduced-motion` (`motion-reduce:animate-none`).
+The component provides: `SkeletonGroup` is `role="status"` with `aria-live="polite"`, and its visually hidden `label`
+goes in a tick after it appears — a live region announces a CHANGE, not what it held when it mounted — so the wait is
+said once; every shape is `aria-hidden`. The pulse is Tailwind's `animate-pulse`, turned off under
+`prefers-reduced-motion` (`motion-reduce:animate-none`).
 
 What you do: put the content's real region (a `role="listbox"`, a `<section aria-label>`) around the group or in its
-place once loaded, so focus and landmarks don't move; keep one group per region.
+place once loaded, so focus and landmarks don't move; mark THAT region `aria-busy` while it loads if you like (never
+the status itself, which would hold the announcement back); keep one group per region.
 
 The skeleton is not interactive: nothing to focus, no keyboard.
 

@@ -1,5 +1,5 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {useState} from 'react';
+import {Fragment, useEffect, useRef, useState} from 'react';
 import {Button} from '../Button/Button';
 import {Card} from '../Card/Card';
 import {Skeleton, SkeletonGroup, SkeletonText, useLoadingDelay} from './Skeleton';
@@ -91,11 +91,15 @@ export const Generic: Story = {
 function Delayed({wait}: {wait: number}) {
     const [loading, setLoading] = useState(false)
     const shown = useLoadingDelay(loading)
+    // One load at a time: a second click starts it over.
+    const timer = useRef<number | undefined>(undefined)
+    useEffect(() => () => window.clearTimeout(timer.current), [])
     return (
         <div style={{display: "flex", flexDirection: "column", gap: 12, width: 320}}>
             <Button size="sm" pill onClick={() => {
+                window.clearTimeout(timer.current)
                 setLoading(true)
-                window.setTimeout(() => setLoading(false), wait)
+                timer.current = window.setTimeout(() => setLoading(false), wait)
             }}>
                 Load ({wait} ms)
             </Button>
@@ -110,12 +114,39 @@ function Delayed({wait}: {wait: number}) {
     )
 }
 
-/** `useLoadingDelay`: a 150 ms load shows nothing; a 2 s load shows the skeleton after 300 ms and keeps it at least 500 ms. */
+/** `useLoadingDelay`: a 150 ms load shows nothing; a 2 s load shows the skeleton after 300 ms, and the content the moment it lands. */
 export const Timing: Story = {
     render: () => (
         <div style={{display: "flex", gap: 48}}>
             <Delayed wait={150} />
             <Delayed wait={2000} />
+        </div>
+    ),
+};
+
+/** Every shape and text size, tinted and generic, side by side (the reference until Skeleton has a Figma set). */
+export const Matrix: Story = {
+    render: () => (
+        <div style={{display: "grid", gridTemplateColumns: "auto repeat(2, 280px)", gap: 24, alignItems: "center"}}>
+            <span />
+            <span className="body-xs text-text-tertiary">Tinted</span>
+            <span className="body-xs text-text-tertiary">Generic</span>
+            {(["block", "circle", "pill"] as const).map((shape) => (
+                <Fragment key={shape}>
+                    <span className="body-xs text-text-tertiary">{shape}</span>
+                    {[false, true].map((generic) => (
+                        <Skeleton key={String(generic)} shape={shape} generic={generic} className={shape === "circle" ? "size-10" : shape === "pill" ? "h-10 w-28" : "h-10 w-40"} />
+                    ))}
+                </Fragment>
+            ))}
+            {(["xs", "sm", "md", "lg"] as const).map((size) => (
+                <Fragment key={size}>
+                    <span className="body-xs text-text-tertiary">text {size}</span>
+                    {[false, true].map((generic) => (
+                        <SkeletonText key={String(generic)} size={size} lines={2} generic={generic} />
+                    ))}
+                </Fragment>
+            ))}
         </div>
     ),
 };
