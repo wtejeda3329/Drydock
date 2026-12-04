@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.6 — 2026-12-04
+
 ### Changed
 
 - **`SnackbarProvider`: several toasts sit behind the newest.** They used to pile into a column, which covered
