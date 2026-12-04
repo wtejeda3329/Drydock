@@ -11,6 +11,11 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
+- **Nothing sits under a phone's status bar.** In an edge-to-edge app (`viewport-fit=cover`) a side `Drawer` and the
+  `NavSideDrawer` started at the very top, and a tall bottom `Drawer` / `Sheet` or `Modal` could reach it. Side drawers
+  now pad by `env(safe-area-inset-top)`, and bottom drawers and modals stop short of it (Tej, 2026-12-03). The inset is
+  0 where there is no status bar, so nothing else changes. Nothing to do.
+
 - **`Dropdown`: the menu grows to fit its options.** It was pinned to the trigger's width, so a narrow trigger
   ("All Inboxes") clipped longer options (Tej, 2026-12-03: email addresses cut off on a phone). Now it is at least
   the trigger's width, as wide as its longest option, and never wider than the room there is. A full-width field's

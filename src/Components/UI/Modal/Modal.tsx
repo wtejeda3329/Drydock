@@ -401,7 +401,8 @@ export function Modal({
                         // chrome showing, so a tall modal no longer runs under Safari's bars. The panel itself does not
                         // scroll — only its body does (below) — so there is one scroller, not a box inside a box, and
                         // the title and the buttons stay put while the content moves (Tej 2026-09-14).
-                        "max-h-[calc(100svh-2*var(--spacing-xl))] overflow-hidden",
+                        // Clear of a phone's status bar and home indicator: the margin is the larger of xl and the top inset.
+                        "max-h-[calc(100svh-2*max(var(--spacing-xl),env(safe-area-inset-top,0px)))] overflow-hidden",
                         "transition-[opacity,scale] duration-300 ease-out data-starting-style:opacity-0 data-starting-style:scale-95 data-ending-style:opacity-0 data-ending-style:scale-95",
                         className,
                     )}

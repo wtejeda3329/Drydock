@@ -30,9 +30,10 @@ export type DrawerSide = "bottom" | "left" | "right"
 export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-density-md text-left outline-none", glassBase, "mist-shadow-sm", "transition-[translate] duration-300 ease-out"], {
     variants: {
         side: {
-            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl))] rounded-t-md border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
-            left: "inset-y-0 left-0 w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
-            right: "inset-y-0 right-0 w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
+            // Never under a phone's status bar (env(safe-area-inset-top) is 0 where there is none).
+            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl)-env(safe-area-inset-top,0px))] rounded-t-md border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
+            left: "inset-y-0 left-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
+            right: "inset-y-0 right-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
         },
     },
     defaultVariants: {side: "bottom"},

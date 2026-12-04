@@ -72,7 +72,7 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
                     data-slot="nav-side-drawer"
                     aria-label="Navigation"
                     className={cn(
-                        "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-density-xl pb-density-sm text-text-primary paper-shadow-lg outline-none",
+                        "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-[calc(var(--spacing-density-xl)+env(safe-area-inset-top,0px))] pb-density-sm text-text-primary paper-shadow-lg outline-none",
                         "transition-[translate] duration-300 ease-out data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
                         className,
                     )}
