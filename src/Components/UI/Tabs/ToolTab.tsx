@@ -24,6 +24,11 @@ import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
  * In a vertical `inline` bar the tab is a Horizontal pill that fills the
  * bar's width, its content left-aligned.
  *
+ * `count` is Figma's count text (ToolTab/Horizontal, Dock's inbox column 262:4651):
+ * a number after the label at 70% of its ink — the unread in an inbox, the items in a
+ * list. In an inline vertical bar the label takes the room between, so the counts
+ * line up at the right edge. Never on a Vertical tile.
+ *
  * Lives in a `ToolTabBar` or `SegmentedControl`, which hand it size, whether
  * to stretch, and whether the label shows only while active. While no label is
  * visible the leading icon's box is at least one line of label text in both
@@ -201,10 +206,12 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     tooltip?: ReactNode | false
     /** Preferred side. Defaults to `bottom` for unlabelled controls. */
     tooltipSide?: TooltipSide
+    /** A count after the label (Figma's count text): unread, items. Labelled pills only. */
+    count?: ReactNode
 } & (Labelled | IconOnly)
 
 export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
-    ({value, size, orientation, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", className, children, ...props}, ref) => {
+    ({value, size, orientation, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", count, className, children, ...props}, ref) => {
         const bar = useTabBar()
         const activeValue = useActiveTabValue()
         // The bar context is typed for the widest set (Classic Tab Bar has a
@@ -266,8 +273,10 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                             <span className="min-w-0 overflow-hidden">{children}</span>
                         </span>
                     ) : (
-                        <span>{children}</span>
+                        // With a count in a full-width pill the label takes the room between, so counts line up.
+                        <span className={cn(count != null && !vertical && inline && "min-w-0 flex-1 truncate text-left")}>{children}</span>
                     ))}
+                {count != null && children != null && !vertical && <span className="shrink-0 tabular-nums opacity-70">{count}</span>}
                 {TrailingIcon && !vertical && <TrailingIcon size={toolTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
             </BaseTabs.Tab>
         )

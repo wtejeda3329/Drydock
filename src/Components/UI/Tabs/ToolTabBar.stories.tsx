@@ -106,6 +106,23 @@ export const VerticalInLine: Story = {
     ),
 };
 
+/** Counts (`count` on each ToolTab): Figma's count text, at 70% of the label's ink, lined up at the right edge — Dock's inbox column (Figma 262:4651). */
+export const VerticalInLineCounts: Story = {
+    name: "Vertical / InLine with Counts",
+    parameters: {a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}}},
+    args: {orientation: "vertical", layout: "inline", size: "sm", defaultValue: "all"},
+    render: (args) => (
+        <div style={{width: 288}}>
+            <ToolTabBar {...args} aria-label="Inboxes" stretch>
+                <ToolTab value="all" count="13,343">All Inboxes</ToolTab>
+                <ToolTab value="home" count="9,210">home@personal.example</ToolTab>
+                <ToolTab value="work" count="3,912">team@business.example</ToolTab>
+                <ToolTab value="hello" count="221">hello@business.example</ToolTab>
+            </ToolTabBar>
+        </div>
+    ),
+};
+
 /** `generic`: the neutral bar for internal tools and text-heavy pages; `elevated={false}` drops the shadow on a plain page. */
 export const Generic: Story = {
     args: {generic: true, labels: "always"},

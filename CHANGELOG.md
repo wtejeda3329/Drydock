@@ -4,6 +4,16 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Added
+
+- **`ToolTab`: `count`** — Figma's count text (Dock's inbox column): a number after the label at 70% of its ink;
+  in a Vertical / InLine bar the labels take the room between, so the counts line up at the right edge. Nothing to do.
+
+### Fixed
+
+- **A `Tooltip` sits above every other layer.** It shared `z-50` with Modal, Menu and Snackbar, so a later one could
+  cover it: the Snackbar's own Dismiss tooltip sat behind the Snackbar (Tej, 2026-12-03). Nothing to do.
+
 ### Changed
 
 - **`Snackbar`: `corner-sm` corners, not a pill** (Tej, 2026-12-03). The panel keeps its size, padding, shadow and
