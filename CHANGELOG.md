@@ -11,8 +11,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
-- **A `Tooltip` sits above every other layer.** It shared `z-50` with Modal, Menu and Snackbar, so a later one could
-  cover it: the Snackbar's own Dismiss tooltip sat behind the Snackbar (Tej, 2026-12-03). Nothing to do.
+- **Layers in a fixed order: Modal and Menu `z-50`, Snackbar `z-60`, Tooltip `z-70`.** All three shared `z-50`, so a
+  later one could cover another: the Snackbar's own Dismiss tooltip sat behind the Snackbar, and a toast fired from inside
+  a modal painted under it (Tej, 2026-12-03). A project that raised its SnackbarProvider itself (Dock's `z-60`) can drop
+  that. Nothing else to do.
 
 ### Changed
 

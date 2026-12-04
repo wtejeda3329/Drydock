@@ -141,9 +141,9 @@ export function Tooltip({
         <BaseTooltip.Root open={isOpen} onOpenChange={(next, details) => change(next, details)} disabled={disabled}>
             <BaseTooltip.Trigger ref={mergedRef} render={children} delay={delay} {...rest} onClick={tapToOpen ? onClick : rest.onClick} />
             <BaseTooltip.Portal container={container}>
-                {/* Above every other layer (all z-50: Modal, Menu, Snackbar…), or a later one covers it — the
-                    Snackbar's own Dismiss tooltip sat behind the Snackbar (Tej, 2026-12-03). */}
-                <BaseTooltip.Positioner side={side} align={align} sideOffset={SIDE_OFFSET} className="z-60">
+                {/* The top layer: Modal and Menu are z-50, a Snackbar z-60 (a toast fired from a modal must
+                    show), a tooltip z-70 — the Snackbar's own Dismiss tooltip sat behind it (Tej, 2026-12-03). */}
+                <BaseTooltip.Positioner side={side} align={align} sideOffset={SIDE_OFFSET} className="z-70">
                     <BaseTooltip.Popup
                         role="tooltip"
                         data-slot="tooltip"

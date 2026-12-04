@@ -162,7 +162,8 @@ function SnackbarViewport({position, className}: {position: SnackbarPosition; cl
     return (
         <Toast.Viewport
             className={cn(
-                "fixed z-50 flex w-[600px] max-w-[calc(100vw-2*var(--spacing-xl))] gap-xs outline-none",
+                // Above Modal and Menu (z-50): a toast fired from inside a modal shows over it. Tooltips are z-70.
+                "fixed z-60 flex w-[600px] max-w-[calc(100vw-2*var(--spacing-xl))] gap-xs outline-none",
                 viewportPosition[position],
                 className,
             )}
