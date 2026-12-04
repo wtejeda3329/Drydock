@@ -124,6 +124,30 @@ export const Controlled: Story = {
     render: () => <ControlledExample />,
 };
 
+/** A narrow trigger with longer options: the menu is at least the trigger's width and grows to fit them — never clipped at the trigger's edge. */
+export const NarrowTrigger: Story = {
+    name: "Narrow Trigger, Long Options",
+    render: () => (
+        // In a row the trigger is only as wide as its value, as in a toolbar.
+        <div style={{display: "flex", minHeight: 280}}>
+            <div>
+            <Dropdown
+                generic
+                size="sm"
+                aria-label="Inbox"
+                defaultValue="all"
+                options={[
+                    {value: "all", label: "All Inboxes"},
+                    {value: "home", label: "home@personal.example"},
+                    {value: "work", label: "team@business.example"},
+                    {value: "hello", label: "hello@business.example"},
+                ]}
+            />
+            </div>
+        </div>
+    ),
+};
+
 export const Disabled: Story = {
     args: {disabled: true, defaultValue: "open"},
 };

@@ -140,7 +140,7 @@ in the row. `multiple` turns the rows into checkboxes and keeps the popup open w
 | Turn on `searchable` once the list passes roughly eight to ten options or the names look alike; say what to do in `emptyMessage`. | Don't add a search bar to a five-option list. |
 | Use `multiple` for "any of these"; keep "N Selected" or use `formatMultiple` for a domain noun ("3 palettes"). | Don't use `multiple` for values that exclude each other — that is the default single, or `type="radio"`. |
 | Size with the neighbours: `sm` in dense forms and toolbars, `md` beside a Medium Text Field, `display` in hero settings. The popup rows follow. | Don't mix sizes in one form row. |
-| Keep the popup under the trigger at the trigger's width (the default); use `popupSide="left"` / `"right"` with `menuClassName` only for tall, rich lists such as a typeface picker. | Don't set `popupSide="top"` by default — Base UI flips only when there is no room below. |
+| Keep the popup under the trigger (the default): it is at least the trigger's width and grows to fit its longest option, so a narrow trigger never cuts its options off; use `popupSide="left"` / `"right"` with `menuClassName` only for tall, rich lists such as a typeface picker. | Don't set `popupSide="top"` by default — Base UI flips only when there is no room below. |
 | Group long lists with `dividerBefore` at real boundaries (user-made items after the shipped ones) and keep each group ordered. | Don't put a divider between every row. |
 | Explain a `disabled` dropdown in `helper` ("Set by your organization."). | Don't hide a disabled field or leave it unexplained. |
 

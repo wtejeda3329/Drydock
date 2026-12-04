@@ -529,11 +529,13 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                     aria-hidden
                 />
             ),
-            // Under/over the trigger the popup takes the trigger's width; beside it, the surface's own. Either way it never
-            // outgrows the viewport: Base UI's --available-height caps it and the list scrolls.
+            // Under/over the trigger the popup is AT LEAST the trigger's width and grows to its longest option — a narrow
+            // trigger ("All Inboxes") must never cut its options off (Tej, 2026-12-03: an address list clipped at the
+            // trigger's width). Beside the trigger, the surface's own width. Either way it never outgrows the viewport:
+            // Base UI's --available-width / --available-height cap it and the list scrolls.
             // The popup is a dialog: name it after whatever names the control itself.
             popupLabel: [typeof label === 'string' ? label : undefined, ariaLabel, typeof placeholder === 'string' ? placeholder : undefined].find(Boolean) ?? 'Options',
-            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: menuGeneric}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-(--anchor-width)", menuClassName),
+            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: menuGeneric}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-max min-w-(--anchor-width) max-w-(--available-width)", menuClassName),
             side: popupSide,
             align: popupAlign,
             searchPlaceholder,

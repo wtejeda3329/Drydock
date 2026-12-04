@@ -11,6 +11,11 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
+- **`Dropdown`: the menu grows to fit its options.** It was pinned to the trigger's width, so a narrow trigger
+  ("All Inboxes") clipped longer options (Tej, 2026-12-03: email addresses cut off on a phone). Now it is at least
+  the trigger's width, as wide as its longest option, and never wider than the room there is. A full-width field's
+  menu looks the same as before. Nothing to do.
+
 - **Layers in a fixed order: Modal and Menu `z-50`, Snackbar `z-60`, Tooltip `z-70`.** All three shared `z-50`, so a
   later one could cover another: the Snackbar's own Dismiss tooltip sat behind the Snackbar, and a toast fired from inside
   a modal painted under it (Tej, 2026-12-03). A project that raised its SnackbarProvider itself (Dock's `z-60`) can drop
