@@ -6,7 +6,7 @@ import {Labelled, SectionCard, Well} from '../shared'
 
 /**
  * Snackbars and banners are `w-full` rows, so an exhibit of them is only ever as wide as what holds it. On desktop
- * that is the whole well (728) — wider than the 600 pill Figma draws — so the rows keep a 48px inset there and show
+ * that is the whole well (728) — wider than the 600 snackbar Figma draws — so the rows keep a 48px inset there and show
  * the component near its designed width. On a phone the well is ~302 and every pixel of it belongs to the message:
  * the same inset used to leave the copy column at ~33px and wrap a one-line message over 4–5 lines.
  */

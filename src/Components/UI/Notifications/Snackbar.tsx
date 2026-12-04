@@ -22,7 +22,8 @@ import {
  * Snackbar — mirrors the Figma `Notification/Snackbar` set 1:1
  * (Reason: Info · Error · Warning · Success).
  *
- * A 600px pill (`px-xl py-density-sm`, `gap-xs`) on the reason surface with
+ * A 600px panel with `corner-sm` corners (`px-xl py-density-sm`, `gap-xs`; a pill until Tej's 2026-12-03 call) on the
+ * reason surface with
  * the Mist Shadow lg: reason icon (24, Light), title + caption, an optional
  * generic tertiary action, and the 48px circle ×.
  *
@@ -36,7 +37,7 @@ import {
  *   (`role="status"`, or pass `role="alert"` for errors that must interrupt).
  */
 export const snackbarStyles = cva(
-    ["relative flex w-full items-center gap-xs rounded-pill px-xl py-density-sm mist-shadow-lg"],
+    ["relative flex w-full items-center gap-xs rounded-sm px-xl py-density-sm mist-shadow-lg"],
     {
         variants: {
             reason: notificationSurface,

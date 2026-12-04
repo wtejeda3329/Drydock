@@ -4,7 +4,11 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **`Snackbar`: `corner-sm` corners, not a pill** (Tej, 2026-12-03). The panel keeps its size, padding, shadow and
+  circle ×; only its radius changes, in every brand and theme, inline and as toasts. Nothing to do in a project
+  unless it styled around the pill.
 
 ## 0.6.4 — 2026-12-03
 
