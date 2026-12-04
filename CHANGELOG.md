@@ -4,7 +4,13 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **`SnackbarProvider`: several toasts sit behind the newest.** They used to pile into a column, which covered
+  whatever was at the bottom of the page (Dock: a composer's Discard and Send). Now the newest is in front and each
+  one behind shows only its edge, a step smaller; hovering the stack, focusing it or tapping it opens the column,
+  with every toast readable and its timer paused (Tej, 2026-12-04). A toast swiped away
+  goes toward its own edge (up, for a stack at the top). `stacked={false}` keeps the plain column. Nothing to do.
 
 ## 0.6.5 — 2026-12-04
 

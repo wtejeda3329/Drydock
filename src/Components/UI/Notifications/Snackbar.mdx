@@ -58,6 +58,15 @@ gives `useSnackbar()` its `show` / `close` / `update`. Base UI provides the live
 that pauses on hover and focus, swipe to dismiss, F6 to jump to the stack, and focus return. Toasts rise in and
 fade out over 300ms.
 
+**Several at once sit behind the newest** (Tej, 2026-12-04). The newest is in front, in
+full; each one behind it is a step smaller and shows only its edge, in its reason's colour, so three toasts take the
+room of one. Hover the stack, focus it (F6, or Tab into it) or tap it on a phone and it opens into a column with
+every toast readable, and closes again when the pointer or focus leaves. Timers pause while it is open. A column of
+three covered whatever sat at the bottom of the page; the stack leaves it reachable.
+
+`stacked={false}` on the provider keeps the plain column, every toast in full all the time. Use it only where the
+toasts are the page's main event and nothing sits under them.
+
 | Option | |
 |---|---|
 | `timeout` | ms before auto-dismiss; `0` keeps it until dismissed. Provider default 5000. |
@@ -66,6 +75,18 @@ fade out over 300ms.
 
 <Canvas of={SnackbarStories.Toasts} />
 <Canvas of={SnackbarStories.ToastsTopEnd} />
+
+### Stacked
+
+<Canvas of={SnackbarStories.Stacked} />
+
+### Stacked, Open
+
+<Canvas of={SnackbarStories.StackedOpen} />
+
+### In a Column
+
+<Canvas of={SnackbarStories.ToastsInAColumn} />
 
 ---
 
@@ -112,7 +133,8 @@ fade out over 300ms.
 | Do | Don't |
 |---|---|
 | Pick the reason by what happened: `success` for a completed action, `error` for a failure, `warning` for something the user should know before it bites, `info` for everything else. | Don't use `error` for emphasis or `success` as a greeting; the color and icon are the signal. |
-| Keep the provider's defaults — 5000ms and a `limit` of three — and let Base UI drop the oldest toast when the limit is hit. | Don't raise `limit` to show more; five pills stacked at the bottom of the screen are a wall. |
+| Keep the provider's defaults — 5000ms, a `limit` of three, stacked — and let Base UI drop the oldest toast when the limit is hit. | Don't raise `limit` to show more; past three the edges behind stop reading as separate messages. |
+| Leave the stack closed by default and let hover, focus or a tap open it. | Don't set `stacked={false}` to keep every message in view; an open column of three covers the page's own controls. |
 | Fire one toast per event, and reuse its `id` to update it in place ("Uploading" → "Uploaded"). | Don't fire a toast per keystroke, poll or render; identical toasts stack. |
 | Reserve `timeout: 0` for a message the user must not miss (a market closing, a session ending); the × is always there as the way out. | Don't make a success toast sticky; it has done its job in five seconds. |
 | Use `priority: "high"` for an error that blocks the user — it is announced assertively and rendered as an `alertdialog`. | Don't mark routine confirmations `high`; screen readers interrupt for every one. |
@@ -137,6 +159,10 @@ Base UI `Toast` provides the toast semantics. The stack is a `role="region"` vie
 described by its caption. Timers pause while a toast is hovered or focused, F6 moves keyboard focus into the stack,
 toasts swipe to dismiss on touch and pointer, and focus returns to where it was when the last toast closes. The
 action and the × are real Buttons with their hover states and labels.
+
+A toast behind the front one is hidden from sight only: it is still announced when it arrives, and still in the
+keyboard's path. Focus moving into the stack opens it, so nothing is ever focused while hidden. The stack's motion
+is switched off under `prefers-reduced-motion`.
 
 You must:
 

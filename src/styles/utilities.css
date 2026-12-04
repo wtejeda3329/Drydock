@@ -1087,6 +1087,154 @@
     mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
 }
 
+/* ========== SNACKBAR STACK ==========
+ * Toasts sit BEHIND the newest one, each a step smaller and peeking out past it, and open into a column while the
+ * stack is hovered or holds focus (Tej, 2026-12-04: "they stack behind each other then hover
+ * makes them stack one on top of the other so they're all readable"). A column of three covered whatever sat at the
+ * bottom of the page (Dock: a composer's Discard and Send).
+ *
+ * Base UI Toast supplies the numbers. On each toast: --toast-index (0 = the newest, in front), --toast-height (its
+ * own), --toast-offset-y (the heights in front of it) and --toast-swipe-movement-x / -y. On the stack:
+ * --toast-frontmost-height. `data-expanded` is on while the stack is open.
+ *
+ * --dd-toast-away is the way the stack grows: -1 up from the bottom edge, 1 down from the top.
+ * --dd-toast-shift / --dd-toast-exit-x move a toast on its way in or out, on top of where the stack puts it.
+ *
+ * ⚠️ A toast behind is CUT to the edge that shows (clip-path), not just covered. The info toast is glass: left
+ * whole, a green success toast behind it turned the one in front green. --dd-toast-cover is how much of a toast the
+ * one in front hides (all but its peek, and a pixel so no seam shows); the front toast and an open stack are cut
+ * --dd-toast-bleed OUTSIDE their box instead, which keeps their shadow and the strip that bridges the gap.
+ */
+.dd-toast {
+    --dd-toast-gap: var(--dd-space-xs);
+    --dd-toast-peek: var(--dd-space-sm);
+    --dd-toast-scale: max(0.5, 1 - var(--toast-index) * 0.05);
+    --dd-toast-front: var(--toast-frontmost-height, var(--toast-height));
+    --dd-toast-bleed: 64px;
+    /* 0 in front, 1 behind. */
+    --dd-toast-behind: min(1, var(--toast-index));
+    --dd-toast-cover: calc(
+        var(--dd-toast-behind) * (100% - (var(--dd-toast-peek) + 1px) / var(--dd-toast-scale)) - (1 - var(--dd-toast-behind)) *
+            var(--dd-toast-bleed)
+    );
+    position: absolute;
+    inset-inline: 0;
+    z-index: calc(1000 - var(--toast-index));
+    /* Behind, every toast is the front one's height, so a long message never shows under a short one. */
+    height: var(--dd-toast-front);
+    translate: calc(var(--toast-swipe-movement-x, 0px) + var(--dd-toast-exit-x, 0px))
+        calc(
+            var(--toast-swipe-movement-y, 0px) + var(--dd-toast-shift, 0px) + var(--dd-toast-away) *
+                (var(--toast-index) * var(--dd-toast-peek) + (1 - var(--dd-toast-scale)) * var(--dd-toast-front))
+        );
+    scale: var(--dd-toast-scale);
+    transition:
+        translate 400ms cubic-bezier(0.22, 1, 0.36, 1),
+        scale 400ms cubic-bezier(0.22, 1, 0.36, 1),
+        clip-path 400ms cubic-bezier(0.22, 1, 0.36, 1),
+        height 200ms ease-out,
+        opacity 300ms ease-out;
+}
+
+.dd-toast-from-bottom {
+    --dd-toast-away: -1;
+    bottom: 0;
+    transform-origin: bottom center;
+    clip-path: inset(calc(-1 * var(--dd-toast-bleed)) calc(-1 * var(--dd-toast-bleed)) var(--dd-toast-cover) calc(-1 * var(--dd-toast-bleed)));
+}
+
+.dd-toast-from-top {
+    --dd-toast-away: 1;
+    top: 0;
+    transform-origin: top center;
+    clip-path: inset(var(--dd-toast-cover) calc(-1 * var(--dd-toast-bleed)) calc(-1 * var(--dd-toast-bleed)) calc(-1 * var(--dd-toast-bleed)));
+}
+
+/* Open: a column, each toast its own height, the gap between them. */
+.dd-toast[data-expanded] {
+    height: var(--toast-height);
+    translate: calc(var(--toast-swipe-movement-x, 0px) + var(--dd-toast-exit-x, 0px))
+        calc(
+            var(--toast-swipe-movement-y, 0px) + var(--dd-toast-shift, 0px) + var(--dd-toast-away) *
+                (var(--toast-offset-y) + var(--toast-index) * var(--dd-toast-gap))
+        );
+    scale: 1;
+    clip-path: inset(calc(-1 * var(--dd-toast-bleed)));
+}
+
+/* The gap between two open toasts still counts as the stack, or crossing it would close the stack under the pointer. */
+.dd-toast[data-expanded]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    height: calc(var(--dd-toast-gap) + 1px);
+}
+
+.dd-toast-from-bottom[data-expanded]::after {
+    top: 100%;
+}
+
+.dd-toast-from-top[data-expanded]::after {
+    bottom: 100%;
+}
+
+/* In: from the stack's edge, fading up. Out: the front toast goes back the way it came; one behind fades where it is. */
+.dd-toast[data-starting-style] {
+    --dd-toast-shift: calc(var(--dd-toast-away) * -24px);
+    opacity: 0;
+}
+
+.dd-toast[data-ending-style] {
+    --dd-toast-shift: calc(var(--dd-toast-away) * -24px * max(0, 1 - var(--toast-index)));
+    opacity: 0;
+}
+
+/* Swiped away: it keeps going the way it was thrown. */
+.dd-toast[data-ending-style][data-swipe-direction="right"] {
+    --dd-toast-shift: 0px;
+    --dd-toast-exit-x: 150%;
+}
+
+.dd-toast[data-ending-style][data-swipe-direction="left"] {
+    --dd-toast-shift: 0px;
+    --dd-toast-exit-x: -150%;
+}
+
+.dd-toast[data-ending-style][data-swipe-direction="down"] {
+    --dd-toast-shift: 150%;
+}
+
+.dd-toast[data-ending-style][data-swipe-direction="up"] {
+    --dd-toast-shift: -150%;
+}
+
+/* Past the limit: gone, until one in front of it leaves. */
+.dd-toast[data-limited] {
+    opacity: 0;
+}
+
+/* Under a finger it follows the finger, not a curve. */
+.dd-toast[data-swiping] {
+    transition: none;
+}
+
+/* What a toast behind says is hidden until the stack opens: only its edge shows. */
+.dd-toast-content {
+    transition: opacity 250ms ease-out;
+}
+
+.dd-toast-content[data-behind]:not([data-expanded]) {
+    overflow: hidden;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .dd-toast,
+    .dd-toast-content {
+        transition: none;
+    }
+}
+
 /* ========== PRIMARY SHADOW — branded, uses themed-shadow-color ========== */
 @utility primary-shadow-xs {
     box-shadow: 0px 1px 2px 0px var(--dd-shadow-colors-themed-shadow-color);

@@ -33,6 +33,9 @@ import {
  *   Base UI Toast: a polite live region, stacking with a limit, auto-dismiss
  *   with hover / focus pause, swipe to dismiss, F6 to reach the stack, and
  *   focus management on close. Toasts enter and leave with a rise / fade.
+ *   Several at once sit behind the newest, and open into a column while the
+ *   stack is hovered or focused (Tej, 2026-12-04; `stacked={false}` keeps
+ *   the plain column).
  * - **Inline** — render `<Snackbar>` yourself for a persistent message
  *   (`role="status"`, or pass `role="alert"` for errors that must interrupt).
  */
@@ -88,20 +91,43 @@ Snackbar.displayName = "Snackbar"
 
 export type SnackbarPosition = "bottom-center" | "bottom-end" | "top-center" | "top-end"
 
+/** Where the stack sits. */
 const viewportPosition: Record<SnackbarPosition, string> = {
-    "bottom-center": "bottom-xl left-1/2 -translate-x-1/2 flex-col-reverse",
-    "bottom-end": "bottom-xl right-xl flex-col-reverse",
-    "top-center": "top-xl left-1/2 -translate-x-1/2 flex-col",
-    "top-end": "top-xl right-xl flex-col",
+    "bottom-center": "bottom-xl left-1/2 -translate-x-1/2",
+    "bottom-end": "bottom-xl right-xl",
+    "top-center": "top-xl left-1/2 -translate-x-1/2",
+    "top-end": "top-xl right-xl",
 }
 
-/** Motion per edge: toasts rise in from the bottom edge, drop in from the top. */
-const toastMotion: Record<SnackbarPosition, string> = {
-    "bottom-center": "data-starting-style:translate-y-[24px] data-ending-style:translate-y-[24px]",
-    "bottom-end": "data-starting-style:translate-y-[24px] data-ending-style:translate-y-[24px]",
-    "top-center": "data-starting-style:-translate-y-[24px] data-ending-style:-translate-y-[24px]",
-    "top-end": "data-starting-style:-translate-y-[24px] data-ending-style:-translate-y-[24px]",
+/** The edge a stack sits on: its toasts come in from there and pile up away from it. */
+const edgeOf = (position: SnackbarPosition) => (position.startsWith("top") ? "top" : "bottom")
+
+/**
+ * Stacked (the default): toasts sit behind the newest and open into a column on hover or focus. The geometry is
+ * the `.dd-toast` rules in `styles/utilities.css`, which read the numbers Base UI puts on each toast.
+ */
+const stackedToast = {
+    bottom: "dd-toast dd-toast-from-bottom",
+    top: "dd-toast dd-toast-from-top",
 }
+
+/** The plain column (`stacked={false}`): every toast in full, the newest nearest the edge. */
+const columnViewport = {
+    bottom: "flex flex-col-reverse gap-xs",
+    top: "flex flex-col gap-xs",
+}
+
+/** Motion in the plain column: toasts rise in from the bottom edge, drop in from the top. */
+const columnToast = {
+    bottom: "transition-[opacity,translate] duration-300 ease-out data-starting-style:translate-y-[24px] data-starting-style:opacity-0 data-ending-style:translate-y-[24px] data-ending-style:opacity-0",
+    top: "transition-[opacity,translate] duration-300 ease-out data-starting-style:-translate-y-[24px] data-starting-style:opacity-0 data-ending-style:-translate-y-[24px] data-ending-style:opacity-0",
+}
+
+/** A toast is thrown away toward its edge, or off to the side. */
+const swipeTo = {
+    bottom: ["down", "right"],
+    top: ["up", "right"],
+} satisfies Record<string, ("up" | "down" | "left" | "right")[]>
 
 export type SnackbarToastData = {
     icon?: Icon
@@ -129,47 +155,50 @@ export type SnackbarOptions = {
     onClose?: () => void
 }
 
-function SnackbarToast({toast, position}: {toast: Toast.Root.ToastObject<SnackbarToastData>; position: SnackbarPosition}) {
+function SnackbarToast({toast, position, stacked}: {toast: Toast.Root.ToastObject<SnackbarToastData>; position: SnackbarPosition; stacked: boolean}) {
     const reason = (toast.type as NotificationReason | undefined) ?? "info"
     const ReasonIcon = toast.data?.icon ?? notificationIcon[reason]
     const providerGeneric = useContext(SnackbarGenericContext)
+    const edge = edgeOf(position)
     return (
         <Toast.Root
             toast={toast}
-            className={cn(
-                snackbarStyles({reason, generic: toast.data?.generic ?? providerGeneric}),
-                "transition-[opacity,translate] duration-300 ease-out data-starting-style:opacity-0 data-ending-style:opacity-0",
-                toastMotion[position],
-            )}
+            swipeDirection={swipeTo[edge]}
+            className={cn(snackbarStyles({reason, generic: toast.data?.generic ?? providerGeneric}), stacked ? stackedToast[edge] : columnToast[edge])}
         >
-            <NotificationIcon icon={ReasonIcon}>
-                <div className="flex min-w-0 flex-1 flex-col">
-                    <Toast.Title className="header-xl-semibold" />
-                    <Toast.Description className="body-sm" />
-                </div>
-            </NotificationIcon>
-            {toast.actionProps && <Toast.Action render={<Button hierarchy="tertiary" size="sm" generic />} />}
-            <Toast.Close
-                aria-label="Dismiss"
-                render={<IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label="Dismiss" />}
-            />
+            {/* The row is Base UI's Content, which knows when its toast is behind another: the stack hides it then. */}
+            <Toast.Content className={cn("flex min-w-0 flex-1 items-center gap-xs self-stretch", stacked && "dd-toast-content")}>
+                <NotificationIcon icon={ReasonIcon}>
+                    <div className="flex min-w-0 flex-1 flex-col">
+                        <Toast.Title className="header-xl-semibold" />
+                        <Toast.Description className="body-sm" />
+                    </div>
+                </NotificationIcon>
+                {toast.actionProps && <Toast.Action render={<Button hierarchy="tertiary" size="sm" generic />} />}
+                <Toast.Close
+                    aria-label="Dismiss"
+                    render={<IconButton hierarchy="tertiary" size="sm" circle generic icon={XIcon} aria-label="Dismiss" />}
+                />
+            </Toast.Content>
         </Toast.Root>
     )
 }
 
-function SnackbarViewport({position, className}: {position: SnackbarPosition; className?: string}) {
+function SnackbarViewport({position, stacked, className}: {position: SnackbarPosition; stacked: boolean; className?: string}) {
     const {toasts} = Toast.useToastManager()
     return (
         <Toast.Viewport
             className={cn(
                 // Above Modal and Menu (z-50): a toast fired from inside a modal shows over it. Tooltips are z-70.
-                "fixed z-60 flex w-[600px] max-w-[calc(100vw-2*var(--spacing-xl))] gap-xs outline-none",
+                // Stacked, the toasts are placed from this box's edge, so it has no height of its own.
+                "fixed z-60 w-[600px] max-w-[calc(100vw-2*var(--spacing-xl))] outline-none",
                 viewportPosition[position],
+                !stacked && columnViewport[edgeOf(position)],
                 className,
             )}
         >
             {toasts.map((toast) => (
-                <SnackbarToast key={toast.id} toast={toast as Toast.Root.ToastObject<SnackbarToastData>} position={position} />
+                <SnackbarToast key={toast.id} toast={toast as Toast.Root.ToastObject<SnackbarToastData>} position={position} stacked={stacked} />
             ))}
         </Toast.Viewport>
     )
@@ -183,6 +212,11 @@ export type SnackbarProviderProps = {
     limit?: number
     /** Where the stack lives. Figma shows them centered at the bottom. */
     position?: SnackbarPosition
+    /**
+     * Several toasts sit behind the newest and open into a column on hover or focus (Tej, 2026-12-04). `false` keeps
+     * every toast in full, one above the other. Default true.
+     */
+    stacked?: boolean
     /** Extra classes for the stack container. */
     className?: string
     /** Every toast's info reason on the neutral panel, for internal tools (Tej, 2026-10-31). Default false. */
@@ -190,12 +224,12 @@ export type SnackbarProviderProps = {
 }
 
 /** Put one of these around the app (inside the `[data-brand]` scope) to enable `useSnackbar()`. */
-export function SnackbarProvider({children, timeout = 5000, limit = 3, position = "bottom-center", className, generic = false}: SnackbarProviderProps) {
+export function SnackbarProvider({children, timeout = 5000, limit = 3, position = "bottom-center", stacked = true, className, generic = false}: SnackbarProviderProps) {
     return (
         <Toast.Provider timeout={timeout} limit={limit}>
             <SnackbarGenericContext.Provider value={generic}>
                 {children}
-                <SnackbarViewport position={position} className={className} />
+                <SnackbarViewport position={position} stacked={stacked} className={className} />
             </SnackbarGenericContext.Provider>
         </Toast.Provider>
     )
