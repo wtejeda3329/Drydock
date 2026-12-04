@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.5 — 2026-12-04
+
 ### Added
 
 - **`ToolTab`: `count`** — Figma's count text (Dock's inbox column): a number after the label at 70% of its ink;
