@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.7 — 2026-12-06
+
 ### Changed
 
 - **`Modal`, `Drawer`, `Sheet`: the body fades where it is cut off.** The body scrolls between a header and a footer
