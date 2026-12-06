@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.8 — 2026-12-06
+
 ### Changed
 
 - **`SearchBar`: a phone's Return key reads Search.** The input now carries `enterKeyHint="search"` by default; pass
