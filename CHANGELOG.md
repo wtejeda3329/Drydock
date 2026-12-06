@@ -4,7 +4,15 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **`Modal`, `Drawer`, `Sheet`: the body fades where it is cut off.** The body scrolls between a header and a footer
+  that stay put, and it used to end in a hard line under the title and over the buttons (Dock's New Task sheet on a
+  phone). Now a clipped edge ramps out, with the `scroll-fade` utility on `DialogBody`: only while something is hidden
+  behind that edge, so a body that fits is never dimmed (Tej, 2026-12-05). Nothing to do. If you had wrapped a
+  dialog's content in your own `ScrollFade`, take it out: the body already is one.
+- **`useScrollFade`: children that arrive later are noticed.** It re-measured when a child grew, not when one was
+  added or removed, so the fade waited for the next scroll. Nothing to do.
 
 ## 0.6.6 — 2026-12-04
 

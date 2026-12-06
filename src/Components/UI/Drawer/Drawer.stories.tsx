@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, waitFor} from 'storybook/test';
 import {FishIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
 import {MenuItem, MenuItemGroup} from '../Selections/MenuItem';
@@ -84,7 +85,16 @@ export const Controlled: Story = {
     render: () => <ControlledExample />,
 };
 
-/** A side drawer with long content scrolls its body. */
+/**
+ * A side drawer with long content scrolls its body.
+ *
+ * **Where the body is cut off, it fades.** The header and the footer stay
+ * put, so the body ends under one and over the other; each of those edges
+ * ramps out while something is hidden behind it, and only then (Tej,
+ * 2026-12-05). At the top the first line is whole and the bottom fades; in the
+ * middle both do; at the end only the top. Modal and Sheet do the same: it is
+ * the one `DialogBody`.
+ */
 export const Scrolling: Story = {
     render: (args) => (
         <Drawer {...args} side="right" title="Terms" cancel={false} confirm={{label: "Accept"}} trigger={<Button hierarchy="secondary">Open terms</Button>}>
@@ -95,6 +105,45 @@ export const Scrolling: Story = {
             ))}
         </Drawer>
     ),
+};
+
+/**
+ * The Scrolling story, opened and scrolled by a test: which edges fade, and
+ * when. Not in the sidebar — it opens itself, checks and closes again.
+ *
+ * ⚠️ It closes before it ends because the accessibility check reads the page
+ * as the story leaves it, and an open drawer holding only text is a
+ * scrolling region a keyboard cannot reach (`scrollable-region-focusable`).
+ * That is true of any such drawer today and is not this story's to settle.
+ */
+export const ScrollingFades: Story = {
+    ...Scrolling,
+    tags: ["!dev", "!autodocs"],
+    play: async ({canvas}) => {
+        await userEvent.click(canvas.getByRole("button", {name: "Open terms"}));
+        const body = await waitFor(() => {
+            const el = document.querySelector<HTMLElement>("[data-drawer-scroll]");
+            if (el === null) throw new Error("the drawer has not opened");
+            return el;
+        });
+        const fades = () => `${body.dataset.fadeTop} ${body.dataset.fadeBottom}`;
+        // At the top: nothing is hidden above, so the first line is whole.
+        await waitFor(() => expect(fades()).toBe("false true"));
+        body.scrollTop = 300;
+        await waitFor(() => expect(fades()).toBe("true true"));
+        body.scrollTop = body.scrollHeight;
+        await waitFor(() => expect(fades()).toBe("true false"));
+        // A clause added later is noticed without a scroll.
+        const more = document.createElement("p");
+        more.textContent = "One more clause, added after it opened.";
+        more.style.height = "400px";
+        body.append(more);
+        await waitFor(() => expect(fades()).toBe("true true"));
+        more.remove();
+        await waitFor(() => expect(fades()).toBe("true false"));
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(document.querySelector("[data-drawer-scroll]")).toBeNull());
+    },
 };
 
 /**

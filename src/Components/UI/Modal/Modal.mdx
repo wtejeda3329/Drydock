@@ -58,7 +58,8 @@ modals without a trigger find the token scope on their own.
 - **Header** — optional 32px icon disc (`surface-transparent-primary-10-inverted` fill + stroke over a 6px blur, Mist
   Shadow xs, 8px inner glow, Light icon at 18 in `primary-contrast`), the title (`header-xl-semibold`), and a generic tertiary Small circle ×
   (`dismissible`).
-- **Body** — `description` (read to assistive tech) and `children`, `body-sm` in `text-primary` (the 14px type floor), `py-density-md`.
+- **Body** — `description` (read to assistive tech) and `children`, `body-sm` in `text-primary` (the 14px type floor), `py-density-md`. When it is taller than its room it
+  scrolls between the header and the footer, and a clipped edge fades out (the `scroll-fade` utility; nothing to turn on).
 - **Footer** — generic Small buttons `gap-md` apart: secondary `cancel`, primary `confirm`; or your own `footer`.
 
 Opened over the scrim, the panel sits on an opaque `surface-elevation-1` base under the same tint (`overlaySurface`),

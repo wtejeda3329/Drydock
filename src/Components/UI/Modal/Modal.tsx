@@ -1,10 +1,11 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, type RefObject, useEffect, useRef} from 'react'
+import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, type RefObject, useEffect, useImperativeHandle, useRef} from 'react'
 import {Dialog} from '@base-ui/react/dialog'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {ArrowLeftIcon, XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
+import {useScrollFade} from '../../../lib/useScrollFade'
 import {Button} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
 import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
@@ -110,14 +111,25 @@ export function DialogHeader({
     )
 }
 
-export function DialogBody({className, children, ...props}: ComponentProps<"div">) {
+export function DialogBody({className, children, ref, ...props}: ComponentProps<"div">) {
+    // ⚠️ The body is the one thing that scrolls, between a header and a footer
+    // that stay put — so where it is cut off, it FADES out instead of ending
+    // in a hard line under the title or over the buttons (Tej, 2026-12-05:
+    // "the drawers should have the gradient fade for scroll frames between
+    // pinned content"). Only a clipped edge fades: a body that fits, or one
+    // scrolled to its end, is never dimmed. Modal, Drawer and Sheet all get
+    // it here.
+    const inner = useRef<HTMLDivElement>(null)
+    useImperativeHandle(ref, () => inner.current as HTMLDivElement)
+    useScrollFade(inner)
     return (
         <div
+            ref={inner}
             // ⚠️ `body-md` (16px), where this was `body-sm` (14). A dialog is
             // usually asking somebody to read something and then decide —
             // 14px is the size for a helper line under a field, not for the
             // body of a question (Tej, 2026-09-24).
-            className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain py-density-md body-md text-text-primary", className)}
+            className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain scroll-fade py-density-md body-md text-text-primary", className)}
             {...props}
         >
             {children}

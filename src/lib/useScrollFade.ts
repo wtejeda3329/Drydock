@@ -14,9 +14,10 @@ const SLACK = 1
  *
  * ⚠️ It re-measures on CONTENT change, not just on scroll: a field appearing
  * or an error unfolding changes the answer without anybody scrolling. A
- * ResizeObserver on the scroller and its children covers that; pass `watch`
- * to re-run it when the children are replaced outright (a step swapping its
- * whole body).
+ * ResizeObserver on the scroller and its children covers a child growing; a
+ * MutationObserver covers a child arriving or leaving (a dialog's body does
+ * not know when its caller adds a row). `watch` is still there to re-run the
+ * whole thing by hand.
  *
  * An element that does not scroll gets `false` for both and no mask, so a
  * region that only scrolls at some breakpoints needs no breakpoint logic.
@@ -37,12 +38,24 @@ export function useScrollFade(ref: RefObject<HTMLElement | null>, watch?: unknow
         update()
         el.addEventListener('scroll', update, {passive: true})
         const sizes = new ResizeObserver(update)
-        sizes.observe(el)
-        for (const child of el.children) sizes.observe(child)
+        const watchChildren = () => {
+            sizes.disconnect()
+            sizes.observe(el)
+            for (const child of el.children) sizes.observe(child)
+        }
+        watchChildren()
+        // Children that come and go: the new ones are watched too, and the
+        // answer is read again now rather than at the next scroll.
+        const comings = new MutationObserver(() => {
+            watchChildren()
+            update()
+        })
+        comings.observe(el, {childList: true})
 
         return () => {
             el.removeEventListener('scroll', update)
             sizes.disconnect()
+            comings.disconnect()
         }
     }, [ref, watch])
 }
