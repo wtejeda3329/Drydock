@@ -5,6 +5,7 @@ import {ArrowLeftIcon, XIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
+import {useKeyboardScroll} from '../../../lib/useKeyboardScroll'
 import {useScrollFade} from '../../../lib/useScrollFade'
 import {Button} from '../Button/Button'
 import {IconButton} from '../IconButton/IconButton'
@@ -122,14 +123,25 @@ export function DialogBody({className, children, ref, ...props}: ComponentProps<
     const inner = useRef<HTMLDivElement>(null)
     useImperativeHandle(ref, () => inner.current as HTMLDivElement)
     useScrollFade(inner)
+    // ⚠️ A body that is cut off and holds only words has nothing a keyboard
+    // can land on, so nothing scrolls it: then, and only then, the body is a
+    // Tab stop itself and the arrow keys move it (`useKeyboardScroll`). A
+    // form's fields already do that job, and never get the extra stop.
+    const keyboardScrolls = useKeyboardScroll(inner)
     return (
         <div
             ref={inner}
+            tabIndex={keyboardScrolls ? 0 : undefined}
             // ⚠️ `body-md` (16px), where this was `body-sm` (14). A dialog is
             // usually asking somebody to read something and then decide —
             // 14px is the size for a helper line under a field, not for the
             // body of a question (Tej, 2026-09-24).
-            className={cn("flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain scroll-fade py-density-md body-md text-text-primary", className)}
+            className={cn(
+                "flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain scroll-fade py-density-md body-md text-text-primary",
+                // The ring sits inside the box: the panel around it clips anything drawn outside.
+                "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-action",
+                className,
+            )}
             {...props}
         >
             {children}

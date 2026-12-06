@@ -351,6 +351,9 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                                         }}
                                         className={cn(
                                             "pointer-events-auto -m-2xs flex cursor-pointer items-center justify-center rounded-pill p-2xs text-text-tertiary transition-[background-color,color] duration-300 hover:text-text-primary",
+                                            // ⚠️ A thumb needs 44 and the × is 26 to 36 across, so on a touch screen its target is a 44 square
+                                            // centred on it. Never under a mouse: there it would take clicks meant for the caret beside it.
+                                            "relative pointer-coarse:before:absolute pointer-coarse:before:top-1/2 pointer-coarse:before:left-1/2 pointer-coarse:before:size-11 pointer-coarse:before:-translate-1/2 pointer-coarse:before:content-['']",
                                             generic ? "hover:bg-surface-transparent-primary-10-inverted" : "hover:bg-surface-transparent-primary-action-10",
                                             "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
                                         )}

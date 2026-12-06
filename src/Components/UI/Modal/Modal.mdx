@@ -58,7 +58,7 @@ modals without a trigger find the token scope on their own.
 - **Header** — optional 32px icon disc (`surface-transparent-primary-10-inverted` fill + stroke over a 6px blur, Mist
   Shadow xs, 8px inner glow, Light icon at 18 in `primary-contrast`), the title (`header-xl-semibold`), and a generic tertiary Small circle ×
   (`dismissible`).
-- **Body** — `description` (read to assistive tech) and `children`, `body-sm` in `text-primary` (the 14px type floor), `py-density-md`. When it is taller than its room it
+- **Body** — `description` (read to assistive tech) and `children`, `body-md` in `text-primary` (16px: a dialog asks somebody to read and decide), `py-density-md`. When it is taller than its room it
   scrolls between the header and the footer, and a clipped edge fades out (the `scroll-fade` utility; nothing to turn on).
 - **Footer** — generic Small buttons `gap-md` apart: secondary `cancel`, primary `confirm`; or your own `footer`.
 
@@ -195,7 +195,7 @@ A modal interrupts the user's workflow, so use one only when it is completely ne
   Plan". A title phrased as a question is sentence case: "Change your email?".
 - `description` is one sentence in sentence case that says what the modal is for; it is the dialog's accessible
   description, so it should add to the title, not repeat it.
-- Body copy in sentence case at `body-sm`, the 14px floor. Form labels and helper text follow the Text Field rules.
+- Body copy in sentence case at `body-md` (16px). Form labels and helper text follow the Text Field rules.
 - Button labels are Title Case verbs that finish the sentence "I want to…": "Save", "Continue", "Delete Workspace". Never
   "Yes", "No" or "OK". The cancel label is "Cancel" or "Not Now", and it is always the safe choice.
 - `dismissLabel` names the × for assistive tech and its tooltip. The default "Close" is right almost everywhere.
@@ -211,6 +211,10 @@ returned to the trigger on close. The × and the footer buttons are `Dialog.Clos
 
 On a stepped dialog, `step` moves focus to the panel each time the step changes, and the new `title` is the dialog's
 label, so the new step is announced. The back arrow is a real button named by `backLabel`.
+
+A body that is cut off and holds only words (terms, a long explanation) is a Tab stop itself, so the arrow keys,
+Space and Page Down scroll it; a body with a field or a button in it is not, because focus moving through those
+already scrolls it. Nothing to turn on.
 
 What you do: pass a real `title` (it is required) and a `description` when there is body copy; open the modal from a
 real control, because without a `trigger` focus returns to whatever was focused before it opened; keep every control in

@@ -111,10 +111,8 @@ export const Scrolling: Story = {
  * The Scrolling story, opened and scrolled by a test: which edges fade, and
  * when. Not in the sidebar — it opens itself, checks and closes again.
  *
- * ⚠️ It closes before it ends because the accessibility check reads the page
- * as the story leaves it, and an open drawer holding only text is a
- * scrolling region a keyboard cannot reach (`scrollable-region-focusable`).
- * That is true of any such drawer today and is not this story's to settle.
+ * It closes before it ends so the page is left as it was found; the open
+ * drawer's own accessibility is `ScrollingByKeyboard`'s to prove.
  */
 export const ScrollingFades: Story = {
     ...Scrolling,
@@ -143,6 +141,44 @@ export const ScrollingFades: Story = {
         await waitFor(() => expect(fades()).toBe("true false"));
         await userEvent.keyboard("{Escape}");
         await waitFor(() => expect(document.querySelector("[data-drawer-scroll]")).toBeNull());
+    },
+};
+
+/**
+ * The Scrolling story, reached from the keyboard. Its body is thirty clauses
+ * and nothing else, so nothing in it can take focus — and a scroller is
+ * scrolled by whatever in it has focus. The body is therefore a Tab stop
+ * itself, and only while that is so: give it a button and the stop goes,
+ * because focus on the button already scrolls it.
+ *
+ * ⚠️ It ends OPEN on purpose: the accessibility check reads the page as the
+ * story leaves it, and this is the page that used to fail
+ * `scrollable-region-focusable`.
+ */
+export const ScrollingByKeyboard: Story = {
+    ...Scrolling,
+    tags: ["!dev", "!autodocs"],
+    play: async ({canvas}) => {
+        await userEvent.click(canvas.getByRole("button", {name: "Open terms"}));
+        const body = await waitFor(() => {
+            const el = document.querySelector<HTMLElement>("[data-drawer-scroll]");
+            if (el === null) throw new Error("the drawer has not opened");
+            return el;
+        });
+        // Only words, cut off: the body is what Tab lands on.
+        await waitFor(() => expect(body.getAttribute("tabindex")).toBe("0"));
+        body.focus();
+        // (With focus there the browser's own keys scroll it. A story's key presses are made up and
+        // scroll nothing, so the keys themselves are pressed for real in `scripts/verify`.)
+        await expect(document.activeElement).toBe(body);
+        // A control arrives: it takes the keyboard, and the body is no longer a stop.
+        const control = document.createElement("button");
+        control.type = "button";
+        control.textContent = "Read the summary";
+        body.append(control);
+        await waitFor(() => expect(body.hasAttribute("tabindex")).toBe(false));
+        control.remove();
+        await waitFor(() => expect(body.getAttribute("tabindex")).toBe("0"));
     },
 };
 

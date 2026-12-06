@@ -4,7 +4,21 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **`SearchBar`: a phone's Return key reads Search.** The input now carries `enterKeyHint="search"` by default; pass
+  another `enterKeyHint` to change it. Nothing changes on a computer.
+- **`DatePicker`: Clear Date is a thumb's 44 on a touch screen.** The × was 26 to 36 across. Its look is unchanged;
+  on a coarse pointer its target is a 44 square centred on it. Under a mouse it is as it was.
+- **`Modal`, `Drawer`, `Sheet`: a body of only words can be scrolled from the keyboard.** When the body is cut off
+  and holds nothing the Tab key can land on, the body is a Tab stop itself, with the focus ring inside its edge
+  (axe `scrollable-region-focusable`; Chrome did this by itself, Safari and Firefox did not). A body with a field or
+  a button in it is unchanged. The hook is exported as `useKeyboardScroll`.
+
+### Fixed
+
+- **Modal and Drawer guides: body copy is `body-md`.** The guides still said `body-sm`, the 14px floor; the
+  components have used `body-md` (16px) since 2026-09-24.
 
 ## 0.6.7 — 2026-12-06
 

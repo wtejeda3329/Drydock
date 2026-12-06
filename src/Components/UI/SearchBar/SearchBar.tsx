@@ -179,6 +179,9 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                 <Input
                     ref={inputRef}
                     type="search"
+                    // A phone's Return key reads "Search" (it read "return", or "go", by the keyboard's own guess).
+                    // Before the spread, so a field that isn't a search at heart can say otherwise.
+                    enterKeyHint="search"
                     // Always controlled by `current` (internal state seeded from defaultValue): an uncontrolled input kept
                     // its text when the × cleared the state (Tej 2026-09-08).
                     value={current}
