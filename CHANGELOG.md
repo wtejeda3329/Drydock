@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.9 — 2026-12-07
+
 ### Changed
 
 - **`Tooltip`: on a touch screen, a tap on a control just runs it.** Since 0.1.2 every tooltip opened on a tap on
