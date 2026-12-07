@@ -30,7 +30,7 @@ If the project has neither, install the package: `npm install drydock-design-sys
 
 Cover the full state set where it applies: hover (always), focus-visible (keyboard), selected / pressed / open (use the Base UI data attributes: `data-pressed`, `data-open`, `data-selected`, `data-highlighted`), disabled (reduced opacity + `cursor-not-allowed`), and every state the Figma page shows.
 
-How: CSS `:hover` rules or Tailwind `hover:` utilities with token values. Neutral chips brighten `surface-transparent-primary-action-10 → -25`; cards brighten their stroke to `primary-action` and gain a shadow. Snappy defaults: a tooltip opens in 300 ms, not 600. Strokes on dark surfaces use `surface-transparent-primary-action-25`, not `stroke-subtle`.
+How: CSS `:hover` rules or Tailwind `hover:` utilities with token values. Neutral chips brighten `surface-transparent-primary-action-10 → -25`; cards brighten their stroke to `primary-action` and gain a shadow. Snappy defaults: a tooltip opens in 300 ms, not 600. A tooltip is a hover and keyboard hint: on a touch screen a tap on a button, link or tab just runs it and opens no tooltip, so anything a phone user must be able to read needs a visible label, or an info glyph with `openOnClick` (which still opens on a tap). Strokes on dark surfaces use `surface-transparent-primary-action-25`, not `stroke-subtle`.
 
 Class names must be literal strings. Tailwind only generates what it can read, so `` `bg-${tone}-action` `` produces nothing; write a map of complete class names instead. Check the production build when in doubt.
 

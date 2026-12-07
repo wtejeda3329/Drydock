@@ -4,6 +4,7 @@ import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
 import {ToolTab} from '../Tabs/ToolTab';
 import {ToolTabBar} from '../Tabs/ToolTabBar';
+import {useState} from 'react';
 import {expect, userEvent, waitFor} from 'storybook/test';
 import {Tooltip, TooltipProvider} from './Tooltip';
 
@@ -99,6 +100,78 @@ export const OpenOnClick: Story = {
         await expect(shown(), 'the pointer leaving keeps it open').toBe(true);
         await userEvent.click(glyph);
         await waitFor(() => expect(shown(), 'a second press closes it').toBe(false));
+    },
+};
+
+/* A button that does something, an info glyph and a plain word, each with a tooltip — and what the page around them
+   heard of each tap. */
+function TouchTargets() {
+    const [presses, setPresses] = useState(0);
+    const [heard, setHeard] = useState('');
+    return (
+        <div
+            style={{...row, flexDirection: "column", alignItems: "flex-start"}}
+            // What a tap on a control must still do: reach whatever the control sits in, unprevented.
+            onClick={(event) => setHeard(event.defaultPrevented ? 'prevented' : 'heard')}
+        >
+            <div style={{display: "flex", alignItems: "center", gap: 24}}>
+                <IconButton icon={TrashIcon} aria-label="Empty the Trash" hierarchy="secondary" circle onClick={() => setPresses((n) => n + 1)} />
+                <Tooltip openOnClick content="The most the VPN connection can carry">
+                    <IconButton icon={CompassRoseIcon} aria-label="About Maximum Speed" hierarchy="tertiary" circle tooltip={false} />
+                </Tooltip>
+                <Tooltip content="Last synced 2 minutes ago">
+                    <span className="body-sm text-text-secondary">Synced</span>
+                </Tooltip>
+            </div>
+            <p className="body-sm text-text-primary" data-testid="presses">Emptied {presses} times</p>
+            <p className="body-sm text-text-primary" data-testid="heard">{heard}</p>
+        </div>
+    );
+}
+
+/**
+ * On a touch screen nothing hovers, so a tap opens a tooltip — but only where the tap does nothing else. A button's
+ * tap is its action and shows no label (every tooltip used to open on a tap, and a button's stayed over the page
+ * until the next tap somewhere else; Tej, 2026-12-06). An info glyph (`openOnClick`) and a target that isn't a
+ * control still open on a tap. The story pretends to be a touch screen: `(pointer: coarse)` matches.
+ */
+export const OnATouchScreen: Story = {
+    beforeEach: () => {
+        const real = window.matchMedia;
+        window.matchMedia = (query: string) => {
+            const list = real.call(window, query);
+            return query === '(pointer: coarse)' ? ({matches: true, media: query, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}, dispatchEvent: () => false} as MediaQueryList) : list;
+        };
+        return () => {
+            window.matchMedia = real;
+        };
+    },
+    render: () => <TouchTargets />,
+    play: async ({canvas, canvasElement}) => {
+        const body = canvasElement.ownerDocument.body;
+        const tooltip = () => body.querySelector('[data-slot="tooltip"]')?.textContent ?? null;
+        const tap = (target: Element) => userEvent.pointer([{keys: '[TouchA>]', target}, {keys: '[/TouchA]', target}]);
+        const settle = () => new Promise((resolve) => setTimeout(resolve, 500));
+
+        // A button that does something: the tap runs it, the page around it hears the tap, and no label opens.
+        await tap(canvas.getByRole('button', {name: 'Empty the Trash'}));
+        await waitFor(() => expect(canvas.getByTestId('presses').textContent, 'the tap ran the button').toBe('Emptied 1 times'));
+        await expect(canvas.getByTestId('heard').textContent, 'the tap reached the page, unprevented').toBe('heard');
+        await settle();
+        await expect(tooltip(), 'no label opens over a button that was tapped').toBe(null);
+
+        // An info glyph: the tap is all it's for, so it opens — and stays until it is tapped again.
+        const glyph = canvas.getByRole('button', {name: 'About Maximum Speed'});
+        await tap(glyph);
+        await waitFor(() => expect(tooltip(), 'an info glyph opens on a tap').toBe('The most the VPN connection can carry'));
+        await settle();
+        await expect(tooltip(), '…and stays').toBe('The most the VPN connection can carry');
+        await tap(glyph);
+        await waitFor(() => expect(tooltip(), 'a second tap closes it').toBe(null));
+
+        // Something that isn't a control at all: a tap does nothing else there, so it opens too.
+        await tap(canvas.getByText('Synced'));
+        await waitFor(() => expect(tooltip(), 'a plain target opens on a tap').toBe('Last synced 2 minutes ago'));
     },
 };
 

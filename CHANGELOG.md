@@ -4,7 +4,18 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **`Tooltip`: on a touch screen, a tap on a control just runs it.** Since 0.1.2 every tooltip opened on a tap on
+  a coarse pointer, so a button that does something ran AND left its label over the page until the next tap somewhere
+  else (an icon button that toggles in place showed it worst). Now a tap opens a tooltip only where the tap does
+  nothing else: an info glyph (`openOnClick`) or a target that is not a control (a word, a status dot). On a button,
+  a link, a tab, a menu item or a field the tap is the control's action and no label opens; labels still show on
+  hover and keyboard focus. The tap is also left alone: it is no longer prevented or stopped, so an icon button that
+  is a link leaves, a submit submits, and whatever the control sits in hears the click. Nothing changes under a
+  mouse. The focus a touch brings opens nothing either, even where the browser calls it visible (a tap made by a
+  test's script). If a phone user must be able to read what a tooltip says, give the control a visible label, or
+  make the trigger an info glyph with `openOnClick`.
 
 ## 0.6.8 — 2026-12-06
 

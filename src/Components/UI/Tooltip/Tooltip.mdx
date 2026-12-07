@@ -111,6 +111,9 @@ shows quickly.
   built-ins cover Drydock's own controls; wrap anything else of yours.
 - On an info glyph beside a label, for one sentence of explanation the label can't hold; `openOnClick`, since the
   glyph has no other action and touch has no hover. The Text Field's `tooltip` prop does this for you.
+- On a touch screen a tap opens a tooltip only where the tap does nothing else: an info glyph (`openOnClick`) or a
+  target that isn't a control. A tap on a button, a link or a tab just runs it and shows no label, as in iOS and
+  Android apps; its label shows on hover and keyboard focus.
 - To spell out a truncated or abbreviated label, or to add a keyboard shortcut to a labeled control.
 - With `supporting` when the label wants a second line ("Sync status" over "Last synced 2 minutes ago").
 
@@ -137,6 +140,7 @@ shows quickly.
 | Prefer `side="bottom"` for icons in a top bar or toolbar, as the built-ins do, and let Base UI flip and shift it. | Pin a side that will collide; a tooltip chosen against the viewport edge flips on every open. |
 | Make the trigger's accessible name say what the tooltip says (`aria-label` on an IconButton). | Put anything in a tooltip that lives nowhere else. Base UI adds no ARIA to the popup, so its text is never announced. |
 | Use `openOnClick` on info glyphs, which have no other action, so touch users can open them. | Use `openOnClick` on a button that does something; the click is swallowed by the tooltip. |
+| Give a control a visible label, or a name its icon makes plain, where phone users must know what it does. | Count on a tooltip to explain a button on a phone: a tap runs the button and opens nothing. |
 | Use `disabled` to silence a tooltip conditionally, `tooltip={false}` on a labeled IconButton. | Expect a tooltip on a disabled button to open: a native disabled button emits no pointer or focus events. Pass `focusableWhenDisabled` to the Button when the explanation matters. |
 | Keep `arrow` on so the tooltip points at its target, especially where several targets sit close together. | Hold tooltips `open` in product UI; `open` is for exhibits like the Matrix. |
 
@@ -163,7 +167,9 @@ The trigger's own accessible name carries the label for assistive tech, so nothi
 
 What you do: give the trigger an accessible name — text, or `aria-label` — that matches the tooltip; pass a child that
 forwards its ref and spreads props; use `openOnClick` only on a trigger with no other action, because the click is
-prevented and stopped; and give touch users a visible label where hover does not exist. The popup fades and scales
+prevented and stopped; and give touch users a visible label where hover does not exist: on a touch screen a control's
+tooltip never opens (a tap is the control's action), and only an `openOnClick` glyph or a target that isn't a control
+opens on a tap. The popup fades and scales
 over 150 ms; `data-instant` drops the transition when a provider opens a neighbor instantly. There is no
 reduced-motion guard; add `motion-reduce:transition-none` through `className` if the product honors it.
 
