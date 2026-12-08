@@ -4,7 +4,17 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **`Dropdown`: a list that hasn't been touched keeps what is chosen in its middle when its room changes.** 0.6.10
+  put the chosen option back in the middle only in the popup's first moments (300 ms). On an iPhone that isn't long
+  enough: a list opened while the keyboard is leaving is fitted to the half screen above the keyboard, and is given
+  the whole screen when the keyboard has gone, about 545 ms after the tap (measured in real Safari, 2026-12-08, with
+  Dock's New Event sheet, which opens with the keyboard up). The list grew downward from where it was and the chosen
+  time was left on its first row. Now a change of the list's size puts the chosen option back in the middle for as
+  long as the reader hasn't scrolled, pressed or typed; after that nothing moves it, as before (a tap on Search
+  raises the keyboard and shortens the list: it stays where they left it). Nothing to change in an app. Proved by
+  the new story Dropdown → Long List, the Room Changes, which fails on 0.6.10 with the chosen row 80 off the middle.
 
 ## 0.6.10 — 2026-12-08
 

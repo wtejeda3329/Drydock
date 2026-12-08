@@ -318,9 +318,17 @@ const READER_ACTS = ["keydown", "wheel", "touchstart", "pointerdown"] as const
  *
  * Base UI does its own scroll at the list's full height, sometimes before the popup is cut to the room and sometimes
  * after (measured: a list cut to four rows opened on its first row with 3:00 PM chosen). So for the popup's first
- * moments (`SETTLE_MS`) the row is put back in the middle after any change of the list's size or position, moving
- * only the list itself — never the page. The moment the reader does anything (`READER_ACTS`) the list is theirs, and
- * so it is once it has settled: nothing here moves it again.
+ * moments (`SETTLE_MS`) the row is put back in the middle after any scroll of the list, moving only the list itself
+ * — never the page.
+ *
+ * ★ And until the reader does something, after any change of the list's SIZE, however late it comes. Measured in
+ * real Safari (2026-12-08, Dock's New Event on an iPhone): the sheet opens with the keyboard up, so a list opened
+ * from it is fitted to the half screen above the keyboard — a row and a half — and is given the whole screen when
+ * the keyboard has gone, 545 ms after the tap. That is past the first moments, and the list grew downward from where
+ * it was: the chosen time was left on its first row. A list nobody has touched has no place of its own to keep.
+ *
+ * The moment the reader does anything (`READER_ACTS`) the list is theirs: nothing here moves it again, whatever
+ * changes size afterwards (a tap on Search raises the keyboard and shortens the list — it stays where they left it).
  *
  * ★ It also tells the list which of its edges hide options, for the fade (`scroll-fade` in `LIST_CLASS`).
  *
@@ -353,13 +361,16 @@ function useListOpening(open: boolean | undefined, defaultOpen: boolean | undefi
         sizes.observe(list)
         list.addEventListener("scroll", centre, {passive: true})
         const page = list.ownerDocument
+        // Scrolls are answered only in the first moments: those are Base UI's own. A later one may be the reader's by
+        // a way that sends none of READER_ACTS (a screen reader's gesture), and is left alone.
+        const settle = () => list.removeEventListener("scroll", centre)
         const letGo = () => {
             sizes.disconnect()
-            list.removeEventListener("scroll", centre)
+            settle()
             for (const act of READER_ACTS) page.removeEventListener(act, letGo, true)
         }
         for (const act of READER_ACTS) page.addEventListener(act, letGo, {capture: true, passive: true})
-        const settled = window.setTimeout(letGo, SETTLE_MS)
+        const settled = window.setTimeout(settle, SETTLE_MS)
         return () => {
             letGo()
             window.clearTimeout(settled)

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {expect, userEvent, waitFor} from 'storybook/test';
+import {expect, fireEvent, userEvent, waitFor} from 'storybook/test';
 import {TagIcon} from '@phosphor-icons/react';
 import {Dropdown, type DropdownOption, type DropdownSize, type DropdownValue} from './Dropdown';
 
@@ -451,6 +451,50 @@ export const LongListRoomOnNeitherSide: Story = {
         await waitFor(() => expect(chosenIsInView(m.list)).toBe(true));
         await waitFor(() => expect(m.list.scrollTop + m.list.clientHeight).toBeGreaterThan(m.list.scrollHeight - 2));
         await waitFor(() => expect(fades(m.list)).toEqual({top: true, bottom: false}));
+    },
+};
+
+/**
+ * The room can change after a list has opened: on a phone a list opened while the keyboard is leaving is fitted to
+ * the half screen above the keyboard, and is given the whole screen half a second later (measured in real Safari,
+ * 2026-12-08: 545 ms, past the popup's first moments). A list nobody has touched has no place of its own to keep, so
+ * what is chosen goes back to its middle. Once the reader has moved it, a change of room leaves it where they put it.
+ *
+ * Here the trigger is moved to stand in for the keyboard: no key, wheel, touch or press is sent until the reader's turn.
+ */
+export const LongListRoomChanges: Story = {
+    name: "Long List, the Room Changes",
+    parameters: listFrame,
+    render: () => (
+        <div data-moves style={{position: "fixed", left: 24, top: "40%", width: 320}}>
+            <Dropdown size="display" aria-label="Hour" options={HOURS} defaultValue="12" />
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const slow = {timeout: 4000};
+        const moves = canvasElement.querySelector<HTMLElement>("[data-moves]")!;
+        const m = await openAndMeasure(canvasElement);
+        // This story's case to start with: room on neither side, so the list is cut short, with noon in its middle.
+        await expect(m.list.clientHeight).toBeLessThan(m.cap - 40);
+        await waitFor(() => expect(chosenOffCentre(m.list)).toBeLessThan(2));
+        const short = m.list.clientHeight;
+        // Well past the popup's first moments, and with nothing pressed, the room under the trigger grows.
+        await new Promise((done) => setTimeout(done, 700));
+        moves.style.top = "24px";
+        await waitFor(() => expect(m.list.clientHeight).toBeGreaterThan(short + 40), slow);
+        // The list grew downward from where it was: left alone, noon would sit above the middle by half of what it grew.
+        await waitFor(() => expect(chosenOffCentre(m.list)).toBeLessThan(2), slow);
+        const tall = m.list.clientHeight;
+        // The reader's turn: they scroll to the first hour. The list is theirs now.
+        fireEvent.wheel(m.list, {deltaY: -400});
+        m.list.scrollTop = 0;
+        await waitFor(() => expect(fades(m.list)).toEqual({top: false, bottom: true}));
+        // The room shrinks again: the list is cut short, and stays on the first hour.
+        moves.style.top = "40%";
+        await waitFor(() => expect(m.list.clientHeight).toBeLessThan(tall - 40), slow);
+        await new Promise((done) => setTimeout(done, 300));
+        await expect(m.list.scrollTop).toBeLessThan(1);
+        await expect(chosenIsInView(m.list)).toBe(false);
     },
 };
 
