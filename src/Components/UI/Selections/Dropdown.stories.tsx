@@ -319,9 +319,24 @@ function chosenIsInView(list: HTMLElement) {
     return row.top >= box.top - 1 && row.bottom <= box.bottom + 1;
 }
 
+/** How far the chosen row's middle is from the list's middle, in pixels: 0 is dead centre. */
+function chosenOffCentre(list: HTMLElement) {
+    const chosen = list.querySelector<HTMLElement>("[data-on]");
+    if (chosen === null) return Infinity;
+    const row = chosen.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    return Math.abs(row.top + row.height / 2 - (box.top + box.height / 2));
+}
+
+/** Which of the list's edges fade: the ones with options hidden behind them, and only those. */
+function fades(list: HTMLElement) {
+    return {top: list.dataset.fadeTop === "true", bottom: list.dataset.fadeBottom === "true"};
+}
+
 /**
  * A long list is a short scroller. Under its trigger it shows about eight rows and a half — the half row says there
- * is more — and opens scrolled to what is chosen. It is never as tall as the window (Tej, 2026-12-08).
+ * is more — and opens on what is chosen, in the MIDDLE of the list, so there are options to see on both sides of it.
+ * An edge with options hidden behind it fades. It is never as tall as the window (Tej, 2026-12-08).
  */
 export const LongList: Story = {
     parameters: listFrame,
@@ -342,8 +357,11 @@ export const LongList: Story = {
         await expect(m.list.scrollHeight).toBeGreaterThan(m.list.clientHeight);
         // Counted in rows: eight whole ones with their gaps, and half of the ninth.
         await expect(Math.abs(m.list.clientHeight - eightAndAHalfRows(m.list))).toBeLessThan(1.5);
-        // 3:00 PM is the sixteenth row: past the fold, so the list had to open scrolled to it.
-        await waitFor(() => expect(chosenIsInView(m.list)).toBe(true));
+        // 3:00 PM is the sixteenth row: past the fold, so the list had to open scrolled to it — and it opens in the
+        // middle of the list, not on its last row.
+        await waitFor(() => expect(chosenOffCentre(m.list)).toBeLessThan(2));
+        // Hours are hidden above and below it, so both edges fade.
+        await waitFor(() => expect(fades(m.list)).toEqual({top: true, bottom: true}));
     },
 };
 
@@ -365,6 +383,12 @@ export const LongListSizes: Story = {
             await expect(Math.abs(m.cap - eightAndAHalfRows(m.list))).toBeLessThan(1.5);
             await expect(m.list.clientHeight).toBeLessThanOrEqual(m.cap + 0.5);
             await expect(m.beside).toBe(false);
+            // 3:00 AM is the fourth row. In a full list that is too near the top to sit in the middle, so the list
+            // stays at its start; a list cut to the room is short enough to centre it. Either way it is in view.
+            await waitFor(() => expect(chosenIsInView(m.list)).toBe(true));
+            await waitFor(() => expect(chosenOffCentre(m.list) < 2 || m.list.scrollTop < 1).toBe(true));
+            // An edge fades only with options hidden behind it: the bottom always here, the top only if the list moved.
+            await waitFor(() => expect(fades(m.list)).toEqual({top: m.list.scrollTop > 1, bottom: true}));
             await userEvent.keyboard("{Escape}");
             await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("false"));
         }
@@ -388,7 +412,8 @@ export const LongListOverItsTrigger: Story = {
         await expect(m.isOver).toBe(true);
         await expect(m.beside).toBe(false);
         await expect(Math.abs(m.list.clientHeight - m.cap)).toBeLessThan(1);
-        await waitFor(() => expect(chosenIsInView(m.list)).toBe(true));
+        // Over its trigger too, it opens on what is chosen, in the middle.
+        await waitFor(() => expect(chosenOffCentre(m.list)).toBeLessThan(2));
     },
 };
 
@@ -420,9 +445,12 @@ export const LongListRoomOnNeitherSide: Story = {
         await expect(Math.abs(m.popup.height - m.under)).toBeLessThan(8);
         await expect(m.list.clientHeight).toBeLessThan(m.cap);
         await expect(m.list.scrollHeight).toBeGreaterThan(m.list.clientHeight);
-        // 10:00 PM is the twenty-third row. The list was brought to it at its full height and then cut to the room:
-        // it is still in view.
+        // 10:00 PM is the twenty-third row of twenty-four. The list was brought to it at its full height and then cut
+        // to the room: it is still in view. It is too near the end to sit in the middle, so the list is at its end:
+        // hours are hidden above, none below, and only the top edge fades.
         await waitFor(() => expect(chosenIsInView(m.list)).toBe(true));
+        await waitFor(() => expect(m.list.scrollTop + m.list.clientHeight).toBeGreaterThan(m.list.scrollHeight - 2));
+        await waitFor(() => expect(fades(m.list)).toEqual({top: true, bottom: false}));
     },
 };
 

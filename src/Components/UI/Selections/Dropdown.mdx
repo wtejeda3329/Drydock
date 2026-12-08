@@ -88,9 +88,17 @@ in the row. `multiple` turns the rows into checkboxes and keeps the popup open w
 ## Long Lists
 
 A long list is a short scroller. Under or over its trigger a list shows **eight rows and a half** at most, then
-scrolls: the half row says there is more. It opens scrolled to what is chosen. The count holds in every size, brand
-and density, and under a finger, where a Small row is 44 tall. The search bar and a `popupHeader` stay pinned above
-the list and aren't counted, so a `searchable` dropdown shows as many rows as a plain one.
+scrolls: the half row says there is more. The count holds in every size, brand and density, and under a finger,
+where a Small row is 44 tall. The search bar and a `popupHeader` stay pinned above the list and aren't counted, so a
+`searchable` dropdown shows as many rows as a plain one.
+
+**It opens on what is chosen, in the middle of the list**, so there are options to see on both sides of it. Near
+either end of the list the chosen option sits as near the middle as the list allows. After that the list is the
+reader's: nothing moves it but them.
+
+**An edge with options hidden behind it fades**, the way a sheet's does, and only that edge: the top of a list at its
+start and the bottom of one at its end are never dimmed. The option a keyboard is on is always scrolled clear of the
+fade. Nothing to set for any of this.
 
 Where the popup opens, one rule per case:
 

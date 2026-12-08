@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- false positive: `p` is the engine's plain props object (EngineProps), not a ref */
-import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useEffect, useMemo, useState} from "react"
+import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useCallback, useEffect, useMemo, useRef, useState} from "react"
 import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'
 import {Select} from '@base-ui/react/select'
@@ -7,6 +7,7 @@ import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {CaretDownIcon, InfoIcon, MagnifyingGlassIcon, WarningCircleIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {useScrollFade} from '../../../lib/useScrollFade'
 import {controlMinHeight} from '../../../lib/controlSize'
 import {useTokenScope} from '../../../lib/tokenScope'
 import {searchBarStyles, searchBarIconSize} from '../SearchBar/SearchBar'
@@ -260,8 +261,15 @@ SelectHostItem.displayName = "SelectHostItem"
 
 const defaultFormatMultiple = (count: number) => `${count} Selected`
 
-/** The option list scrolls inside the popup (header and search stay pinned) once the popup hits its height cap. */
-const LIST_CLASS = "flex min-h-0 flex-col gap-[inherit] overflow-y-auto overscroll-contain scrollbar-subtle outline-none"
+/**
+ * The option list scrolls inside the popup (header and search stay pinned) once the popup hits its height cap.
+ *
+ * ★ Where options are hidden above or below, that edge fades (Tej, 2026-12-08, "the way sheets do"): `scroll-fade`,
+ * told which edges by `useScrollFade` in `useListOpening`. The fade's ramp is `space-5xl`, and `scroll-py-5xl` is the
+ * same length on purpose: a row the keyboard moves to is scrolled clear of the ramp, so the option a reader is ON is
+ * never the dim one. It is a scroll offset, not padding, so it takes no room and follows the ramp, not the density.
+ */
+const LIST_CLASS = "flex min-h-0 flex-col gap-[inherit] overflow-y-auto overscroll-contain scrollbar-subtle scroll-fade scroll-py-5xl outline-none"
 /**
  * ★ A list under or over its trigger shows eight rows and a half at most, then scrolls (Tej, 2026-12-08). A list of 23
  * hours used to be as tall as the room it was given, which under a field in a tall window is most of the screen. The
@@ -299,40 +307,58 @@ const COLLISION_BESIDE = {side: "flip", align: "shift", fallbackAxisSide: "end"}
 
 /** How long after opening the popup is still settling into its place and size. */
 const SETTLE_MS = 300
+/** What a reader does to a list: after any of these, nothing here moves it. */
+const READER_ACTS = ["keydown", "wheel", "touchstart", "pointerdown"] as const
 
 /**
- * Keeps the chosen row in view while the popup settles (2026-12-08). Base UI brings it into view as the list opens,
- * at the list's full height; where the room is short the popup is then cut to the room, and the row it had shown
- * could be left under the fold (measured: a list cut to four rows opened on its first row with 3:00 PM chosen). So
- * for the popup's first moments (`SETTLE_MS`), each time the list changes size or is moved the chosen row is brought
- * back, by the shortest way, moving only the list itself — never the page. After that the list is the reader's:
- * nothing here moves it.
+ * ★ A long list opens on what is chosen, in its MIDDLE (Tej, 2026-12-08, his pick over "the last visible row"). Base
+ * UI brings the chosen row into view by the shortest way, which leaves it on the list's last row: nothing showed that
+ * later options sat below it. In the middle there are options to see on both sides. Near either end of the list it
+ * sits as near the middle as the list allows.
+ *
+ * Base UI does its own scroll at the list's full height, sometimes before the popup is cut to the room and sometimes
+ * after (measured: a list cut to four rows opened on its first row with 3:00 PM chosen). So for the popup's first
+ * moments (`SETTLE_MS`) the row is put back in the middle after any change of the list's size or position, moving
+ * only the list itself — never the page. The moment the reader does anything (`READER_ACTS`) the list is theirs, and
+ * so it is once it has settled: nothing here moves it again.
+ *
+ * ★ It also tells the list which of its edges hide options, for the fade (`scroll-fade` in `LIST_CLASS`).
  *
  * Returns what to pass the list as `ref`, and what to pass the root as `onOpenChange`.
  */
-function useChosenInView(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+function useListOpening(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+    const listRef = useRef<HTMLElement | null>(null)
     const [list, setList] = useState<HTMLElement | null>(null)
+    const attach = useCallback((element: HTMLElement | null) => {
+        listRef.current = element
+        setList(element)
+    }, [])
+    useScrollFade(listRef, list)
     const [openNow, setOpenNow] = useState(open ?? defaultOpen ?? false)
     const isOpen = open ?? openNow
     useEffect(() => {
         if (!isOpen || list === null) return
-        const bring = () => {
+        const centre = () => {
             const chosen = list.querySelector<HTMLElement>("[data-on]")
             if (chosen === null) return
             const row = chosen.getBoundingClientRect()
             const box = list.getBoundingClientRect()
-            if (row.top < box.top) list.scrollTop -= box.top - row.top
-            else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom
+            // The popup may still be scaling in: the distance is read in the list's own pixels.
+            const scale = list.offsetHeight > 0 && box.height > 0 ? box.height / list.offsetHeight : 1
+            const off = (row.top + row.height / 2 - (box.top + box.height / 2)) / scale
+            // Past the end of the list the browser stops where it can: as near the middle as the list allows.
+            if (Math.abs(off) > 1) list.scrollTop += off
         }
-        // Base UI's own scroll to the row can come after the popup is cut, and stop a couple of pixels short of it:
-        // so the row is brought back after any change of the list's size AND any move of the list, while it settles.
-        const sizes = new ResizeObserver(bring)
+        const sizes = new ResizeObserver(centre)
         sizes.observe(list)
-        list.addEventListener("scroll", bring, {passive: true})
+        list.addEventListener("scroll", centre, {passive: true})
+        const page = list.ownerDocument
         const letGo = () => {
             sizes.disconnect()
-            list.removeEventListener("scroll", bring)
+            list.removeEventListener("scroll", centre)
+            for (const act of READER_ACTS) page.removeEventListener(act, letGo, true)
         }
+        for (const act of READER_ACTS) page.addEventListener(act, letGo, {capture: true, passive: true})
         const settled = window.setTimeout(letGo, SETTLE_MS)
         return () => {
             letGo()
@@ -343,7 +369,7 @@ function useChosenInView(open: boolean | undefined, defaultOpen: boolean | undef
         setOpenNow(next)
         onOpenChange?.(next)
     }
-    return [setList, changed] as const
+    return [attach, changed] as const
 }
 
 type EngineProps = {
@@ -386,7 +412,7 @@ type EngineProps = {
 
 function DropdownSelect(p: EngineProps) {
     const items = useMemo(() => Object.fromEntries(p.options.map((o) => [o.value, o.label])), [p.options])
-    const [listRef, openChanged] = useChosenInView(p.open, p.defaultOpen, p.onOpenChange)
+    const [listRef, openChanged] = useListOpening(p.open, p.defaultOpen, p.onOpenChange)
     return (
         <Select.Root
             items={items}
@@ -441,7 +467,7 @@ function DropdownCombobox(p: EngineProps) {
         [p.options],
     )
     const slot = menuSearchSlot[p.size]
-    const [listRef, openChanged] = useChosenInView(p.open, p.defaultOpen, p.onOpenChange)
+    const [listRef, openChanged] = useListOpening(p.open, p.defaultOpen, p.onOpenChange)
     return (
         <Combobox.Root
             items={items}

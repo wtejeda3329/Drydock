@@ -12,14 +12,18 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   trigger → under; it doesn't and fits over → over; it fits neither → the roomier of the two, as tall as that room,
   and the list scrolls. `popupSide="left"` / `"right"` is unchanged: that popup is asked to be beside its trigger.
 - **`Dropdown`: a list shows eight rows and a half at most, then scrolls.** A list was as tall as the room it was
-  given, which under a field in a tall window is most of the screen. The half row says there is more, and the list
-  opens scrolled to what is chosen. The cap is the list's, so the search bar and a `popupHeader` stay pinned and
-  aren't counted. It is counted in rows, not pixels (the new `menu-list-cap` utility), so it holds in every size,
-  brand and density. A popup beside its trigger has no cap. **If you relied on a tall list under its trigger**, open
-  it beside the trigger (`popupSide`) and size it with `menuClassName`.
-- **`Dropdown`: the chosen option stays in view when the popup is cut to the room.** The list was brought to the
-  chosen row at its full height, then cut to the room it had, which could leave that row under the fold. While the
-  popup settles the row is brought back; after that the list is the reader's.
+  given, which under a field in a tall window is most of the screen. The half row says there is more. The cap is
+  the list's, so the search bar and a `popupHeader` stay pinned and aren't counted. It is counted in rows, not
+  pixels (the new `menu-list-cap` utility), so it holds in every size, brand and density. A popup beside its trigger
+  has no cap. **If you relied on a tall list under its trigger**, open it beside the trigger (`popupSide`) and size
+  it with `menuClassName`.
+- **`Dropdown`: a list opens with the chosen option in its middle.** It was brought into view by the shortest way,
+  which left it on the list's last row, with nothing to show that later options sat below it (Tej's pick,
+  2026-12-08). Near either end of the list it sits as near the middle as the list allows. It also stays in view when
+  the popup is cut to the room, which it didn't always. Once the list has opened, or the moment the reader touches
+  it, nothing moves it but them.
+- **`Dropdown`: an edge of the list with options hidden behind it fades**, the way a sheet's does (`scroll-fade`;
+  Tej's pick, 2026-12-08), and only that edge. The option a keyboard is on is scrolled clear of the fade.
 - **`MenuItem`: on a touch screen a row is never under 44 tall.** A row's height follows its text and the density,
   so a Small row could be 40 on a phone (Dock's dropdowns were) and about 34 at the tight density, under a thumb's
   target. Under a finger (`pointer: coarse`) every row now has a minimum of 44, on its own, in a `Menu` and in a
