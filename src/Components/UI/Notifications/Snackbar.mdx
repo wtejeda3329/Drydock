@@ -54,7 +54,9 @@ tertiary `sm` `Button` and the × a generic tertiary `sm` circle `IconButton`, b
 ## Toasts
 
 `SnackbarProvider` renders the stack (Figma: centered at the bottom, `xl` from the edge; `position` moves it) and
-gives `useSnackbar()` its `show` / `close` / `update`. Base UI provides the live region, the limit, auto-dismiss
+gives `useSnackbar()` its `show` / `close` / `update`. Where a `BottomNav` is docked at the bottom of the screen, its
+top is the edge: the stack sits `xl` above the bar, never over the tabs (Tej, 2026-12-08). Nothing to set up: the
+bar says how much of the screen it covers, and a hidden bar covers nothing. Base UI provides the live region, the limit, auto-dismiss
 that pauses on hover and focus, swipe to dismiss, F6 to jump to the stack, and focus return. Toasts rise in and
 fade out over 300ms.
 

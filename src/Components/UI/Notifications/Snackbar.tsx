@@ -91,10 +91,14 @@ Snackbar.displayName = "Snackbar"
 
 export type SnackbarPosition = "bottom-center" | "bottom-end" | "top-center" | "top-end"
 
-/** Where the stack sits. */
+/**
+ * Where the stack sits: `xl` from its edge. At the bottom, the edge is the top of a docked `BottomNav` where there
+ * is one (it says how much of the screen it covers in `--dd-bottom-nav-inset`), so a toast never lies over the
+ * tabs (Tej, 2026-12-08). With no bar, or a hidden one, that is the bottom of the screen as before.
+ */
 const viewportPosition: Record<SnackbarPosition, string> = {
-    "bottom-center": "bottom-xl left-1/2 -translate-x-1/2",
-    "bottom-end": "bottom-xl right-xl",
+    "bottom-center": "bottom-[calc(var(--spacing-xl)+var(--dd-bottom-nav-inset,0px))] left-1/2 -translate-x-1/2",
+    "bottom-end": "bottom-[calc(var(--spacing-xl)+var(--dd-bottom-nav-inset,0px))] right-xl",
     "top-center": "top-xl left-1/2 -translate-x-1/2",
     "top-end": "top-xl right-xl",
 }

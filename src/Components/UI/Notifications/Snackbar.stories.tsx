@@ -1,7 +1,9 @@
 import {useEffect, useRef} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {expect, userEvent, waitFor, within} from 'storybook/test';
+import {ChartLineUpIcon, HouseIcon, MagnifyingGlassIcon, UserCircleIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
+import {BottomNav, BottomNavItem} from '../Navigation/BottomNav';
 import {NOTIFICATION_REASONS} from './Notification';
 import {Snackbar, SnackbarProvider, useSnackbar} from './Snackbar';
 
@@ -147,6 +149,51 @@ export const Stacked: Story = {
             <ShowStack />
         </SnackbarProvider>
     ),
+};
+
+const TABS = [
+    {label: "Home", icon: HouseIcon},
+    {label: "Markets", icon: ChartLineUpIcon},
+    {label: "Search", icon: MagnifyingGlassIcon},
+    {label: "Account", icon: UserCircleIcon},
+];
+
+/**
+ * Over a docked `BottomNav` the stack sits `xl` above the bar's top, never over the tabs (Tej, 2026-12-08): the
+ * bar says how much of the screen it covers. Nothing is set on the provider.
+ */
+export const AboveABottomNav: Story = {
+    // The tabs at rest are `text-disabled` by design (see BottomNav's stories): not this story's to flag.
+    parameters: {...stackFrame, a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}}},
+    render: () => (
+        <SnackbarProvider>
+            <div style={{minHeight: 280}} />
+            <BottomNav className="fixed inset-x-0 bottom-0" safeArea={false}>
+                {TABS.map((tab, i) => (
+                    <BottomNavItem key={tab.label} icon={tab.icon} href="#" active={i === 0}>
+                        {tab.label}
+                    </BottomNavItem>
+                ))}
+            </BottomNav>
+            <ShowStack />
+        </SnackbarProvider>
+    ),
+    play: async () => {
+        const bar = document.querySelector('nav[aria-label="Primary"]') as HTMLElement;
+        const stack = document.querySelector('[aria-label="Notifications"]') as HTMLElement;
+        await waitFor(() => expect(stack.childElementCount).toBeGreaterThan(0));
+        // What `xl` is here, measured: the spacing tokens belong to the brand's scope.
+        const probe = document.createElement("div");
+        probe.style.height = "var(--spacing-xl)";
+        stack.parentElement?.append(probe);
+        const xl = probe.getBoundingClientRect().height;
+        probe.remove();
+        // The bar says how much of the screen it covers, and the stack's box ends `xl` above the bar's top.
+        const covered = parseFloat(document.documentElement.style.getPropertyValue("--dd-bottom-nav-inset"));
+        await expect(Math.abs(covered - bar.getBoundingClientRect().height)).toBeLessThan(0.5);
+        await expect(xl).toBeGreaterThan(0);
+        await expect(Math.abs(bar.getBoundingClientRect().top - stack.getBoundingClientRect().bottom - xl)).toBeLessThan(1);
+    },
 };
 
 /** Hover or focus the stack and it opens into a column, every toast readable and its timer paused. */

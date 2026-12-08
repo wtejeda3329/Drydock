@@ -33,6 +33,17 @@ the home indicator on a phone, the row stays where it is. Two things to know:
   ancestor to simulate one in a preview — the phone story below uses 34px, the iPhone home-indicator inset. On a
   device the larger of the two wins, so leaving the property set does no harm.
 
+## What Sits Above It
+
+A bar docked at the bottom of the screen says how much of that edge it covers: `--dd-bottom-nav-inset` on the root,
+in px, safe area included. The `SnackbarProvider`'s stack reads it and sits `xl` above the bar, so a toast never
+lies over the tabs (Tej, 2026-12-08). Anything of your own that is fixed to the bottom edge can read it the same
+way: `bottom: calc(var(--spacing-xl) + var(--dd-bottom-nav-inset, 0px))`.
+
+A bar counts only while it is docked: on screen, with its bottom edge at the screen's. Hide it (a wider breakpoint,
+the keyboard up) or draw it somewhere else (a phone frame, as in the story below) and the property is gone, so
+nothing moves for it.
+
 ## Playground
 
 <Canvas of={BottomNavStories.Playground} />
@@ -130,6 +141,7 @@ in docs.
 - [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the overflow behind the fifth item.
 - [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the persistent rail on desktop.
 - [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — switching views within a screen.
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) — its stack sits above a docked bar.
 
 ---
 

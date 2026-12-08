@@ -4,7 +4,16 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **`SnackbarProvider`: a toast no longer lies over a docked `BottomNav`.** The stack sat `xl` from the bottom of the
+  screen, which on a phone is where the tab bar is, so a message covered the tabs until it timed out (Tej,
+  2026-12-08, Dock's "Test Sent" over its bar). A `BottomNav` docked at the bottom of the screen now says how much
+  of that edge it covers (`--dd-bottom-nav-inset` on the root, in px, safe area included), and the stack at
+  `bottom-center` and `bottom-end` sits `xl` above the bar's top instead. Nothing to set up, and nothing changes
+  where there is no bar: one that is hidden (a wider breakpoint, the keyboard up) or drawn somewhere other than the
+  bottom of the screen covers nothing, and the property is not set. Your own fixed-to-the-bottom elements can read
+  it the same way: `bottom: calc(var(--spacing-xl) + var(--dd-bottom-nav-inset, 0px))`.
 
 ## 0.6.9 — 2026-12-07
 
