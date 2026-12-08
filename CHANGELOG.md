@@ -6,6 +6,24 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
+- **`Dropdown`: a long list no longer opens beside its field, as tall as the window.** With room on neither side of
+  the trigger the popup fell to the SIDE, where "the room" is the whole window: in Dock a list of 23 hours opened
+  beside its field, 976 tall in a window of 1000 (Tej, 2026-12-08). Now, one rule per case: it fits under the
+  trigger → under; it doesn't and fits over → over; it fits neither → the roomier of the two, as tall as that room,
+  and the list scrolls. `popupSide="left"` / `"right"` is unchanged: that popup is asked to be beside its trigger.
+- **`Dropdown`: a list shows eight rows and a half at most, then scrolls.** A list was as tall as the room it was
+  given, which under a field in a tall window is most of the screen. The half row says there is more, and the list
+  opens scrolled to what is chosen. The cap is the list's, so the search bar and a `popupHeader` stay pinned and
+  aren't counted. It is counted in rows, not pixels (the new `menu-list-cap` utility), so it holds in every size,
+  brand and density. A popup beside its trigger has no cap. **If you relied on a tall list under its trigger**, open
+  it beside the trigger (`popupSide`) and size it with `menuClassName`.
+- **`Dropdown`: the chosen option stays in view when the popup is cut to the room.** The list was brought to the
+  chosen row at its full height, then cut to the room it had, which could leave that row under the fold. While the
+  popup settles the row is brought back; after that the list is the reader's.
+- **`MenuItem`: on a touch screen a row is never under 44 tall.** A row's height follows its text and the density,
+  so a Small row could be 40 on a phone (Dock's dropdowns were) and about 34 at the tight density, under a thumb's
+  target. Under a finger (`pointer: coarse`) every row now has a minimum of 44, on its own, in a `Menu` and in a
+  `Dropdown`. A mouse keeps the heights it had.
 - **`SnackbarProvider`: a toast no longer lies over a docked `BottomNav`.** The stack sat `xl` from the bottom of the
   screen, which on a phone is where the tab bar is, so a message covered the tabs until it timed out (Tej,
   2026-12-08, Dock's "Test Sent" over its bar). A `BottomNav` docked at the bottom of the screen now says how much

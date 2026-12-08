@@ -85,6 +85,29 @@ in the row. `multiple` turns the rows into checkboxes and keeps the popup open w
 
 ---
 
+## Long Lists
+
+A long list is a short scroller. Under or over its trigger a list shows **eight rows and a half** at most, then
+scrolls: the half row says there is more. It opens scrolled to what is chosen. The count holds in every size, brand
+and density, and under a finger, where a Small row is 44 tall. The search bar and a `popupHeader` stay pinned above
+the list and aren't counted, so a `searchable` dropdown shows as many rows as a plain one.
+
+Where the popup opens, one rule per case:
+
+| Case | Where it opens |
+|---|---|
+| It fits under the trigger | Under |
+| It doesn't, and fits over | Over |
+| It fits neither | The roomier of the two, as tall as that room; the list scrolls |
+
+It never opens beside its trigger on its own. `popupSide="left"` / `"right"` asks for that: a panel you size with
+`menuClassName`, with no cap on its list.
+
+<Canvas of={DropdownStories.LongList} />
+<Canvas of={DropdownStories.LongListRoomOnNeitherSide} />
+
+---
+
 ## Label, Tooltip, Icon and Helper
 
 <Canvas of={DropdownStories.LabelTooltipAndIcon} />
@@ -112,7 +135,7 @@ in the row. `multiple` turns the rows into checkboxes and keeps the popup open w
   a category, a palette.
 - Picking several of many (`multiple`): the trigger reads "N Selected" and the popup stays open while you pick.
 - Long lists — roughly more than eight to ten options — with `searchable`, which puts the search bar at the top of the
-  popup and filters as you type.
+  popup and filters as you type. A long list scrolls after eight rows and a half either way (see Long Lists).
 - A choice that needs a `label`, a label `tooltip`, `helper` text or a leading `icon`; Base UI Field wires them to
   the trigger.
 - Rich rows — `render`, `style`, `dividerBefore` — such as a typeface picker or brand swatches; `popupSide="left"` /

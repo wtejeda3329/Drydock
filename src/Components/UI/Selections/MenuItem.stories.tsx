@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect} from 'storybook/test';
 import {MenuItem, MenuItemGroup, type MenuItemSize, type MenuItemType} from './MenuItem';
 
 const col = {display: "grid", gap: 8, width: 245} as const;
@@ -84,6 +85,69 @@ export const Sizes: Story = {
 /** `pill={false}` — the edge-to-edge row used inside menus. */
 export const Row: Story = {
     args: {pill: false},
+};
+
+/**
+ * What the stylesheet gives a row on a touch screen: the `min-height` declared for it under `(pointer: coarse)`, or
+ * null when there is none. A test can't turn this browser into a touch screen, so it reads the rule itself; the rows
+ * were measured under a real touch pointer when the rule was written (44, where Small had been 40).
+ */
+function touchMinHeight(): string | null {
+    const walk = (rules: CSSRuleList, coarse: boolean, mine: boolean): string | null => {
+        for (const rule of rules) {
+            const nowCoarse = coarse || (rule instanceof CSSMediaRule && /pointer:\s*coarse/.test(rule.conditionText));
+            const nowMine = mine || ((rule as CSSStyleRule).selectorText ?? "").includes("pointer-coarse\\:min-h-11");
+            const declared = (rule as CSSStyleRule).style?.minHeight;
+            if (nowCoarse && nowMine && declared) return declared;
+            const inner = (rule as CSSGroupingRule).cssRules;
+            const found = inner ? walk(inner, nowCoarse, nowMine) : null;
+            if (found) return found;
+        }
+        return null;
+    };
+    for (const sheet of document.styleSheets) {
+        const found = walk(sheet.cssRules, false, false);
+        if (found) return found;
+    }
+    return null;
+}
+
+/**
+ * ★ On a touch screen a row is never under a thumb's 44 (Tej, 2026-12-08). A row's height follows its text and the
+ * density, so it can be well under that: these are at the tight density, where Small is about 34 under a mouse and
+ * only Display clears 44. Under a finger each of them is at least 44. It is a minimum on the row itself, so it
+ * holds wherever a row sits: on its own, in a `Menu`, in a `Dropdown`. Open this story on a phone to see it.
+ */
+export const OnATouchScreen: Story = {
+    render: () => (
+        <div data-density="tight" style={{...col, gap: 2}}>
+            {SIZES.map((size) => (
+                <MenuItem key={size} size={size} pill={false} type="single" defaultSelected={size === "sm"}>
+                    {size === "sm" ? "Small" : size === "md" ? "Medium" : size === "lg" ? "Large" : "Display"}
+                </MenuItem>
+            ))}
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const rows = [...canvasElement.querySelectorAll<HTMLElement>("button, [role='radio'], [role='checkbox']")];
+        await expect(rows.length).toBe(SIZES.length);
+        // Every row asks for the minimum, whatever its size.
+        for (const row of rows) await expect(row.classList.contains("pointer-coarse:min-h-11")).toBe(true);
+        // And the stylesheet answers, only under a coarse pointer, with 44px.
+        const declared = touchMinHeight();
+        await expect(declared).not.toBeNull();
+        const probe = document.createElement("div");
+        probe.style.minHeight = declared ?? "";
+        canvasElement.firstElementChild?.append(probe);
+        const resolved = getComputedStyle(probe).minHeight;
+        probe.remove();
+        await expect(resolved).toBe("44px");
+        // Under this browser's fine pointer the rule is at rest (Small keeps its own height, under 44 at this
+        // density); under a finger no row is.
+        const heights = rows.map((row) => row.getBoundingClientRect().height);
+        if (window.matchMedia("(pointer: coarse)").matches) await expect(Math.min(...heights)).toBeGreaterThanOrEqual(44);
+        else await expect(heights[0]).toBeLessThan(44);
+    },
 };
 
 function GroupExample() {

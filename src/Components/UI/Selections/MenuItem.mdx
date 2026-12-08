@@ -90,6 +90,14 @@ Rows are `px-md py-density-sm gap-2xs`; Display widens to `px-xl gap-xs`.
 <Canvas of={MenuItemStories.Sizes} />
 <Canvas of={MenuItemStories.Row} />
 
+**On a touch screen a row is never under 44 tall.** A row's height follows its text and the density, so it can be
+under a thumb's target: a Small row is 40 on a phone's type sizes, and about 34 at the tight density, where only
+Display clears 44. Under a finger (`pointer: coarse`) every row has a minimum of 44, with its content centred as it
+already is. A mouse keeps the heights in the table. It is the row's own rule, so it holds on its own, in a `Menu`
+and in a `Dropdown`. Nothing to set. The story below is at the tight density.
+
+<Canvas of={MenuItemStories.OnATouchScreen} />
+
 ---
 
 ## Matrix

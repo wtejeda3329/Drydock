@@ -1512,3 +1512,26 @@
         --dd-fade-bottom: var(--dd-space-5xl);
     }
 }
+
+/*
+ * `menu-list-cap` — a scrolling list of menu rows shows EIGHT ROWS AND A HALF at most (Tej, 2026-12-08: a Dropdown's
+ * list of 23 hours was as tall as the room it was given). The half row is on purpose: a row cut in two says there
+ * is more.
+ *
+ * It is counted in rows, not pixels, so it holds in every brand, density and size:
+ * - the list wears its rows' text style, so `1lh` here is one row's line of text;
+ * - a row is that line plus `density-sm` over and under it (MenuItem's `py-density-sm`), and on a touch screen never
+ *   under 44 (MenuItem's `pointer-coarse:min-h-11`) — the two numbers below are those two rules, kept in step by hand;
+ * - `--dd-menu-list-gap` is the gap between rows: `density-3xs`, or what a size sets (`density-xs` at Large / Display).
+ *
+ * ⚠️ A row that is taller than one line (a caption under its label) counts for more than one, so such a list shows
+ * fewer rows; the cap is still eight and a half PLAIN rows tall.
+ */
+@utility menu-list-cap {
+    --dd-menu-list-row: calc(1lh + 2 * var(--dd-density-sm));
+    max-height: calc(8.5 * var(--dd-menu-list-row) + 8 * var(--dd-menu-list-gap, var(--dd-density-3xs)));
+
+    @media (pointer: coarse) {
+        --dd-menu-list-row: max(calc(1lh + 2 * var(--dd-density-sm)), 2.75rem);
+    }
+}

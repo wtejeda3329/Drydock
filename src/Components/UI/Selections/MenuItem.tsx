@@ -47,6 +47,12 @@ export const menuItemStyles = cva(
         // rounded corners and was cut off on the last row (Tej, 2026-12-01). Standalone rows keep the ring.
         "data-highlighted:focus-visible:outline-none",
         "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
+        // ★ On a touch screen a row is never under a thumb's 44 (Tej, 2026-12-08; found in Dock, where every dropdown's
+        // Small rows were 40 on his phone). A row is the whole target — rows touch, so there is no room to stretch a
+        // hit area past the box as Clear Date does — so the ROW grows: a minimum, with the content centred as it
+        // already is. A mouse keeps the heights it had. What grows depends on the density and the phone's type sizes:
+        // at normal density only a phone's Small row is under 44; at tight, every size but Display.
+        "pointer-coarse:min-h-11",
     ],
     {
         variants: {

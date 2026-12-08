@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- false positive: `p` is the engine's plain props object (EngineProps), not a ref */
-import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useMemo, useState} from "react"
+import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useEffect, useMemo, useState} from "react"
 import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'
 import {Select} from '@base-ui/react/select'
@@ -198,10 +198,12 @@ export type DropdownProps = {
     /** Class for the popup surface (e.g. `h-[80vh] w-[360px]` for a tall side panel). */
     menuClassName?: string
     /**
-     * Which side of the trigger the popup opens on. `bottom` (default) hangs under the trigger at the trigger's width;
+     * Which side of the trigger the popup opens on. `bottom` (default) hangs under the trigger at the trigger's width
+     * and, with no room there, opens over it; with room on neither side it takes the roomier of the two and its list
+     * scrolls. It never opens beside the trigger on its own, and its list shows about eight rows and a half at most.
      * `left` / `right` open beside it at the surface's own width — for long, rich lists (a typeface picker) that need
-     * more height than the space under the trigger. Base UI flips to the other side, then falls back below, when the
-     * viewport has no room.
+     * more height than the space under the trigger: no cap on the list, and Base UI flips to the other side, then
+     * falls back below, when the viewport has no room.
      */
     popupSide?: "top" | "bottom" | "left" | "right"
     /** How the popup lines up with the trigger along the other axis. */
@@ -260,11 +262,89 @@ const defaultFormatMultiple = (count: number) => `${count} Selected`
 
 /** The option list scrolls inside the popup (header and search stay pinned) once the popup hits its height cap. */
 const LIST_CLASS = "flex min-h-0 flex-col gap-[inherit] overflow-y-auto overscroll-contain scrollbar-subtle outline-none"
-/** Keep the popup this far from the viewport edge; shift along the trigger, flip sides, then fall back below. */
+/**
+ * ★ A list under or over its trigger shows eight rows and a half at most, then scrolls (Tej, 2026-12-08). A list of 23
+ * hours used to be as tall as the room it was given, which under a field in a tall window is most of the screen. The
+ * half row is on purpose: a row cut in two says there is more. The cap is the LIST's, so the search bar and a
+ * `popupHeader` stay pinned above it and a searchable dropdown shows as many rows as a plain one. It is counted in
+ * rows (`menu-list-cap` in utilities.css): the list wears its rows' text style and their gap, and the utility does
+ * the sum, so it holds in every brand, density and size, and under a finger, where a Small row is 44. Where the room
+ * is less, the room wins (`--available-height` on the popup). A popup beside its trigger (`popupSide` left / right)
+ * is a panel sized by its caller and has no cap.
+ *
+ * ⚠️ These follow `menuItemStyles` (the text style) and `menuSurfaceStyles` (the gap) for each size: change one,
+ * change the other, or the list stops being eight rows and a half. The Long List story counts the rows.
+ */
+const LIST_CAP: Record<MenuItemSize, string> = {
+    sm: "menu-list-cap body-sm-medium",
+    md: "menu-list-cap body-md-medium",
+    lg: "menu-list-cap body-lg-medium [--dd-menu-list-gap:var(--dd-density-xs)]",
+    display: "menu-list-cap header-2xl-medium [--dd-menu-list-gap:var(--dd-density-xs)]",
+}
+/** Keep the popup this far from the viewport edge. */
 const POPUP_COLLISION_PADDING = 12
-const POPUP_COLLISION = {side: "flip", align: "shift", fallbackAxisSide: "end"} as const
+/**
+ * ★ Under or over the trigger, and nowhere else (Tej, 2026-12-08). The rule per case:
+ * 1. it fits under the trigger → under;
+ * 2. it doesn't, and fits over → over;
+ * 3. it fits neither → whichever of the two has more room, as tall as that room, and the list scrolls.
+ * It used to fall back to the SIDE in case 3 (`fallbackAxisSide: "end"`), where "the room" is the whole window: Dock's
+ * hour lists opened beside their field, 976 tall in a window of 1000.
+ */
+const COLLISION_STACKED = {side: "flip", align: "shift", fallbackAxisSide: "none"} as const
+/** Beside the trigger (`popupSide` left / right): flips to the other side, then falls back below. */
+const COLLISION_BESIDE = {side: "flip", align: "shift", fallbackAxisSide: "end"} as const
 
 /* ── Shared pieces ─────────────────────────────────────────────────────── */
+
+/** How long after opening the popup is still settling into its place and size. */
+const SETTLE_MS = 300
+
+/**
+ * Keeps the chosen row in view while the popup settles (2026-12-08). Base UI brings it into view as the list opens,
+ * at the list's full height; where the room is short the popup is then cut to the room, and the row it had shown
+ * could be left under the fold (measured: a list cut to four rows opened on its first row with 3:00 PM chosen). So
+ * for the popup's first moments (`SETTLE_MS`), each time the list changes size or is moved the chosen row is brought
+ * back, by the shortest way, moving only the list itself — never the page. After that the list is the reader's:
+ * nothing here moves it.
+ *
+ * Returns what to pass the list as `ref`, and what to pass the root as `onOpenChange`.
+ */
+function useChosenInView(open: boolean | undefined, defaultOpen: boolean | undefined, onOpenChange: ((open: boolean) => void) | undefined) {
+    const [list, setList] = useState<HTMLElement | null>(null)
+    const [openNow, setOpenNow] = useState(open ?? defaultOpen ?? false)
+    const isOpen = open ?? openNow
+    useEffect(() => {
+        if (!isOpen || list === null) return
+        const bring = () => {
+            const chosen = list.querySelector<HTMLElement>("[data-on]")
+            if (chosen === null) return
+            const row = chosen.getBoundingClientRect()
+            const box = list.getBoundingClientRect()
+            if (row.top < box.top) list.scrollTop -= box.top - row.top
+            else if (row.bottom > box.bottom) list.scrollTop += row.bottom - box.bottom
+        }
+        // Base UI's own scroll to the row can come after the popup is cut, and stop a couple of pixels short of it:
+        // so the row is brought back after any change of the list's size AND any move of the list, while it settles.
+        const sizes = new ResizeObserver(bring)
+        sizes.observe(list)
+        list.addEventListener("scroll", bring, {passive: true})
+        const letGo = () => {
+            sizes.disconnect()
+            list.removeEventListener("scroll", bring)
+        }
+        const settled = window.setTimeout(letGo, SETTLE_MS)
+        return () => {
+            letGo()
+            window.clearTimeout(settled)
+        }
+    }, [isOpen, list])
+    const changed = (next: boolean) => {
+        setOpenNow(next)
+        onOpenChange?.(next)
+    }
+    return [setList, changed] as const
+}
 
 type EngineProps = {
     size: MenuItemSize
@@ -292,6 +372,10 @@ type EngineProps = {
     leading: ReactNode
     caret: ReactNode
     popupClassName: string
+    /** The scrolling list's classes: `LIST_CLASS`, with its height cap when the popup is under or over the trigger. */
+    listClassName: string
+    /** Where the popup may go when it doesn't fit: `COLLISION_STACKED` or `COLLISION_BESIDE`. */
+    collision: typeof COLLISION_STACKED | typeof COLLISION_BESIDE
     /** The popup renders as a dialog, which must be named (axe aria-dialog-name). */
     popupLabel: string
     side: NonNullable<DropdownProps["popupSide"]>
@@ -302,6 +386,7 @@ type EngineProps = {
 
 function DropdownSelect(p: EngineProps) {
     const items = useMemo(() => Object.fromEntries(p.options.map((o) => [o.value, o.label])), [p.options])
+    const [listRef, openChanged] = useChosenInView(p.open, p.defaultOpen, p.onOpenChange)
     return (
         <Select.Root
             items={items}
@@ -310,7 +395,7 @@ function DropdownSelect(p: EngineProps) {
             onValueChange={(next) => p.setValue(next as DropdownValue)}
             open={p.open}
             defaultOpen={p.defaultOpen}
-            onOpenChange={p.onOpenChange ? (next) => p.onOpenChange?.(next) : undefined}
+            onOpenChange={(next) => openChanged(next)}
             disabled={p.disabled}
             required={p.required}
             name={p.name}
@@ -322,11 +407,11 @@ function DropdownSelect(p: EngineProps) {
                 {p.caret}
             </Select.Trigger>
             <Select.Portal container={p.container}>
-                <Select.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} alignItemWithTrigger={false} className="z-50 outline-none">
+                <Select.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={p.collision} alignItemWithTrigger={false} className="z-50 outline-none">
                     <Select.Popup data-slot="dropdown" aria-label={p.popupLabel} className={p.popupClassName}>
                         {p.popupHeader != null && <div className={menuSearchSlot[p.size].className}>{p.popupHeader}</div>}
                         <MenuItemHostContext.Provider value={p.host}>
-                            <Select.List className={LIST_CLASS}>
+                            <Select.List ref={listRef} className={p.listClassName}>
                                 {p.options.map((o) => (
                                     <Fragment key={o.value}>
                                         {o.dividerBefore && <DropdownDivider />}
@@ -356,6 +441,7 @@ function DropdownCombobox(p: EngineProps) {
         [p.options],
     )
     const slot = menuSearchSlot[p.size]
+    const [listRef, openChanged] = useChosenInView(p.open, p.defaultOpen, p.onOpenChange)
     return (
         <Combobox.Root
             items={items}
@@ -374,7 +460,7 @@ function DropdownCombobox(p: EngineProps) {
             itemToStringLabel={p.labelOf}
             open={p.open}
             defaultOpen={p.defaultOpen}
-            onOpenChange={p.onOpenChange ? (next) => p.onOpenChange?.(next) : undefined}
+            onOpenChange={(next) => openChanged(next)}
             disabled={p.disabled}
             required={p.required}
             name={p.name}
@@ -387,7 +473,7 @@ function DropdownCombobox(p: EngineProps) {
                 {p.caret}
             </Combobox.Trigger>
             <Combobox.Portal container={p.container}>
-                <Combobox.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={POPUP_COLLISION} className="z-50 outline-none">
+                <Combobox.Positioner side={p.side} align={p.align} sideOffset={MENU_SIDE_OFFSET} collisionPadding={POPUP_COLLISION_PADDING} collisionAvoidance={p.collision} className="z-50 outline-none">
                     <Combobox.Popup data-slot="dropdown" aria-label={p.popupLabel} className={p.popupClassName}>
                         <div className={slot.className}>
                             <div role="search" aria-label={p.searchPlaceholder} className={searchBarStyles({size: slot.size, generic: p.generic})}>
@@ -403,7 +489,7 @@ function DropdownCombobox(p: EngineProps) {
                             {p.emptyMessage}
                         </Combobox.Empty>
                         <MenuItemHostContext.Provider value={p.host}>
-                            <Combobox.List className={LIST_CLASS}>
+                            <Combobox.List ref={listRef} className={p.listClassName}>
                                 {(item: string) => (
                                     <Fragment key={item}>
                                         {dividerBefore.has(item) && <DropdownDivider />}
@@ -476,6 +562,9 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
         const icons = dropdownIconSize[size]
         const rowSize: MenuItemSize = size === "xl" ? "lg" : size
         const menuGeneric = generic || genericMenu
+        // Under or over the trigger (the default) or beside it: the two differ in where the popup may go and how tall
+        // its list may be — see COLLISION_STACKED and LIST_CAP.
+        const stacked = popupSide === "top" || popupSide === "bottom"
         const host = useMemo<MenuItemHost>(
             () => ({size: rowSize, type: multiple ? "checkbox" : type, generic: menuGeneric, Item: searchable ? ComboboxHostItem : SelectHostItem}),
             [rowSize, multiple, type, menuGeneric, searchable],
@@ -532,10 +621,13 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
             // Under/over the trigger the popup is AT LEAST the trigger's width and grows to its longest option — a narrow
             // trigger ("All Inboxes") must never cut its options off (Tej, 2026-12-03: an address list clipped at the
             // trigger's width). Beside the trigger, the surface's own width. Either way it never outgrows the viewport:
-            // Base UI's --available-width / --available-height cap it and the list scrolls.
+            // Base UI's --available-width / --available-height cap it and the list scrolls. Under or over the trigger
+            // the list has its own cap too (LIST_CAP), so a long list is a short scroller, not a wall.
             // The popup is a dialog: name it after whatever names the control itself.
             popupLabel: [typeof label === 'string' ? label : undefined, ariaLabel, typeof placeholder === 'string' ? placeholder : undefined].find(Boolean) ?? 'Options',
-            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: menuGeneric}), menuPopupMotion, "max-h-(--available-height) outline-none", (popupSide === "top" || popupSide === "bottom") && "w-max min-w-(--anchor-width) max-w-(--available-width)", menuClassName),
+            popupClassName: cn(menuSurfaceStyles({size: rowSize, generic: menuGeneric}), menuPopupMotion, "max-h-(--available-height) outline-none", stacked && "w-max min-w-(--anchor-width) max-w-(--available-width)", menuClassName),
+            listClassName: cn(LIST_CLASS, stacked && LIST_CAP[rowSize]),
+            collision: stacked ? COLLISION_STACKED : COLLISION_BESIDE,
             side: popupSide,
             align: popupAlign,
             searchPlaceholder,
