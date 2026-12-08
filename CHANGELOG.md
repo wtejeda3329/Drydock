@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.10 — 2026-12-08
+
 ### Fixed
 
 - **`Dropdown`: a long list no longer opens beside its field, as tall as the window.** With room on neither side of
