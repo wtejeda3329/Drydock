@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.11 — 2026-12-09
+
 ### Fixed
 
 - **`Dropdown`: a list that hasn't been touched keeps what is chosen in its middle when its room changes.** 0.6.10
