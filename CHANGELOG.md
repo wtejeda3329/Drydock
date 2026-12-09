@@ -15,6 +15,13 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   long as the reader hasn't scrolled, pressed or typed; after that nothing moves it, as before (a tap on Search
   raises the keyboard and shortens the list: it stays where they left it). Nothing to change in an app. Proved by
   the new story Dropdown → Long List, the Room Changes, which fails on 0.6.10 with the chosen row 80 off the middle.
+- **DrydockKit: a theme's colors are one shared object, not a 1.6 KB value.** `DrydockColors` was a struct of 206
+  colors, so every themed modifier copied 1,648 bytes onto the stack. An iPhone's main thread has 1,008 KB of stack
+  (the simulator has 8 MB), and DeadByte's Now Playing screen ran out of it on the phone while passing every
+  simulator test. `DrydockColors` is now a final class, resolved once per brand and appearance and shared, so a
+  theme is 16 bytes wherever it is carried. Names and values are unchanged (all 2,460 still match the tokens), so
+  `theme.colors.textPrimary` reads as before. **If an app made its own `DrydockColors` and changed a copy**, that
+  copy is now shared: build a new one instead. (The npm package doesn't carry DrydockKit; this is for Swift apps.)
 
 ## 0.6.10 — 2026-12-08
 
