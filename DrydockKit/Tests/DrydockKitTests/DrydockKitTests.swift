@@ -82,4 +82,22 @@ final class DrydockKitTests: XCTestCase {
         XCTAssertEqual(DrydockBrand.deadbyte.fontFamilies.display, "Snowbell")
         XCTAssertEqual(DrydockBrand.deadbyte.fontFamilies.body, "Oxanium")
     }
+
+    /// A theme rides along in every themed view and modifier. It has to stay
+    /// small: at 1.6 KB (205 colors by value) a screen needed more stack to
+    /// build than an iPhone's main thread has, and crashed on open.
+    func testAThemeIsSmallEnoughToCarryEverywhere() {
+        XCTAssertLessThanOrEqual(MemoryLayout<DrydockTheme>.size, 32)
+    }
+
+    func testEachBrandAndAppearanceIsResolvedOnceAndShared() {
+        for brand in DrydockBrand.allCases {
+            for appearance in DrydockAppearance.allCases {
+                XCTAssertTrue(DrydockColors.resolve(brand: brand, appearance: appearance)
+                    === DrydockTheme(brand: brand, appearance: appearance).colors)
+            }
+        }
+        XCTAssertFalse(DrydockColors.resolve(brand: .deadbyte, appearance: .dark)
+            === DrydockColors.resolve(brand: .deadbyte, appearance: .light))
+    }
 }

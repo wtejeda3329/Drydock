@@ -171,22 +171,39 @@ function unionKeys(table) {
 function emitColors() {
   let s = HEADER("Colors.swift") + "import SwiftUI\n\n";
   s += "/// Every semantic color token, resolved per brand × appearance.\n";
-  s += "public struct DrydockColors: Sendable {\n";
+  s += "///\n";
+  s += "/// A class on purpose. A theme travels with every themed view and modifier\n";
+  s += "/// (`@Environment(\\.drydockTheme)`, `.drydockText`, `.drydockShadow`), and as a\n";
+  s += "/// struct this many colors made each of those copies about 1.6 KB. A screen\n";
+  s += "/// with a few dozen of them needed more stack to build than an iPhone's main\n";
+  s += "/// thread has (1 MB), and crashed on open. As a reference a theme is 16 bytes,\n";
+  s += "/// and each brand × appearance is resolved once and shared.\n";
+  s += "public final class DrydockColors: Sendable {\n";
   for (const vn of colorVarOrder) s += `    public let ${colorProp[vn]}: Color\n`;
-  s += "}\n\n";
+  s += "\n    init(\n";
+  s += colorVarOrder.map((vn) => `        ${colorProp[vn]}: Color`).join(",\n");
+  s += "\n    ) {\n";
+  for (const vn of colorVarOrder) s += `        self.${colorProp[vn]} = ${colorProp[vn]}\n`;
+  s += "    }\n}\n\n";
+  const comboName = (b, t) => caseName(`${b}-${t}`);
   s += "public extension DrydockColors {\n";
-  s += "    /// Resolve the full color set for a brand + appearance.\n";
+  s += "    /// The full color set for a brand + appearance. Built once, then shared.\n";
   s += "    static func resolve(brand: DrydockBrand, appearance: DrydockAppearance) -> DrydockColors {\n";
   s += "        switch (brand, appearance) {\n";
   for (const b of BRAND_KEYS) {
+    for (const t of THEME_KEYS) s += `        case (${brandCase(b)}, ${themeCase(t)}): return ${comboName(b, t)}\n`;
+  }
+  s += "        }\n    }\n}\n\n";
+  s += "private extension DrydockColors {\n";
+  for (const b of BRAND_KEYS) {
     for (const t of THEME_KEYS) {
       const map = colorByCombo[`${b}|${t}`];
-      s += `        case (${brandCase(b)}, ${themeCase(t)}):\n            return DrydockColors(\n`;
-      s += colorVarOrder.map((vn) => `                ${colorProp[vn]}: Color(hex: "${map[vn] ?? "#00000000"}")`).join(",\n");
-      s += "\n            )\n";
+      s += `    static let ${comboName(b, t)} = DrydockColors(\n`;
+      s += colorVarOrder.map((vn) => `        ${colorProp[vn]}: Color(hex: "${map[vn] ?? "#00000000"}")`).join(",\n");
+      s += "\n    )\n";
     }
   }
-  s += "        }\n    }\n}\n";
+  s += "}\n";
   s += "\npublic extension DrydockColors {\n";
   s += "    /// Every color token as (cssName, color), in declaration order.\n";
   s += "    var all: [(name: String, color: Color)] {\n        [\n";
