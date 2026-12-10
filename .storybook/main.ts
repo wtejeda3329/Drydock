@@ -1,4 +1,5 @@
 import type {StorybookConfig} from '@storybook/react-vite';
+import remarkGfm from 'remark-gfm';
 
 const config: StorybookConfig = {
     "stories": [
@@ -9,7 +10,12 @@ const config: StorybookConfig = {
     "addons": [
         "@chromatic-com/storybook",
         "@storybook/addon-a11y",
-        "@storybook/addon-docs",
+        // GitHub-flavoured Markdown, so the usage guides' tables render as tables (without it MDX prints their
+        // `| … |` rows as text; Tej, 2026-12-10: "Render the Tables").
+        {
+            name: "@storybook/addon-docs",
+            options: {mdxPluginOptions: {mdxCompileOptions: {remarkPlugins: [remarkGfm]}}},
+        },
         "@storybook/addon-onboarding"
     ],
     "framework": "@storybook/react-vite"

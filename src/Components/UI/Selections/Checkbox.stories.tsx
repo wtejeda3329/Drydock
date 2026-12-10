@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, within} from 'storybook/test';
 import {Checkbox, Radio} from './Checkbox';
 import {RadioGroup} from '@base-ui/react/radio-group';
 
@@ -87,3 +88,68 @@ export const Radios: StoryObj<typeof Radio> = {
         )
     },
 }
+
+
+/**
+ * `indeterminate`: some of what this box stands for is ticked, some isn't (a "select all" over a partly picked list).
+ * It draws a filled minus-square and tells a screen reader "mixed"; it showed an empty box until 2026-12-10 (Tej: "Draw
+ * the Mixed Mark"). The mixed mark wins over `checked`, so a "select all" can pass both while it works out which.
+ */
+export const Mixed: Story = {
+    render: () => (
+        <div style={{display: "grid", gap: 12, justifyItems: "start"}}>
+            <Checkbox indeterminate>All routers (2 of 5 picked)</Checkbox>
+            <Checkbox indeterminate checked>Checked and mixed</Checkbox>
+            <Checkbox indeterminate generic>Generic, mixed</Checkbox>
+            <Checkbox checked>Every router</Checkbox>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const boxes = within(canvasElement).getAllByRole("checkbox");
+        const shown = (box: HTMLElement) =>
+            [...box.querySelectorAll("svg")].filter((svg) => getComputedStyle(svg).display !== "none");
+        for (const box of boxes.slice(0, 3)) {
+            await expect(box).toHaveAttribute("aria-checked", "mixed");
+            const visible = shown(box);
+            await expect(visible).toHaveLength(1);
+            await expect(visible[0]).toHaveAttribute("data-mixed-mark");
+        }
+        // A plain checked box still shows its check, not the dash.
+        const check = shown(boxes[3]);
+        await expect(check).toHaveLength(1);
+        await expect(check[0].hasAttribute("data-mixed-mark")).toBe(false);
+    },
+};
+
+/**
+ * ★ Under a finger a Checkbox or Radio is never under 44 (Tej, 2026-12-10, "44 Under a Finger", as MenuItem rows):
+ * the control grows, centring its glyph and label, and a wrapping label keeps its glyph on the first line. A mouse
+ * keeps the size above. A test can't make this browser a touch screen, so it checks the controls ask for the minimum
+ * (MenuItem's OnATouchScreen proves the same utility answers 44 under `(pointer: coarse)`); open it on a phone to see.
+ */
+export const OnATouchScreen: Story = {
+    render: () => (
+        <div data-density="tight" style={{display: "grid", gap: 0, justifyItems: "start", maxWidth: 320}}>
+            <Checkbox size="sm">Small</Checkbox>
+            <Checkbox size="md" defaultChecked>Medium</Checkbox>
+            <Checkbox size="md">A label long enough to wrap onto a second line keeps its box on the first</Checkbox>
+            <RadioGroup defaultValue="a" aria-label="Touch radios" style={{display: "grid", justifyItems: "start"}}>
+                <Radio value="a" size="sm">Small radio</Radio>
+                <Radio value="b" size="md">Medium radio</Radio>
+            </RadioGroup>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const controls = [...canvasElement.querySelectorAll<HTMLElement>("[role='checkbox'], [role='radio']")];
+        await expect(controls).toHaveLength(5);
+        for (const control of controls) await expect(control.classList.contains("pointer-coarse:min-h-11")).toBe(true);
+        // Under a mouse nothing grew: a one-line Small control is its line's height, well under 44.
+        await expect(controls[0].getBoundingClientRect().height).toBeLessThan(30);
+        // And the glyph sits on the FIRST line of the wrapping label, not in the middle of it.
+        const wrap = controls[2];
+        const glyph = wrap.querySelector("[aria-hidden]")!.getBoundingClientRect();
+        const label = wrap.querySelector("span > span:last-child")!.getBoundingClientRect();
+        await expect(label.height).toBeGreaterThan(glyph.height * 1.5);
+        await expect(Math.abs(glyph.top - label.top)).toBeLessThan(1);
+    },
+};

@@ -81,11 +81,19 @@ For one of many as rows inside a menu, or as a standalone pill list, use `MenuIt
 | Unchecked | `text-secondary` | Light square (Checkbox) or circle (Radio), in the label's ink |
 | Hover | `text-primary` | the same mark, in `text-primary` |
 | Checked | `text-primary` | Fill check-square or radio-button in `primary-ink` (`text-primary` when `generic`) |
+| Mixed (`indeterminate`, Checkbox only) | as at rest | Fill minus-square in `primary-ink` (`text-primary` when `generic`); it wins over `checked` |
 | Disabled | as above at 40 % opacity, with no pointer events | |
 
 The ink eases between states over 300 ms. Keyboard focus draws a 2px `primary-ink` outline 2px outside the glyph and
 the label together, with `corner-xs` corners: the label is part of the hit target, so it is part of what focus shows.
 There is no background and no radius in any state.
+
+`indeterminate` is for a box that stands for several others, only some of them ticked: a "select all" over a partly
+picked list. It draws the mixed mark and tells a screen reader "mixed". It stays mixed for as long as you pass
+`indeterminate`, clicks included, so it is yours to keep true: on each change, work out from your list whether all,
+none or some are ticked, and pass `checked` and `indeterminate` to match.
+
+<Canvas of={CheckboxStories.Mixed} />
 
 ---
 
@@ -160,7 +168,7 @@ settings, admin consoles). Anchors → Tinted and Generic shows every component 
 | Post it with a form through `name` (and `value`); the hidden input carries it. | Mirror the state into a hidden input of your own. |
 | Keep a disabled option in place and say why in its label ("SMS (coming soon)"). | Remove an option to disable it, or disable it without a reason. |
 | Use the brand mark on consumer pages and `generic` on internal tools and text-heavy pages. | Mix tinted and generic checkboxes on one page. |
-| Use the two states the mark draws: ticked and not. | Pass `indeterminate`: it sets `aria-checked="mixed"`, but there is no mixed mark, so the box draws empty. |
+| Use `indeterminate` only on a box that stands for others, some of them ticked. | Use the mixed mark for "unknown" or "not answered yet": that is an unticked box. |
 
 ---
 
@@ -187,8 +195,12 @@ glyph is `aria-hidden`.
 
 What you provide: a label as `children`, or `aria-label` on one without; a name for every `RadioGroup`; `name` when
 it posts with a form; `disabled` through the prop, never by styling. The hover and focus-visible states are built in.
-Under a finger the target is the glyph and the label, as tall as the label's lines: there is no 44 minimum here, as
-there is on a MenuItem row.
+Under a finger a Checkbox or Radio is never under 44 tall, as a MenuItem row isn't (Tej, 2026-12-10): the control
+grows, with the glyph and label centred in it, rather than taking a bigger invisible target, because checkboxes stack
+and those targets would overlap. A mouse keeps the sizes above. Leave no gap smaller than you'd want between two of
+them on a phone: the 44 is the control's own height.
+
+<Canvas of={CheckboxStories.OnATouchScreen} />
 
 | Key | Action |
 |---|---|

@@ -27,11 +27,20 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **A Text Area (`TextField multiline`) grows as you type without `value`.** It re-fitted its height only when its
   `value` prop changed, so a field on `defaultValue` (or none) stayed the size it opened at and scrolled inside. It
   now re-fits on every input as well.
+- **Checkbox and Radio are 44 tall under a finger** (Tej's pick, 2026-12-10), as MenuItem rows are: on a touch
+  screen the control grows, its glyph and label centred, and a wrapping label keeps its box on the first line. A mouse
+  keeps today's sizes, measured unchanged against 0.7.1. The glyph and label now sit in an inner box: a `className`
+  on the control still styles the control, but a `gap-*` there no longer spaces the glyph from the label.
+- **An `indeterminate` Checkbox draws its mixed mark**, a filled minus-square (Tej's pick, 2026-12-10). It told a
+  screen reader "mixed" and showed an empty box. The mark wins over `checked`. Story: Checkbox → Mixed.
 - **Past `maxRows`, a Text Area scrolls.** Its overflow was always hidden, so the lines past the cap couldn't be
   reached with a wheel or a trackpad. It stays hidden while the box fits, and turns to scrolling once the text is
   taller than the cap. The `Multiline` story tests both.
 
 ### Docs
+
+- Storybook renders the usage guides' tables as tables: without GitHub-flavoured Markdown (`remark-gfm`, added to the
+  docs addon) every guide printed its `| … |` rows as text. The guides shipped in the package were never affected.
 
 - Usage guides for **Sheet**, **Checkbox and Radio** (one guide, as they share a stories file) and **TextLink**, so
   `drydock.json` now points 76 of 87 components at a guide (72 before). The Dropdown, MenuItem, TextField and Modal
