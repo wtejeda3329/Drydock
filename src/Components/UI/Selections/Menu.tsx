@@ -4,6 +4,7 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
 import {SearchBar, type SearchBarSize} from '../SearchBar/SearchBar'
+import {useChosenInMiddle, useOpenState} from './chosenInMiddle'
 import {
     MenuItemFilterContext,
     MenuItemHostContext,
@@ -247,8 +248,13 @@ export type MenuProps = {
 export function Menu({trigger, size = "sm", generic = false, type = "single", open, defaultOpen, onOpenChange, side = "bottom", align = "start", modal = false, className, children}: MenuProps) {
     const [container, triggerRef] = useTokenScope()
     const host = useMemo(() => ({size, type, generic, Item: MenuHostItem, Group: MenuHostGroup}), [size, type, generic])
+    // ★ A menu cut short opens on its checked or selected row, in its middle, as a Dropdown's list does
+    // (`useChosenInMiddle`; Tej's pick "Fix in Drydock", 2026-12-09). The popup is the scroller.
+    const [popup, setPopup] = useState<HTMLDivElement | null>(null)
+    const [isOpen, changed] = useOpenState(open, defaultOpen, onOpenChange)
+    useChosenInMiddle(isOpen, popup)
     return (
-        <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={onOpenChange ? (next) => onOpenChange(next) : undefined} modal={modal}>
+        <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => changed(next)} modal={modal}>
             <BaseMenu.Trigger ref={triggerRef} render={trigger} />
             <BaseMenu.Portal container={container}>
                 <BaseMenu.Positioner side={side} align={align} sideOffset={MENU_SIDE_OFFSET} className="z-50 outline-none">
@@ -259,6 +265,7 @@ export function Menu({trigger, size = "sm", generic = false, type = "single", op
                         `overflow-clip` (Tej, 2026-09-20 — Dock had to beat that
                         clip with an unlayered override to cap a colour menu). */}
                     <BaseMenu.Popup
+                        ref={setPopup}
                         data-slot="menu"
                         className={cn(
                             menuSurfaceStyles({size, generic}),

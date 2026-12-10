@@ -80,6 +80,28 @@ and Display). Minimum width 247 (Display 300); a Dropdown's popup matches its tr
 
 ---
 
+## A Menu Cut Short
+
+A menu never grows past the room it has: when its rows don't fit, the menu scrolls. On a phone that happens to short
+menus too. When a row is checked or selected, the menu **opens with that row in its middle**, so there are rows to see
+above and below it. A row near either end sits as near the middle as the menu allows. A Dropdown's list does the same.
+
+- **The moment the reader scrolls, presses or types, the menu is theirs.** Nothing moves it again.
+- **Opened from the keyboard, focus is on the first row** (the WAI-ARIA menu button pattern), and that row stays in
+  view. The checked row is an arrow key away.
+- **A menu that fits doesn't move**, whatever is checked.
+
+Nothing to set: every `Menu` does it. The checked row is the first row with `data-on`.
+
+<Canvas of={MenuStories.LongMenu} />
+<Canvas of={MenuStories.LongMenuReaderScrolls} />
+<Canvas of={MenuStories.LongMenuNearTheEnd} />
+<Canvas of={MenuStories.LongMenuFromTheKeyboard} />
+<Canvas of={MenuStories.LongMenuEveryRowByKeys} />
+<Canvas of={MenuStories.ShortMenu} />
+
+---
+
 ## Usage Guidelines
 
 ### When to Use

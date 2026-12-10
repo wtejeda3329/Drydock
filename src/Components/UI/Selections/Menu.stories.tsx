@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, fireEvent, userEvent, waitFor} from 'storybook/test';
 import {CaretDownIcon, DotsThreeIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
@@ -205,4 +206,215 @@ export const Matrix: StoryObj<typeof MenuSurface> = {
             ))}
         </div>
     ),
+};
+
+/* ── A menu cut short ──────────────────────────────────────────────────── */
+
+const HOURS = Array.from({length: 24}, (_, hour) => ({value: String(hour), label: `${hour % 12 === 0 ? 12 : hour % 12}:00 ${hour < 12 ? "AM" : "PM"}`}));
+
+/**
+ * A frame of its own, so the menu has a known room: two fifths of the way down a 640 tall page.
+ *
+ * These stories end with their menu OPEN, and one axe rule is off for them, `aria-hidden-focus`: Base UI puts focus
+ * guards around an open popup (empty `aria-hidden` spans with `tabindex="0"` that hand focus on), and nothing ever rests
+ * there. They are Base UI's, an artefact of the exhibit, as in Dropdown's long-list stories (flagged to Tej 2026-12-08).
+ */
+const menuFrame = {
+    layout: "fullscreen",
+    docs: {story: {inline: false, height: 640}},
+    a11y: {config: {rules: [{id: "aria-hidden-focus", enabled: false}]}},
+} as const;
+
+/**
+ * The same, for a long menu left open after a CLICK, with no row highlighted. A second rule is off for these alone,
+ * `scrollable-region-focusable`: axe wants a scroller to hold something in the tab order, and a menu holds none by
+ * design (its rows are reached by the arrow keys, and Tab closes it). Every row is reached that way, brought into view
+ * as it is: the story Long Menu, Every Row by Keys proves it, and passes the rule once a row is highlighted. Every Menu
+ * long enough to scroll has always met this; these are the first stories to show one (flagged to Tej 2026-12-09).
+ */
+const openByClickFrame = {
+    ...menuFrame,
+    a11y: {
+        config: {
+            rules: [
+                {id: "aria-hidden-focus", enabled: false},
+                {id: "scrollable-region-focusable", enabled: false},
+            ],
+        },
+    },
+} as const;
+
+/** Opens the story's menu and waits for its opening motion, which scales it. Returns the popup: it is the scroller. */
+async function openMenu(canvasElement: HTMLElement) {
+    const trigger = canvasElement.querySelector<HTMLElement>("[aria-haspopup]")!;
+    await userEvent.click(trigger);
+    await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    const popup = await waitFor(() => {
+        const found = document.querySelector<HTMLElement>('[data-slot="menu"]');
+        expect(found).not.toBeNull();
+        return found!;
+    });
+    await waitFor(() => {
+        const style = getComputedStyle(popup);
+        expect(style.opacity).toBe("1");
+        expect(style.scale === "none" || style.scale === "1").toBe(true);
+    });
+    return popup;
+}
+
+/** How far the checked row's middle is from the menu's middle, in pixels: 0 is dead centre. */
+function checkedOffCentre(popup: HTMLElement) {
+    const checked = popup.querySelector<HTMLElement>("[data-on]");
+    if (checked === null) return Infinity;
+    const row = checked.getBoundingClientRect();
+    const box = popup.getBoundingClientRect();
+    return Math.abs(row.top + row.height / 2 - (box.top + box.height / 2));
+}
+
+/** True when the checked row is inside the menu's own box. */
+function checkedIsInView(popup: HTMLElement) {
+    const checked = popup.querySelector<HTMLElement>("[data-on]");
+    if (checked === null) return false;
+    const row = checked.getBoundingClientRect();
+    const box = popup.getBoundingClientRect();
+    return row.top >= box.top - 1 && row.bottom <= box.bottom + 1;
+}
+
+function HourMenu({chosen, radio = false}: {chosen: number; radio?: boolean}) {
+    const [value, setValue] = useState(String(chosen));
+    const rows = HOURS.map((hour) => (
+        <MenuItem key={hour.value} value={hour.value} selected={radio ? undefined : value === hour.value} onSelect={() => setValue(hour.value)}>
+            {hour.label}
+        </MenuItem>
+    ));
+    return (
+        <div style={{position: "fixed", left: 24, top: "40%"}}>
+            <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Hour</Button>}>
+                {radio ? (
+                    <MenuItemGroup type="radio" value={value} onValueChange={setValue} aria-label="Hour">
+                        {rows}
+                    </MenuItemGroup>
+                ) : (
+                    rows
+                )}
+            </Menu>
+        </div>
+    );
+}
+
+/**
+ * ★ A menu cut short opens on its checked row, in its MIDDLE, as a Dropdown's list does (Tej's pick "Fix in Drydock",
+ * 2026-12-09: in Dock's Text Style menu on an iPhone the checked row was below the fold). Base UI's Menu brings nothing
+ * into view, so a menu used to open at its top whatever was checked. The moment the reader scrolls, the menu is theirs.
+ */
+export const LongMenu: Story = {
+    name: "Long Menu, Checked Row in View",
+    parameters: openByClickFrame,
+    render: () => <HourMenu chosen={15} />,
+    play: async ({canvasElement}) => {
+        const popup = await openMenu(canvasElement);
+        // This story's case: the menu is cut to the room under its trigger, and scrolls.
+        await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight + 40);
+        // 3:00 PM is the sixteenth row: past the fold, so the menu had to open scrolled to it, in its middle.
+        await waitFor(() => expect(checkedOffCentre(popup)).toBeLessThan(2));
+        // Hours are hidden above and below it.
+        await expect(popup.scrollTop).toBeGreaterThan(40);
+        await expect(popup.scrollTop + popup.clientHeight).toBeLessThan(popup.scrollHeight - 40);
+    },
+};
+
+/** The moment the reader scrolls, the menu is theirs: scrolled to the first hour, it stays there. */
+export const LongMenuReaderScrolls: Story = {
+    name: "Long Menu, the Reader Scrolls",
+    parameters: openByClickFrame,
+    render: () => <HourMenu chosen={15} />,
+    play: async ({canvasElement}) => {
+        const popup = await openMenu(canvasElement);
+        await waitFor(() => expect(checkedOffCentre(popup)).toBeLessThan(2));
+        fireEvent.wheel(popup, {deltaY: -400});
+        popup.scrollTop = 0;
+        await new Promise((done) => setTimeout(done, 400));
+        await expect(popup.scrollTop).toBeLessThan(1);
+    },
+};
+
+/** Near the end of the menu the checked row sits as near the middle as the menu allows: the menu is at its end. */
+export const LongMenuNearTheEnd: Story = {
+    name: "Long Menu, Checked Near the End",
+    parameters: openByClickFrame,
+    render: () => <HourMenu chosen={23} radio />,
+    play: async ({canvasElement}) => {
+        const popup = await openMenu(canvasElement);
+        await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight + 40);
+        // A radio row works the same as a selected one: 11:00 PM, the last row, is in view at the menu's end.
+        await waitFor(() => expect(checkedIsInView(popup)).toBe(true));
+        await waitFor(() => expect(popup.scrollTop + popup.clientHeight).toBeGreaterThan(popup.scrollHeight - 2));
+    },
+};
+
+/** A menu that isn't cut short has nothing to scroll: it opens as it always did, whatever is checked. */
+export const ShortMenu: Story = {
+    name: "Short Menu, Nothing Moves",
+    parameters: menuFrame,
+    render: () => <RadioExample />,
+    play: async ({canvasElement}) => {
+        const popup = await openMenu(canvasElement);
+        await expect(popup.scrollHeight).toBeLessThanOrEqual(popup.clientHeight + 1);
+        await new Promise((done) => setTimeout(done, 400));
+        await expect(popup.scrollTop).toBe(0);
+    },
+};
+
+/**
+ * Opened from the keyboard, a menu puts focus on its first row (the WAI-ARIA menu button pattern), and that row is where
+ * the reader is: the menu stays at its top, with the focused row in view. The checked row is an arrow key away.
+ */
+export const LongMenuFromTheKeyboard: Story = {
+    name: "Long Menu, Opened From the Keyboard",
+    parameters: menuFrame,
+    render: () => <HourMenu chosen={15} />,
+    play: async ({canvasElement}) => {
+        const trigger = canvasElement.querySelector<HTMLElement>("[aria-haspopup]")!;
+        trigger.focus();
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+        const popup = document.querySelector<HTMLElement>('[data-slot="menu"]')!;
+        await waitFor(() => expect(getComputedStyle(popup).opacity).toBe("1"));
+        await new Promise((done) => setTimeout(done, 500));
+        const focused = document.activeElement as HTMLElement;
+        await expect(popup.contains(focused)).toBe(true);
+        const row = focused.getBoundingClientRect();
+        const box = popup.getBoundingClientRect();
+        await expect(row.top >= box.top - 1 && row.bottom <= box.bottom + 1).toBe(true);
+    },
+};
+
+/**
+ * Opened by a click, a menu is still the keyboard's: ↓ / ↑ / Home / End move along every row, each brought into view
+ * as it is reached (Base UI's). This is what makes axe's `scrollable-region-focusable` a misreading for the stories
+ * above that end open (see `menuFrame`).
+ */
+export const LongMenuEveryRowByKeys: Story = {
+    name: "Long Menu, Every Row by Keys",
+    parameters: menuFrame,
+    render: () => <HourMenu chosen={15} />,
+    play: async ({canvasElement}) => {
+        const popup = await openMenu(canvasElement);
+        await waitFor(() => expect(checkedOffCentre(popup)).toBeLessThan(2));
+        const rows = [...popup.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+        const inView = (row: HTMLElement) => {
+            const r = row.getBoundingClientRect();
+            const box = popup.getBoundingClientRect();
+            return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+        };
+        await userEvent.keyboard("{End}");
+        await waitFor(() => expect(document.activeElement).toBe(rows.at(-1)));
+        await waitFor(() => expect(inView(rows.at(-1)!)).toBe(true));
+        await userEvent.keyboard("{Home}");
+        await waitFor(() => expect(document.activeElement).toBe(rows[0]));
+        await waitFor(() => expect(inView(rows[0])).toBe(true));
+        await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+        await waitFor(() => expect(document.activeElement).toBe(rows[2]));
+        await expect(inView(rows[2])).toBe(true);
+    },
 };

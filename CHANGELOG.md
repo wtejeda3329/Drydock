@@ -4,7 +4,17 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **`Menu`: a menu cut short opens with its checked row in view, in its middle, as a Dropdown's list does.** Base UI's
+  Menu brings nothing into view, so a menu that had to scroll always opened at its top, whatever was checked. On an
+  iPhone that hid the answer: in Dock's Text Style menu, opened in a heading, the checked row (Header xl) was below
+  the fold (2026-12-09). Now a checked or selected row (`data-on`) opens in the middle, or as near it as the menu
+  allows near either end, and the menu is the reader's the moment they scroll, press or type. Opened from the
+  keyboard, focus is on the first row and that row stays in view. A menu that fits doesn't move. Dropdown's rule
+  and Menu's are now one hook (`useChosenInMiddle`); Dropdown's behaviour is unchanged and every Dropdown story
+  passes as before. Nothing to change in an app. Proved by six new stories under Menu → A Menu Cut Short; the four
+  that check the centring fail on 0.6.11.
 
 ## 0.6.11 — 2026-12-09
 

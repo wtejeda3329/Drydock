@@ -1,5 +1,5 @@
 /* eslint-disable react-hooks/refs -- false positive: `p` is the engine's plain props object (EngineProps), not a ref */
-import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useCallback, useEffect, useMemo, useRef, useState} from "react"
+import {Fragment, type ComponentProps, type CSSProperties, forwardRef, type ReactNode, type Ref, useCallback, useMemo, useRef, useState} from "react"
 import {Combobox} from '@base-ui/react/combobox'
 import {Field} from '@base-ui/react/field'
 import {Select} from '@base-ui/react/select'
@@ -14,6 +14,7 @@ import {searchBarStyles, searchBarIconSize} from '../SearchBar/SearchBar'
 import {RequiredMark} from '../TextField/RequiredMark'
 import {Tooltip} from '../Tooltip/Tooltip'
 import {MENU_SIDE_OFFSET, menuPopupMotion, menuSearchSlot, menuSurfaceStyles} from './Menu'
+import {useChosenInMiddle, useOpenState} from './chosenInMiddle'
 import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemProps, type MenuItemSize} from './MenuItem'
 
 /**
@@ -305,30 +306,9 @@ const COLLISION_BESIDE = {side: "flip", align: "shift", fallbackAxisSide: "end"}
 
 /* ── Shared pieces ─────────────────────────────────────────────────────── */
 
-/** How long after opening the popup is still settling into its place and size. */
-const SETTLE_MS = 300
-/** What a reader does to a list: after any of these, nothing here moves it. */
-const READER_ACTS = ["keydown", "wheel", "touchstart", "pointerdown"] as const
-
 /**
- * ★ A long list opens on what is chosen, in its MIDDLE (Tej, 2026-12-08, his pick over "the last visible row"). Base
- * UI brings the chosen row into view by the shortest way, which leaves it on the list's last row: nothing showed that
- * later options sat below it. In the middle there are options to see on both sides. Near either end of the list it
- * sits as near the middle as the list allows.
- *
- * Base UI does its own scroll at the list's full height, sometimes before the popup is cut to the room and sometimes
- * after (measured: a list cut to four rows opened on its first row with 3:00 PM chosen). So for the popup's first
- * moments (`SETTLE_MS`) the row is put back in the middle after any scroll of the list, moving only the list itself
- * — never the page.
- *
- * ★ And until the reader does something, after any change of the list's SIZE, however late it comes. Measured in
- * real Safari (2026-12-08, Dock's New Event on an iPhone): the sheet opens with the keyboard up, so a list opened
- * from it is fitted to the half screen above the keyboard — a row and a half — and is given the whole screen when
- * the keyboard has gone, 545 ms after the tap. That is past the first moments, and the list grew downward from where
- * it was: the chosen time was left on its first row. A list nobody has touched has no place of its own to keep.
- *
- * The moment the reader does anything (`READER_ACTS`) the list is theirs: nothing here moves it again, whatever
- * changes size afterwards (a tap on Search raises the keyboard and shortens the list — it stays where they left it).
+ * A long list opens on what is chosen, in its MIDDLE, and stays there until the reader does something
+ * (`useChosenInMiddle` in chosenInMiddle.ts, which `Menu` shares).
  *
  * ★ It also tells the list which of its edges hide options, for the fade (`scroll-fade` in `LIST_CLASS`).
  *
@@ -342,44 +322,8 @@ function useListOpening(open: boolean | undefined, defaultOpen: boolean | undefi
         setList(element)
     }, [])
     useScrollFade(listRef, list)
-    const [openNow, setOpenNow] = useState(open ?? defaultOpen ?? false)
-    const isOpen = open ?? openNow
-    useEffect(() => {
-        if (!isOpen || list === null) return
-        const centre = () => {
-            const chosen = list.querySelector<HTMLElement>("[data-on]")
-            if (chosen === null) return
-            const row = chosen.getBoundingClientRect()
-            const box = list.getBoundingClientRect()
-            // The popup may still be scaling in: the distance is read in the list's own pixels.
-            const scale = list.offsetHeight > 0 && box.height > 0 ? box.height / list.offsetHeight : 1
-            const off = (row.top + row.height / 2 - (box.top + box.height / 2)) / scale
-            // Past the end of the list the browser stops where it can: as near the middle as the list allows.
-            if (Math.abs(off) > 1) list.scrollTop += off
-        }
-        const sizes = new ResizeObserver(centre)
-        sizes.observe(list)
-        list.addEventListener("scroll", centre, {passive: true})
-        const page = list.ownerDocument
-        // Scrolls are answered only in the first moments: those are Base UI's own. A later one may be the reader's by
-        // a way that sends none of READER_ACTS (a screen reader's gesture), and is left alone.
-        const settle = () => list.removeEventListener("scroll", centre)
-        const letGo = () => {
-            sizes.disconnect()
-            settle()
-            for (const act of READER_ACTS) page.removeEventListener(act, letGo, true)
-        }
-        for (const act of READER_ACTS) page.addEventListener(act, letGo, {capture: true, passive: true})
-        const settled = window.setTimeout(settle, SETTLE_MS)
-        return () => {
-            letGo()
-            window.clearTimeout(settled)
-        }
-    }, [isOpen, list])
-    const changed = (next: boolean) => {
-        setOpenNow(next)
-        onOpenChange?.(next)
-    }
+    const [isOpen, changed] = useOpenState(open, defaultOpen, onOpenChange)
+    useChosenInMiddle(isOpen, list)
     return [attach, changed] as const
 }
 
