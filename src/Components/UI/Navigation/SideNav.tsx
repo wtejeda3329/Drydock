@@ -147,6 +147,9 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                                     hierarchy="tertiary"
                                     size="xl"
                                     circle
+                                    // The toggle follows the rail: in a generic SideNav a brand-tinted
+                                    // button was the one coloured thing left (Tej, 2026-12-09).
+                                    generic={generic}
                                     icon={SidebarSimpleIcon}
                                     aria-label={isExpanded ? "Collapse Navigation" : "Expand Navigation"}
                                     aria-expanded={isExpanded}

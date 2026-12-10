@@ -4,7 +4,16 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **`AlertBanner` has no shadow** (Tej, 2026-12-09, from the Figma set). It docks flush under the nav as part of
+  the page's chrome, and the Mist Shadow lg it shared with the floating Snackbar made it look like it hovered. The
+  Snackbar and AlertDialogue keep theirs. Nothing to change in an app.
+
+### Fixed
+
+- **`SideNav generic`: the collapse button is generic too.** It stayed a brand-tinted tertiary IconButton, the one
+  coloured thing left on a generic rail (Tej, 2026-12-09). It now takes the rail's `generic`.
 
 ## 0.6.12 — 2026-12-10
 

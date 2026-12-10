@@ -29,12 +29,16 @@ import {
  * docks flush (Tej, 2026-10-21). Several at once stack, flush, in the same
  * spot. A message that belongs to one card or one dialog is not a banner.
  *
+ * No shadow (Tej, 2026-12-09, in the Figma set): it docks flush under the
+ * nav as part of the page's chrome, so the Mist Shadow lg the floating
+ * Snackbar wears made a docked bar look like it hovered.
+ *
  * Base UI has no primitive for a static banner, so the semantics are here:
  * Info / Success are `role="status"` (polite), Error / Warning are
  * `role="alert"` (assertive). `dismissible` shows the × and the banner
  * removes itself (uncontrolled) or reports through `onOpenChange`.
  */
-export const alertBannerStyles = cva(["relative flex w-full items-start gap-xs border-b px-xl py-density-sm mist-shadow-lg md:items-center"], {
+export const alertBannerStyles = cva(["relative flex w-full items-start gap-xs border-b px-xl py-density-sm md:items-center"], {
     variants: {
         reason: {
             info: cn(notificationSurface.info, "border-stroke-subtle"),

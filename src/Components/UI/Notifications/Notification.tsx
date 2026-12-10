@@ -15,8 +15,9 @@ import {IconButton} from '../IconButton/IconButton'
  * - Warning: `surface-warning`, ink `surface-warning-inverted`
  * - Success: `surface-success`, ink `surface-success-inverted`
  *
- * Every surface carries the Mist Shadow lg (drop shadows + backdrop blur +
- * the inner glow). Icons are Phosphor Light in the reason ink: Cheese (Info,
+ * The floating surfaces carry a Mist Shadow (drop shadows + backdrop blur +
+ * the inner glow): lg on the Snackbar, md on the AlertDialogue. The
+ * AlertBanner has none: it docks flush under the nav (Tej, 2026-12-09). Icons are Phosphor Light in the reason ink: Cheese (Info,
  * Figma's "new" glyph — the dialogue uses Info), Bug, Warning, Trophy.
  *
  * ── ⚠️ THE ICON RULE (Tej, 2026-09-24) ──────────────────────────────────
