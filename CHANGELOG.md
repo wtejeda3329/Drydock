@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.2 — 2026-12-10
+
 ### Changed
 
 - **PillTabBar moves one pill** (Tej, 2026-12-10: "improve both vastly", after the bar's smoothness regressed). On a
