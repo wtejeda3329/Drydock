@@ -17,7 +17,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   DatePicker, Card, StatTile, StepperPill and VerificationCode. Pill Tabs and SideNav items at rest take
   `primary-ink-muted` (was `surface-transparent-primary-action-50`); SegmentedControl's hover takes
   `primary-ink-hover` (was `-75`). Fills stay `primary-action`, and primary button labels stay as they were. **Dark
-  mode does not change**: every story's computed styles in dark are the same before and after. Success and warning
+  mode does not change**: every component story's computed styles in dark are the same before and after (390 stories
+  × Drydock, CombJelly and Lyfeboat; only the Colors page differs, listing the new tokens). Success and warning
   are one step darker in light (Phthalo Green 700, Horizon Yellow 700). **In an app**: nothing breaks; where the app
   paints brand-coloured text, icons or outlines of its own with `*-primary-action`, switch those to `*-primary-ink`
   to match (`text-primary-ink`, `border-primary-ink`, `outline-primary-ink`) and keep `primary-action` for fills.
