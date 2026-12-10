@@ -91,7 +91,7 @@ export const DailyLine = forwardRef<HTMLDivElement, DailyLineProps>(
                     }
                     onKeyDown={onKey}
                     onBlur={() => setIndex(null)}
-                    className="relative w-full rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action"
+                    className="relative w-full rounded-sm outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink"
                     style={{height}}
                 >
                     {points.length === 0 ? (

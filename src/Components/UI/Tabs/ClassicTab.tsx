@@ -32,7 +32,7 @@ export const classicTabStyles = cva(
         "after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:transition-colors after:duration-300",
         "hover:text-text-primary",
         "data-active:text-text-primary",
-        "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action focus-visible:rounded-xs",
+        "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-ink focus-visible:rounded-xs",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {

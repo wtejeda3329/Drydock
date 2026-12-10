@@ -25,7 +25,7 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * `surface-transparent-primary-action-50` (Tej 2026-09-07); while focused the hover
  * treatment is suppressed so the active state reads even with the pointer still
  * over the box, and focus turns the outline
- * `primary-action`, error turns it `status-error` (and the label, with a
+ * `primary-ink`, error turns it `status-error` (and the label, with a
  * warning icon). Sizes set the text style (body lg / xl / 2xl medium, display
  * sm medium) and icon sizes; Display also widens padding and corners.
  *
@@ -66,7 +66,7 @@ export const textFieldBoxStyles = cva(
                 false: [
                     "border-stroke-primary bg-surface-transparent-primary-10",
                     "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
-                    "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-action! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-action!",
+                    "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-ink! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-ink!",
                 ],
                 true: [
                     "border-stroke-neutral-primary bg-surface-transparent-neutral-10",
@@ -250,7 +250,7 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                                     tabIndex={0}
                                     role="button"
                                     aria-label="More information"
-                                    className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action"
+                                    className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-ink"
                                 >
                                     <InfoIcon size={14} weight="regular" />
                                 </span>

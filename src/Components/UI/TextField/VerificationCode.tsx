@@ -19,7 +19,7 @@ import {cn} from '../../../lib/cn'
  * Slots are square, fluid up to 48 / 64 / 84px (sm / md / lg), `corner-sm`,
  * with no fill and a 1px `stroke-neutral-subtle` border, empty or filled
  * (`stroke-neutral-primary` on hover). The slot being typed in and an accepted code take a 1px
- * `primary-action` ring (an outline inside the box, so it never resizes) and
+ * `primary-ink` ring (an outline inside the box, so it never resizes) and
  * a 10 % `primary-action` wash; an error, a 1px `status-error` ring. The
  * digit uses the header face (header md / lg / xl), and the "0" placeholder
  * disappears while a slot is focused so the caret stands alone. Six digits split
@@ -50,11 +50,11 @@ export const verificationSlotStyles = cva(
         // "make it much more like the original"), then Tej's own call the same
         // day: no fill at rest, empty or filled, just a 1px
         // `stroke-neutral-subtle` border; the slot being typed in and an
-        // accepted code take a 1px `primary-action` ring and a 10%
+        // accepted code take a 1px `primary-ink` ring and a 10%
         // `primary-action` fill. The cap on the width is per
         // size (below), 64 at md like the original.
         "flex aspect-square w-auto min-w-0 min-h-0 flex-1 items-center justify-center p-0 text-center rounded-sm border border-stroke-neutral-subtle bg-transparent",
-        // ⚠️ `outline-primary-action` at rest, while there is no outline: a
+        // ⚠️ `outline-primary-ink` at rest, while there is no outline: a
         // ring fades IN (transition-all), and with no colour of its own it
         // would start from currentColor (the white digit), so an accepted
         // slot flashed a white ring on its way to green. Tej liked it at a
@@ -105,7 +105,7 @@ export const verificationSlotStyles = cva(
              * neutral ring and a 10 % neutral wash on the slot being typed in and on an accepted code.
              */
             generic: {
-                false: "caret-primary-action outline-primary-action focus:outline-primary-action focus:bg-surface-transparent-primary-action-10 data-accepted:outline-primary-action! data-accepted:bg-surface-transparent-primary-action-10!",
+                false: "caret-primary-action outline-primary-ink focus:outline-primary-ink focus:bg-surface-transparent-primary-action-10 data-accepted:outline-primary-ink! data-accepted:bg-surface-transparent-primary-action-10!",
                 true: "caret-text-primary outline-text-secondary focus:outline-text-secondary focus:bg-surface-transparent-primary-10-inverted data-accepted:outline-text-secondary! data-accepted:bg-surface-transparent-primary-10-inverted!",
             },
         },
@@ -134,7 +134,7 @@ export type VerificationCodeProps = Omit<ComponentProps<"div">, "defaultValue" |
     /** Called once every slot is filled. */
     onComplete?: (value: string) => void
     /**
-     * The code was right. Slots take the focused ring (1px `primary-action`)
+     * The code was right. Slots take the focused ring (1px `primary-ink`)
      * and a 10 % `primary-action` wash one at a time from the left,
      * `revealStep` apart, and keep them — so the
      * answer has a shape instead of arriving all at once.

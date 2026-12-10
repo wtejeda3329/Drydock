@@ -41,7 +41,7 @@ export const menuItemStyles = cva(
         "group flex w-full items-center text-left cursor-pointer select-none outline-none",
         "px-md py-density-sm gap-2xs text-text-tertiary transition-colors duration-300",
         "data-on:text-text-primary",
-        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-action",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-ink",
         // Inside a host (Menu, Dropdown) the arrow keys move focus row by row and the HIGHLIGHT wash already shows
         // which row has it, so the ring is a second marker — and on an edge-to-edge row it ran into the popup's
         // rounded corners and was cut off on the last row (Tej, 2026-12-01). Standalone rows keep the ring.

@@ -20,7 +20,7 @@ import {BottomNav, BottomNavItem} from 'drydock-design-system'
 
 The bar is `surface-elevation-0` behind a 10px backdrop blur with a `stroke-subtle` top rule; the 52px row has `3xl`
 side padding and spreads the items. An item stacks the icon (24, Light; Fill when active) over a `body-xs-semibold`
-label with `density-3xs` between: `text-disabled` at rest, `text-primary` on hover, `primary-action` when active. A
+label with `density-3xs` between: `text-disabled` at rest, `text-primary` on hover, `primary-ink` when active. A
 `nav` of links with `aria-current="page"`.
 
 ## Safe Area
@@ -99,7 +99,7 @@ nothing moves for it.
 |---|---|
 | Keep three to five items. | Don't exceed five; the overflow goes behind a hamburger fifth item that opens the drawer. |
 | Give each item its own Phosphor icon; the active item switches from Light to Fill on its own. | Don't pass a weight or a pre-filled icon; the weight swap is the state. |
-| Mark exactly one item `active` (`primary-action`) and drive it from the route. | Don't leave all items at rest; a bar of `text-disabled` reads as a disabled bar. |
+| Mark exactly one item `active` (`primary-ink`) and drive it from the route. | Don't leave all items at rest; a bar of `text-disabled` reads as a disabled bar. |
 | Leave `safeArea` on and add `viewport-fit=cover` to the page; set `--dd-safe-area-inset-bottom` only in previews. | Don't draw a home-indicator strip of your own; the OS draws it (Tej 2026-09-07). |
 | Pin it at the bottom and pad the page's content by the bar's height (52px plus the inset). | Don't let the last row of content hide under the bar. |
 | Keep labels to one word; the row is one line and labels never wrap (`whitespace-nowrap`). | Don't drop the labels for icons alone; the label is the item's name. |
@@ -116,7 +116,7 @@ nothing moves for it.
 The bar is a `nav` landmark named "Primary" (pass `aria-label` to rename it) of real anchors: the active item has
 `aria-current="page"`, both icon weights are `aria-hidden` (only one renders), the label is the link's name, and
 `render` keeps the semantics on a router link. Every item has a hover state (`text-primary`) and a focus ring
-(`focus-visible`, `primary-action`, offset 4).
+(`focus-visible`, `primary-ink`, offset 4).
 
 You must:
 
@@ -132,7 +132,7 @@ You must:
 | Enter | Follow the focused link |
 
 State for styling: `data-active` on the current item (beside `aria-current`) — the item reads it for the
-`primary-action` ink and `group-data-active` swaps the icon weight; `data-hover` renders the hover state statically
+`primary-ink` ink and `group-data-active` swaps the icon weight; `data-hover` renders the hover state statically
 in docs.
 
 ## Related

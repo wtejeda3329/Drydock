@@ -18,7 +18,7 @@ import {Loader} from 'drydock-design-system'
 ```
 
 `role="status"`; the visible `label` names it, or `srLabel` (default "Loading") when there is none. With a label the
-spinner takes `primary-action` and defaults to `lg` (Figma's 32); alone it takes the current ink at `md`.
+spinner takes `primary-ink` and defaults to `lg` (Figma's 32); alone it takes the current ink at `md`.
 
 ## Playground
 
@@ -95,7 +95,7 @@ variations of its own. The standard loader gets the job done just fine; the Ligh
 | Show it after about 300 ms of waiting, and once shown keep it up for at least 500 ms so it never flickers. | Flash a spinner for a request that usually returns at once. |
 | Add a `label` when the wait runs past a few seconds, and a `caption` when the user must not leave. | Leave a page-level spinner unexplained. |
 | Match the size to the slot: `xs`–`lg` are the Button icon sizes (14 / 20 / 24 / 32), `xl` (48) is page-level. | Scale it with `className`; pick a size. |
-| Let a bare spinner take the parent's ink (`text-current`); a labeled one is `primary-action` on its own. | Color a loader as a status. Red says something failed; a loader says nothing has yet. |
+| Let a bare spinner take the parent's ink (`text-current`); a labeled one is `primary-ink` on its own. | Color a loader as a status. Red says something failed; a loader says nothing has yet. |
 | Pass `spinnerOnly` in square slots — an avatar, a 1:1 tile — where the 39:10 CJ Lights strip would stretch. | Force `spinnerOnly` everywhere; on CombJelly the swap is the brand. |
 | Name what is loading: a visible `label`, or an `srLabel` like "Loading markets" when several loaders share a page. | Leave every loader announcing the default "Loading". |
 | Replace the loader with the content the moment it arrives. | Leave a loader beside stale content, or overlay one on content the user can still read. |

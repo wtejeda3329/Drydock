@@ -139,7 +139,7 @@ export function DialogBody({className, children, ref, ...props}: ComponentProps<
             className={cn(
                 "flex min-h-0 flex-col gap-density-xs overflow-y-auto overscroll-contain scroll-fade py-density-md body-md text-text-primary",
                 // The ring sits inside the box: the panel around it clips anything drawn outside.
-                "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-action",
+                "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-ink",
                 className,
             )}
             {...props}

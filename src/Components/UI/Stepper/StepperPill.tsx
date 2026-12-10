@@ -12,7 +12,7 @@ import {controlHeight} from '../../../lib/controlSize'
  * A COMPLETE step is filled and carries a check where its number was; a
  * FAILED one is filled the same (it ran) and carries a ✗ on a red disc there
  * instead (code-first, 2026-11-13: the Figma set has no Failed status yet); an
- * ACTIVE one is outlined in `primary-action`; an UPCOMING one is a quiet
+ * ACTIVE one is outlined in `primary-ink`; an UPCOMING one is a quiet
  * outline. Heights are declared — 58 and 44 — so the row is a row whatever
  * is inside the pills.
  *
@@ -24,7 +24,7 @@ import {controlHeight} from '../../../lib/controlSize'
 export const stepperPillStyles = cva(
     [
         "group/pill relative inline-flex shrink-0 items-center gap-density-xs rounded-pill border transition-colors duration-300",
-        "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+        "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
     ],
     {
         variants: {
@@ -40,7 +40,7 @@ export const stepperPillStyles = cva(
             /* eslint-enable drydock/no-raw-values */
             status: {
                 upcoming: "border-stroke-neutral-subtle bg-transparent",
-                active: "border-primary-action bg-transparent",
+                active: "border-primary-ink bg-transparent",
                 complete: "border-transparent bg-primary-accent",
                 failed: "border-transparent bg-primary-accent",
             },

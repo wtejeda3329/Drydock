@@ -15,7 +15,7 @@ import {cn} from '../../../lib/cn'
  *
  * `interactive` turns the card into a Base UI `Button` (or a link via
  * `render`) with the mandatory hover state: the hairline brightens to
- * `primary-action` and the surface lifts to the 25 % tint.
+ * `primary-ink` and the surface lifts to the 25 % tint.
  */
 /**
  * The glass WITHOUT its shadow: a 10 % primary tint, the subtle stroke, and
@@ -107,7 +107,7 @@ export function tintedSurface(tint: SurfaceTint, overlay: boolean): string {
 export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassFill], {
     variants: {
         interactive: {
-            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color] duration-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color] duration-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
             false: "",
         },
         /** The Figma card: the inner glow, Mist Shadow lg and the 16px backdrop blur. `false` is a flat panel: none of them. */
@@ -121,7 +121,7 @@ export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rou
         },
     },
     compoundVariants: [
-        {interactive: true, tint: "brand", className: "hover:border-primary-action hover:bg-surface-transparent-primary-action-25-inverted"},
+        {interactive: true, tint: "brand", className: "hover:border-primary-ink hover:bg-surface-transparent-primary-action-25-inverted"},
         {interactive: true, tint: "neutral", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted"},
     ],
     defaultVariants: {interactive: false, elevated: true, tint: "brand"},

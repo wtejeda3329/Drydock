@@ -302,7 +302,7 @@ export function Accordion({
                 >
                     <BaseAccordion.Trigger
                         ref={triggerRef}
-                        className="flex items-start min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-action"
+                        className="flex items-start min-w-0 max-w-full cursor-pointer rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-ink"
                         style={{gap: INNER_GAP}}
                     >
                         {/* The icon sits on the title's FIRST line, in a box one title line tall: centred against a

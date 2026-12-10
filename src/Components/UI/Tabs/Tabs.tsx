@@ -113,7 +113,7 @@ export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(({value, keepM
         ref={ref}
         value={value}
         keepMounted={keepMounted}
-        className={cn("focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action", className)}
+        className={cn("focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink", className)}
         {...props}
     />
 ))

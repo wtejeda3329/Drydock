@@ -29,8 +29,8 @@ state is reachable with just `selected` and the pointer:
 
 | State | Box | Label |
 |---|---|---|
-| Default | `stroke-primary` outline, no fill | `primary-action` |
-| Hover | outline + `surface-transparent-primary-action-10-inverted` fill | `primary-action` |
+| Default | `stroke-primary` outline, no fill | `primary-ink` |
+| Hover | outline + `surface-transparent-primary-action-10-inverted` fill | `primary-ink` |
 | Selected | `primary-action` fill, no outline | `text-on-primary` |
 | Selected · Hover | `primary-action` fill + `surface-transparent-10` overlay | `text-on-primary` |
 | Disabled | any of the above at 40% opacity | — |
@@ -135,7 +135,7 @@ const [on, setOn] = useState(false)
 
 ## Focus
 
-Chips show a `primary-action` outline on keyboard focus via `focus-visible`. This is a code-only state — Figma doesn't document it.
+Chips show a `primary-ink` outline on keyboard focus via `focus-visible`. This is a code-only state — Figma doesn't document it.
 
 <Canvas of={ChipStories.Focused} />
 

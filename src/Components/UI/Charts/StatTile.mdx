@@ -59,7 +59,7 @@ fall (refunds, errors, cancellations). Pass `null` when there's nothing fair to 
 ## Interactive
 
 With `onClick` the tile is a Base UI `Button` that drills into what the number counts; with `render={<a href="…" />}`
-it is a link and keeps the link role. Both take Card's hover — the hairline brightens to `primary-action` and the fill
+it is a link and keeps the link role. Both take Card's hover — the hairline brightens to `primary-ink` and the fill
 lifts to the 25 % tint (neutral: the `stroke-neutral-primary` hairline over the 10 % lift) — and the 2px brand focus
 ring. A tile with neither is a plain `div`.
 
@@ -126,7 +126,7 @@ ring. A tile with neither is a plain `div`.
 ## Accessibility
 
 A static tile is a `div`; an interactive one is a real `<button>` (Base UI) or `<a>`, focusable, activated with Enter
-(and Space, as a button), with the 2px `primary-action` focus ring at `focus-visible`. Its accessible name is its text,
+(and Space, as a button), with the 2px `primary-ink` focus ring at `focus-visible`. Its accessible name is its text,
 read in order: label, value, change, note — so keep them short. The arrow is decorative (`aria-hidden`); the sign
 carries the direction, read as "plus" or "minus", and the colour is never the only signal.
 

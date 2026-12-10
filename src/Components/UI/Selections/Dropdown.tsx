@@ -40,7 +40,7 @@ import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemP
  * display sm; placeholder in `text-tertiary`, a value in `text-primary`;
  * Hover lifts the fill to `-25` and the outline to
  * `surface-transparent-primary-action-50` (Tej 2026-09-07); Active (open) turns the outline
- * `primary-action` and flips the caret. Caret / leading icon: 18·16 /
+ * `primary-ink` and flips the caret. Caret / leading icon: 18·16 /
  * 20·18 / 20·20 / 28·28, Light, in `text-secondary`. Multi-Value shows
  * "N Selected". The popup matches the trigger's width and sits `xs` below.
  */
@@ -78,7 +78,7 @@ export const dropdownTriggerStyles = cva(
                 false: [
                     "border-stroke-primary bg-surface-transparent-primary-10",
                     "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
-                    "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-action! focus-visible:border-primary-action",
+                    "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-ink! focus-visible:border-primary-ink",
                 ],
                 true: [
                     "border-stroke-neutral-primary bg-surface-transparent-neutral-10",
@@ -626,7 +626,7 @@ export const Dropdown = forwardRef<HTMLButtonElement, DropdownProps>(
                         {required && <RequiredMark />}
                         {tooltip != null && (
                             <Tooltip content={tooltip} side="bottom" openOnClick>
-                                <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
+                                <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-ink">
                                     <InfoIcon size={14} weight="regular" />
                                 </span>
                             </Tooltip>

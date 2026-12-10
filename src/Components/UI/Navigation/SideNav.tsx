@@ -19,7 +19,7 @@ import {Tooltip, TooltipProvider} from '../Tooltip/Tooltip'
  * brand.
  *
  * Item states are the Pill Tab's: rest = icon and label at
- * `surface-transparent-primary-action-50` (the 50 % tint, both at full
+ * `primary-ink-muted` (`primary-ink` at 80 % in light, 50 % in dark, both at full
  * opacity), hover = 10 % primary fill + `primary-contrast`, active =
  * `surface-primary-elevation-4` + `primary-contrast`. The divider under the
  * items is `primary-accent`.

@@ -10,7 +10,7 @@ The pill-shaped tab with a big leading icon. Like every tab, it picks one view o
 item instead. Named `ToolTab` until 2026-12-09, when Tej picked "Pill Tab Bar" because `Toolbar` and `ToolTabBar`
 were too easy to confuse; `ToolTab` still works for one release, as a deprecated alias. Built with `cva` and `cn` on Base UI
 `Tabs.Tab`, mirroring the Figma **PillTab/Horizontal** set one-to-one: State (Default · Hover · Selected · Disabled) ×
-Size (Large · Medium · Small). Icon and label share one ink: `surface-transparent-primary-action-50` at rest,
+Size (Large · Medium · Small). Icon and label share one ink: `primary-ink-muted` at rest,
 `primary-contrast` on hover and when selected. `orientation="vertical"` is Figma's **PillTab/Vertical** set — the same
 tab as a square tile, icon over label (see Vertical below).
 
@@ -36,7 +36,7 @@ Selection is Base UI's `data-active` (and `aria-selected`); hover is `:hover`.
 
 | State | Box | Ink |
 |---|---|---|
-| Default | none | `surface-transparent-primary-action-50` |
+| Default | none | `primary-ink-muted` |
 | Hover | `surface-transparent-primary-action-10` | `primary-contrast` |
 | Active | `surface-primary-elevation-4` | `primary-contrast` |
 | Disabled | any of the above at 40% opacity | `text-disabled` |
@@ -79,7 +79,7 @@ collapsed in a `labels="active"` bar — the tab shows it in a
 
 ## Focus
 
-A `primary-action` outline on keyboard focus via `focus-visible`. Code-only; Figma doesn't document it.
+A `primary-ink` outline on keyboard focus via `focus-visible`. Code-only; Figma doesn't document it.
 
 <Canvas of={PillTabStories.Focused} />
 

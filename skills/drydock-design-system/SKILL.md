@@ -30,7 +30,7 @@ If the project has neither, install the package: `npm install drydock-design-sys
 
 Cover the full state set where it applies: hover (always), focus-visible (keyboard), selected / pressed / open (use the Base UI data attributes: `data-pressed`, `data-open`, `data-selected`, `data-highlighted`), disabled (reduced opacity + `cursor-not-allowed`), and every state the Figma page shows.
 
-How: CSS `:hover` rules or Tailwind `hover:` utilities with token values. Neutral chips brighten `surface-transparent-primary-action-10 → -25`; cards brighten their stroke to `primary-action` and gain a shadow. Snappy defaults: a tooltip opens in 300 ms, not 600. A tooltip is a hover and keyboard hint: on a touch screen a tap on a button, link or tab just runs it and opens no tooltip, so anything a phone user must be able to read needs a visible label, or an info glyph with `openOnClick` (which still opens on a tap). Strokes on dark surfaces use `surface-transparent-primary-action-25`, not `stroke-subtle`.
+How: CSS `:hover` rules or Tailwind `hover:` utilities with token values. Neutral chips brighten `surface-transparent-primary-action-10 → -25`; cards brighten their stroke to `primary-ink` and gain a shadow. Snappy defaults: a tooltip opens in 300 ms, not 600. A tooltip is a hover and keyboard hint: on a touch screen a tap on a button, link or tab just runs it and opens no tooltip, so anything a phone user must be able to read needs a visible label, or an info glyph with `openOnClick` (which still opens on a tap). Strokes on dark surfaces use `surface-transparent-primary-action-25`, not `stroke-subtle`.
 
 Class names must be literal strings. Tailwind only generates what it can read, so `` `bg-${tone}-action` `` produces nothing; write a map of complete class names instead. Check the production build when in doubt.
 
@@ -41,6 +41,7 @@ The package ships an ESLint plugin that enforces the four rules that get broken 
 Tokens are CSS custom properties prefixed `--dd-`, generated from Figma (`figma-export/ → normalize.mjs → tokens/ → build.mjs → generated/`). Read the generated files for the current names; they change.
 
 - **Colors**: `generated/tailwind.theme.css` maps every color token to a Tailwind name: `bg-primary-action`, `text-text-primary`, `border-stroke-subtle`, `bg-surface-primary-elevation-2`, `text-primary-contrast`, `bg-surface-transparent-primary-action-10`. Tailwind's own palette is disabled.
+- **Brand colour as ink vs fill**: `primary-action` is a FILL (primary buttons, selected chips, toggles). For the brand colour as text, icons, outlines or focus rings on a page use `text-primary-ink` / `border-primary-ink` / `outline-primary-ink`: in light mode `primary-action` is a mid-tone that fails contrast as ink, and `primary-ink` is the brand's deep end (in dark the two are the same). Quiet brand ink (a tab at rest) is `primary-ink-muted`; `primary-ink-hover` steps it up on hover.
 - **Spacing**: `px-md`, `gap-xl`, `mx-sm` (brand-scoped, fixed).
 - **Density**: `py-density-md`, `gap-density-sm` (follow `data-density`).
 - **Corners**: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-pill`.

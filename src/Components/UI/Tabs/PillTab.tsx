@@ -53,7 +53,7 @@ export const pillTabStyles = cva(
         // Ink, hover and the active fill live in the compound variants below:
         // they differ between brand-tinted and generic, and between a bar that
         // paints its own fills and one with a sliding indicator.
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         "data-disabled:opacity-40 data-disabled:text-text-disabled data-disabled:pointer-events-none",
     ],
     {
@@ -93,7 +93,7 @@ export const pillTabStyles = cva(
              */
             generic: {
                 true: "text-surface-transparent-primary-50-inverted data-active:text-text-primary",
-                false: "text-surface-transparent-primary-action-50 data-active:text-primary-contrast",
+                false: "text-primary-ink-muted data-active:text-primary-contrast",
             },
             // Figma PillTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
             // The pill radius lives here, not in the base: until cn learned Drydock's names (src/lib/cn.ts,
@@ -121,7 +121,7 @@ export const pillTabStyles = cva(
                 generic: false,
                 ownBackground: false,
                 className: [
-                    "hover:text-surface-transparent-primary-action-75 data-hover:text-surface-transparent-primary-action-75",
+                    "hover:text-primary-ink-hover data-hover:text-primary-ink-hover",
                     "data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
                 ],
             },

@@ -37,7 +37,7 @@ const shared = [
     "disabled:pointer-events-none disabled:opacity-40 data-disabled:pointer-events-none data-disabled:opacity-40",
     // ⚠️ The ring is on the whole control, not on the glyph alone: the label
     // is part of the hit target, so it should be part of what focus shows.
-    "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:rounded-xs focus-visible:outline-primary-action",
+    "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:rounded-xs focus-visible:outline-primary-ink",
 ]
 
 /**
@@ -67,7 +67,7 @@ export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
             <BaseCheckbox.Root ref={ref} className={cn(shared, className)} {...props}>
                 <span aria-hidden className={glyphBox(size)}>
                     <SquareIcon size={glyph} weight="light" className="shrink-0 group-data-checked:hidden" />
-                    <CheckSquareIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", generic ? "text-text-primary" : "text-primary-action")} />
+                    <CheckSquareIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", generic ? "text-text-primary" : "text-primary-ink")} />
                 </span>
                 {children != null && <span className={cn("min-w-0", labelStyles[size])}>{children}</span>}
             </BaseCheckbox.Root>
@@ -95,7 +95,7 @@ export const Radio = forwardRef<HTMLButtonElement, RadioProps>(
             <BaseRadio.Root ref={ref} className={cn(shared, className)} {...props}>
                 <span aria-hidden className={glyphBox(size)}>
                     <CircleIcon size={glyph} weight="light" className="shrink-0 group-data-checked:hidden" />
-                    <RadioButtonIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", generic ? "text-text-primary" : "text-primary-action")} />
+                    <RadioButtonIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", generic ? "text-text-primary" : "text-primary-ink")} />
                 </span>
                 {children != null && <span className={cn("min-w-0", labelStyles[size])}>{children}</span>}
             </BaseRadio.Root>

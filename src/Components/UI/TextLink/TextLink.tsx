@@ -27,7 +27,7 @@ export const textLinkStyles = [
     "text-text-link underline decoration-dotted decoration-1 underline-offset-4",
     "transition-colors duration-300",
     "hover:text-text-primary hover:decoration-solid",
-    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action focus-visible:rounded-xs",
+    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink focus-visible:rounded-xs",
 ]
 
 /** ⚠️ A real NBSP, not a space. This is the whole reason the mark cannot be

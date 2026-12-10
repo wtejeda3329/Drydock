@@ -34,7 +34,7 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(({watch, c
             ref={inner}
             tabIndex={tabIndex}
             className={cn(
-                "min-h-0 overflow-y-auto scroll-fade outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+                "min-h-0 overflow-y-auto scroll-fade outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
                 className,
             )}
             {...props}

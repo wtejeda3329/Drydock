@@ -58,7 +58,7 @@ fill and stroke) and `elevated={false}` (a flat panel: no inner glow, shadow or 
 ## Interactive
 
 `interactive` renders the card as a Base UI `Button` (a real `<button>`, or a link through `render`) with the
-mandatory hover state — the hairline brightens to `primary-action` and the surface lifts to the 25 % tint — plus
+mandatory hover state — the hairline brightens to `primary-ink` and the surface lifts to the 25 % tint — plus
 focus ring and disabled at 40 %.
 
 <Canvas of={CardStories.Interactive} />
@@ -141,7 +141,7 @@ A static `Card` is a `div`; `CardTitle` renders an `<h3>`, so keep the page's he
 sits under an `<h2>`).
 
 `interactive` renders a Base UI `Button`: a real `<button>` (or an `<a>` through `render`) that is focusable, activates
-with Enter and Space, shows the 2px `primary-action` focus ring at `focus-visible`, and drops to 40 % opacity with
+with Enter and Space, shows the 2px `primary-ink` focus ring at `focus-visible`, and drops to 40 % opacity with
 `pointer-events: none` when `disabled` (a disabled card leaves the tab order). The hover state is built in; a bespoke
 clickable card assembled from `glassSurface` must add its own.
 

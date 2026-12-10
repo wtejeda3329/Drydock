@@ -12,7 +12,7 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * (State: Default · Hover · Active · Filled × Size: Small · Medium · Large).
  *
  * A pill on the 10% primary fill (`surface-transparent-primary-action-10`)
- * with a `stroke-subtle` outline that turns `primary-action` on hover, while
+ * with a `stroke-subtle` outline that turns `primary-ink` on hover, while
  * focused, and while filled. A leading magnifying glass
  * (Regular weight, as in Figma), the query, and on the right either the
  * keyboard-shortcut badge (Default / Hover only) or, once there is a value,
@@ -47,7 +47,7 @@ export const searchBarStyles = cva(
             generic: {
                 false: [
                     "border-stroke-subtle bg-surface-transparent-primary-action-10",
-                    "hover:border-primary-action focus-within:border-primary-action data-focused:border-primary-action data-filled:border-primary-action",
+                    "hover:border-primary-ink focus-within:border-primary-ink data-focused:border-primary-ink data-filled:border-primary-ink",
                 ],
                 true: [
                     "border-stroke-neutral-subtle bg-surface-transparent-neutral-10",
@@ -212,7 +212,7 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                                     "flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-tertiary transition-[background-color,color] duration-300",
                                     generic ? "hover:bg-surface-transparent-primary-10-inverted" : "hover:bg-surface-transparent-primary-action-10",
                                     "hover:text-text-primary",
-                                    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+                                    "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
                                     clearPadding[size],
                                 )}
                             >

@@ -31,7 +31,7 @@ export const chipStyles = cva(
         "rounded-pill border bg-transparent",
         "transition-all duration-300",
         "data-pressed:border-transparent",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {
@@ -59,7 +59,7 @@ export const chipStyles = cva(
              */
             generic: {
                 false: [
-                    "border-stroke-primary text-primary-action hover:bg-surface-transparent-primary-action-10-inverted",
+                    "border-stroke-primary text-primary-ink hover:bg-surface-transparent-primary-action-10-inverted",
                     "data-pressed:bg-primary-action data-pressed:text-text-on-primary data-pressed:hover:bg-primary-action data-pressed:hover:overlay-surface-transparent-10",
                 ],
                 true: [

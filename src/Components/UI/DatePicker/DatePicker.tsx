@@ -88,7 +88,7 @@ const clearSlot: Record<DropdownSize, {right: string; spacer: string}> = {
 export const datePickerDayStyles = cva(
     [
         "flex items-center justify-center rounded-pill cursor-pointer select-none outline-none transition-[background-color,color,border-color] duration-300",
-        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-action",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-ink",
         "disabled:cursor-default disabled:opacity-40",
     ],
     {
@@ -310,7 +310,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                         {required && <RequiredMark />}
                         {tooltip != null && (
                             <Tooltip content={tooltip} side="bottom" openOnClick>
-                                <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-action">
+                                <span tabIndex={0} role="img" aria-label="More information" className="inline-flex cursor-help rounded-xs outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-primary-ink">
                                     <InfoIcon size={14} weight="regular" />
                                 </span>
                             </Tooltip>
@@ -355,7 +355,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                                             // centred on it. Never under a mouse: there it would take clicks meant for the caret beside it.
                                             "relative pointer-coarse:before:absolute pointer-coarse:before:top-1/2 pointer-coarse:before:left-1/2 pointer-coarse:before:size-11 pointer-coarse:before:-translate-1/2 pointer-coarse:before:content-['']",
                                             generic ? "hover:bg-surface-transparent-primary-10-inverted" : "hover:bg-surface-transparent-primary-action-10",
-                                            "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+                                            "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
                                         )}
                                     >
                                         <XIcon size={icons.caret} weight="light" aria-hidden />

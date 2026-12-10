@@ -32,7 +32,7 @@ export const buttonStyles = cva(
     [
         "inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "transition-all duration-300",
-        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+        "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         // `focusableWhenDisabled` swaps the native attribute for aria-disabled, so `:disabled` alone stops matching and
         // a disabled button reads as live. Base UI sets `data-disabled` either way (Tej caught it on the site 2026-09-15).
         "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
@@ -41,8 +41,8 @@ export const buttonStyles = cva(
         variants: {
             hierarchy: {
                 primary: "bg-primary-action text-text-on-primary hover:bg-primary-action-hover",
-                secondary: "bg-transparent border border-stroke-primary text-primary-action hover:bg-surface-transparent-primary-action-10",
-                tertiary: "bg-transparent text-primary-action hover:bg-surface-transparent-primary-action-10",
+                secondary: "bg-transparent border border-stroke-primary text-primary-ink hover:bg-surface-transparent-primary-action-10",
+                tertiary: "bg-transparent text-primary-ink hover:bg-surface-transparent-primary-action-10",
             },
             // ⚠️ HEIGHTS ARE DECLARED, where they used to be emergent. Only
             // `xs` stated one; every other size was whatever its padding plus

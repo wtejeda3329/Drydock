@@ -26,7 +26,7 @@ export const toggleStyles = cva(
         "bg-surface-transparent-neutral-50 transition-colors duration-300",
         // The track lights up when its own label is hovered too (`Toggle` is the `group/toggle`).
         "hover:bg-surface-transparent-neutral-75 group-hover/toggle:bg-surface-transparent-neutral-75",
-        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action",
+        "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
     {

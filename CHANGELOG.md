@@ -6,6 +6,21 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **Light mode reads better: the brand colour as ink has its own tokens** (Tej's picks, 2026-12-10). In light mode a
+  brand's `primary-action` is a mid-tone chosen for buttons, and as text, icons and outlines on a light page it failed
+  contrast in most brands (Drydock's toolbar icons measured 2.24:1). Three new colour tokens, made in Figma:
+  `primary-ink` (light: the brand's deep end, `Primary-Contrast`; dark: exactly what `primary-action` is),
+  `primary-ink-muted` (80 % of it in light, 50 % in dark) and `primary-ink-hover` (100 % in light, 75 % in dark).
+  The components use them wherever the brand colour is ink rather than a fill: secondary and tertiary Button labels
+  (so IconButton and Toolbar items), Chip labels and icons, Checkbox and Radio glyphs, the labelled Loader's spinner,
+  BottomNav's active item, every focus ring, and the active and hover outlines of TextField, SearchBar, Dropdown,
+  DatePicker, Card, StatTile, StepperPill and VerificationCode. Pill Tabs and SideNav items at rest take
+  `primary-ink-muted` (was `surface-transparent-primary-action-50`); SegmentedControl's hover takes
+  `primary-ink-hover` (was `-75`). Fills stay `primary-action`, and primary button labels stay as they were. **Dark
+  mode does not change**: every story's computed styles in dark are the same before and after. Success and warning
+  are one step darker in light (Phthalo Green 700, Horizon Yellow 700). **In an app**: nothing breaks; where the app
+  paints brand-coloured text, icons or outlines of its own with `*-primary-action`, switch those to `*-primary-ink`
+  to match (`text-primary-ink`, `border-primary-ink`, `outline-primary-ink`) and keep `primary-action` for fills.
 - **`AlertBanner` has no shadow** (Tej, 2026-12-09, from the Figma set). It docks flush under the nav as part of
   the page's chrome, and the Mist Shadow lg it shared with the floating Snackbar made it look like it hovered. The
   Snackbar and AlertDialogue keep theirs. Nothing to change in an app.
