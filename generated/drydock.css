@@ -367,7 +367,7 @@
   --dd-text-primary: #0B0C0E;
   --dd-text-secondary: rgba(11, 12, 14, 0.8);
   --dd-text-tertiary: rgba(11, 12, 14, 0.7);
-  --dd-text-disabled: rgba(11, 12, 14, 0.4);
+  --dd-text-disabled: rgba(11, 12, 14, 0.5);
   --dd-text-primary-inverted: #FFFFFF;
   --dd-text-secondary-inverted: rgba(255, 255, 255, 0.8);
   --dd-text-tertiary-inverted: rgba(255, 255, 255, 0.7);
@@ -1025,7 +1025,7 @@
   --dd-text-primary: #0B0C0E;
   --dd-text-secondary: rgba(11, 12, 14, 0.8);
   --dd-text-tertiary: rgba(11, 12, 14, 0.7);
-  --dd-text-disabled: rgba(11, 12, 14, 0.4);
+  --dd-text-disabled: rgba(11, 12, 14, 0.5);
   --dd-text-primary-inverted: #FFFFFF;
   --dd-text-secondary-inverted: rgba(255, 255, 255, 0.8);
   --dd-text-tertiary-inverted: rgba(255, 255, 255, 0.7);
@@ -1683,7 +1683,7 @@
   --dd-text-primary: #0B0C0E;
   --dd-text-secondary: rgba(11, 12, 14, 0.8);
   --dd-text-tertiary: rgba(11, 12, 14, 0.7);
-  --dd-text-disabled: rgba(11, 12, 14, 0.4);
+  --dd-text-disabled: rgba(11, 12, 14, 0.5);
   --dd-text-primary-inverted: #FFFFFF;
   --dd-text-secondary-inverted: rgba(255, 255, 255, 0.8);
   --dd-text-tertiary-inverted: rgba(255, 255, 255, 0.7);
@@ -2341,7 +2341,7 @@
   --dd-text-primary: #0B0C0E;
   --dd-text-secondary: rgba(11, 12, 14, 0.8);
   --dd-text-tertiary: rgba(11, 12, 14, 0.7);
-  --dd-text-disabled: rgba(11, 12, 14, 0.4);
+  --dd-text-disabled: rgba(11, 12, 14, 0.5);
   --dd-text-primary-inverted: #FFFFFF;
   --dd-text-secondary-inverted: rgba(255, 255, 255, 0.8);
   --dd-text-tertiary-inverted: rgba(255, 255, 255, 0.7);
@@ -2999,7 +2999,7 @@
   --dd-text-primary: #0B0C0E;
   --dd-text-secondary: rgba(11, 12, 14, 0.8);
   --dd-text-tertiary: rgba(11, 12, 14, 0.7);
-  --dd-text-disabled: rgba(11, 12, 14, 0.4);
+  --dd-text-disabled: rgba(11, 12, 14, 0.5);
   --dd-text-primary-inverted: #FFFFFF;
   --dd-text-secondary-inverted: rgba(255, 255, 255, 0.8);
   --dd-text-tertiary-inverted: rgba(255, 255, 255, 0.7);
@@ -3657,7 +3657,7 @@
   --dd-text-primary: #0B0C0E;
   --dd-text-secondary: rgba(11, 12, 14, 0.8);
   --dd-text-tertiary: rgba(11, 12, 14, 0.7);
-  --dd-text-disabled: rgba(11, 12, 14, 0.4);
+  --dd-text-disabled: rgba(11, 12, 14, 0.5);
   --dd-text-primary-inverted: #FFFFFF;
   --dd-text-secondary-inverted: rgba(255, 255, 255, 0.8);
   --dd-text-tertiary-inverted: rgba(255, 255, 255, 0.7);

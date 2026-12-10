@@ -4,7 +4,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **Disabled text is a touch darker in light mode** (Tej's pick, 2026-12-10). `text-disabled` in light is now
+  `text-primary` at 50 % (was 40 %), changed in Figma's Theme collection first: 3.67:1 on the page where it was 2.69,
+  close to dark's 3.79. It shows in BottomNav's resting items, DatePicker's days from the months either side,
+  StepperPill's upcoming number, VerificationCode's placeholder and dash, and a disabled PillTab. **Dark mode does
+  not change** (its `text-disabled` stays at 40 %; the built CSS differs in six declarations, one per brand's light
+  theme, and none in dark). Nothing to do when updating.
 
 ## 0.7.0 — 2026-12-10
 

@@ -438,8 +438,11 @@ outlines of fields and cards. Keep `primary-action` for fills (primary buttons, 
 day), the logo marks, ClassicTab's underline, the VerificationCode caret, DailyLine's line and LightLoader. Dark mode
 is unchanged by construction. Primary button labels stay white on CombJelly and Drydock (Tej: "i actually want the
 white to stay for cj and dd"). The same day, success and warning went one step darker in light (Phthalo Green 700,
-Horizon Yellow 700). Proposals not taken (a dark primary label, CombJelly's green 800 contrast, a darker
-`text-disabled`) are in the light-contrast report and may come back.
+Horizon Yellow 700). Proposals not taken (a dark primary label, CombJelly's green 800 contrast) are in the
+light-contrast report and may come back. **`text-disabled` is 50 % in light** (Tej, 2026-12-10, "Change to 50%",
+after first keeping 40): `Text-Primary` at `Opacity-50` in the Theme collection's Light mode, 40 % in Dark as before.
+Light disabled ink measures 3.67:1 where it was 2.69 (dark's is 3.79), so BottomNav's resting items, DatePicker's
+neighbouring months, StepperPill's upcoming number and VerificationCode's placeholder read as dark's do.
 
 ## Icons (Tej's rule, 2026-09-24)
 

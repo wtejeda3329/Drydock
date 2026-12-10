@@ -911,7 +911,7 @@
             0.0470588244497776,
             0.054901961237192154
           ],
-          "alpha": 0.4000000059604645,
+          "alpha": 0.5,
           "hex": "#0B0C0E"
         },
         "$extensions": {
@@ -929,8 +929,8 @@
             "opacityArg": {
               "type": "alias",
               "alias": {
-                "targetVariableId": "VariableID:8529879d821b5c25e681a1435e585d9ee084c2a2/-1:-1",
-                "targetVariableName": "Opacity/Opacity-40",
+                "targetVariableId": "VariableID:7469cccf5ead0e54f14ca60b7fc0353d98abb58d/-1:-1",
+                "targetVariableName": "Opacity/Opacity-50",
                 "targetVariableSetId": "VariableCollectionId:b0aff35e0cd17729ea4530b20415b45eece3f703/-1:-1",
                 "targetVariableSetName": "NautyPrimNumbers"
               }

@@ -132,7 +132,7 @@
           "themeRef": "text.text-primary"
         },
         "opacity": {
-          "numberRef": "opacity.40"
+          "numberRef": "opacity.50"
         }
       }
     },
