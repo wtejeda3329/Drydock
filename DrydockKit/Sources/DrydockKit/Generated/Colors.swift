@@ -43,6 +43,9 @@ public final class DrydockColors: Sendable {
     public let splash4Inverted: Color
     public let unchangingBlack: Color
     public let unchangingWhite: Color
+    public let primaryInk: Color
+    public let primaryInkMuted: Color
+    public let primaryInkHover: Color
     public let textPrimary: Color
     public let textSecondary: Color
     public let textTertiary: Color
@@ -250,6 +253,9 @@ public final class DrydockColors: Sendable {
         splash4Inverted: Color,
         unchangingBlack: Color,
         unchangingWhite: Color,
+        primaryInk: Color,
+        primaryInkMuted: Color,
+        primaryInkHover: Color,
         textPrimary: Color,
         textSecondary: Color,
         textTertiary: Color,
@@ -456,6 +462,9 @@ public final class DrydockColors: Sendable {
         self.splash4Inverted = splash4Inverted
         self.unchangingBlack = unchangingBlack
         self.unchangingWhite = unchangingWhite
+        self.primaryInk = primaryInk
+        self.primaryInkMuted = primaryInkMuted
+        self.primaryInkHover = primaryInkHover
         self.textPrimary = textPrimary
         self.textSecondary = textSecondary
         self.textTertiary = textTertiary
@@ -686,6 +695,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#53C8EB"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#6CE9A6"),
+        primaryInkMuted: Color(hex: "#6CE9A680"),
+        primaryInkHover: Color(hex: "#6CE9A6BF"),
         textPrimary: Color(hex: "#FFFFFF"),
         textSecondary: Color(hex: "#FFFFFFCC"),
         textTertiary: Color(hex: "#FFFFFFB3"),
@@ -893,6 +905,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#53C8EB"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#027A48"),
+        primaryInkMuted: Color(hex: "#027A48CC"),
+        primaryInkHover: Color(hex: "#027A48"),
         textPrimary: Color(hex: "#0B0C0E"),
         textSecondary: Color(hex: "#0B0C0ECC"),
         textTertiary: Color(hex: "#0B0C0EB3"),
@@ -1064,9 +1079,9 @@ private extension DrydockColors {
         shadowColorsMistShadowColorLighter: Color(hex: "#05111605"),
         shadowColorsMistShadowColorDarker: Color(hex: "#05111608"),
         shadowColorsMistShadowColorDarkest: Color(hex: "#0511160A"),
-        statusSuccess: Color(hex: "#039855"),
+        statusSuccess: Color(hex: "#027A48"),
         statusError: Color(hex: "#D6283F"),
-        statusWarning: Color(hex: "#DC6803"),
+        statusWarning: Color(hex: "#B54708"),
         statusSuccessInverted: Color(hex: "#32D583"),
         statusErrorInverted: Color(hex: "#F76674"),
         statusWarningInverted: Color(hex: "#FDB022")
@@ -1100,6 +1115,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#2661D6"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#DD5132"),
+        primaryInkMuted: Color(hex: "#DD513280"),
+        primaryInkHover: Color(hex: "#DD5132BF"),
         textPrimary: Color(hex: "#FFFFFF"),
         textSecondary: Color(hex: "#FFFFFFCC"),
         textTertiary: Color(hex: "#FFFFFFB3"),
@@ -1307,6 +1325,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#2661D6"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#8C2612"),
+        primaryInkMuted: Color(hex: "#8C2612CC"),
+        primaryInkHover: Color(hex: "#8C2612"),
         textPrimary: Color(hex: "#0B0C0E"),
         textSecondary: Color(hex: "#0B0C0ECC"),
         textTertiary: Color(hex: "#0B0C0EB3"),
@@ -1478,9 +1499,9 @@ private extension DrydockColors {
         shadowColorsMistShadowColorLighter: Color(hex: "#05111605"),
         shadowColorsMistShadowColorDarker: Color(hex: "#05111608"),
         shadowColorsMistShadowColorDarkest: Color(hex: "#0511160A"),
-        statusSuccess: Color(hex: "#039855"),
+        statusSuccess: Color(hex: "#027A48"),
         statusError: Color(hex: "#D6283F"),
-        statusWarning: Color(hex: "#DC6803"),
+        statusWarning: Color(hex: "#B54708"),
         statusSuccessInverted: Color(hex: "#32D583"),
         statusErrorInverted: Color(hex: "#F76674"),
         statusWarningInverted: Color(hex: "#FDB022")
@@ -1514,6 +1535,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#2661D6"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#53A9AE"),
+        primaryInkMuted: Color(hex: "#53A9AE80"),
+        primaryInkHover: Color(hex: "#53A9AEBF"),
         textPrimary: Color(hex: "#FFFFFF"),
         textSecondary: Color(hex: "#FFFFFFCC"),
         textTertiary: Color(hex: "#FFFFFFB3"),
@@ -1721,6 +1745,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#2661D6"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#1B5A5E"),
+        primaryInkMuted: Color(hex: "#1B5A5ECC"),
+        primaryInkHover: Color(hex: "#1B5A5E"),
         textPrimary: Color(hex: "#0B0C0E"),
         textSecondary: Color(hex: "#0B0C0ECC"),
         textTertiary: Color(hex: "#0B0C0EB3"),
@@ -1892,9 +1919,9 @@ private extension DrydockColors {
         shadowColorsMistShadowColorLighter: Color(hex: "#05111605"),
         shadowColorsMistShadowColorDarker: Color(hex: "#05111608"),
         shadowColorsMistShadowColorDarkest: Color(hex: "#0511160A"),
-        statusSuccess: Color(hex: "#039855"),
+        statusSuccess: Color(hex: "#027A48"),
         statusError: Color(hex: "#D6283F"),
-        statusWarning: Color(hex: "#DC6803"),
+        statusWarning: Color(hex: "#B54708"),
         statusSuccessInverted: Color(hex: "#32D583"),
         statusErrorInverted: Color(hex: "#F76674"),
         statusWarningInverted: Color(hex: "#FDB022")
@@ -1928,6 +1955,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#DC6803"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#85E0FF"),
+        primaryInkMuted: Color(hex: "#85E0FF80"),
+        primaryInkHover: Color(hex: "#85E0FFBF"),
         textPrimary: Color(hex: "#FFFFFF"),
         textSecondary: Color(hex: "#FFFFFFCC"),
         textTertiary: Color(hex: "#FFFFFFB3"),
@@ -2135,6 +2165,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#FDB022"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#236A7B"),
+        primaryInkMuted: Color(hex: "#236A7BCC"),
+        primaryInkHover: Color(hex: "#236A7B"),
         textPrimary: Color(hex: "#0B0C0E"),
         textSecondary: Color(hex: "#0B0C0ECC"),
         textTertiary: Color(hex: "#0B0C0EB3"),
@@ -2306,9 +2339,9 @@ private extension DrydockColors {
         shadowColorsMistShadowColorLighter: Color(hex: "#05111605"),
         shadowColorsMistShadowColorDarker: Color(hex: "#05111608"),
         shadowColorsMistShadowColorDarkest: Color(hex: "#0511160A"),
-        statusSuccess: Color(hex: "#039855"),
+        statusSuccess: Color(hex: "#027A48"),
         statusError: Color(hex: "#D6283F"),
-        statusWarning: Color(hex: "#DC6803"),
+        statusWarning: Color(hex: "#B54708"),
         statusSuccessInverted: Color(hex: "#32D583"),
         statusErrorInverted: Color(hex: "#F76674"),
         statusWarningInverted: Color(hex: "#FDB022")
@@ -2342,6 +2375,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#32D583"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#FFFFFF"),
+        primaryInkMuted: Color(hex: "#FFFFFF80"),
+        primaryInkHover: Color(hex: "#FFFFFFBF"),
         textPrimary: Color(hex: "#FFFFFF"),
         textSecondary: Color(hex: "#FFFFFFCC"),
         textTertiary: Color(hex: "#FFFFFFB3"),
@@ -2549,6 +2585,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#039855"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#3C3B3F"),
+        primaryInkMuted: Color(hex: "#3C3B3FCC"),
+        primaryInkHover: Color(hex: "#3C3B3F"),
         textPrimary: Color(hex: "#0B0C0E"),
         textSecondary: Color(hex: "#0B0C0ECC"),
         textTertiary: Color(hex: "#0B0C0EB3"),
@@ -2720,9 +2759,9 @@ private extension DrydockColors {
         shadowColorsMistShadowColorLighter: Color(hex: "#05111605"),
         shadowColorsMistShadowColorDarker: Color(hex: "#05111608"),
         shadowColorsMistShadowColorDarkest: Color(hex: "#0511160A"),
-        statusSuccess: Color(hex: "#039855"),
+        statusSuccess: Color(hex: "#027A48"),
         statusError: Color(hex: "#D6283F"),
-        statusWarning: Color(hex: "#DC6803"),
+        statusWarning: Color(hex: "#B54708"),
         statusSuccessInverted: Color(hex: "#32D583"),
         statusErrorInverted: Color(hex: "#F76674"),
         statusWarningInverted: Color(hex: "#FDB022")
@@ -2756,6 +2795,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#F79009"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#FFFFFF"),
+        primaryInkMuted: Color(hex: "#FFFFFF80"),
+        primaryInkHover: Color(hex: "#FFFFFFBF"),
         textPrimary: Color(hex: "#FFFFFF"),
         textSecondary: Color(hex: "#FFFFFFCC"),
         textTertiary: Color(hex: "#FFFFFFB3"),
@@ -2963,6 +3005,9 @@ private extension DrydockColors {
         splash4Inverted: Color(hex: "#F79009"),
         unchangingBlack: Color(hex: "#0B0C0E"),
         unchangingWhite: Color(hex: "#FFFFFF"),
+        primaryInk: Color(hex: "#3C3B3F"),
+        primaryInkMuted: Color(hex: "#3C3B3FCC"),
+        primaryInkHover: Color(hex: "#3C3B3F"),
         textPrimary: Color(hex: "#0B0C0E"),
         textSecondary: Color(hex: "#0B0C0ECC"),
         textTertiary: Color(hex: "#0B0C0EB3"),
@@ -3134,9 +3179,9 @@ private extension DrydockColors {
         shadowColorsMistShadowColorLighter: Color(hex: "#05111605"),
         shadowColorsMistShadowColorDarker: Color(hex: "#05111608"),
         shadowColorsMistShadowColorDarkest: Color(hex: "#0511160A"),
-        statusSuccess: Color(hex: "#039855"),
+        statusSuccess: Color(hex: "#027A48"),
         statusError: Color(hex: "#D6283F"),
-        statusWarning: Color(hex: "#DC6803"),
+        statusWarning: Color(hex: "#B54708"),
         statusSuccessInverted: Color(hex: "#32D583"),
         statusErrorInverted: Color(hex: "#F76674"),
         statusWarningInverted: Color(hex: "#FDB022")
@@ -3175,6 +3220,9 @@ public extension DrydockColors {
             ("splash-4-inverted", splash4Inverted),
             ("unchanging-black", unchangingBlack),
             ("unchanging-white", unchangingWhite),
+            ("primary-ink", primaryInk),
+            ("primary-ink-muted", primaryInkMuted),
+            ("primary-ink-hover", primaryInkHover),
             ("text-primary", textPrimary),
             ("text-secondary", textSecondary),
             ("text-tertiary", textTertiary),

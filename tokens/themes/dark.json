@@ -84,6 +84,29 @@
     },
     "unchanging-white": {
       "brandRef": "white-foam"
+    },
+    "primary-ink": {
+      "brandRef": "primary-inverted"
+    },
+    "primary-ink-muted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-ink"
+        },
+        "opacity": {
+          "numberRef": "opacity.50"
+        }
+      }
+    },
+    "primary-ink-hover": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-ink"
+        },
+        "opacity": {
+          "numberRef": "opacity.75"
+        }
+      }
     }
   },
   "text": {

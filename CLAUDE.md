@@ -86,7 +86,7 @@ tokens/  → node generate-drydock-swift.mjs → DrydockKit/Sources/DrydockKit/G
 
 Run `node generate-drydock-swift.mjs --verify` after any token change. `--verify`
 resolves every color through the shared `drydock-tokens.mjs` and diffs against
-`generated/drydock.css` — parity is **2460/2460** (6 brands × 2 themes × 205 tokens).
+`generated/drydock.css` — parity is **2496/2496** (6 brands × 2 themes × 208 tokens).
 **Never edit `DrydockKit/Sources/DrydockKit/Generated/*.swift` by hand.** The generator
 hard-fails if `tokens/brands/` diverges from the `DrydockBrand` enum.
 

@@ -35,6 +35,9 @@
   --color-splash-4-inverted: var(--dd-splash-4-inverted);
   --color-unchanging-black: var(--dd-unchanging-black);
   --color-unchanging-white: var(--dd-unchanging-white);
+  --color-primary-ink: var(--dd-primary-ink);
+  --color-primary-ink-muted: var(--dd-primary-ink-muted);
+  --color-primary-ink-hover: var(--dd-primary-ink-hover);
   --color-text-primary: var(--dd-text-primary);
   --color-text-secondary: var(--dd-text-secondary);
   --color-text-tertiary: var(--dd-text-tertiary);

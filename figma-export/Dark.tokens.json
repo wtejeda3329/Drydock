@@ -706,6 +706,115 @@
             "targetVariableSetName": "Brand"
           }
         }
+      },
+      "Primary-Ink": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5215686559677124,
+            0.8784313797950745,
+            1
+          ],
+          "alpha": 1,
+          "hex": "#85E0FF"
+        },
+        "$description": "Brand colour as text and icons (tertiary and secondary labels, toolbar items, checked boxes, focus rings). Light: the brand's deep step (Primary-Contrast) so it reads on white; Dark: Primary-Inverted, the same as Primary-Action. Fills stay on Primary-Action.",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:5089:6317",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "com.figma.aliasData": {
+            "targetVariableId": "VariableID:b145eb5a0e0289f870b8745908c2bbb307cb5f24/-1:-1",
+            "targetVariableName": "Colors/Primary/Primary-Inverted",
+            "targetVariableSetId": "VariableCollectionId:0a4952482a90a9992fa238879d912691d88df975/-1:-1",
+            "targetVariableSetName": "Brand"
+          }
+        }
+      },
+      "Primary-Ink-Muted": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5215686559677124,
+            0.8784313797950745,
+            1
+          ],
+          "alpha": 0.5,
+          "hex": "#85E0FF"
+        },
+        "$description": "Tab ink at rest: Primary-Ink at 80 % in light (like Text-Secondary), 50 % in dark (= today's Surface-Transparent-Primary-Action-50).",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:5089:6318",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableName": "SemanticColors/Themed/Primary-Ink"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:7469cccf5ead0e54f14ca60b7fc0353d98abb58d/-1:-1",
+                "targetVariableName": "Opacity/Opacity-50",
+                "targetVariableSetId": "VariableCollectionId:b0aff35e0cd17729ea4530b20415b45eece3f703/-1:-1",
+                "targetVariableSetName": "NautyPrimNumbers"
+              }
+            }
+          }
+        }
+      },
+      "Primary-Ink-Hover": {
+        "$type": "color",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.5215686559677124,
+            0.8784313797950745,
+            1
+          ],
+          "alpha": 0.75,
+          "hex": "#85E0FF"
+        },
+        "$description": "Segmented Control segment ink on hover: Primary-Ink in light, Primary-Ink at 75 % in dark (= today's Surface-Transparent-Primary-Action-75).",
+        "$extensions": {
+          "com.figma.variableId": "VariableID:5089:6319",
+          "com.figma.scopes": [
+            "SHAPE_FILL",
+            "TEXT_FILL",
+            "STROKE_COLOR",
+            "EFFECT_COLOR"
+          ],
+          "com.figma.composedColor": {
+            "colorArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableName": "SemanticColors/Themed/Primary-Ink"
+              }
+            },
+            "opacityArg": {
+              "type": "alias",
+              "alias": {
+                "targetVariableId": "VariableID:e035b3d237c5a5f33e3b824871d85ddaecf91a23/-1:-1",
+                "targetVariableName": "Opacity/Opacity-75",
+                "targetVariableSetId": "VariableCollectionId:b0aff35e0cd17729ea4530b20415b45eece3f703/-1:-1",
+                "targetVariableSetName": "NautyPrimNumbers"
+              }
+            }
+          }
+        }
       }
     },
     "Text": {

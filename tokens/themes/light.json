@@ -84,6 +84,22 @@
     },
     "unchanging-white": {
       "brandRef": "white-foam"
+    },
+    "primary-ink": {
+      "brandRef": "primary-contrast"
+    },
+    "primary-ink-muted": {
+      "composed": {
+        "color": {
+          "themeRef": "themed.primary-ink"
+        },
+        "opacity": {
+          "numberRef": "opacity.80"
+        }
+      }
+    },
+    "primary-ink-hover": {
+      "themeRef": "themed.primary-ink"
     }
   },
   "text": {
@@ -1260,13 +1276,13 @@
   },
   "status": {
     "success": {
-      "primitiveRef": "phthalo green.600"
+      "primitiveRef": "phthalo green.700"
     },
     "error": {
       "primitiveRef": "beacon red.600"
     },
     "warning": {
-      "primitiveRef": "horizon yellow.600"
+      "primitiveRef": "horizon yellow.700"
     },
     "success-inverted": {
       "primitiveRef": "phthalo green.400"
