@@ -104,7 +104,7 @@ ContentView()
 
 Text("Hi")
     .drydockText(.headerLg)                      // compound text style (family+size+weight+line height)
-    .foregroundStyle(theme.colors.textPrimary)   // 205 semantic color tokens
+    .foregroundStyle(theme.colors.textPrimary)   // 208 semantic color tokens
     .drydockPaddingY(.md)                        // y-axis → density token (resolves through the brand)
     .drydockPaddingX(.md)                        // x-axis → spacing token (brand-scoped)
     .clipShape(RoundedRectangle(cornerRadius: theme.corner(.md)))   // corner token

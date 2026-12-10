@@ -48,7 +48,7 @@ struct ContentView: View {
 }
 ```
 
-- **Colors** — `theme.colors.<token>` (205 tokens, including Figma composed colors resolved per brand). Iterate `theme.colors.all` for the full ordered list.
+- **Colors** — `theme.colors.<token>` (208 tokens, including Figma composed colors resolved per brand). Iterate `theme.colors.all` for the full ordered list.
 - **Compound text styles** — `.drydockText(_:)` with one of 102 `DrydockTextStyle` cases (`displayLg`, `headerMd`, `bodyMdSemibold`, `accentLg`, `labelMd`, …). Mirrors `@utility` classes in `src/drydock.css` 1:1 and references the underlying tokens, so a token change cascades. Line height is `.density` by default: the environment's `DrydockDensity` selects the brand's `tight` / `normal` / `loose` multiplier (`DrydockLineHeight.multiplier(for:)`) × font size. **Always prefer this over composing family + size + weight by hand.**
 - **Padding rule (Y = density · X = spacing)** — use `.drydockPaddingY(_:)` (density token) and `.drydockPaddingX(_:)` (spacing token), never raw `.padding(_:)`. `.drydockPadding(x:y:)` is a convenience.
 - **Spacing / corners** — `theme.space(.md)`, `theme.corner(.lg)` (brand-scoped `CGFloat`) when you need the raw value.
@@ -72,8 +72,8 @@ node generate-drydock-swift.mjs --verify
 ```
 
 `--verify` resolves every color through the same `drydock-tokens.mjs` module `build.mjs`
-uses and diffs it against `generated/drydock.css` — currently **2460/2460 values match**
-(6 brands × 2 themes × 205 tokens). Never edit `Generated/*.swift` by hand. The generator hard-fails if
+uses and diffs it against `generated/drydock.css` — currently **2496/2496 values match**
+(6 brands × 2 themes × 208 tokens). Never edit `Generated/*.swift` by hand. The generator hard-fails if
 `tokens/brands/` diverges from the `DrydockBrand` enum, keeping the two in lockstep.
 
 ## Demo
