@@ -87,7 +87,9 @@ export const PillMoves: Story = {
         const list = canvas.getByRole("tablist");
         const start = list.querySelector<HTMLElement>("[role=tab][data-active]")!.getBoundingClientRect();
         await userEvent.click(canvas.getByRole("tab", {name: "Lists"}));
-        // The move starts where the old tab was (the pieces, paused at their first frame).
+        // The move starts where the old tab was (the pieces, paused at their first frame). Wait for it to start: on a
+        // busy machine React can commit the click a moment after the click returns.
+        await waitFor(() => expect(document.getAnimations().length).toBeGreaterThan(0), {interval: 5, timeout: 1000});
         document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; });
         const first = pillSpan(list);
         await expect(first.moving).toBe(true);
@@ -96,7 +98,9 @@ export const PillMoves: Story = {
         document.getAnimations().forEach((a) => { a.currentTime = 150; });
         const mid = pillSpan(list);
         // Clicked while the move is held at that frame, so "where it is drawn" is exactly `mid`.
+        const held = document.getAnimations();
         await userEvent.click(canvas.getByRole("tab", {name: "Navigation"}));
+        await waitFor(() => expect(document.getAnimations().some((a) => !held.includes(a))).toBe(true), {interval: 5, timeout: 1000});
         document.getAnimations().forEach((a) => { a.pause(); if (!a.effect?.getTiming().delay) a.currentTime = 0; });
         const again = pillSpan(list);
         await expect(Math.abs(again.left - mid.left)).toBeLessThan(1.5);

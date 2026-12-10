@@ -17,6 +17,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   bar's new `pillClassName` prop**: the tabs no longer paint an active fill in a horizontal bar, the pill does.
   The deprecated `ToolTab` / `ToolTabBar` aliases behave the same.
 
+### Fixed
+
+- **Vertical Pill Tab tiles have Figma's labels again** (Tej's pick, 2026-12-10). When 0.4.0 moved the horizontal
+  tabs' size names down a step, the tiles kept their names and took the smaller labels with them: a 124 tile drew a
+  20px label where Figma's PillTab/Vertical has 24, the 100 tile 16 (Figma 20), the 86 tile 12 (Figma 16). They are
+  back to 24 / 20 / 16, and 12 on the 62 tile as before. Horizontal tabs are unchanged. Nothing to do when updating;
+  check a vertical bar whose labels are long words, which now take more room.
+
 ### Site
 
 - The hub tab bar answers a click at once: it showed the new tab only once the page's code had loaded (230–780 ms on

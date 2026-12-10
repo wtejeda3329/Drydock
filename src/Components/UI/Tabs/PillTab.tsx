@@ -67,15 +67,16 @@ export const pillTabStyles = cva(
             // Each step keeps the look of the old tab that maps to it (docs/size-scale-migration.md): `sm` is the old
             // Xs (42), `md` the old Small (48), `lg` the old Medium (56), `2xl` the old Large (72); `xs`, `2xs` and
             // `xl` fill in between, and `3xl` (the `2xl` tab, 80 tall) is for a flush `3xl` Segmented Control.
+            // The label is set per orientation, in the compound variants below: a tile is not a pill one size down.
             size: {
-                "3xl": "px-md gap-xs label-2xl",
-                "2xl": "px-md gap-xs label-2xl",
-                xl: "px-md gap-xs label-2xl",
-                lg: "px-sm gap-xs label-xl",
-                md: "px-sm gap-2xs label-md",
-                sm: "px-sm gap-2xs label-xs",
-                xs: "px-sm gap-2xs label-xs",
-                "2xs": "px-xs gap-3xs label-xs",
+                "3xl": "px-md gap-xs",
+                "2xl": "px-md gap-xs",
+                xl: "px-md gap-xs",
+                lg: "px-sm gap-xs",
+                md: "px-sm gap-2xs",
+                sm: "px-sm gap-2xs",
+                xs: "px-sm gap-2xs",
+                "2xs": "px-xs gap-3xs",
             },
             stretch: {
                 true: "flex-1 min-w-0",
@@ -146,21 +147,24 @@ export const pillTabStyles = cva(
                 ],
             },
             // Horizontal: the declared height, and never narrower than tall, so a tab with no visible label is a circle.
-            {orientation: "horizontal", size: "3xl", className: [controlHeight["3xl"], controlMinWidth["3xl"]]},
-            {orientation: "horizontal", size: "2xl", className: [controlHeight["2xl"], controlMinWidth["2xl"]]},
-            {orientation: "horizontal", size: "xl", className: [controlHeight.xl, controlMinWidth.xl]},
-            {orientation: "horizontal", size: "lg", className: [controlHeight.lg, controlMinWidth.lg]},
-            {orientation: "horizontal", size: "md", className: [controlHeight.md, controlMinWidth.md]},
-            {orientation: "horizontal", size: "sm", className: [controlHeight.sm, controlMinWidth.sm]},
-            {orientation: "horizontal", size: "xs", className: [controlHeight.xs, controlMinWidth.xs]},
-            {orientation: "horizontal", size: "2xs", className: [controlHeight["2xs"], controlMinWidth["2xs"]]},
+            {orientation: "horizontal", size: "3xl", className: [controlHeight["3xl"], controlMinWidth["3xl"], "label-2xl"]},
+            {orientation: "horizontal", size: "2xl", className: [controlHeight["2xl"], controlMinWidth["2xl"], "label-2xl"]},
+            {orientation: "horizontal", size: "xl", className: [controlHeight.xl, controlMinWidth.xl, "label-2xl"]},
+            {orientation: "horizontal", size: "lg", className: [controlHeight.lg, controlMinWidth.lg, "label-xl"]},
+            {orientation: "horizontal", size: "md", className: [controlHeight.md, controlMinWidth.md, "label-md"]},
+            {orientation: "horizontal", size: "sm", className: [controlHeight.sm, controlMinWidth.sm, "label-xs"]},
+            {orientation: "horizontal", size: "xs", className: [controlHeight.xs, controlMinWidth.xs, "label-xs"]},
+            {orientation: "horizontal", size: "2xs", className: [controlHeight["2xs"], controlMinWidth["2xs"], "label-xs"]},
             // Vertical tiles are their own squares, not on the scale; the sizes above Large take the Large tile.
-            {orientation: "vertical", size: ["lg", "xl", "2xl", "3xl"], className: "size-[124px] p-md gap-xs rounded-md"},
-            {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
-            {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
+            // ★ Their labels are Figma's PillTab/Vertical (24 / 20 / 16 / 12), not the horizontal pill's of the same
+            // name: when 0.4.0 moved the pills' names down a step the tiles kept theirs and took the pills' smaller
+            // labels (a Large tile drew 20, not 24) until Tej had them restored (2026-12-10, "Restore Figma's Sizes").
+            {orientation: "vertical", size: ["lg", "xl", "2xl", "3xl"], className: "size-[124px] p-md gap-xs rounded-md label-2xl"},
+            {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm label-xl"},
+            {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs label-md"},
             // Figma PillTab/Vertical Size=XSmall (4954:1752): a 62 square like the other tiles (Tej, 2026-10-18).
             // Figma's `py-sm` is implicit: 16 icon + 2xs + 18 label = 38, centred in 62, leaves 12 above and below.
-            {orientation: "vertical", size: ["xs", "2xs"], className: "size-[62px] px-xs gap-2xs rounded-xs"},
+            {orientation: "vertical", size: ["xs", "2xs"], className: "size-[62px] px-xs gap-2xs rounded-xs label-xs"},
         ],
         defaultVariants: {
             size: "lg",
