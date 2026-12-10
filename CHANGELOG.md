@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.3 — 2026-12-10
+
 ### Fixed
 
 - **A PillTabBar with `fill` keeps its tray.** 0.7.2's moving pill cleared the tab list's inline paint when it came
