@@ -47,7 +47,7 @@ function Ladder() {
             <div className="flex flex-col gap-density-2xs">
                 <h2 className="header-3xl-bold text-text-primary">The Ladder</h2>
                 <p className="body-sm max-w-[720px] text-text-secondary">
-                    One size name is one size in every family: <code>md</code> is 16px in body, header, label and accent alike. Display and accent
+                    One size name is one size in every family: <code>md</code> is 16px in body, header and label alike. Display and accent
                     are the step × the brand’s factor, so their faces fill the same space in every brand.
                 </p>
             </div>

@@ -106,7 +106,10 @@ the labels take the room between, so the counts line up at the right edge.
 
 ## Sizes
 
-The bar sizes every tab. Figma's bar uses Large.
+A horizontal bar is its size tall on the control height scale (`xs` 32 · `sm` 40 · `md` 48 · `lg` 56 · `xl` 64 ·
+`2xl` 72 · `3xl` 80), the same height as the buttons and chips of that size, and holds tabs one size down with 4px of
+tray around them: a `3xl` bar holds `2xl` tabs. `lg` is the default. Figma's Large bar (88 before 0.4.0) is `3xl`
+now, the size the site's hub tabs use. A vertical bar has no tray: its tiles take the bar's own size.
 
 <Canvas of={PillTabBarStories.Sizes} />
 
@@ -167,7 +170,7 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 | Use the default `labels="active"` when the bar has many tabs; `labels="always"` for two to five tabs whose labels should all be read at a glance. | Don't use `labels="active"` or an icon-only bar on touch-first layouts — there is no hover for the tooltip. |
 | Build an icon-only bar only from recognizable icons, each tab with an `aria-label`. | Don't mix icon-only and labeled tabs in one bar. |
 | Pair `stretch` with `labels="always"` so the labeled tabs grow to fill the width. | Don't stretch a collapsing bar. |
-| Pick the size once: Figma's bar is `lg`; `md` for dense pages; `sm` for compact bars (the site drops the tray padding with `className="p-0"` at Small). | Don't mix sizes in one bar. |
+| Pick the size once, and give it the size name of the controls beside it: `3xl` for Figma's Large bar, `lg` (the default) for most pages, `md` or `sm` for dense pages and compact bars. | Don't mix sizes in one bar, or size the tabs inside it yourself. |
 | Let the tray carry its own Mist Shadow md and blur over content; on a plain internal or text-heavy page use `generic` with `elevated={false}`. | Don't add another shadow, blur or background. |
 | Use the brand-tinted bar on consumer pages and `generic` on internal tools and text-heavy pages. | Don't put the tinted bar on a page that is itself mostly text or status colour. |
 | Wrap the bar in `Tabs` with `TabPanel`s when the tabs switch content; use it alone as a value picker otherwise. | Don't render panels by hand. |

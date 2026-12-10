@@ -5,9 +5,9 @@ import * as AlertBannerStories from './AlertBanner.stories';
 
 # Alert Banner
 
-The [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) row without the pill, mirroring the
+The [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) row without the panel's rounded corners, mirroring the
 Figma **Notification/AlertBanner** set one-to-one: Reason (Info · Error · Warning · Success). Full width, square
-corners and a bottom rule, so it docks under a nav bar or at the top of a card and stays until dismissed.
+corners and a bottom rule, so it docks under a nav bar, edge to edge, and stays until dismissed.
 
 ```tsx
 import {AlertBanner} from 'drydock-design-system'
@@ -62,7 +62,7 @@ Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-s
 - For a message that belongs to the page rather than the moment: a service notice, scheduled maintenance, a trial
   ending, prices that may be stale. Alert banners are the persistent kind — they run edge to edge until they are
   read or dismissed.
-- Docked under the app bar or at the top of the card it describes, flush, where the user meets it before the content.
+- Docked under the app bar, edge to edge of the screen, where the user meets it before the content. Never inside a card, panel, column or section (Tej, 2026-11-10 and 2026-11-23): a note that belongs to one part of a page is that part's own text, or a Snackbar.
 - When the page's state has changed and the user should know before they act: markets closed, offline, read-only —
   control `open` so the banner leaves when the condition clears.
 
@@ -85,7 +85,7 @@ Surfaces, inks and icons follow the Snackbar table. The bottom rule is `stroke-s
 
 | Do | Don't |
 |---|---|
-| Run it FULL WIDTH: edge to edge of the screen (docked under the nav bar), or edge to edge of the container it sits in (flush at the top of a card or panel). It has no radius for exactly that reason. | Don't inset it in a reading column with page showing on both sides, or float it in the middle of content with margins; that is a Snackbar's place. |
+| Run it FULL WIDTH ONLY: edge to edge of the screen, docked under the nav bar, with the page's gutter inside it so its text lines up with the page. It has no radius for exactly that reason. | Don't put it in a card, panel, column or section, inset it with page showing on both sides, or float it in the middle of content; a note about one part of the page is that part's own text, and a passing message is a Snackbar. |
 | Show one banner per page; when two conditions apply, show the more severe reason. | Don't stack banners; three rules of color at the top bury the page. |
 | Control it with `open` / `onOpenChange` when the condition can clear on its own (reconnected, upgraded) so the banner leaves with it. | Don't leave "We Couldn't Reach the Exchange" up after the retry succeeds. |
 | Match the reason to the condition: `info` for a notice, `warning` for something coming, `error` for something broken, `success` for a completed state that should stay visible. | Don't use `success` for a passing confirmation; that clears itself as a Snackbar. |

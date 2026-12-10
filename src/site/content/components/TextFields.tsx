@@ -59,7 +59,7 @@ export default function TextFieldsContent() {
                         <Labelled align="start" label="Six digits, with a hint">
                             <VerificationCode size="xl" digits={6} label="Verification code" helper="Enter the 6-digit code we sent you." />
                         </Labelled>
-                        <Labelled align="start" label="Four digits, large, masked">
+                        <Labelled align="start" label="Four digits, 3XL, masked">
                             <VerificationCode digits={4} size="3xl" label="PIN" mask />
                         </Labelled>
                     </Well>
@@ -74,8 +74,8 @@ export default function TextFieldsContent() {
                         <Labelled align="start" label="With the shortcut badge">
                             <SearchBar size="sm" placeholder="Search the docs…" shortcut="⌘K" aria-label="Search" className="w-full max-w-[520px]" />
                         </Labelled>
-                        <Labelled align="start" label="Large, with a value — the badge gives way to the clear button">
-                            <SearchBar size="md" placeholder="Large search" defaultValue="anchors" aria-label="Large search" className="w-full max-w-[620px]" />
+                        <Labelled align="start" label="MD, with a value — the badge gives way to the clear button">
+                            <SearchBar size="md" placeholder="MD search" defaultValue="anchors" aria-label="MD search" className="w-full max-w-[620px]" />
                         </Labelled>
                     </Well>
                 </SectionCard>

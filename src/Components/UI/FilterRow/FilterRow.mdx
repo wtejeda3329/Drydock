@@ -31,7 +31,9 @@ mist shadow (`elevated`). Give each chip a `value`; it falls back to the label w
 
 ## Sizes
 
-`size` sizes every chip in the row — Figma's Xs / Small / Medium / Large rows are `xs` / `sm` / `md` / `lg`.
+`size` sizes every chip in the row, on the control height scale: `xs` 32 · `sm` 40 · `md` 48 (the default) · `lg` 56
+· `xl` 64 · `2xl` 72. Figma's Xs / Small / Medium / Large rows keep their look at `xs` / `sm` / `lg` / `2xl` (see
+[Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) → Sizes).
 
 <Canvas of={FilterRowStories.Sizes} />
 
@@ -117,7 +119,7 @@ The row is a single non-wrapping line (Figma clips it). It doesn't scroll on its
 | Label the group (`aria-label="Filters"`, `"Sort"`) so the row has a name. | Ship an unlabeled group; screen readers announce "group" and nothing more. |
 | Use `multiple` for facets that combine and `single` for a sort. In `single` mode, handle an empty `value` (clicking the selected chip clears it) by falling back to a default, and turn off `dismissible` when something must always be on. | Show the × on a sort row; it promises a clear that leaves the list unsorted. |
 | Give each chip a stable `value` (an id) and let the row own selection through `value` / `onValueChange` (always a `string[]`). | Rely on the label fallback for labels that get translated or edited, or pass `selected` to the chips. |
-| Set one `size` on the row and match it to the surface: `lg` / `md` beside buttons of the same size, `sm` / `xs` for dense rows. | Override `size` on individual chips inside the row; the heights, icons and × stop lining up. |
+| Set one `size` on the row and match it to the surface: beside buttons or fields, their size name, so the row is one height; `sm` / `xs` for dense rows. | Override `size` on individual chips inside the row; the heights, icons and × stop lining up. |
 | Keep the default `elevated` when the row floats over content, and pass `elevated={false}` on a plain surface. | Elevate a row inside a card or a form. |
 | Put the most used filters first and keep the row to what fits its container; wrap it in `overflow-x-auto` with padding for the shadows when it can exceed the width. | Let the row wrap to a second line; it is a single non-wrapping line, as in Figma. |
 | Reflect the row's state in the results ("12 results") so clearing a chip has visible feedback. | Change the list silently. |
@@ -135,7 +137,7 @@ The row is a single non-wrapping line (Figma clips it). It doesn't scroll on its
 
 ## Accessibility
 
-Base UI `ToggleGroup` gives the row `role="group"`, makes it a single tab stop with roving focus, moves focus with the arrow keys, and keeps each chip a native `<button aria-pressed>`; `disabled` on the row disables every chip. `selection="single"` is a group where at most one value is pressed; unlike a radio group, the pressed chip can be pressed again to clear it. Keyboard focus draws the chip's `primary-action` outline through `focus-visible`.
+Base UI `ToggleGroup` gives the row `role="group"`, makes it a single tab stop with roving focus, moves focus with the arrow keys, and keeps each chip a native `<button aria-pressed>`; `disabled` on the row disables every chip. `selection="single"` is a group where at most one value is pressed; unlike a radio group, the pressed chip can be pressed again to clear it. Keyboard focus draws the chip's `primary-ink` outline through `focus-visible`.
 
 What the consumer does:
 

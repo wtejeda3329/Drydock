@@ -47,14 +47,26 @@ Selection is Base UI's `data-active` (and `aria-selected`); hover is `:hover`.
 
 ## Sizes
 
-Sizes map to Figma Large / Medium / Small. Each sets padding, the **Brand Label Text** style and the icon sizes.
-Corners are always `pill`.
+A horizontal tab's sizes are on the control height scale: a size is the tab's outer height, fixed in every brand and
+density, and never narrower than it is tall, so an icon-only tab is a circle. In a `PillTabBar` the tabs are one size
+below the bar's (a `3xl` bar, 80 tall, holds `2xl` tabs); in a flush `SegmentedControl` they are its own size. `2xl`,
+`lg`, `md` and `sm` keep the look of Figma's Large / Medium / Small / Xs; `xl`, `xs` and `2xs` fill in between, and
+`3xl` is for a flush `3xl` SegmentedControl. Each size sets the height, the side padding, the **Brand Label Text** style
+and the icon sizes. Corners are always `pill`. The default is `lg`.
 
-| Size | Label | Padding | Gap | Leading icon | Trailing icon | Height |
+| Size | Height | Label | Side padding | Gap | Leading icon | Trailing icon |
 |---|---|---|---|---|---|---|
-| `lg` | `label-2xl` · 24px | `md` | `xs` | 40px | 28px | 72px |
-| `md` | `label-xl` · 20px | `sm` | `xs` | 32px | 24px | 56px |
-| `sm` | `label-md` · 16px | `sm` | `2xs` | 20px | 16px | 48px |
+| `3xl` | 80px | `label-2xl` · 24px | `md` | `xs` | 40px | 28px |
+| `2xl` | 72px | `label-2xl` · 24px | `md` | `xs` | 40px | 28px |
+| `xl` | 64px | `label-2xl` · 24px | `md` | `xs` | 32px | 24px |
+| `lg` | 56px | `label-xl` · 20px | `sm` | `xs` | 32px | 24px |
+| `md` | 48px | `label-md` · 16px | `sm` | `2xs` | 20px | 16px |
+| `sm` | 40px | `label-xs` · 12px | `sm` | `2xs` | 16px | 16px |
+| `xs` | 32px | `label-xs` · 12px | `sm` | `2xs` | 16px | 14px |
+| `2xs` | 24px | `label-xs` · 12px | `xs` | `3xs` | 14px | 12px |
+
+Before 0.4.0 the sizes were `lg` / `md` / `sm` / `xs` at 72 / 56 / 48 / 42px; `docs/size-scale-migration.md` in the
+package maps every old size to the one that keeps its look.
 
 <Canvas of={PillTabStories.Sizes} />
 
@@ -91,11 +103,16 @@ A `primary-ink` outline on keyboard focus via `focus-visible`. Code-only; Figma 
 icon over the label — Figma **PillTab/Vertical**. Same four states; no trailing icon; the label always shows, so a
 `labels="active"` bar has no effect on it.
 
+Tiles are their own squares, not on the control height scale. A vertical bar has no tray, so its tiles take the bar's
+own size; `xl`, `2xl` and `3xl` take the `lg` tile, and `2xs` the `xs` tile. The label is the horizontal tab's label
+for the same size.
+
 | Size | Tile | Corner | Padding | Gap | Icon | Label |
 |---|---|---|---|---|---|---|
-| `lg` | 124 | `corner-md` | `md` | `xs` | 40 | `label-2xl` |
-| `md` | 100 | `corner-sm` | `sm` | `xs` | 32 | `label-xl` |
-| `sm` | 86 | `corner-xs` | `sm` | `2xs` | 20 | `label-md` |
+| `lg` (and `xl`–`3xl`) | 124 | `corner-md` | `md` | `xs` | 40 | `label-xl` (`label-2xl` from `xl` up) |
+| `md` | 100 | `corner-sm` | `sm` | `xs` | 32 | `label-md` |
+| `sm` | 86 | `corner-xs` | `sm` | `2xs` | 20 | `label-xs` |
+| `xs` (and `2xs`) | 62 | `corner-xs` | `xs` at the sides | `2xs` | 16 | `label-xs` |
 
 <Canvas of={PillTabStories.Vertical} />
 
@@ -142,7 +159,7 @@ statically via `data-hover`.
 | Do | Don't |
 |---|---|
 | Prefer icon plus label. Go icon-only in compact bars where the glyphs are unambiguous — the tooltip carries the label, preferring the bottom side. | Don't ship icon-only tabs to touch layouts: there is no hover for the tooltip, so labels should be used when possible. |
-| Pass one Phosphor icon through `icon`; the tab sizes it (40 / 32 / 20) and sets the Light weight. | Don't pass a pre-sized or differently weighted icon; use `iconWeight` to change a whole set. |
+| Pass one Phosphor icon through `icon`; the tab sizes it for its size (40 at `2xl`, 32 at `lg`, 20 at `md`, 16 at `sm`) and sets the Light weight. | Don't pass a pre-sized or differently weighted icon; use `iconWeight` to change a whole set. |
 | Use `trailingIcon` sparingly — a caret, a status glyph — and never on a Vertical tile. | Don't stack two decorative icons on one tab. |
 | Give icon-only tabs an `aria-label` (TypeScript requires it); it is the tooltip text too. | Don't make the tooltip say something other than the accessible name. |
 | Keep labels short in a `labels="active"` bar — the active label opens as the bar's pill arrives and the bar grows or shrinks around it. | Don't put long labels in a collapsing bar. |

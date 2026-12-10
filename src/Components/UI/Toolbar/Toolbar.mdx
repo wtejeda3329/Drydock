@@ -43,8 +43,11 @@ pass `tooltipSide` to choose the side (Fleet's map controls sit at the right edg
 
 ## Sizes
 
-`size` sizes every button with the [Button](?path=/docs/components-universal-button-button--docs) sizes (`lg` · `md` ·
-`sm` · `xs`, default `sm`); `sm` and `xs` also tighten the tray. An item can still pass its own `size`.
+`size` is the tray's height on the control height scale (`xs` 32 · `sm` 40 · `md` 48 · `lg` 56 · `xl` 64 · `2xl`
+72; default `sm`), the same height as the chips and fields of that size. Its items are
+[Button](?path=/docs/components-universal-button-button--docs)s one size down, centred, with 4px of tray around them:
+a `sm` toolbar holds `xs` buttons. An item can still pass its own `size`. Before 0.4.0 the tray was its items plus
+padding, 38 / 52 / 64 / 80 for `xs` / `sm` / `md` / `lg`; `docs/size-scale-migration.md` maps them.
 
 <Canvas of={ToolbarStories.Sizes} />
 

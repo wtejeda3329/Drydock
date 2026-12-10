@@ -40,13 +40,23 @@ The underline is a pseudo-element, so every state is the same height.
 
 ## Sizes
 
-Vertical padding is the `density-md` token, so the bar breathes with `data-density`.
+Sizes are on the control height scale: a size is the tab's outer height, underline included, fixed in every brand and
+density, so a tab lines up with the buttons and chips of the same size. `lg`, `xl` and `2xl` keep the look of Figma's
+Small / Medium / Large, and `display` (Figma's Display) is 80 tall. `display` is the one size that leaves Brand Label
+Text for the display face, and its selected underline is the Brand Gradient.
 
-| Size | Label | Icons | Height (normal density) |
+| Size | Height | Label | Icons |
 |---|---|---|---|
-| `sm` | `label-md` · 16px | 16px | 56px |
-| `md` | `label-xl` · 20px | 20px | 62px |
-| `lg` | `label-2xl` · 24px | 24px | 68px |
+| `sm` | 40px | `label-md` · 16px | 16px |
+| `md` | 48px | `label-md` · 16px | 16px |
+| `lg` | 56px | `label-md` · 16px | 16px |
+| `xl` | 64px | `label-xl` · 20px | 20px |
+| `2xl` | 72px | `label-2xl` · 24px | 24px |
+| `3xl` | 80px | `label-2xl` · 24px | 24px |
+| `display` | 80px | `display-3xl-bold` | 24px |
+
+Before 0.4.0 the sizes were `sm` / `md` / `lg` / `display`, 56 / 62 / 68 / 74px at normal density, from `density-md`
+padding; `docs/size-scale-migration.md` in the package maps them.
 
 <Canvas of={ClassicTabStories.Sizes} />
 

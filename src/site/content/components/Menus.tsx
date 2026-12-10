@@ -136,8 +136,8 @@ export default function MenusContent() {
                     elevation={5}
                     intro={
                         <div className="flex flex-col gap-density-md body-xl">
-                            <p>A dropdown is a menu attached to a field: the pill trigger shows the choice, the popup holds the rows. The trigger has five states — default, hover, single value, multi value ("N Selected") and active, with the action-color outline and the caret flipped while the popup is open.</p>
-                            <p>Three ways to pick: single (a trailing check on the current row), radio (a leading radio), or multiple (checkbox rows, and the popup stays open while you pick). Long lists get a search bar that filters the options.</p>
+                            <p>A dropdown is a menu attached to a field: the pill trigger shows the choice, the popup holds the rows. The trigger has five states — default, hover, single value, multi value ("N Selected") and active, with the primary-ink outline and the caret flipped while the popup is open.</p>
+                            <p>Three ways to pick: single (a trailing check on the current row), radio (a leading radio), or multiple (checkbox rows, and the popup stays open while you pick). A long list opens under or over its field with the current choice in the middle, shows eight and a half rows at most, and fades any edge that hides more options. A searchable dropdown adds a search bar to the top of the popup, filtering the options as you type.</p>
                         </div>
                     }
                 >

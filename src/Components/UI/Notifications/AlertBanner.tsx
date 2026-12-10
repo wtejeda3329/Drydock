@@ -18,10 +18,11 @@ import {
  * AlertBanner — mirrors the Figma `Notification/AlertBanner` set 1:1
  * (Reason: Info · Error · Warning · Success).
  *
- * The Snackbar row without the pill: full width, square corners, a bottom
- * rule (`stroke-subtle` for Info, `stroke-neutral-primary` for the status
- * reasons) so it docks under a nav bar or at the top of a card. Persistent
- * rather than transient — it stays until dismissed or the condition clears.
+ * The Snackbar row without the panel's corners: full width, square corners, a
+ * bottom rule (`stroke-subtle` for Info, `stroke-neutral-primary` for the
+ * status reasons) so it docks under a nav bar, edge to edge: never inside a
+ * card, panel or column (Tej, 2026-11-10 and 2026-11-23). Persistent rather
+ * than transient — it stays until dismissed or the condition clears.
  *
  * **Where it goes:** directly under the top nav, with no gap, and full width,
  * edge to edge of the screen. Never inside the page's padding, never as a

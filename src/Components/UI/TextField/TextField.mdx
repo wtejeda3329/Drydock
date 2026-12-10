@@ -8,7 +8,7 @@ import * as TextFieldStories from './TextField.stories';
 ## When to reach for this
 
 Free text. For a fixed set of options reach for [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs), and for a
-yes/no reach for [Checkbox](?path=/docs/components-universal-selections-checkbox--docs).
+yes/no reach for [Checkbox](?path=/story/components-universal-selections-checkbox--playground).
 
 **`required` is expected on any field that is.** It draws the asterisk and
 sets `required` on the control. Mark the required ones, not the optional
@@ -58,14 +58,20 @@ Placeholder text is `text-tertiary`; a value is `text-primary`.
 
 ## Sizes
 
-Box padding is `md` × `density-md` with `corner-sm`; Display widens to `xl` padding and `corner-md`.
+The box's height is on the control height scale, the same height as the buttons, chips and dropdowns of that size,
+in every brand and density. It is a minimum, so a multi-line field grows past it. The box has `md` side padding and
+`corner-sm`; Display widens to `xl` side padding and `corner-md`. `md` is the default.
 
-| Size | Text | Leading / trailing icon |
-|---|---|---|
-| `sm` | `body-sm-medium` · 14px | 16 / 18 |
-| `md` | `body-md-medium` · 16px | 18 / 20 |
-| `lg` | `body-lg-medium` · 18px | 20 / 20 |
-| `display` | `display-3xl-medium` · 36px, display face | 28 / 28 |
+| Size | Height | Text | Leading / trailing icon |
+|---|---|---|---|
+| `sm` | 40px | `body-sm-medium` · 14px | 16 / 18 |
+| `md` | 48px | `body-sm-medium` · 14px | 16 / 18 |
+| `lg` | 56px | `body-md-medium` · 16px | 18 / 20 |
+| `xl` | 64px | `body-lg-medium` · 18px | 20 / 20 |
+| `display` | 72px | `display-3xl-medium`, display face (28px × the brand's display factor) | 28 / 28 |
+
+Before 0.4.0 the sizes were `sm` / `md` / `lg` / `display` at 55 / 58 / 61 / 76px; the old `sm` and `md` are both
+`lg` now, the old `lg` is `xl`. `docs/size-scale-migration.md` in the package maps them.
 
 <Canvas of={TextFieldStories.Sizes} />
 

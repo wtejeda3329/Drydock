@@ -20,6 +20,8 @@ import {Drawer} from 'drydock-design-system'
 glass and rhythm on the opaque overlay base (see Modal), slides up (`handle` adds a 40 × 3 grab handle; Figma has
 none).
 `left` / `right` are 400px side panels that fill the height and slide in. The body scrolls; header and footer stay put.
+Nothing sits under a phone's status bar in an edge-to-edge app (`viewport-fit=cover`): a side panel pads its top by
+`env(safe-area-inset-top)`, and a bottom sheet stops short of it. Where there is no status bar the inset is 0.
 Where the body is cut off under the header or over the footer, that edge fades out (the Scrolling story); a body that
 fits, or an end it has reached, is never dimmed. There is nothing to turn on.
 
@@ -83,7 +85,7 @@ purpose; the Drawer is the bottom sheet.
 |---|---|
 | Default to the bottom sheet on phones; it is Figma's Drawer. Use `left` / `right` for panels that sit beside desktop content. | Use a bottom sheet for a long task on a wide desktop layout; a side panel or a Modal fits the reach and the reading width better. |
 | Let the body scroll on its own: it is the scroll container, capped at the viewport minus `3xl` on a bottom sheet and the full height on a side panel. | Nest another scroll container inside the body, or set a height on it. |
-| Treat `handle` as a visual cue only: there is no drag to dismiss, and the ×, the scrim and Escape close the sheet. | Add the handle and expect users to swipe the sheet away. |
+| Let the bottom sheet be swiped down to close (`swipeToDismiss`, on by default): from the handle always, from the body once it is scrolled to the top. `handle` adds the 40 × 3 grab handle that shows it; the ×, the scrim and Escape close the sheet too. | Turn `swipeToDismiss` off on a phone sheet without a reason, or expect a side panel to swipe (it doesn't). |
 | Use `cancel={false}` and a single "Done" `confirm` for a picker whose selection applies as it is made (the Controlled story). | Offer Cancel when there is nothing to revert. |
 | Keep the 400px width and design the content as one column; the panel caps itself at the viewport minus `3xl`. | Widen a side panel through `className` for a table; a `wide` Modal or a page is the right size. |
 | Leave `dismissible` on so the × is there — the header always has a title and a close button. | Rely on the scrim alone. On a phone there is no Escape key. |

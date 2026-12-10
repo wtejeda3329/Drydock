@@ -49,16 +49,23 @@ The outline becomes transparent (not removed) when selected, so the chip keeps t
 
 ## Sizes
 
-Sizes map to Figma Large / Medium / Small / Xs. Each size sets padding, the **Header Medium** text style (chips use header
-type on purpose — they read as headings, not as button labels) and the icon size — the same for the leading and the
-trailing icon. Corners are always `pill`.
+Sizes are on the control height scale: a size is the chip's outer height, fixed in every brand and density, and the
+same height as the buttons, tabs and fields of that size. `2xl`, `lg`, `sm` and `xs` keep the look of Figma's Large /
+Medium / Small / Xs; `xl` and `md` fill in between. Each size sets the height, the side padding, the **Header Medium**
+text style (chips use header type on purpose — they read as headings, not as button labels) and the icon size — the
+same for the leading and the trailing icon. Corners are always `pill`.
 
-| Size | Label | Padding | Gap | Icon | Height |
+| Size | Height | Label | Side padding | Gap | Icon |
 |---|---|---|---|---|---|
-| `lg` | `header-2xl-medium` · 24px | `md` | `xs` | 28px | 68px |
-| `md` | `header-xl-medium` · 20px | `sm` | `2xs` | 24px | 54px |
-| `sm` | `header-md-medium` · 16px | `sm` / `xs` | `2xs` | 18px | 40px |
-| `xs` | `header-xs-medium` · 12px | `sm` / `2xs` | `2xs` | 14px | 26px |
+| `2xl` | 72px | `header-2xl-medium` · 24px | `md` | `xs` | 28px |
+| `xl` | 64px | `header-2xl-medium` · 24px | `md` | `xs` | 24px |
+| `lg` | 56px | `header-xl-medium` · 20px | `sm` | `2xs` | 24px |
+| `md` | 48px | `header-xl-medium` · 20px | `sm` | `2xs` | 20px |
+| `sm` | 40px | `header-md-medium` · 16px | `sm` | `2xs` | 18px |
+| `xs` | 32px | `header-xs-medium` · 12px | `sm` | `2xs` | 14px |
+
+Before 0.4.0 the sizes were `lg` / `md` / `sm` / `xs` at 68 / 54 / 40 / 26px; `docs/size-scale-migration.md` in the
+package maps every old size to the one that keeps its look.
 
 <Canvas of={ChipStories.Sizes} />
 
@@ -191,7 +198,7 @@ the `data-hover` attribute (any element with `data-hover` gets its `hover:` styl
 | Do | Don't |
 |---|---|
 | Label the chip with the thing it selects ("Tooltips", "Assigned to me"). | Label it with a verb ("Apply Filter"); the chip is a state, not an action. |
-| Size to the neighbors: `lg` and `md` beside buttons of the same size, `sm` and `xs` for dense rows and tags inside cards. | Use `xs` (26px tall) as a touch target on its own. |
+| Size to the neighbors: a chip beside buttons or fields takes their size name, so the row is one height; `sm` and `xs` for dense rows and tags inside cards. | Use `xs` (32px tall) as a touch target on its own. |
 | Use a leading icon to categorize and a trailing caret when the chip opens a menu. | Pair `trailingIcon` with `dismissible`; the × replaces the trailing icon while selected. |
 | Turn on `dismissible` when the selection is a filter the user will want to clear. | Treat the × as a second button; the whole chip toggles, the × is a cue. |
 | Keep standalone chips flat (the default) on plain surfaces and use `elevated` only when they float over content. | Elevate a chip inside a card or a form; the mist shadow is for chips over scrolling content. |
@@ -211,7 +218,7 @@ the `data-hover` attribute (any element with `data-hover` gets its `hover:` styl
 
 ## Accessibility
 
-Base UI `Toggle` renders a native `<button>` with `aria-pressed`, so the selected state is announced, Enter and Space toggle it, and `disabled` removes it from the tab order. Inside a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) the same button joins a Base UI `ToggleGroup`: the row is one tab stop, arrow keys move between chips, and each chip still reports its own pressed state. Keyboard focus draws the `primary-action` outline through `focus-visible`.
+Base UI `Toggle` renders a native `<button>` with `aria-pressed`, so the selected state is announced, Enter and Space toggle it, and `disabled` removes it from the tab order. Inside a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) the same button joins a Base UI `ToggleGroup`: the row is one tab stop, arrow keys move between chips, and each chip still reports its own pressed state. Keyboard focus draws the `primary-ink` outline through `focus-visible`.
 
 What the consumer does:
 

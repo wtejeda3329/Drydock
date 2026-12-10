@@ -71,7 +71,7 @@ export default function ButtonsContent() {
                     <Button hierarchy="tertiary" pill leadingIcon={PlusIcon}>Tertiary Pill</Button>
                 </SectionCard>
 
-                <SectionCard title="States" description="Hover and focus are built in. Loading locks the button and keeps it exactly the same size — the label and icons turn invisible and a spinner sits centered over them — so nothing around it shifts; click the first one to try it. Disabled dims a button and keeps it focusable so keyboard users still find it.">
+                <SectionCard title="States" description="Hover and focus are built in. Loading locks the button and keeps it exactly the same size — the label and icons turn invisible and a spinner sits centered over them — so nothing around it shifts; click the first one to try it. Disabled dims a button and takes it out of the tab order; the disabled ones here are set to stay focusable, so keyboard users still find them.">
                     <Button loading={loading} leadingIcon={DownloadSimpleIcon} onClick={() => { setLoading(true); setTimeout(() => setLoading(false), 1800) }}>
                         Save Changes
                     </Button>

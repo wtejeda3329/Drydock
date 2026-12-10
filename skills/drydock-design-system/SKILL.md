@@ -22,7 +22,7 @@ Find it first; never guess token or component names from memory.
 - **A checkout of the Drydock repo**: the same files at the root (`generated/`, `tokens/`, `src/drydock.css`, `src/styles/`), components under `src/Components/UI/`, Storybook stories next to each component.
 - **A Builder brand bundle** in the project: read its `LLM-INSTRUCTIONS.md` and `manifest.json` before touching the brand.
 
-If the project has neither, install the package: `npm install drydock-design-system` plus the peers `react@19 react-dom@19 @base-ui/react @phosphor-icons/react`, and `@import "drydock-design-system/drydock.css"` from the main CSS. The README covers the rest.
+If the project has neither, install the package: `npm install drydock-design-system` plus the peers `react@19 react-dom@19 @base-ui/react @phosphor-icons/react`, and Tailwind v4, which `drydock.css` imports: `npm install -D tailwindcss @tailwindcss/vite` (Next.js: `@tailwindcss/postcss`). Then `@import "drydock-design-system/drydock.css"` from the main CSS. Without Tailwind, import `drydock-design-system/drydock.compiled.css` once instead. The README covers the rest.
 
 ## Interaction States Are Not Optional
 
@@ -116,19 +116,19 @@ When Base UI has no primitive for a pattern, you own the full APG keyboard and A
 
 ## Existing Components
 
-Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `DatePicker`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `PillTabBar`, `PillTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `Skeleton` (+ `SkeletonText`, `SkeletonGroup`, `useLoadingDelay` — content on its way, in its shape), `StatTile`, `DailyLine`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Reuse a component instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `DatePicker`, `TextLink`, `Checkbox`, `Radio`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuSurface`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `PillTabBar`, `PillTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `ToolbarSeparator`, `ToolbarGroup`, `Tabs`, `Stepper`, `StepperPill`, `Card`, `Modal`, `Drawer`, `Sheet` (a Modal on a wide screen, a bottom Drawer on a phone), `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `Skeleton` (+ `SkeletonText`, `SkeletonGroup`, `useLoadingDelay` — content on its way, in its shape), `StatTile`, `DailyLine`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Reuse a component instead of writing a lookalike. Also check the project's own `src/components/ui/`.
 
 **PillTabBar or Toolbar?** A `PillTabBar` holds tabs: exactly one view or context at a time, the job of a `ClassicTabBar` as pills in a tray. A `Toolbar` holds tools: actions, toggles that stay on, menus. `PillTabBar` / `PillTab` were `ToolTabBar` / `ToolTab` until 2026-12-09; the old names still import for one release as deprecated aliases, so switch them when you touch the file.
 
 ### Read the Usage Guide Before You Use a Component
 
-**Not optional.** Every component has a usage guide: When to Use, When Not to Use, a Do / Don't table, Content and Accessibility. The props say what a component *can* do; the guide says how it is meant to be used, and following it is what lets the owner skip designing every screen in Figma first.
+**Not optional.** Nearly every component has a usage guide: When to Use, When Not to Use, a Do / Don't table, Content and Accessibility. A few have none yet (`Sheet`, `Checkbox` / `Radio`, `TextLink`, `StepperPill`, `Tabs` / `TabList` / `TabPanel`): `drydock.json` gives them no `usage`, so read their props' documentation and the guides that point at them (Modal for Sheet, MenuItem for Checkbox, Stepper for StepperPill, the tab bars for Tabs). The props say what a component *can* do; the guide says how it is meant to be used, and following it is what lets the owner skip designing every screen in Figma first.
 
-- In the installed package: `drydock.json` → `components.<Name>.usage` (e.g. `docs/components/AlertBanner.md`). In a Drydock checkout: the `.mdx` beside the component. Online: its Storybook docs page at <https://drydock.design/storybook/>.
+- In the installed package: `drydock.json` → `components.<Name>.usage` (e.g. `docs/components/AlertBanner.md`). In a Drydock checkout: the `.mdx` beside the component (IsoNav's is one folder up, `src/Components/Brand/IsoNav.mdx`). Online: its Storybook docs page at <https://drydock.design/storybook/>.
 - Read the guide for **every** component a screen uses, before writing it, and build to its Do column. If the guide and the screen you had in mind disagree, the guide wins; if you think the guide is wrong, say so instead of quietly working around it.
 - Before you call the UI done, check each component on the screen against its Don't column.
 
-Mistakes these guides already rule out, made on 2026-10-31 (CombJelly Fleet's Help page): an AlertBanner inset in a reading column for a standing rule (a banner is a *condition*, full width: edge to edge of the screen or of its container); a filled ClassicTabBar strip inside a column; brand-tinted accordions and shadowed glass cards on a text-heavy internal page.
+Mistakes these guides already rule out, made on 2026-10-31 (CombJelly Fleet's Help page): an AlertBanner inset in a reading column for a standing rule (a banner is a *condition*, full width only: edge to edge of the screen, docked under the header, never inside a card, panel or column); a filled ClassicTabBar strip inside a column; brand-tinted accordions and shadowed glass cards on a text-heavy internal page.
 
 ### Brand-Tinted or Generic
 
@@ -177,7 +177,7 @@ Titles and button labels in Title Case (modal and dialogue titles, card titles, 
 
 For native UI use **DrydockKit** (the `DrydockKit/` Swift package in the Drydock repo). It mirrors the tokens exactly, generated from `tokens/` by `generate-drydock-swift.mjs`.
 
-Source of truth for symbol names: `Sources/DrydockKit/Generated/Colors.swift` (`DrydockColors`), `Spacing.swift` / `Corners.swift` (`DrydockSpace`, `DrydockCorner`), `Typography.swift` (`DrydockTextStyle`, 98 compound styles), `Theme/*.swift` and the README.
+Source of truth for symbol names: `Sources/DrydockKit/Generated/Colors.swift` (`DrydockColors`), `Spacing.swift` / `Corners.swift` (`DrydockSpace`, `DrydockCorner`), `TextStyles.swift` (`DrydockTextStyle`, 147 compound styles), `Typography.swift` (font families, sizes, weights, line heights), `Theme/*.swift` and the README.
 
 ```swift
 import DrydockKit

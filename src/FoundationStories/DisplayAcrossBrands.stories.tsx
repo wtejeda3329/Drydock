@@ -19,14 +19,14 @@ type Brand = (typeof BRANDS)[number]['brand'];
 
 const RULES = {
     same: {label: 'Same Pixels', about: 'Every face at the size’s pixels, no factor.'},
-    today: {label: 'Today', about: 'Today’s tokens: Drydock and DD Mono Sharp one display step bigger, the rest as is.'},
+    today: {label: 'Before 0.5.0', about: 'The tokens before the factors (0.5.0): Drydock and DD Mono Sharp one display step bigger, the rest as is.'},
     width: {label: 'Matched Width', about: 'A line is as long in every face: the same headline wraps the same.'},
     area: {label: 'Matched Area (In Use)', about: 'Width × cap height matched: halfway between matching length and matching height. The rule Drydock uses.'},
     cap: {label: 'Matched Cap Height', about: 'Capitals stand as tall in every face; lines run longer or shorter.'},
 } as const;
 type Rule = keyof typeof RULES;
 
-// The display steps in pixels, and today's one-step-up for the condensed face (28 → 36, 36 → 48 …).
+// The display steps in pixels, and the one-step-up the condensed face had before 0.5.0's factors (28 → 36, 36 → 48 …).
 const LADDER = [28, 32, 36, 40, 48, 60, 72, 84, 100];
 const TODAY_UP: Record<number, number> = {28: 36, 36: 48, 48: 60, 60: 72, 72: 84, 84: 100};
 

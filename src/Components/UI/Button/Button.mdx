@@ -47,27 +47,35 @@ CJ Lights strip on CombJelly) is centered over them. Keep the label the same whi
 
 ## Sizes
 
-Sizes map to Figma Large / Medium / Small / Xs. Each size sets padding, the **Brand Label Text** style
-(`label-2xl` … `label-xs`: header typeface, brand-tokenized weight, density line height), the rest radius, and the icon size.
+Sizes are on the control height scale: a size is the button's outer height, fixed in every brand and density, and the
+same height as the chips, tabs and fields of that size. `xl`, `md`, `sm` and `xs` keep the look of Figma's Large /
+Medium / Small / Xs; `lg` sits between Large and Medium, and `2xs` is for the items inside an `xs` Toolbar. Each size
+sets the height, the side padding, the **Brand Label Text** style (`label-2xl` … `label-xs`: header typeface,
+brand-tokenized weight, density line height), the rest radius, and the icon size.
 
-| Size | Label | Icon | Rest radius | Hover radius |
-|---|---|---|---|---|
-| `lg` | `label-2xl` · 24px | 32px | `button-sm` | `button-3xs` |
-| `md` | `label-xl` · 20px | 24px | `button-xs` | `button-3xs` |
-| `sm` | `label-md` · 16px | 20px | `button-xs` | `button-3xs` |
-| `xs` | `label-xs` · 12px | 14px | `button-3xs` | `button-sharp` |
+| Size | Height | Side padding | Label | Icon | Rest radius | Hover radius |
+|---|---|---|---|---|---|---|
+| `xl` | 64px | `2xl` | `label-2xl` · 24px | 32px | `button-sm` | `button-3xs` |
+| `lg` | 56px | `xl` | `label-2xl` · 24px | 28px | `button-sm` | `button-3xs` |
+| `md` | 48px | `xl` | `label-xl` · 20px | 24px | `button-xs` | `button-3xs` |
+| `sm` | 40px | `xl` | `label-md` · 16px | 20px | `button-xs` | `button-3xs` |
+| `xs` | 32px | `md` | `label-xs` · 12px | 14px | `button-3xs` | `button-sharp` |
+| `2xs` | 24px | `sm` | `label-xs` · 12px | 12px | `button-3xs` | `button-sharp` |
 
-`xs` is a fixed 30px tall (`px-xs`), per Figma; the other sizes take their height from padding + label.
+Before 0.4.0 the sizes were `lg` / `md` / `sm` / `xs` at 64 / 48 / 44 / 30px; the old Large is now `xl`.
+`docs/size-scale-migration.md` in the package maps every old size to the one that keeps its look.
 
 Hover radius applies to primary and secondary only. Tertiary keeps the rest radius; pill never contracts.
 
 <Canvas of={ButtonStories.Sizes} />
 
 ```tsx
+<Button size="xl">XL</Button>
 <Button size="lg">Large</Button>
 <Button size="md">Medium</Button>
 <Button size="sm">Small</Button>
 <Button size="xs">Xs</Button>
+<Button size="2xs">2xs</Button>
 ```
 
 ---
@@ -128,7 +136,7 @@ import {PlusIcon, ArrowRightIcon, TrashIcon} from '@phosphor-icons/react'
 
 ## Icon Only
 
-`iconOnly` renders a square button (64 / 48 / 44 / 30px) with just an icon. `aria-label` is required and enforced by
+`iconOnly` renders a square button, as wide as its size is tall (64 / 56 / 48 / 40 / 32 / 24px for `xl` … `2xs`), with just an icon. `aria-label` is required and enforced by
 TypeScript. Prefer the `IconButton` component, which wraps this and adds Figma's `circle` variant.
 
 <Canvas of={ButtonStories.IconOnly} />
@@ -232,7 +240,7 @@ The complete Figma set: 3 families × 2 shapes × 3 hierarchies × 4 states × 4
 | Do | Don't |
 |---|---|
 | Use one `primary` per view, and pair it with a `secondary` or `tertiary` for the alternative ("Save" / "Cancel"). | Put two primary buttons side by side; the second one becomes secondary. |
-| Pick one size for a row of buttons and match it to the surrounding type: `lg` in hero and display layouts, `md` in forms and cards, `sm` in toolbars and card footers, `xs` (a fixed 30px) in dense rows. | Mix sizes in one row, or use `xs` as a touch target. |
+| Pick one size for a row of buttons and match it to the surrounding type: `xl` (64px) or `lg` (56px) in hero and display layouts, `md` (48px) in forms and cards, `sm` (40px) in toolbars and card footers, `xs` (32px) in dense rows. Controls beside the buttons take the same size name. | Mix sizes in one row, or use `xs` or `2xs` as a touch target. |
 | Use a leading icon to reinforce the label and a trailing icon to point onward (`ArrowRightIcon` on "Continue"). | Add an icon that only decorates, or drop the label because the icon seems clear; that is an Icon Button. |
 | Keep the label the same while `loading`; the button already holds its exact size and disables itself. | Swap the label for "Saving…" or unmount the button mid-request, so the layout jumps. |
 | Reserve `destructive` for actions that delete or can't be undone, and confirm the irreversible ones through an Alert Dialogue. | Make the destructive action the primary of a form that mostly saves, or combine `destructive` with `generic` (destructive wins and the generic look is lost). |
@@ -255,7 +263,7 @@ The complete Figma set: 3 families × 2 shapes × 3 hierarchies × 4 states × 4
 
 ## Accessibility
 
-Base UI `Button` renders a native `<button type="button">` by default, so Enter and Space, the tab stop and the disabled semantics are the browser's. With `render` it swaps the element, adds `role="button"` where the element isn't one, and keeps it focusable; a link stays a link (Enter follows it). `disabled` removes the button from the tab order; `focusableWhenDisabled` keeps it focusable and announced as disabled (`aria-disabled`, `data-disabled`) instead. `loading` sets `aria-busy` and disables the button. Keyboard focus draws the `primary-action` outline through `focus-visible`; pointer clicks don't.
+Base UI `Button` renders a native `<button type="button">` by default, so Enter and Space, the tab stop and the disabled semantics are the browser's. With `render` it swaps the element, adds `role="button"` where the element isn't one, and keeps it focusable; a link stays a link (Enter follows it). `disabled` removes the button from the tab order; `focusableWhenDisabled` keeps it focusable and announced as disabled (`aria-disabled`, `data-disabled`) instead. `loading` sets `aria-busy` and disables the button. Keyboard focus draws the `primary-ink` outline through `focus-visible`; pointer clicks don't.
 
 What the consumer does:
 

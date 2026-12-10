@@ -44,17 +44,18 @@ export default function SpacingContent() {
     return (
         <>
             <PageSection title="One Scale for Everything">
-                <p>Spacing, corner radii and component sizes all step along the same four-point progression, from a hairline to whole page gutters. Because a brand picks its values from that one scale, padding inside a button and the gap between two cards always feel related.</p>
+                <p>Spacing and corner radii step along the same four-point progression, from a hairline to whole page gutters. Because a brand picks its values from that one scale, padding inside a button and the gap between two cards always feel related. Control heights work differently: buttons, chips, tabs, and fields sit on a fixed scale of their own, from 24 to 80 pixels, so a control is the same height in every brand, density, and breakpoint.</p>
                 <Principles
                     items={[
-                        {title: 'Spacing tokens', body: 'name distances — padding, gaps, margins — from 3xs up to 23xl. They are brand-scoped, so a brand with a roomier voice can widen them without touching a component.'},
-                        {title: 'Density tokens', body: 'are references into that spacing scale, and they move. Tight remaps each step one notch down, Loose one notch up, so an app, a page or a single control can breathe or compress while every X-axis measurement stays put.'},
+                        {title: 'Spacing tokens', body: 'name distances — padding, gaps, margins — from 4xs up to 23xl. They are brand-scoped, so a brand with a roomier voice can widen them without touching a component.'},
+                        {title: 'Density tokens', body: 'are references into that spacing scale, and they move. Tight points most steps at a smaller spacing token and Loose at a larger one (density-md is sm in Tight and lg in Loose), so an app, a page, or a single card can breathe or compress while every X-axis measurement stays put.'},
                         {title: 'Breakpoint tokens', body: 'shrink the whole scale — type, spacing and corners together — below the mobile width, so a layout tightens on a phone without a second set of rules.'},
                     ]}
                 />
                 <Callout title="The axis rule">
                     Vertical rhythm uses density tokens; horizontal spacing uses plain spacing tokens. That is why the density switcher in the
-                    header changes how tall things are and how far apart they sit, but never how wide.
+                    header changes how tall cards and sections are and how far apart they sit, but never how wide. Controls keep their
+                    height at every density.
                 </Callout>
             </PageSection>
 

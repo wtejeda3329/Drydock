@@ -100,7 +100,7 @@ density selector menu". Homepage: a fourth switcher for style (standard / paper 
 
 Suggested order: Icons → Colors → Typography → Tokens hero (+ jellyfish divider) → Elevation → D-Exploder → Spacing (after design).
 
-Shipped (2026-09-09): Icons, Colors, Typography, Tokens hero + the jellyfish divider (site-wide, `WaveDivider`), Elevation (contours are surface-**secondary**-elevation-1…5 per the Figma bindings, card is surface-elevation-0), Spacing & Sizing (no Figma design — a proposal in the family: a component block whose gaps step through the brand's real density scale, measured live). Next: D-Exploder, then the Components-page graphics.
+Shipped (2026-09-09): Icons, Colors, Typography, Tokens hero + the jellyfish divider (site-wide, `WaveDivider`), Elevation (contours are surface-**secondary**-elevation-1…5 per the Figma bindings, card is surface-elevation-0), Spacing & Sizing (no Figma design — a proposal in the family: a component block whose gaps step through the brand's real density scale, measured live). Since shipped: the D-Exploder as `LayeredDBlock` (`src/site/components/LayeredDBlock.tsx`, on the homepage and at the foot of the Tokens page), and a hero for every Components page (`src/site/graphics/*Hero.tsx`, 2026-09-09; the review list above).
 Icons and Colors are pure code and land in a day; Typography next; the SVG-based three need their vectors pulled
 through the MCP (`get_design_context` exports the layer groups as SVG assets) and tokenised.
 

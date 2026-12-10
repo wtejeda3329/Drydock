@@ -15,7 +15,7 @@ results, and a result has its own component, its own status colour and its
 own mark. Building one inside a Modal leaves you with an empty form where a
 confirmation should be, which is what it looks like.
 
-⚠️ **On a phone, reach for [Sheet](?path=/docs/components-universal-modal-drawer-sheet--docs)** rather than picking a shell yourself. It is this modal
+⚠️ **On a phone, reach for [Sheet](?path=/story/components-universal-modal-drawer-sheet--playground)** rather than picking a shell yourself. It is this modal
 on a wide screen and a bottom [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) below it, with one set of props.
 
 **`icon` is expected, not merely available.** Every dialog should carry its
@@ -55,7 +55,7 @@ modals without a trigger find the token scope on their own.
 `px-xl py-density-md` on the glass surface (the Card's: 10 % primary tint over a 16px blur, `stroke-subtle`,
 `corner-md`, Mist Shadow lg, inner glow) — Figma `Modal` 4602:34103 / 34116 / 34129 — as an `xs` column:
 
-- **Header** — optional 32px icon disc (`surface-transparent-primary-10-inverted` fill + stroke over a 6px blur, Mist
+- **Header** — the 32px icon disc from `icon` (drawn only when passed, and expected on every dialog: see above) (`surface-transparent-primary-10-inverted` fill + stroke over a 6px blur, Mist
   Shadow xs, 8px inner glow, Light icon at 18 in `primary-contrast`), the title (`header-xl-semibold`), and a generic tertiary Small circle ×
   (`dismissible`).
 - **Body** — `description` (read to assistive tech) and `children`, `body-md` in `text-primary` (16px: a dialog asks somebody to read and decide), `py-density-md`. When it is taller than its room it
@@ -179,7 +179,7 @@ A modal interrupts the user's workflow, so use one only when it is completely ne
 |---|---|
 | Reserve the interruption for a decision or a short task the user cannot make in place. | Open a modal for information a Card or an Alert Banner can carry inline. |
 | Pick the narrowest width the content fits: `narrow` (400) for one field or a short message, `normal` (600, the default) for most tasks, `wide` (800) for two columns or a table. | Use `wide` for a one-line message; the empty glass reads as unfinished. |
-| Keep the header's title and × — every modal has both; the icon is optional. Keep the scrim dismissal on and reserve `disablePointerDismissal` for a form the user has typed into, where a stray click would lose their work. | Take away every way out. Escape always closes the dialog anyway, so a modal is never a wall; a question that must be answered is an Alert Dialogue. |
+| Keep the header's title and ×, and give it its `icon` — every modal has all three (see the rule above: a dialog that arrives with its mark is placed before it is read). Keep the scrim dismissal on and reserve `disablePointerDismissal` for a form the user has typed into, where a stray click would lose their work. | Take away every way out. Escape always closes the dialog anyway, so a modal is never a wall; a question that must be answered is an Alert Dialogue. |
 | Give the footer a secondary `cancel` and a primary `confirm`, with `destructive: true` on a confirm that deletes. | Put a third button in the footer. A third choice belongs in the body, or the task belongs on a page. |
 | Keep the body short enough to fit the viewport with the header and footer: one form, one decision. | Put a 30-row list or a wizard in a modal; the panel is centered, and its body scrolling is for a short window, not for long content. |
 | Let the body scroll on its own when it has to: it is the scroll container, and its clipped edges fade. | Nest another scroll container around the content inside the body: the body then never scrolls, and its fade never shows. |

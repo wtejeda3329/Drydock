@@ -31,7 +31,7 @@ import {SearchBar} from 'drydock-design-system'
 | Filled | `primary-ink`, query in `text-primary` | clear control |
 
 The pill always sits on the 10% primary fill (`surface-transparent-primary-action-10`). The shortcut badge is `surface-elevation-3` with a `surface-transparent-neutral-10` outline and `corner-2xs`. The
-clear control is a bare Light × in a small pill hit area (4px padding, 8px at Large); it takes the tertiary
+clear control is a bare Light × in a small pill hit area (`2xs` padding at `xs` and `sm`, `xs` at `md` and `lg`); it takes the tertiary
 IconButton hover fill (`surface-transparent-primary-action-10`) and shows a "Clear Search" tooltip.
 
 <Canvas of={SearchBarStories.States} />
@@ -41,13 +41,18 @@ IconButton hover fill (`surface-transparent-primary-action-10`) and shows a "Cle
 
 ## Sizes
 
-Padding is `density-sm` × `density-xs` at every size; the text style and icon scale.
+Sizes are on the control height scale: a size is the bar's outer height, fixed in every brand and density, and the
+same height as the buttons, chips and fields of that size. The side padding is `sm` at every size; the text style and
+icon scale. `xs`, `sm` and `md` keep the look of Figma's Small / Medium / Large; `lg` is new.
 
-| Size | Text | Icon | Height |
+| Size | Height | Text | Icon |
 |---|---|---|---|
-| `sm` | `body-xs` · 12px | 14px | 34px |
-| `md` | `body-md` · 16px | 16px | 40px |
-| `lg` | `body-xl` · 20px | 18px | 46px |
+| `xs` | 32px | `body-xs` · 12px | 14px |
+| `sm` | 40px | `body-md` · 16px | 16px |
+| `md` | 48px | `body-xl` · 20px | 18px |
+| `lg` | 56px | `body-xl` · 20px | 18px |
+
+Before 0.4.0 the sizes were `sm` / `md` / `lg`, 36 / 42 / 48px tall. `md` is the default.
 
 <Canvas of={SearchBarStories.Sizes} />
 
@@ -67,7 +72,7 @@ their generic or neutral forms.
 ## Keyboard
 
 - **⌘K / Ctrl+K** focuses the bar from anywhere on the page while a shortcut badge is shown (`bindShortcut={false}` to opt out).
-- **Enter** calls `onSubmit(value)`.
+- **Enter** calls `onSubmit(value)`. On a phone the Return key reads Search: the input carries `enterKeyHint="search"` (pass another `enterKeyHint` to change it).
 - **Escape** clears the query, or blurs an already-empty bar.
 
 The badge is display only — pass the label that matches the platform, or `shortcut={false}` to hide it.
@@ -119,7 +124,7 @@ The badge is display only — pass the label that matches the platform, or `shor
 | Use one search bar per page with the shortcut badge; it listens for ⌘K / Ctrl+K on the window. | Bind two bars on one page; pass `bindShortcut={false}` (and `shortcut={false}`) to the secondary one. |
 | Show the shortcut the platform uses (`"⌘K"` on macOS, `"Ctrl K"` elsewhere); the badge is display only. | Show a badge the bar doesn't honor; when `bindShortcut` is off, hide the badge too. No guessing. |
 | Name the scope in the placeholder: "Search markets…", "Search the docs…". | Leave "Search" alone when the scope is unclear, or put instructions in the placeholder. |
-| Pick the size from the surface: `sm` (34px) inside menus and toolbars, `md` (40px) in navigation and page headers, `lg` (46px) in a hero. | Use `sm` where fingers are the pointer. |
+| Pick the size from the surface, and give it the same size name as the controls beside it: `xs` (32px) or `sm` (40px) inside menus and toolbars, `md` (48px) in navigation and page headers, `lg` (56px) in a hero. | Use `xs` where fingers are the pointer. |
 | Use the brand-tinted bar on consumer pages and `generic` on internal tools and text-heavy pages. | Put a tinted bar on a page whose other components are generic. |
 | Use `onSubmit` for a query that runs on Enter and `onValueChange` for live filtering; debounce anything that hits the network. | Fire a request on every keystroke. |
 | Keep `clearable` (the default): the × and Escape both clear and return focus to the input. | Add a clear button of your own beside the bar. |
@@ -140,7 +145,7 @@ The badge is display only — pass the label that matches the platform, or `shor
 
 ## Accessibility
 
-The pill is a `role="search"` landmark around a Base UI `Input` of `type="search"`, named by `aria-label` (the placeholder by default). The magnifying glass and the `<kbd>` badge are `aria-hidden`. The clear control is a Base UI `Button` labeled "Clear search" with a matching tooltip; it is `tabIndex={-1}`, so it stays out of the tab order and Escape is the keyboard way to clear (the button remains clickable and reachable by touch and a screen reader's cursor). `disabled` disables the input and sets `data-disabled` on the pill. Focus inside draws the `primary-action` outline on the pill through `focus-within`.
+The pill is a `role="search"` landmark around a Base UI `Input` of `type="search"`, named by `aria-label` (the placeholder by default). The magnifying glass and the `<kbd>` badge are `aria-hidden`. The clear control is a Base UI `Button` labeled "Clear Search" with a matching tooltip; it is `tabIndex={-1}`, so it stays out of the tab order and Escape is the keyboard way to clear (the button remains clickable and reachable by touch and a screen reader's cursor). `disabled` disables the input and sets `data-disabled` on the pill. Focus inside turns the pill's outline `primary-ink` through `focus-within`.
 
 What the consumer does:
 

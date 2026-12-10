@@ -30,7 +30,7 @@ function IconsPage() {
             <p className="body-sm" style={{color: 'var(--dd-text-secondary)', marginBottom: 8, maxWidth: 720}}>
                 Drydock uses <a href="https://phosphoricons.com" className="text-text-link underline hover:text-text-primary">Phosphor</a> exclusively.
                 Import named icons from <code>@phosphor-icons/react</code>; they inherit <code>currentColor</code>, so color them with text tokens.
-                Buttons size icons 32 / 24 / 20 / 14 for lg / md / sm / xs.
+                Buttons size icons 32 / 28 / 24 / 20 / 14 / 12 for xl / lg / md / sm / xs / 2xs.
             </p>
             <p className="body-sm" style={{color: 'var(--dd-text-tertiary)', marginBottom: 40}}>
                 DeadByte swaps in its own 8-bit set natively (see DrydockKit); on the web every brand uses Phosphor.

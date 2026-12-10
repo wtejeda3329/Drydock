@@ -13,7 +13,7 @@ import {Labelled, SectionCard, Well} from '../shared'
 
 // Figma numbers the sample tabs with the NumberSquare glyphs.
 // The control scale (src/lib/controlSize.ts): a bar's size is its height; its tabs are one size down.
-const TOOL_BAR_SIZES = [
+const PILL_TAB_BAR_SIZES = [
     ['xs', 'XS · 32'],
     ['sm', 'SM · 40'],
     ['md', 'MD · 48'],
@@ -30,11 +30,11 @@ const SEGMENTED_SIZES = [
 ] as const
 
 const ITEMS = [['buttons', 'Buttons', NumberSquareOneIcon], ['navigation', 'Navigation', NumberSquareTwoIcon], ['tabs', 'Tab Item', NumberSquareThreeIcon]] as const
-const TOOLBAR = [['lock', 'Lock', LockIcon], ['settings', 'Settings', GearIcon], ['tabs', 'Tabs', TabsIcon], ['link', 'Link', LinkIcon], ['account', 'Account', UserIcon], ['shuffle', 'Shuffle', ShuffleIcon]] as const
+const ICON_TABS = [['lock', 'Lock', LockIcon], ['settings', 'Settings', GearIcon], ['tabs', 'Tabs', TabsIcon], ['link', 'Link', LinkIcon], ['account', 'Account', UserIcon], ['shuffle', 'Shuffle', ShuffleIcon]] as const
 
 const LAYERS = [
     ['Layer 0:', 'Navigation Bar (documented separately)', 'Top level. For switching entire pages and workflows.'],
-    ['Layer 1:', 'Primary Tab Component', 'Whether it’s the Tab Bar or Classic Tabs, the purpose of the primary tab component is to change major sections within a page. The content between tabs should be related but fundamentally distinct in one way or another.'],
+    ['Layer 1:', 'Primary Tab Component', 'Whether it’s the Pill Tab Bar or Classic Tabs, the purpose of the primary tab component is to change major sections within a page. The content between tabs should be related but fundamentally distinct in one way or another.'],
     ['Layer 2:', 'Secondary Tab Component', 'Whichever tab component was not selected as your primary, should become your secondary. This layer is meant to switch subsections within the greater context, continuing to narrow down the information.'],
     ['Layer 3:', 'Segmented Control / Simple Filters', 'The purpose of this layer is to narrow down your view to a specific set of information within the subsection. If the use case calls for it, layers 1 and/or 2 can be skipped and these can be used for the described purpose.'],
 ]
@@ -44,29 +44,29 @@ export default function TabsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="header-2xl text-text-secondary">
-                <p>Drydock Design System features two different styles of tabs. The “Tab Bar” and the “Classic Tabs”. There are a few rules for their usage outlined in the “Layering Tabs” section below.</p>
+                <p>Drydock Design System features two different styles of tabs. The “Pill Tab Bar” and the “Classic Tabs”. There are a few rules for their usage outlined in the “Layering Tabs” section below.</p>
             </div>
 
             <div className="flex w-full flex-col gap-density-5xl">
                 <SectionCard
-                    title="Tab Bar"
+                    title="Pill Tab Bar"
                     elevation={2}
                     intro={
                         <div className="flex flex-col gap-density-md body-xl">
-                            <p>The Tab Bar component is flexible in the fact that it can be text only, icon only, or icon and text. If using labels, the tab items can be extended to fill the width as well. It is a solid choice for when there are many tab items needed (e.g. the components section of this site).</p>
-                        <p>If you are using only icons for the Tab Bar, tooltips need to be shown upon hover, otherwise the user is left guessing as to what the icons mean. This is obviously not possible on mobile, so labels should be used when possible.</p>
+                            <p>The Pill Tab Bar component is flexible in the fact that it can be text only, icon only, or icon and text. If using labels, the tab items can be extended to fill the width as well. It is a solid choice for when there are many tab items needed (e.g. the components section of this site).</p>
+                        <p>If you are using only icons for the Pill Tab Bar, tooltips need to be shown upon hover, otherwise the user is left guessing as to what the icons mean. This is obviously not possible on mobile, so labels should be used when possible.</p>
                         </div>
                     }
                 >
                     <Well>
-                        <Labelled label="Text Label Tab Bar">
+                        <Labelled label="Text labels">
                             <PillTabBar size="3xl" aria-label="Text label tab bar" labels="always" defaultValue="three">
                                 <PillTab value="one">Tab Item 1</PillTab>
                                 <PillTab value="two">Tab Item 2</PillTab>
                                 <PillTab value="three">Tab Item 3</PillTab>
                             </PillTabBar>
                         </Labelled>
-                        <Labelled label="Text Label Tab Bar, extended to fill the width">
+                        <Labelled label="Text labels, extended to fill the width">
                             {/* `stretch` makes every tab `flex-1 min-w-0`, so on a phone the bar squeezed them narrower than
                                 their own labels and the text ran across its neighbours. `min-w-max` floors the bar at its
                                 natural width: it still fills the width wherever there is room, and scrolls once there isn't. */}
@@ -78,9 +78,9 @@ export default function TabsContent() {
                         </Labelled>
                     </Well>
                     <Well>
-                        <Labelled label="Icon Only Tab Bar — still tabs: one stays selected (for actions, see Toolbar)">
-                            <PillTabBar size="3xl" aria-label="Toolbar" defaultValue="tabs">
-                                {TOOLBAR.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon} aria-label={l} />)}
+                        <Labelled label="Icon only — still tabs: one stays selected (for actions, see Toolbar)">
+                            <PillTabBar size="3xl" aria-label="Icon only tab bar" defaultValue="tabs">
+                                {ICON_TABS.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon} aria-label={l} />)}
                             </PillTabBar>
                         </Labelled>
                     </Well>
@@ -96,9 +96,9 @@ export default function TabsContent() {
                         </Labelled>
                     </Well>
 
-                    <p className="body-xl text-text-secondary">The Tab Bar comes in seven sizes on the control scale every Drydock control shares: a size is the bar's height, from XS (32) to 3XL (80), and its tabs sit one size down inside it.</p>
+                    <p className="body-xl text-text-secondary">The Pill Tab Bar comes in seven sizes on the control scale every Drydock control shares: a size is the bar's height, from XS (32) to 3XL (80), and its tabs sit one size down inside it.</p>
                     <Well>
-                        {TOOL_BAR_SIZES.map(([size, label]) => (
+                        {PILL_TAB_BAR_SIZES.map(([size, label]) => (
                             <Labelled key={size} label={label}>
                                 <PillTabBar aria-label={`${label} tab bar`} size={size} labels="always" defaultValue="buttons">
                                     {ITEMS.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon}>{l}</PillTab>)}
@@ -121,13 +121,13 @@ export default function TabsContent() {
                     elevation={3}
                     intro={
                         <div className="flex flex-col gap-density-md body-xl">
-                            <p>The Classic Tabs component is a more familiar version of tabs, but the sliding underline that marks the selected tab still gives it a modern look and feel. This version can be more subtle than the Tab Bar and takes up less vertical real estate. Classic Tabs run SM to 3XL on the control scale, plus Display in the display face, and the underline slides between tabs as the selection moves.</p>
-                            <p>Display is the exception in the set. It is not simply a bigger Large: the label leaves Brand Label Text for the display typeface, and the selected underline becomes the brand gradient rather than a flat primary action. That makes it loud enough to carry a page's own title row, where the tabs are the heading rather than navigation inside a panel.</p>
+                            <p>The Classic Tabs component is a more familiar version of tabs, but the sliding underline that marks the selected tab still gives it a modern look and feel. This version can be more subtle than the Pill Tab Bar and takes up less vertical real estate. Classic Tabs run SM to 3XL on the control scale, plus Display in the display face, and the underline slides between tabs as the selection moves.</p>
+                            <p>Display is the exception in the set. It is as tall as 3XL, but the label leaves Brand Label Text for the display typeface, and the selected underline becomes the brand gradient rather than a flat primary action. That makes it loud enough to carry a page's own title row, where the tabs are the heading rather than navigation inside a panel.</p>
                         </div>
                     }
                 >
                     <Well>
-                        <Labelled align="start" label="Large — the workhorse, for switching content inside a panel">
+                        <Labelled align="start" label="2XL — the workhorse, for switching content inside a panel">
                             <ClassicTabBar aria-label="Classic tabs" size="2xl" align="start" listClassName="w-full" defaultValue="two">
                                 <ClassicTab value="one" className="flex-1">Tab Item 1</ClassicTab>
                                 <ClassicTab value="two" className="flex-1">Tab Item 2</ClassicTab>
@@ -150,7 +150,7 @@ export default function TabsContent() {
                     intro={
                         <div className="flex flex-col gap-density-md body-xl">
                             <p>The Segmented Control is a full-width pill whose segments share the width equally, with the selected pill sliding between them. It is the value picker at the bottom of the hierarchy below — Layer 3 — for narrowing a view to one of a few options (a time range, a unit, a sort order) rather than switching content.</p>
-                            <p>Its sizes are the Tab Bar's: the control's height on the shared scale, with the segments one size down inside it, so a SM segmented control sits level with SM chips and fields. It floats over content with the mist shadow by default, and sits flat on a plain surface with the shadow turned off. Because it is a value picker, the arrow keys switch the value immediately.</p>
+                            <p>Its sizes are the Pill Tab Bar's: the control's height on the shared scale, with the segments one size down inside it, so a SM segmented control sits level with SM chips and fields. It floats over content with the mist shadow by default, and sits flat on a plain surface with the shadow turned off. Because it is a value picker, the arrow keys switch the value immediately.</p>
                         </div>
                     }
                 >
@@ -188,7 +188,7 @@ export default function TabsContent() {
                     elevation={4}
                     intro={
                         <div className="flex flex-col gap-density-md body-xl">
-                            <p>The Toolbar is a floating tray of tools: zoom in and out beside a map, bold, italic and alignment over an editor, the tools of a canvas. Where the Tab Bar switches between views, exactly one at a time, a toolbar’s tools act on something. An action happens once, a toggle like Bold stays on until it’s pressed again, and a tool with options opens a menu and stays lit while it’s open. Several tools can be on at once. It shares the Tab Bar’s tray, so the two sit together naturally, horizontal or vertical.</p>
+                            <p>The Toolbar is a floating tray of tools: zoom in and out beside a map, bold, italic and alignment over an editor, the tools of a canvas. Where the Pill Tab Bar switches between views, exactly one at a time, a toolbar’s tools act on something. An action happens once, a toggle like Bold stays on until it’s pressed again, and a tool with options opens a menu and stays lit while it’s open. Several tools can be on at once. It shares the Pill Tab Bar’s tray, so the two sit together naturally, horizontal or vertical.</p>
                             <p>The whole toolbar is one stop for the Tab key, and the arrow keys move along it. A disabled button stays reachable so a keyboard user still finds it. Where a product’s chrome is neutral rather than tinted, the generic toolbar swaps the brand tint for a neutral tray and ink.</p>
                         </div>
                     }

@@ -6,7 +6,8 @@ import * as NavSideDrawerStories from './NavSideDrawer.stories';
 # NavSideDrawer
 
 The mobile navigation sheet, mirroring the Figma **Navigation/NavSideDrawer** component (300 × 445): the brand mark on
-top (`pt-density-xl px-md`) and, `xs` below it, a stack of Small Classic Tabs as section links, sliding in from the left
+top (`pt-density-xl px-md`, plus `env(safe-area-inset-top)` so nothing sits under a phone's status bar in an
+edge-to-edge app) and, `xs` below it, a stack of Small Classic Tabs as section links, sliding in from the left
 on `surface-elevation-0` with the Paper Shadow lg. Built on Base UI `Dialog`.
 
 ```tsx

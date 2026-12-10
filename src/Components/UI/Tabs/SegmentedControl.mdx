@@ -136,7 +136,7 @@ text-heavy pages.
 | Start with a selection (`defaultValue`) — a picker with nothing chosen reads as broken. | Don't start with `value={null}`. |
 | Use labels, or icon plus label; icon-only only when the icons are universal (the tooltip covers them). | Don't mix icon-only and labeled segments. |
 | Cap the width with `className` (the site uses `max-w-[420px]` to `max-w-[640px]`); the control is full width by default. | Don't let it stretch across a wide page. |
-| Choose the size by context: `sm` in dense toolbars (no inner padding, the active pill fills the control), `md` by default, `lg` in hero settings. | Don't mix sizes in one row of controls. |
+| Choose the size by context, and give it the size name of the controls beside it: `sm` in dense toolbars (`flush` when the active pill should fill the control), `md` by default, `lg` in hero settings. | Don't mix sizes in one row of controls. |
 | Keep `elevated` over content; pass `elevated={false}` on a Card or another plain surface. | Don't stack the mist shadow on a surface that already has one. |
 | On a tinted page (the CombJelly portal's blue-grey), use `tint="neutral"`. | Don't paint over the track with `className` — that's what `tint` and `fill` are for. |
 | On internal tools and text-heavy pages, add `generic` so the pill and labels are neutral too. | Leave a green pill on an otherwise generic page. |

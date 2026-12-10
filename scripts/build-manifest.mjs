@@ -14,7 +14,7 @@
  *
  * Run after the package's types are emitted — `scripts/build-package.mjs` calls it in the right order.
  */
-import {existsSync, readFileSync, writeFileSync} from 'node:fs'
+import {existsSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -140,15 +140,45 @@ function components(distDir) {
 }
 
 /**
+ * Which guides claim a component, by name: a guide that shows its stories (`import * as … from './Wave.stories'`) or
+ * imports it in its own example (`import {CJLightsWave} from 'drydock-design-system'`). Read from the guides, so a
+ * component is matched only to a page that says it documents it.
+ */
+function guideClaims() {
+    const walk = (dir) => readdirSync(dir, {withFileTypes: true}).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))
+    const claims = new Map()
+    const claim = (name, guide) => claims.set(name, (claims.get(name) ?? new Set()).add(guide))
+    for (const mdx of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith('.mdx'))) {
+        const guide = path.basename(mdx, '.mdx')
+        const text = readFileSync(mdx, 'utf8')
+        for (const [, stories] of text.matchAll(/from\s+['"]\.\/(?:[\w-]+\/)*([\w-]+)\.stories['"]/g)) claim(stories, guide)
+        for (const [, names] of text.matchAll(/import\s*\{([^}]*)\}\s*from\s*['"]drydock-design-system['"]/g)) {
+            for (const n of names.split(',')) {
+                const name = n.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0]
+                if (name) claim(name, guide)
+            }
+        }
+    }
+    return claims
+}
+const claims = guideClaims()
+
+/**
  * A component's usage guide: its Storybook docs page, which build-package ships as `docs/components/<Name>.md`.
- * Its own page when it has one (AlertBanner), else the page of the file it lives in (CardTitle → Card).
+ * Its own page when it has one (AlertBanner), else the page of the file it lives in (CardTitle → Card). A component in
+ * a folder of its own may have its guide beside that folder (Brand/IsoNav/IsoNav.tsx → Brand/IsoNav.mdx). Last, the
+ * one guide that claims it (CJLightsWave → CJLights); claimed by several, or by none, it gets no guide rather than a
+ * guessed one.
  */
 function usageGuide(file, name) {
     const dir = path.dirname(file)
-    for (const base of [name, path.basename(file)]) {
-        if (existsSync(path.join(root, 'src', dir, `${base}.mdx`))) return `docs/components/${base}.md`
+    const places = [[dir, name], [dir, path.basename(file)]]
+    if (path.basename(dir) === path.basename(file)) places.push([path.dirname(dir), name], [path.dirname(dir), path.basename(file)])
+    for (const [where, base] of places) {
+        if (existsSync(path.join(root, 'src', where, `${base}.mdx`))) return `docs/components/${base}.md`
     }
-    return undefined
+    const claimedBy = claims.get(name)
+    return claimedBy?.size === 1 ? `docs/components/${[...claimedBy][0]}.md` : undefined
 }
 
 /** The rules a generated file can state as facts, so an agent does not have to infer them from prose. */
@@ -156,6 +186,7 @@ const RULES = [
     'Before you use a component, read its usage guide (components.<Name>.usage, under docs/components/): when to use it, when not to, and its Do / Don\'t table. The props say what a component CAN do; the guide says how it is meant to be used, and it is not optional.',
     'Brand-tinted is the default for consumer pages. On internal tools and text-heavy pages (help, docs, settings, admin consoles) use each component\'s generic or neutral form and drop decorative shadows: Card tint="neutral" elevated={false}, Accordion tint="neutral", and `generic` on every other component that carries the brand (Anchors → Tinted and Generic lists them).',
     'Never write a raw hex, rgb, pixel or font value. Every colour, space, radius and type style comes from a token.',
+    'primary-action is a FILL (primary buttons, selected chips, toggles, the picked day). For the brand colour as text, icons, outlines or focus rings use primary-ink (text-primary-ink, border-primary-ink, outline-primary-ink): in light mode primary-action is a mid-tone that fails contrast as ink, and primary-ink is the brand\'s deep end (in dark the two are the same). primary-ink-muted is the quiet form (a tab at rest); primary-ink-hover steps it up on hover.',
     'Vertical padding and gaps use the density scale (py-density-md, gap-density-sm); horizontal padding uses the plain spacing scale (px-md). p-* when both axes take the same fixed value. A design that puts a plain spacing value on the Y axis is deciding that element does NOT breathe with data-density — ask the design owner instead of converting it or keeping it on your own judgement.',
     'Set text with one composite class (header-2xl-semibold, body-md). Never assemble font family, size, line height and weight by hand.',
     'Choosing type with no design to follow: body-md (16px) for primary copy, body-sm (14px) for secondary, and think twice below 12px. Guidance only — a design always wins, and its sizes come from the file, not from here.',

@@ -27,16 +27,22 @@ the browser's one-time-code autofill is wired up. The group is labeled by `label
 
 ## Sizes and Digits
 
-Slots are **square** (Tej, 2026-10-14): fluid width, capped at 84, and the width is the height — so a slot is
-84 × 84 on a wide layout and shrinks to stay square on a phone (about 41 × 41 at 390 wide). `corner-sm`, a
-`stroke-primary` outline and the Primary Shadow xs. The placeholder "0" and the digit use the display face; the size
-changes only the digit.
+Slots are **square** (Tej, 2026-10-14): fluid width, capped per size, and the width is the height. On a wide layout a
+slot is as tall as a field of its size on the control height scale (48 × 48 at `md`, the default), so a code sits
+level with the fields and buttons beside it; on a phone it shrinks and stays square. `corner-sm`, no fill, and a 1px
+`stroke-neutral-subtle` border, empty or filled. The placeholder "0" and the digit use the header face; the size sets
+the cap and the digit.
 
 | Size | Digit | Slot | Gap |
 |---|---|---|---|
-| `sm` | `display-5xl-medium` | square, up to 84 | `xs` |
-| `md` | `display-7xl-medium` | square, up to 84 | `sm` |
-| `lg` | `display-8xl-medium` | square, up to 84 | `sm` |
+| `sm` | `header-md` · 16px | square, up to 40 | `xs` |
+| `md` | `header-xl` · 20px | square, up to 48 | `xs` |
+| `lg` | `header-xl` · 20px | square, up to 56 | `sm` |
+| `xl` | `header-2xl` · 24px | square, up to 64 | `sm` |
+| `2xl` | `header-2xl` · 24px | square, up to 72 | `sm` |
+| `3xl` | `header-3xl` · 28px | square, up to 80 | `sm` |
+
+Before 0.4.0 the sizes were `sm` / `md` / `lg`, capped at 48 / 64 / 84; they are `md` / `xl` / `3xl` now.
 
 <Canvas of={VerificationCodeStories.Sizes} />
 <Canvas of={VerificationCodeStories.SixDigits} />
@@ -45,10 +51,11 @@ changes only the digit.
 
 ## States
 
-Hover fills a slot with `surface-transparent-10`. A filled slot draws a 2px `primary-ink` ring and the focused
-slot a 4px one (outlines inside the border, so nothing resizes), both with primary ink; the placeholder hides while
-a slot is focused so only the caret shows. Disabled is 40% opacity.
-`error` turns the ring `status-error` and shows the message.
+Hover turns a slot's border `stroke-neutral-primary`. The slot being typed in takes a 1px `primary-ink` ring (an
+outline inside the border, so nothing resizes) and a 10 % `primary-action` wash, and its placeholder hides so only
+the `primary-action` caret shows; a filled slot looks like an empty one. Disabled is 40% opacity.
+`error` turns the ring `status-error` and shows the message. `accepted` gives every slot the typed-in look, one at a
+time from the left (`revealStep` apart, 100 ms by default; all at once under reduced motion), and stops taking input.
 
 <Canvas of={VerificationCodeStories.States} />
 <Canvas of={VerificationCodeStories.Masked} />
@@ -79,7 +86,7 @@ a slot is focused so only the caret shows. Disabled is 40% opacity.
 
 - A one-time code the user copies from an SMS, an email or an authenticator app: 4 or 6 digits, one box each, handed off through `onComplete` the moment the last digit lands.
 - A PIN, with `mask` so the digits stay hidden.
-- A step whose only input is the code; the display-size digits are built for a screen of their own.
+- A step whose only input is the code; the larger sizes (up to `3xl`, 80) are built for a screen of their own.
 
 ### When Not to Use
 
@@ -98,7 +105,7 @@ a slot is focused so only the caret shows. Disabled is 40% opacity.
 | On a failed code set `error` with a reason and reset `value` to `""` so retyping starts at the first slot. | Flash the slots red and keep the wrong digits in place. |
 | Say where the code went in `helper` ("Enter the 6-digit code we sent you.") and put a "Resend Code" tertiary [Button](?path=/docs/components-universal-button-button--docs) beside it. | Leave the user guessing which inbox to check, or with no way to get another code. |
 | Use `mask` for a PIN. | Mask a one-time code; seeing it helps, and it is spent after one use. |
-| Pick the size from the screen: `md` by default, `lg` when the code is the whole screen, `sm` inside a dialog. Slots shrink to fit and stay square, so six digits fit a phone. | Force a fixed slot width, or let the row overflow its container. |
+| Pick the size from the screen: `md` by default, or the size of the fields and buttons beside it; `xl` to `3xl` when the code is the whole screen, `sm` inside a dialog. Slots shrink to fit and stay square, so six digits fit a phone. | Force a fixed slot width, or let the row overflow its container. |
 | Always pass a `label` ("Verification code"). | Ship the group unnamed. |
 
 ---
@@ -108,7 +115,7 @@ a slot is focused so only the caret shows. Disabled is 40% opacity.
 - The label is sentence case: "Verification code", "Secure code", "PIN".
 - `helper` says where the code went and how many digits: "Enter the 6-digit code we sent you." One sentence, period.
 - `error` says what happened and what to do: "That code didn't match. Try again." Then a resend action nearby.
-- There is no placeholder to write; each empty slot shows "0" in the display face and hides it while focused.
+- There is no placeholder to write; each empty slot shows "0" in the header face and hides it while focused.
 - Digits only. Never ask the user to type the dash; it is drawn between the two groups of three.
 
 ---

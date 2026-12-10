@@ -217,7 +217,8 @@ export const SideBySide: StoryObj = {
 };
 
 /**
- * BottomNav on its own: its items at rest are `text-disabled` (3.78:1) in both forms — the design decision flagged to
+ * BottomNav on its own: its items at rest are `text-disabled` (under 4.5:1; on the page 3.67:1 in light since 0.7.1, 3.79:1
+ * in dark) in both forms — the design decision flagged to
  * Tej 2026-09-14, excepted here so the rest of the board keeps its contrast check.
  */
 export const BottomNavSideBySide: StoryObj = {

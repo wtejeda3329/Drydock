@@ -102,11 +102,11 @@ banner.
 | Use `filled` only for a bar that runs edge to edge as its own band (under the app header, across a full-width region). | Don't put a filled strip inside a reading column or a card, with page showing on both sides. |
 | Keep two to six tabs; a wider bar scrolls sideways, which is a fallback for narrow screens. | Don't rely on scrolling — more sections call for a PillTabBar with `labels="active"`. |
 | Keep `align="center"` for page sections (Figma); use `align="start"` when the bar heads a left-aligned layout or a table. | Don't mix alignments across one page. |
-| Pick one `size` for the bar — Figma's bar is `sm`; `lg` suits a primary layer. | Don't size individual tabs. |
+| Pick one `size` for the bar. The default is `sm` (40); Figma's Small bar (56) is `lg`, and `xl` or `2xl` suit a primary layer. | Don't size individual tabs. |
 | Wrap the bar in `Tabs` with a `TabPanel` per value so `aria-controls` and focus line up. | Don't render panels by hand next to a standalone bar. |
 | Leave `activateOnFocus` off when panels are heavy — Enter / Space activates; turn it on for cheap panels. | Don't turn it on for panels that fetch on activation. |
 | Give the bar an `aria-label` ("Market sections"). | Don't leave two bars on one page unnamed. |
-| Let density set the vertical rhythm — tabs are `py-density-md`, so `data-density="tight"` compacts a dense tool. | Don't add vertical padding through `className`. |
+| Let the size set the height: tabs are fixed on the control height scale in every density, so pick a smaller `size` for a dense tool. | Don't add vertical padding through `className`. |
 
 ## Content
 

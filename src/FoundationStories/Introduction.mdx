@@ -45,7 +45,7 @@ Drydock's token pipeline flows through multiple layers:
 | Layer | Purpose | Scoped by |
 |-------|---------|-----------|
 | **Primitives** | Raw color palette, numbers | Global |
-| **Brands** | Semantic colors, fonts, spacing, corners, font-sizes, font-weights | `[data-brand]` |
+| **Brands** | Semantic colors, fonts, spacing, corners, display and accent type factors, font-weights | `[data-brand]` |
 | **Themes** | Light/dark color mapping | `[data-theme]` |
 | **Breakpoints** | Desktop/mobile sizing | `@media` |
 | **Density** | Tight/normal/loose vertical spacing | `[data-density]` |
@@ -71,7 +71,7 @@ Each layer can override the one below it. Brand tokens override breakpoint defau
 
 - **Switch brands** with the Brand toolbar at the top to see how every component adapts.
 - **Switch themes** between Light and Dark, and **density** between Tight, Normal and Loose to watch the vertical rhythm change.
-- **Anchors** hold the foundations: breakpoints, colors, icons, shadows and blurs, spacing and corners, typography.
+- **Anchors** hold the foundations: breakpoints, colors, display across brands, icons, shadows and blurs, size scale, spacing and corners, tinted and generic, and typography.
 - **Components → Universal** documents each component the way the Figma Components pages are organized, alphabetically. Every page has a playground with controls, the full variant matrix, usage guidelines, do-and-don't recommendations, content rules, accessibility notes and the API.
 - **Components → Brand Specific** holds the pieces that belong to one brand: CJ Lights, the Drydock logo, the Iso Nav.
 
@@ -83,6 +83,7 @@ The components, tokens and stylesheets in this Storybook ship as one package:
 
 ```sh
 npm install drydock-design-system react@19 react-dom@19 @base-ui/react @phosphor-icons/react
+npm install -D tailwindcss @tailwindcss/vite
 ```
 
 ```css

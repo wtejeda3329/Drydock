@@ -82,7 +82,7 @@ days from the neighbouring months are `text-disabled` (still pickable). That fai
 ### When Not to Use
 
 - A date the user knows by heart and far away (a birth date decades back): a [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) with a format hint is faster than paging months.
-- A handful of fixed choices ("Today", "Tomorrow", "Next week"): a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) or [Chips](?path=/docs/components-universal-chip--docs).
+- A handful of fixed choices ("Today", "Tomorrow", "Next week"): a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) or [Chips](?path=/docs/components-universal-chip-filter-row-chip--docs).
 - A range (start and end) or a time: not supported yet. Don't fake a range with two pickers that don't know about each other.
 
 ---
@@ -116,7 +116,8 @@ a `grid` with one tab stop, column headers with the full weekday as `abbr`, each
 `aria-selected` and a button named with the full date ("Friday, October 16, 2026"); today carries
 `aria-current="date"`. The month heading is a polite live region, so turning the page is announced. The trigger is
 named by the label plus the current value. The clear × is a separate button beside the trigger (a button can't hold
-one), named "Clear Date". The `Keyboard` story drives all of this as a test.
+one), named "Clear Date"; on a touch screen its target is a 44 square centred on it, while its look stays the same
+(26 to 36 across, by size). The `Keyboard` story drives all of this as a test.
 
 | Key | Action |
 |---|---|

@@ -68,17 +68,19 @@ Every component ships with TypeScript types, so the props show in your editor; t
 
 | Family | Components |
 |---|---|
-| Actions | `Button`, `IconButton`, `Chip`, `FilterRow` |
-| Inputs | `TextField`, `VerificationCode`, `SearchBar`, `Toggle` |
-| Selections | `Menu`, `MenuItem`, `Dropdown` |
-| Tabs | `ClassicTabBar`, `ClassicTab`, `PillTabBar`, `PillTab`, `SegmentedControl`, `Tabs` |
-| Surfaces | `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip` |
+| Actions | `Button`, `IconButton`, `Chip`, `FilterRow`, `TextLink` |
+| Inputs | `TextField`, `VerificationCode`, `SearchBar`, `DatePicker`, `Toggle`, `Checkbox`, `Radio` |
+| Selections | `Menu`, `MenuSurface`, `MenuItem`, `Dropdown` |
+| Tabs and Toolbars | `ClassicTabBar`, `ClassicTab`, `PillTabBar`, `PillTab`, `SegmentedControl`, `Tabs`, `Toolbar` and its items |
+| Steps | `Stepper`, `StepperPill` |
+| Surfaces | `Card`, `Modal`, `Drawer`, `Sheet`, `Accordion`, `Tooltip`, `Scrim`, `ScrollFade` |
 | Notifications | `Snackbar`, `AlertBanner`, `AlertDialogue` |
 | Navigation | `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav` |
-| Loading | `Loader`, `LightLoader` |
+| Loading | `Loader`, `LightLoader`, `Skeleton` (with `SkeletonText` and `SkeletonGroup`) |
+| Charts | `StatTile`, `DailyLine` |
 | Brand | `DrydockLogo`, `IsoColumnSvg`, `CJLights` and its variants |
 
-Helpers: `cn()` (clsx + tailwind-merge) and `useTokenScope()` for anything you portal yourself.
+Helpers: `cn()` (clsx + tailwind-merge), `useTokenScope()` for anything you portal yourself, `useScrollFade()` (which edges of a scroller hide content, for the `scroll-fade` utility), `useKeyboardScroll()` (whether a cut-off region needs to be a Tab stop), `useMediaQuery()` and `useLoadingDelay()` (show a loading state only once a load has lasted 300 ms).
 
 Interactive components are built on Base UI. They carry the keyboard behavior, focus management and ARIA roles already, and expose state through data attributes (`data-open`, `data-pressed`, `data-selected`, `data-highlighted`) that you can style.
 
@@ -87,6 +89,7 @@ Interactive components are built on Base UI. They carry the keyboard behavior, f
 Use the Tailwind utilities that the theme map defines. `generated/tailwind.theme.css` in the package lists every name; `generated/drydock.css` holds the values per brand and theme.
 
 - Colors: `bg-primary-action`, `text-text-primary`, `border-stroke-subtle`, `bg-surface-primary-elevation-2`, `text-primary-contrast`.
+- The brand colour as ink: `primary-action` is a fill (primary buttons, selected chips, toggles). For brand-coloured text, icons, outlines and focus rings use `text-primary-ink`, `border-primary-ink` and `outline-primary-ink`: in light mode `primary-action` is a mid-tone that fails contrast as ink, and `primary-ink` is the brand's deep end (in dark the two are the same). `primary-ink-muted` is the quieter form, for a tab at rest.
 - Spacing, on the X axis: `px-md`, `gap-xl`, `mx-sm`.
 - Density, on the Y axis: `py-density-md`, `gap-density-sm`. These follow `data-density`.
 - Corners: `rounded-sm`, `rounded-md`, `rounded-lg`, `rounded-pill`.
@@ -132,7 +135,7 @@ import index from 'drydock-design-system/drydock.json' with {type: 'json'}
 // or just read node_modules/drydock-design-system/drydock.json
 ```
 
-It lists every token name with the Tailwind utilities it spells, every composite text style and shadow, the brands, themes and densities, every component with its own props, their types and their documentation, and the house rules. It is written at build time from the same outputs the package ships, so it can never describe a version you do not have installed. An agent that reads it first stops guessing class names; `where` points at the files that hold the values.
+It lists every token name with the Tailwind utilities it spells, every composite text style and shadow, the brands, themes and densities, every component with its own props, their types, their documentation and a pointer to its usage guide (`usage`, a Markdown file under `docs/components/`: when to use it, when not to, and its Do / Don't table), and the house rules. It is written at build time from the same outputs the package ships, so it can never describe a version you do not have installed. An agent that reads it first stops guessing class names; `where` points at the files that hold the values.
 
 The package also ships an ESLint plugin that enforces the rules the index states — see the next section.
 
@@ -150,7 +153,7 @@ export default [
 ]
 ```
 
-Four rules, all fixable by hand in seconds: `drydock/no-raw-values`, `drydock/use-text-styles`, `drydock/spacing-axis`, `drydock/literal-class-names`. `drydock.configs.recommended` reports them as errors on `**/*.{ts,tsx,js,jsx}`; take the plugin alone (`plugins: {drydock}`) to set your own severities, and turn a rule off in files that legitimately break it (a docs exhibit of the raw scale).
+Four rules, all fixable by hand in seconds: `drydock/no-raw-values`, `drydock/use-text-styles`, `drydock/spacing-axis`, `drydock/literal-class-names`. `drydock.configs.recommended` reports them as errors on `**/*.{ts,tsx,js,jsx,mts,mjs}`; take the plugin alone (`plugins: {drydock}`) to set your own severities, and turn a rule off in files that legitimately break it (a docs exhibit of the raw scale).
 
 ## 9. A Brand From the Builder
 

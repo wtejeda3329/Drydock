@@ -23,6 +23,9 @@ mirror — read them, they are not pass/fail assertions. Screenshots land in `sc
 | `verify-card-modal-drawer.mjs` | Card, Modal (open / close / focus / scrim), Drawer sides, loaders per brand |
 | `verify-selections.mjs`, `verify-notifications.mjs` | those pages' geometry, keyboard and ARIA |
 | `verify-pilltab-*.mjs`, `verify-button-xs.mjs`, `verify-topnav-rule.mjs`, `verify-modal-light.mjs` | targeted checks added during the Figma reconciliation |
+| `verify-keyboard-scroll.mjs` | a dialog body of only words, cut off, is a Tab stop and scrolls with PageDown / End (real key presses, which a play function can't make); exits 1 if it doesn't move |
+| `size-audit.mjs` | every sized component at every size (Anchors → Size Scale → Audit), heights per brand; run on its own against a Storybook URL (default `:6006`): `node scripts/verify/size-audit.mjs [url] [out-dir]` |
+| `verify-analytics.mjs` | the site's analytics call sites, run as `npm run verify:analytics`: builds the site with a stand-in PostHog key, blocks PostHog at the network layer, drives the interactions and fails on any missing event |
 | `icon-weights.mjs` + `icon-targets.json` | which Phosphor weight a Figma icon export is (rasterised match); run from the repo root |
 
 Rule of thumb from the reconciliation: colours come from `get_variable_defs`, never from an exported SVG's fill.

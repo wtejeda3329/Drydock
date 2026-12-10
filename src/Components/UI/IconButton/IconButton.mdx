@@ -15,8 +15,8 @@ import {IconButton} from 'drydock-design-system'
 <IconButton icon={ShareNetworkIcon} aria-label="Share" hierarchy="secondary" circle />
 ```
 
-`aria-label` is required — there is no visible text. Sizes are 64 / 48 / 44 / 30px for `lg` / `md` / `sm` / `xs`,
-with 32 / 24 / 20 / 14px icons. `circle` is Figma's Circle variant: fully round, and it never contracts on hover.
+`aria-label` is required — there is no visible text. Sizes are Button's, on the control height scale: 64 / 56 / 48 /
+40 / 32 / 24px squares for `xl` / `lg` / `md` / `sm` / `xs` / `2xs`, with 32 / 28 / 24 / 20 / 14 / 12px icons. `circle` is Figma's Circle variant: fully round, and it never contracts on hover.
 
 ## Playground
 
@@ -90,7 +90,7 @@ Every variant, with hover rendered statically via `data-hover`.
 | Name the action in `aria-label` ("Close", "Add Item", "Share"); it is the accessible name and the tooltip. | Name the icon ("X", "Plus") or leave a generic label ("Button"). |
 | Keep the default tooltip. Anything without a visible label shows its label as a tooltip, preferring the bottom side. | Pass `tooltip={false}` unless the label is visible right beside the button. |
 | Pick an icon with one meaning in your product, and use the same icon for the same action everywhere. | Use an abstract glyph and count on the tooltip to explain it. |
-| Match the size to the labeled buttons beside it: `md` (48px) next to Medium buttons, `sm` (44px) in toolbars, `lg` (64px) in hero layouts. | Use `xs` (30px) where fingers are the pointer; it is for dense desktop rows. |
+| Give it the same size name as the controls beside it (one row, one size): `md` (48px) next to `md` buttons, `sm` (40px) in toolbars, `xl` (64px) or `lg` (56px) in hero layouts. | Use `xs` (32px) or `2xs` (24px) where fingers are the pointer; they are for dense desktop rows. |
 | Use `tertiary` for toolbars and rows, `secondary` or a `circle` for a control floating over content, and `primary` for at most one icon button per view. | Line up several primary icon buttons; they compete the way primary buttons do. |
 | Keep one shape per group: all `circle` or all square. | Mix circles and squares in one toolbar. |
 | Reserve `destructive` for delete and remove, with the `aria-label` saying so ("Delete Row"). | Make "Close" destructive; red means data loss. |
@@ -105,7 +105,7 @@ Every variant, with hover rendered statically via `data-hover`.
 
 ## Accessibility
 
-Underneath is the same Base UI `Button` as [Button](?path=/docs/components-universal-button-button--docs): a native `<button type="button">`, so Enter and Space, the tab stop and the disabled semantics are the browser's; `loading` sets `aria-busy` and disables it. The [Tooltip](?path=/docs/components-universal-tooltip--docs) opens on hover and on keyboard focus after 300ms and closes on Escape; the popup carries no ARIA of its own on purpose, because the trigger's `aria-label` already is the accessible name, so nothing is read twice. Keyboard focus draws the `primary-action` outline through `focus-visible`.
+Underneath is the same Base UI `Button` as [Button](?path=/docs/components-universal-button-button--docs): a native `<button type="button">`, so Enter and Space, the tab stop and the disabled semantics are the browser's; `loading` sets `aria-busy` and disables it. The [Tooltip](?path=/docs/components-universal-tooltip--docs) opens on hover and on keyboard focus after 300ms and closes on Escape; the popup carries no ARIA of its own on purpose, because the trigger's `aria-label` already is the accessible name, so nothing is read twice. Keyboard focus draws the `primary-ink` outline through `focus-visible`.
 
 What the consumer does:
 
