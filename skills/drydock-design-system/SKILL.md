@@ -83,7 +83,7 @@ value rather than a density one, do not silently convert it to density, and do
 not silently keep it either. Say which element it is, what the design specifies,
 and ask the owner whether that element should breathe with density or hold a
 fixed height. Their answer is the design decision; record it where the code
-lives. (Tej, 2026-09-20 — the Figma's own XSmall Tool Tab is uniform `p-sm`,
+lives. (Tej, 2026-09-20 — the Figma's own XSmall Pill Tab is uniform `p-sm`,
 and converting it to density would have been wrong.)
 
 ## Component Architecture
@@ -115,7 +115,9 @@ When Base UI has no primitive for a pattern, you own the full APG keyboard and A
 
 ## Existing Components
 
-Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `DatePicker`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `Skeleton` (+ `SkeletonText`, `SkeletonGroup`, `useLoadingDelay` — content on its way, in its shape), `StatTile`, `DailyLine`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Reuse a component instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+Check before building: `Button`, `IconButton`, `Chip`, `FilterRow`, `TextField`, `VerificationCode`, `SearchBar`, `DatePicker`, `ScrollFade`, `Scrim`, `Toggle`, `ToggleBase`, `Menu`, `MenuItem`, `Dropdown`, `ClassicTabBar`, `ClassicTab`, `PillTabBar`, `PillTab`, `SegmentedControl`, `Toolbar`, `ToolbarIconButton`, `ToolbarButton`, `ToolbarToggle`, `ToolbarToggleGroup`, `Tabs`, `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip`, `Snackbar`, `AlertBanner`, `AlertDialogue`, `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav`, `Loader`, `LightLoader`, `Skeleton` (+ `SkeletonText`, `SkeletonGroup`, `useLoadingDelay` — content on its way, in its shape), `StatTile`, `DailyLine`, `DrydockLogo`, `IsoColumnSvg`, `CJLights`. Reuse a component instead of writing a lookalike. Also check the project's own `src/components/ui/`.
+
+**PillTabBar or Toolbar?** A `PillTabBar` holds tabs: exactly one view or context at a time, the job of a `ClassicTabBar` as pills in a tray. A `Toolbar` holds tools: actions, toggles that stay on, menus. `PillTabBar` / `PillTab` were `ToolTabBar` / `ToolTab` until 2026-12-09; the old names still import for one release as deprecated aliases, so switch them when you touch the file.
 
 ### Read the Usage Guide Before You Use a Component
 
@@ -132,7 +134,7 @@ Mistakes these guides already rule out, made on 2026-10-31 (CombJelly Fleet's He
 Pick per page, before choosing components:
 
 - **Consumer pages** (what customers see: the product, marketing, onboarding): brand-tinted by default — the components as they ship, with their shadows.
-- **Internal tools and text-heavy pages** (admin consoles, help, docs, settings, runbooks): generic by default, no decorative shadows. `Card tint="neutral" elevated={false}`, `Accordion tint="neutral"` (or `fill="surface-transparent-neutral-10"` on a tinted page, to match neutral cards), `ToolTabBar generic` (plus `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl generic tint="neutral"`, `Modal`/`Drawer` `tint="neutral"`, and `generic` on Chip, FilterRow, TextField, VerificationCode, DatePicker, Dropdown, Menu, MenuItem, Checkbox, Radio, Toggle, ClassicTabBar, Stepper, Loader, LightLoader, Skeleton (and `SkeletonText`), StatTile, DailyLine, SideNav, BottomNav, TopNav, Snackbar (and `SnackbarProvider`), AlertBanner and AlertDialogue. Anchors → Tinted and Generic shows them all. Colour is left to the content and to status.
+- **Internal tools and text-heavy pages** (admin consoles, help, docs, settings, runbooks): generic by default, no decorative shadows. `Card tint="neutral" elevated={false}`, `Accordion tint="neutral"` (or `fill="surface-transparent-neutral-10"` on a tinted page, to match neutral cards), `PillTabBar generic` (plus `elevated={false}` on a plain page), `Toolbar generic`, `SearchBar generic`, `SegmentedControl generic tint="neutral"`, `Modal`/`Drawer` `tint="neutral"`, and `generic` on Chip, FilterRow, TextField, VerificationCode, DatePicker, Dropdown, Menu, MenuItem, Checkbox, Radio, Toggle, ClassicTabBar, Stepper, Loader, LightLoader, Skeleton (and `SkeletonText`), StatTile, DailyLine, SideNav, BottomNav, TopNav, Snackbar (and `SnackbarProvider`), AlertBanner and AlertDialogue. Anchors → Tinted and Generic shows them all. Colour is left to the content and to status.
 
 The owner names the exceptions; never mix the two on one page on your own.
 
@@ -140,7 +142,7 @@ The owner names the exceptions; never mix the two on one page on your own.
 
 Every control that sits in a row shares one scale, and a size is its OUTER height in every brand and density:
 `2xs` 24 · `xs` 32 · `sm` 40 · `md` 48 · `lg` 56 · `xl` 64 · `2xl` 72 · `3xl` 80. Controls of the same size line up:
-a `sm` chip, button, field, search bar and segmented control are all 40. Trays (ToolTabBar, SegmentedControl, Toolbar)
+a `sm` chip, button, field, search bar and segmented control are all 40. Trays (PillTabBar, SegmentedControl, Toolbar)
 are their size tall and hold items one size down. Rows (MenuItem, Accordion) keep their own scale. To put things in a
 row, give them the same size name; never nudge heights with padding or classes.
 

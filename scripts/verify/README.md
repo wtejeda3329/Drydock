@@ -22,7 +22,7 @@ mirror — read them, they are not pass/fail assertions. Screenshots land in `sc
 | `verify-navigation.mjs` | TopNav, SideNav (icons never move, collapse geometry), NavSideDrawer, BottomNav, Loader |
 | `verify-card-modal-drawer.mjs` | Card, Modal (open / close / focus / scrim), Drawer sides, loaders per brand |
 | `verify-selections.mjs`, `verify-notifications.mjs` | those pages' geometry, keyboard and ARIA |
-| `verify-tooltab-*.mjs`, `verify-button-xs.mjs`, `verify-topnav-rule.mjs`, `verify-modal-light.mjs` | targeted checks added during the Figma reconciliation |
+| `verify-pilltab-*.mjs`, `verify-button-xs.mjs`, `verify-topnav-rule.mjs`, `verify-modal-light.mjs` | targeted checks added during the Figma reconciliation |
 | `icon-weights.mjs` + `icon-targets.json` | which Phosphor weight a Figma icon export is (rasterised match); run from the repo root |
 
 Rule of thumb from the reconciliation: colours come from `get_variable_defs`, never from an exported SVG's fill.

@@ -71,7 +71,7 @@ Every component ships with TypeScript types, so the props show in your editor; t
 | Actions | `Button`, `IconButton`, `Chip`, `FilterRow` |
 | Inputs | `TextField`, `VerificationCode`, `SearchBar`, `Toggle` |
 | Selections | `Menu`, `MenuItem`, `Dropdown` |
-| Tabs | `ClassicTabBar`, `ClassicTab`, `ToolTabBar`, `ToolTab`, `SegmentedControl`, `Tabs` |
+| Tabs | `ClassicTabBar`, `ClassicTab`, `PillTabBar`, `PillTab`, `SegmentedControl`, `Tabs` |
 | Surfaces | `Card`, `Modal`, `Drawer`, `Accordion`, `Tooltip` |
 | Notifications | `Snackbar`, `AlertBanner`, `AlertDialogue` |
 | Navigation | `TopNav`, `SideNav`, `NavSideDrawer`, `BottomNav`, `IsoNav` |

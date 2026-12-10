@@ -23,14 +23,14 @@ import {Tooltip, TooltipProvider, type TooltipSide} from '../Tooltip/Tooltip'
  *   tool reads as active while its menu is open.
  * - `ToolbarSeparator`, `ToolbarGroup`.
  *
- * "On" is ToolTab's active look (`surface-primary-elevation-4`, `primary-contrast`
+ * "On" is PillTab's active look (`surface-primary-elevation-4`, `primary-contrast`
  * ink), for a pressed toggle and for a tool whose menu is open, as Dock's
  * rich-text editor shows its tools (Tej, 2026-09-19; brought into Drydock
  * 2026-10-28). `generic` swaps the tint for neutral: the tray on the generic
  * Menu's surface, neutral ink, and "on" a stronger neutral fill.
  *
- * Not a `ToolTabBar`: tabs switch between views, exactly one at a time; a
- * toolbar's tools act on something. The tray is ToolTabBar's (the inverted 10 %
+ * Not a `PillTabBar` (`ToolTabBar` until 2026-12-09): tabs switch between
+ * views or contexts, exactly one at a time; a toolbar's tools act on something. The tray is PillTabBar's (the inverted 10 %
  * primary fill, a pill, Mist Shadow md), so the two read as one family.
  *
  * Built on Base UI Toolbar (with Toggle / ToggleGroup): the toolbar is one Tab
@@ -256,7 +256,7 @@ export type ToolbarToggleProps = Omit<ButtonBehaviour, "value" | "defaultValue" 
 
 /**
  * A tool that stays on until pressed again (bold, a grid overlay). Announced as
- * a pressed / not-pressed button. Shows ToolTab's active look while on.
+ * a pressed / not-pressed button. Shows PillTab's active look while on.
  */
 export const ToolbarToggle = forwardRef<HTMLButtonElement, ToolbarToggleProps>(
     (

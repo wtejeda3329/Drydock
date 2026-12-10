@@ -46,8 +46,8 @@ export * from './Components/UI/Tabs/ClassicTab'
 export * from './Components/UI/Tabs/ClassicTabBar'
 export * from './Components/UI/Tabs/SegmentedControl'
 export * from './Components/UI/Tabs/Tabs'
-export * from './Components/UI/Tabs/ToolTab'
-export * from './Components/UI/Tabs/ToolTabBar'
+export * from './Components/UI/Tabs/PillTab'
+export * from './Components/UI/Tabs/PillTabBar'
 export * from './Components/UI/Toolbar/Toolbar'
 export * from './Components/UI/TextField/TextField'
 export * from './Components/UI/TextField/VerificationCode'
@@ -64,3 +64,34 @@ export * from './Components/UI/Tooltip/Tooltip'
 export * from './lib/cn'
 export * from './lib/renderAs'
 export * from './lib/tokenScope'
+
+// ── Deprecated names ────────────────────────────────────────────────────────────────────────────────────────────────
+// ToolTab / ToolTabBar became PillTab / PillTabBar on 2026-12-09: Tej picked "Pill Tab Bar" because `Toolbar` (tools:
+// actions, toggles, menus) and `ToolTabBar` (tabs: one view or context at a time) were too easy to confuse. The old
+// names keep apps compiling for one release; they go in the next minor.
+import {PillTab, pillTabIconSize, pillTabStyles, pillTabTileIconSize, pillTabTrailingIconSize, type PillTabProps, type PillTabVariantProps} from './Components/UI/Tabs/PillTab'
+import {PillTabBar, type PillTabBarProps} from './Components/UI/Tabs/PillTabBar'
+import type {PillTabBarSize, PillTabSize} from './Components/UI/Tabs/Tabs'
+
+/** @deprecated Renamed to PillTab (2026-12-09); this alias goes in the next minor. */
+export const ToolTab = PillTab
+/** @deprecated Renamed to PillTabBar (2026-12-09); this alias goes in the next minor. */
+export const ToolTabBar = PillTabBar
+/** @deprecated Renamed to pillTabStyles (2026-12-09); this alias goes in the next minor. */
+export const toolTabStyles = pillTabStyles
+/** @deprecated Renamed to pillTabIconSize (2026-12-09); this alias goes in the next minor. */
+export const toolTabIconSize = pillTabIconSize
+/** @deprecated Renamed to pillTabTrailingIconSize (2026-12-09); this alias goes in the next minor. */
+export const toolTabTrailingIconSize = pillTabTrailingIconSize
+/** @deprecated Renamed to pillTabTileIconSize (2026-12-09); this alias goes in the next minor. */
+export const toolTileIconSize = pillTabTileIconSize
+/** @deprecated Renamed to PillTabProps (2026-12-09); this alias goes in the next minor. */
+export type ToolTabProps = PillTabProps
+/** @deprecated Renamed to PillTabVariantProps (2026-12-09); this alias goes in the next minor. */
+export type ToolTabVariantProps = PillTabVariantProps
+/** @deprecated Renamed to PillTabBarProps (2026-12-09); this alias goes in the next minor. */
+export type ToolTabBarProps = PillTabBarProps
+/** @deprecated Renamed to PillTabSize (2026-12-09); this alias goes in the next minor. */
+export type ToolTabSize = PillTabSize
+/** @deprecated Renamed to PillTabBarSize (2026-12-09); this alias goes in the next minor. */
+export type ToolTabBarSize = PillTabBarSize

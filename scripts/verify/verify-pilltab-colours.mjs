@@ -1,10 +1,10 @@
 import { chromium } from "playwright";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });
-await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-tooltab--matrix&viewMode=story&globals=brand:combjelly;theme:dark", { waitUntil: "networkidle" });
+await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-pilltab--matrix&viewMode=story&globals=brand:combjelly;theme:dark", { waitUntil: "networkidle" });
 await page.waitForSelector("#storybook-root [role=tab]"); await page.waitForTimeout(300);
 const tabs = page.locator("#storybook-root [role=tab]");
 const info = await tabs.evaluateAll((els) => els.slice(0, 6).map((e) => { const icon = e.querySelector("svg"); const label = e.querySelector("span"); return [e.getAttribute("data-active") !== null ? "active" : e.hasAttribute("data-hover") ? "hover" : "rest", getComputedStyle(icon).color, label ? getComputedStyle(e).color : "-"]; }));
 const tok = await page.locator("#storybook-root").evaluate((e, n) => n.map((k) => getComputedStyle(e).getPropertyValue("--dd-" + k).trim()), ["primary-action", "primary-contrast", "surface-transparent-primary-action-50"]);
-console.log("tooltab icon/label colours:", JSON.stringify(info), "| tokens action/contrast/50:", tok);
+console.log("pilltab icon/label colours:", JSON.stringify(info), "| tokens action/contrast/50:", tok);
 await browser.close();

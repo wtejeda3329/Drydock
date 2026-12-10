@@ -19,8 +19,9 @@ import {Toolbar, ToolbarIconButton, ToolbarSeparator} from 'drydock-design-syste
 </Toolbar>
 ```
 
-**Toolbar or ToolTabBar?** A [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) switches between
-views, exactly one at a time. A Toolbar's tools act on something: an action happens once, a toggle stays on until it's
+**Toolbar or PillTabBar?** A [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) holds tabs: it
+switches between views or contexts, exactly one at a time, the job of a ClassicTabBar as pills in a tray (it was
+`ToolTabBar` until 2026-12-09, renamed because the two names were too easy to confuse). A Toolbar's tools act on something: an action happens once, a toggle stays on until it's
 pressed again, a menu opens. They share the tray (the inverted 10 % primary fill, a pill, Mist Shadow md), so they read
 as one family side by side.
 
@@ -73,7 +74,7 @@ same surface as a generic [Menu](?path=/docs/components-universal-selections-dro
 
 ### On
 
-A pressed toggle, and a tool whose menu is open, show ToolTab's active look (`surface-primary-elevation-4` with
+A pressed toggle, and a tool whose menu is open, show PillTab's active look (`surface-primary-elevation-4` with
 `primary-contrast` ink), the way Dock's rich-text editor shows its tools. Generic toolbars use a stronger neutral fill
 instead. Several tools can be on at once; that's what a toolbar can say that a tab bar can't.
 

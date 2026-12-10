@@ -1,23 +1,29 @@
 import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
-import * as ToolTabBarStories from './ToolTabBar.stories';
+import * as PillTabBarStories from './PillTabBar.stories';
 
-<Meta of={ToolTabBarStories} />
+<Meta of={PillTabBarStories} />
 
-# ToolTabBar
+# PillTabBar
 
-A floating pill tray of [`ToolTab`](?path=/docs/components-universal-tabs-tooltab--docs)s, mirroring the Figma
+A floating pill tray of [`PillTab`](?path=/docs/components-universal-tabs-pilltab--docs)s, mirroring the Figma
 **ToolTabBar** component: inverted 10% primary fill, mist shadow and backdrop blur, `xs` padding and gaps. It is a
 Base UI `Tabs.List`, so it comes with `role="tablist"`, arrow-key focus movement, Home / End, and Enter / Space
 activation.
 
+**Tabs, not tools.** Exactly one tab is selected: the bar picks one view or context at a time, the job of a
+[ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs), as pills in a tray. Actions, toggles that
+stay on and menus belong in a [Toolbar](?path=/docs/components-universal-toolbar--docs), which shares the tray.
+Named `ToolTabBar` until 2026-12-09, when Tej picked "Pill Tab Bar" because the two names were too easy to confuse;
+`ToolTabBar` still works for one release, as a deprecated alias.
+
 ```tsx
-import {Tabs, TabPanel, ToolTabBar, ToolTab} from 'drydock-design-system'
+import {Tabs, TabPanel, PillTabBar, PillTab} from 'drydock-design-system'
 
 <Tabs defaultValue="buttons">
-  <ToolTabBar>
-    <ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
-    <ToolTab value="nav" icon={CompassRoseIcon}>Navigation</ToolTab>
-  </ToolTabBar>
+  <PillTabBar>
+    <PillTab value="buttons" icon={CursorClickIcon}>Buttons</PillTab>
+    <PillTab value="nav" icon={CompassRoseIcon}>Navigation</PillTab>
+  </PillTabBar>
   <TabPanel value="buttons">…</TabPanel>
   <TabPanel value="nav">…</TabPanel>
 </Tabs>
@@ -30,20 +36,20 @@ Figma shows the label on the active tab only, with the others collapsed to icons
 labels stay available to screen readers, and hovering a collapsed tab shows its label in a tooltip (grouped, so the
 next one opens instantly).
 
-<Canvas of={ToolTabBarStories.Playground} />
-<Controls of={ToolTabBarStories.Playground} />
+<Canvas of={PillTabBarStories.Playground} />
+<Controls of={PillTabBarStories.Playground} />
 
 ---
 
 ## Labels
 
-<Canvas of={ToolTabBarStories.LabelsAlways} />
+<Canvas of={PillTabBarStories.LabelsAlways} />
 
 ---
 
 ## Generic
 
-`generic` is the neutral bar, the same look as [`Toolbar generic`](?path=/docs/components-universal-toolbar-toolbar--docs):
+`generic` is the neutral bar, the same look as [`Toolbar generic`](?path=/docs/components-universal-toolbar--docs):
 the tray on `surface-elevation-1` with a `stroke-neutral-subtle` edge, tabs at 50 % ink (`surface-transparent-primary-50-inverted`, the brand tab's rest step in neutral), a 10 % neutral fill
 on hover, and the active tab on a 25 % neutral fill in `text-primary`. `elevated={false}` drops the Mist Shadow for a
 bar that sits on a plain page rather than floating over content. `fill` sets the tray's colour straight from a token,
@@ -53,7 +59,7 @@ as Accordion's does: a translucent one such as `surface-transparent-10` takes on
 Use `generic` on internal tools and text-heavy pages — help, docs, settings, admin consoles — where colour should
 be left to the content and the status it carries.
 
-<Canvas of={ToolTabBarStories.Generic} />
+<Canvas of={PillTabBarStories.Generic} />
 
 ---
 
@@ -62,20 +68,20 @@ be left to the content and the status it carries.
 Two vertical bars, both a column with **no tray** — no fill, no padding, no shadow; only the active tab is filled.
 ↑ / ↓ move focus, and every tab keeps its label.
 
-**Vertical / Stacked** (`orientation="vertical"`) stacks [Vertical tiles](?path=/docs/components-universal-tabs-tooltab--docs#vertical):
+**Vertical / Stacked** (`orientation="vertical"`) stacks [Vertical tiles](?path=/docs/components-universal-tabs-pilltab--docs#vertical):
 square, icon over label. The Xs tile is a 62 square.
 
-<Canvas of={ToolTabBarStories.VerticalStacked} />
+<Canvas of={PillTabBarStories.VerticalStacked} />
 
 **Vertical / InLine** (`orientation="vertical" layout="inline"`) stacks Horizontal pills, icon beside label, every one as
 wide as the widest and left-aligned.
 
-<Canvas of={ToolTabBarStories.VerticalInLine} />
+<Canvas of={PillTabBarStories.VerticalInLine} />
 
 Give a tab a `count` (unread mail, items in a list) and it follows the label at 70% of its ink; in an InLine bar
 the labels take the room between, so the counts line up at the right edge.
 
-<Canvas of={ToolTabBarStories.VerticalInLineCounts} />
+<Canvas of={PillTabBarStories.VerticalInLineCounts} />
 
 ---
 
@@ -83,7 +89,7 @@ the labels take the room between, so the counts line up at the right edge.
 
 The bar sizes every tab. Figma's bar uses Large.
 
-<Canvas of={ToolTabBarStories.Sizes} />
+<Canvas of={PillTabBarStories.Sizes} />
 
 ---
 
@@ -92,21 +98,21 @@ The bar sizes every tab. Figma's bar uses Large.
 Inside `<Tabs>` the bar drives `TabPanel`s. On its own it is a value picker with `value` / `onValueChange`.
 A disabled tab stays focusable, so keyboard users can discover it, but it can't be activated.
 
-<Canvas of={ToolTabBarStories.WithPanels} />
-<Canvas of={ToolTabBarStories.Controlled} />
-<Canvas of={ToolTabBarStories.DisabledTab} />
+<Canvas of={PillTabBarStories.WithPanels} />
+<Canvas of={PillTabBarStories.Controlled} />
+<Canvas of={PillTabBarStories.DisabledTab} />
 
 ---
 
 ## Over Content
 
-<Canvas of={ToolTabBarStories.OverContent} />
+<Canvas of={PillTabBarStories.OverContent} />
 
 ---
 
 ## Matrix
 
-<Canvas of={ToolTabBarStories.Matrix} />
+<Canvas of={PillTabBarStories.Matrix} />
 
 ---
 
@@ -116,7 +122,7 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 
 - The primary tab component of a page — switching major sections with icon-led tabs. A solid choice when there are
   many tab items: the label shows on the active tab only and the rest collapse to icons.
-- A toolbar of icon-only tabs for tools or modes; collapsed and icon-only tabs show their label in a
+- An icon-only bar of views or modes, one at a time; collapsed and icon-only tabs show their label in a
   [Tooltip](?path=/docs/components-universal-tooltip--docs).
 - Floating over content — a canvas, a map, a media view — with the mist shadow and backdrop blur.
 - A labeled bar that fills its container: `labels="always"` with `stretch`.
@@ -124,23 +130,25 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 
 ### When Not to Use
 
+- For tools (actions, toggles that stay on, menus, or several things on at once), use a
+  [Toolbar](?path=/docs/components-universal-toolbar--docs).
 - For quiet text tabs in a flat strip, use a [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) —
   it takes less height and is the natural secondary to this bar.
 - To pick one of a few values in place, use a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
 - For filters — the third layer — use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) of Chips.
 - For app navigation, use [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) (its items already use
-  the Large Tool Tab look), [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) or
+  the Large Pill Tab look), [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) or
   [TopNav](?path=/docs/components-universal-navigation-topnav--docs).
-- For a second bar under the first, use the other tab component for that layer, never two Tool Tab Bars.
+- For a second bar under the first, use the other tab component for that layer, never two Pill Tab Bars.
 
 ## Recommendations
 
 | Do | Don't |
 |---|---|
 | Use the default `labels="active"` when the bar has many tabs; `labels="always"` for two to five tabs whose labels should all be read at a glance. | Don't use `labels="active"` or an icon-only bar on touch-first layouts — there is no hover for the tooltip. |
-| Build an icon-only toolbar only from recognizable icons, each tab with an `aria-label`. | Don't mix icon-only and labeled tabs in one bar. |
+| Build an icon-only bar only from recognizable icons, each tab with an `aria-label`. | Don't mix icon-only and labeled tabs in one bar. |
 | Pair `stretch` with `labels="always"` so the labeled tabs grow to fill the width. | Don't stretch a collapsing bar. |
-| Pick the size once: Figma's bar is `lg`; `md` for dense tools; `sm` for compact toolbars (the site drops the tray padding with `className="p-0"` at Small). | Don't mix sizes in one bar. |
+| Pick the size once: Figma's bar is `lg`; `md` for dense pages; `sm` for compact bars (the site drops the tray padding with `className="p-0"` at Small). | Don't mix sizes in one bar. |
 | Let the tray carry its own Mist Shadow md and blur over content; on a plain internal or text-heavy page use `generic` with `elevated={false}`. | Don't add another shadow, blur or background. |
 | Use the brand-tinted bar on consumer pages and `generic` on internal tools and text-heavy pages. | Don't put the tinted bar on a page that is itself mostly text or status colour. |
 | Wrap the bar in `Tabs` with `TabPanel`s when the tabs switch content; use it alone as a value picker otherwise. | Don't render panels by hand. |
@@ -151,7 +159,7 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 
 - Tab labels in Title Case, one or two words and similar in length — the active label unfolds and the bar re-flows
   around it.
-- The bar's `aria-label` is a sentence-case noun phrase: "Primary tabs", "Toolbar".
+- The bar's `aria-label` is a sentence-case noun phrase: "Primary tabs", "Views".
 - Icon-only tabs: `aria-label` is the label; the tooltip repeats it.
 - Order by workflow; the default tab first when possible.
 
@@ -179,15 +187,16 @@ their tokens.
 
 ## Related
 
-- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) — the tab inside, including the Vertical tile.
+- [PillTab](?path=/docs/components-universal-tabs-pilltab--docs) — the tab inside, including the Vertical tile.
 - [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — the same tabs as an equal-width value picker.
 - [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) — the other tab component; one is primary, the other secondary.
+- [Toolbar](?path=/docs/components-universal-toolbar--docs) — the same tray for tools that act.
 - [Tooltip](?path=/docs/components-universal-tooltip--docs) — what collapsed labels show in.
-- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the Large Tool Tab look as navigation.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the Large Pill Tab look as navigation.
 - [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — the final level of narrowing.
 
 ---
 
 ## API Reference
 
-<ArgTypes of={ToolTabBarStories} />
+<ArgTypes of={PillTabBarStories} />

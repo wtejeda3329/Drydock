@@ -102,6 +102,8 @@ function components(distDir) {
         const name = sym.getName()
         // Components are capitalised; the lower-case exports are the cva style functions and helpers.
         if (!/^[A-Z]/.test(name)) continue
+        // A deprecated alias (ToolTabBar → PillTabBar, 2026-12-09) is there for old imports, not for new code to find.
+        if (sym.getJsDocTags(checker).some((tag) => tag.name === 'deprecated')) continue
         const decl = sym.valueDeclaration ?? sym.declarations?.[0]
         if (!decl) continue
         const type = checker.getTypeOfSymbolAtLocation(sym, decl)

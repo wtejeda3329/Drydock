@@ -6,7 +6,7 @@ import {WaveDivider} from './PageSection'
 /**
  * The hub page template (Figma DD Site — Anchors and Components share it):
  *
- *   tab row (Large Tool Tab Bar) → hero (single or split) → wave divider →
+ *   tab row (Large Pill Tab Bar) → hero (single or split) → wave divider →
  *   reading column sections → feature graphic
  *
  * Vertical rhythm from the Figma frames: hero 36 under the tab row, then

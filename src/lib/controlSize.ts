@@ -9,7 +9,7 @@
  * A size is the component's OUTER height, in every brand and every density
  * (spacing tokens are brand- and breakpoint-scoped, so padding alone could not
  * hold a height; these are declared, as Button's already were). A tray —
- * ToolTabBar, SegmentedControl, Toolbar — is its size tall and holds items one
+ * PillTabBar, SegmentedControl, Toolbar — is its size tall and holds items one
  * step down (`stepDown`), centred, so 4px of tray shows around them. `2xs`
  * exists for the items inside an `xs` tray; `xl` to `3xl` take what used to be
  * bigger than `lg` (a 64 button, a 72 tab, an 88 bar) without shrinking it

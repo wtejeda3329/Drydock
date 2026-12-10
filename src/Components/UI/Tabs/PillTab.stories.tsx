@@ -1,25 +1,25 @@
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {CaretDownIcon, CursorClickIcon} from '@phosphor-icons/react';
 import {TabList, Tabs} from './Tabs';
-import {ToolTab, type ToolTabProps} from './ToolTab';
+import {PillTab, type PillTabProps} from './PillTab';
 
 const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
 
-type SoloProps = Omit<ToolTabProps, "value"> & {active?: boolean};
+type SoloProps = Omit<PillTabProps, "value"> & {active?: boolean};
 
 /** One tab in its own Tabs root, so `active` can be shown statically. */
 function Solo({active = false, ...props}: SoloProps) {
     return (
         <Tabs value={active ? "tab" : "other"}>
             <TabList className="inline-flex">
-                <ToolTab {...(props as ToolTabProps)} value="tab" />
+                <PillTab {...(props as PillTabProps)} value="tab" />
             </TabList>
         </Tabs>
     );
 }
 
 const meta: Meta<SoloProps> = {
-    title: "Components/Universal/Tabs/ToolTab",
+    title: "Components/Universal/Tabs/PillTab",
     component: Solo,
     parameters: {
         // A tab at rest paints its label in surface-transparent-primary-action-50 (Figma): about 3.9:1, under the 4.5:1

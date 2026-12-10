@@ -3,7 +3,7 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cn} from '../../../lib/cn'
 
 /**
- * Shared plumbing for the Figma *Tabs* page (Tool Tab, Tool Tab Bar,
+ * Shared plumbing for the Figma *Tabs* page (Pill Tab, Pill Tab Bar,
  * Segmented Control, Classic Tab, Classic Tab Bar), all built on Base UI Tabs.
  *
  * `Tabs` is the root that owns the active value and hosts `TabPanel`s. Every
@@ -16,12 +16,12 @@ export type TabValue = string | number
 export type TabSize = "lg" | "md" | "sm"
 /**
  * ★ Tab sizes are steps on the control scale (src/lib/controlSize.ts, Tej 2026-10-31): a size is the outer height.
- * A Tool Tab runs `2xs` to `2xl`; its bar, and a Segmented Control, run `xs` to `3xl` and hold tabs one size down.
+ * A Pill Tab runs `2xs` to `2xl`; its bar, and a Segmented Control, run `xs` to `3xl` and hold tabs one size down.
  * docs/size-scale-migration.md maps the sizes products used before.
  */
-export type ToolTabSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
-/** A Tool Tab Bar's sizes: its tray's height on the control scale. Its tabs are one size down (`2xs` inside `xs`). */
-export type ToolTabBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
+export type PillTabSize = "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
+/** A Pill Tab Bar's sizes: its tray's height on the control scale. Its tabs are one size down (`2xs` inside `xs`). */
+export type PillTabBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
 /**
  * Classic Tab and Classic Tab Bar: `sm` to `3xl` on the control scale, plus `display` (Figma `ClassicTab`
  * Size=Display, node 4892:26916): `3xl` tall, but the label is the DISPLAY typeface at `display-3xl-bold` rather than
@@ -52,19 +52,19 @@ function useTrackedValue(value: TabValue | null | undefined, defaultValue: TabVa
 
 /** Settings a bar hands to the tabs it contains. */
 export type TabBarContextValue = {
-    /** The size the bar hands its tabs: a Tool Tab size (already one step down from a tray) or a Classic Tab size. */
-    size: ToolTabSize | ClassicTabSize
+    /** The size the bar hands its tabs: a Pill Tab size (already one step down from a tray) or a Classic Tab size. */
+    size: PillTabSize | ClassicTabSize
     /** Tabs share the bar's width equally (Segmented Control). */
     stretch: boolean
-    /** Show labels on every tab, or only on the active one (Figma Tool Tab Bar). */
+    /** Show labels on every tab, or only on the active one (Pill Tab Bar, as Figma draws it). */
     labels: "always" | "active"
     /** The bar draws the active state with a sliding `Tabs.Indicator`, so tabs must not draw their own. */
     indicator: boolean
-    /** Tool Tab Bar only: a column of tabs (↑ / ↓ move focus). */
+    /** Pill Tab Bar only: a column of tabs (↑ / ↓ move focus). */
     orientation?: "horizontal" | "vertical"
-    /** Tool Tab Bar, vertical only: square tiles (`stacked`) or full-width pills (`inline`). */
+    /** Pill Tab Bar, vertical only: square tiles (`stacked`) or full-width pills (`inline`). */
     layout?: "stacked" | "inline"
-    /** Tool Tab Bar: neutral tabs instead of brand-tinted. */
+    /** Pill Tab Bar: neutral tabs instead of brand-tinted. */
     generic?: boolean
 }
 export const TabBarContext = createContext<TabBarContextValue | null>(null)

@@ -77,17 +77,17 @@ banner.
 ### When to Use
 
 - Switching the major sections of a page, or the subsections within one — a familiar, quiet strip that takes less
-  height than a Tool Tab Bar.
+  height than a Pill Tab Bar.
 - With `TabPanel`s inside `Tabs`, or alone as a value picker with `value` / `onValueChange`.
 - As the secondary tab component on a page whose primary is a
-  [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs), or as the primary with the ToolTabBar as
+  [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs), or as the primary with the PillTabBar as
   secondary — pick one arrangement and keep it across the product so users aren't confused.
 
 ### When Not to Use
 
 - For a third level of switching, use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs)
   of Chips — more than two sets of tabs means the context is narrow enough for filters.
-- For icon-led tabs, a toolbar, or a bar floating over content, use a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs).
+- For icon-led tabs or a bar floating over content, use a [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs); for tools that act, a [Toolbar](?path=/docs/components-universal-toolbar--docs).
 - For a value picker whose arrow keys should switch immediately, use a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
 - For site navigation, use [TopNav](?path=/docs/components-universal-navigation-topnav--docs); for a drawer's links,
   [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — its items are Small Classic Tabs
@@ -100,7 +100,7 @@ banner.
 |---|---|
 | Run one bar at the top of the region it controls, plain by default, flush with the content under it. | Don't float it or stack two Classic Tab Bars. |
 | Use `filled` only for a bar that runs edge to edge as its own band (under the app header, across a full-width region). | Don't put a filled strip inside a reading column or a card, with page showing on both sides. |
-| Keep two to six tabs; a wider bar scrolls sideways, which is a fallback for narrow screens. | Don't rely on scrolling — more sections call for a ToolTabBar with `labels="active"`. |
+| Keep two to six tabs; a wider bar scrolls sideways, which is a fallback for narrow screens. | Don't rely on scrolling — more sections call for a PillTabBar with `labels="active"`. |
 | Keep `align="center"` for page sections (Figma); use `align="start"` when the bar heads a left-aligned layout or a table. | Don't mix alignments across one page. |
 | Pick one `size` for the bar — Figma's bar is `sm`; `lg` suits a primary layer. | Don't size individual tabs. |
 | Wrap the bar in `Tabs` with a `TabPanel` per value so `aria-controls` and focus line up. | Don't render panels by hand next to a standalone bar. |
@@ -138,7 +138,7 @@ Disabled tabs stay focusable.
 ## Related
 
 - [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) — the tab inside.
-- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the other tab component; one is primary, the other secondary.
+- [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) — the other tab component; one is primary, the other secondary.
 - [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — the value picker below both.
 - [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — the final level of narrowing.
 - [TopNav](?path=/docs/components-universal-navigation-topnav--docs) and [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) — the Classic Tab look as navigation.

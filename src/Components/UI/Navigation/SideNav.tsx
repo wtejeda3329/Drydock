@@ -5,20 +5,20 @@ import {cn} from '../../../lib/cn'
 import {RenderAs} from '../../../lib/renderAs'
 import {DrydockLogo} from '../../Brand/DrydockLogo'
 import {IconButton} from '../IconButton/IconButton'
-import {toolTabIconSize, toolTabStyles} from '../Tabs/ToolTab'
+import {pillTabIconSize, pillTabStyles} from '../Tabs/PillTab'
 import {Tooltip, TooltipProvider} from '../Tooltip/Tooltip'
 
 /**
  * SideNav — mirrors the Figma `Navigation/SideNav` set (Expanded: True ·
  * False — 290 / 96 wide, full height; nodes 4531:24265 / 24230): a
  * collapsible rail on `surface-elevation-0` (`px-sm py-density-md`) whose
- * items are **Large Tool Tabs** stacked `xs` apart — `p-md`, a Light icon at
+ * items are **Large Pill Tabs** stacked `xs` apart — `p-md`, a Light icon at
  * 40, `label-2xl` — with a 32px-tall `primary-accent` divider under them, the Drydock cube
  * mark filling the width above the toggle, and a 72 × 72 sidebar toggle
  * (icon 32) at the very bottom. No brand mark on top — the cube is the
  * brand.
  *
- * Item states are the Tool Tab's: rest = icon and label at
+ * Item states are the Pill Tab's: rest = icon and label at
  * `surface-transparent-primary-action-50` (the 50 % tint, both at full
  * opacity), hover = 10 % primary fill + `primary-contrast`, active =
  * `surface-primary-elevation-4` + `primary-contrast`. The divider under the
@@ -53,8 +53,8 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": active || undefined,
         className: cn(
-            // The old Large Tool Tab, which is `2xl` on the control scale (72 tall); the rail is built around it.
-            toolTabStyles({size: "2xl", ownBackground: true, generic}),
+            // The old Large Pill Tab, which is `2xl` on the control scale (72 tall); the rail is built around it.
+            pillTabStyles({size: "2xl", ownBackground: true, generic}),
             "flex w-full justify-start overflow-hidden no-underline",
             className,
         ),
@@ -63,12 +63,12 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
     const content = (
         <>
             <ItemIcon
-                size={toolTabIconSize["2xl"]}
+                size={pillTabIconSize["2xl"]}
                 weight="light"
                 className="shrink-0"
                 aria-hidden
             />
-            {/* Collapsed: a 0fr column pulled back over the tab's gap (as ToolTab
+            {/* Collapsed: a 0fr column pulled back over the tab's gap (as PillTab
                 does), so the row is exactly the 72 circle. `h-0` as well as 0fr —
                 a zero-WIDTH label is still one line TALL, and at loose density
                 that line out-grows the 40 icon and stretches the circle into an

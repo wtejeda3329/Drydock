@@ -3,9 +3,9 @@ import {ComponentsHero, cu} from './ComponentsHero'
 import {TabsLayer} from './TabsLayer'
 
 /**
- * Tabs & Toolbars hero — the Components template with the isometric tool tab bar (Figma 3354:3828) on top, under
+ * Tabs & Toolbars hero — the Components template with the isometric pill tab bar (Figma 3354:3828) on top, under
  * Figma's Paper-Shadow-lg. No animation; like the Buttons hero, hover is the only behaviour (Tej, 2026-09-09):
- * an isometric circle appears under each unselected icon on hover — the Tool Tab's own hover, primary-action at
+ * an isometric circle appears under each unselected icon on hover — the Pill Tab's own hover, primary-action at
  * 10% with the icon turning primary-contrast. The rings are the hit areas (icons pass pointer events through), so
  * the hover never flickers between an icon's parts.
  */

@@ -5,12 +5,15 @@ import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {controlHeight, controlMinWidth} from '../../../lib/controlSize'
 import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
-import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
+import {type PillTabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
 
 /**
- * ToolTab — mirrors the Figma `ToolTab` set 1:1 (State × Size).
+ * PillTab — mirrors the Figma `ToolTab` set 1:1 (State × Size). Named `ToolTab` until 2026-12-09 (Tej
+ * picked "Pill Tab Bar": `Toolbar` and `ToolTabBar` were too easy to confuse).
  *
- * A pill tab with a big leading icon: the tool-palette flavour of a tab.
+ * A pill tab with a big leading icon. It is a tab: in its bar exactly one is
+ * selected, one view or context at a time, as in a `ClassicTabBar`. A tool
+ * that acts (an action, a toggle that stays on, a menu) is a `Toolbar` item.
  * `orientation="vertical"` is Figma's ToolTab/Vertical (Tej's call
  * 2026-09-07: a prop, not a second component): a fixed square tile —
  * 124 / 100 / 86 with corners md / sm / xs, `p-md` / `p-sm` / `p-sm`, the
@@ -29,7 +32,7 @@ import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
  * list. In an inline vertical bar the label takes the room between, so the counts
  * line up at the right edge. Never on a Vertical tile.
  *
- * Lives in a `ToolTabBar` or `SegmentedControl`, which hand it size, whether
+ * Lives in a `PillTabBar` or `SegmentedControl`, which hand it size, whether
  * to stretch, and whether the label shows only while active. While no label is
  * visible the leading icon's box is at least one line of label text in both
  * directions, so icon-only tabs are circles the same height as labeled ones
@@ -43,7 +46,7 @@ import {type ToolTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
  * label it would have had (`aria-label` for icon-only tabs), preferring the
  * bottom side (Tej's ruling for unlabelled controls). `tooltip={false}` opts out.
  */
-export const toolTabStyles = cva(
+export const pillTabStyles = cva(
     [
         "group inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
@@ -166,19 +169,19 @@ export const toolTabStyles = cva(
     },
 )
 
-export type ToolTabVariantProps = VariantProps<typeof toolTabStyles>
+export type PillTabVariantProps = VariantProps<typeof pillTabStyles>
 
 /**
  * Phosphor icon sizes per tab size, each the icon of the old tab that maps to it: leading 40 at `2xl` (the old
  * Large), 32 at `lg` (the old Medium), 20 at `md` (the old Small), 16 at `sm` (the old Xs). A vertical tile keeps
  * Figma's 40 / 32 / 20 / 16: tiles are their own squares, not on the scale.
  */
-export const toolTabIconSize: Record<ToolTabSize, number> = {"3xl": 40, "2xl": 40, xl: 32, lg: 32, md: 20, sm: 16, xs: 16, "2xs": 14}
-export const toolTabTrailingIconSize: Record<ToolTabSize, number> = {"3xl": 28, "2xl": 28, xl: 24, lg: 24, md: 16, sm: 16, xs: 14, "2xs": 12}
-export const toolTileIconSize: Record<ToolTabSize, number> = {"3xl": 40, "2xl": 40, xl: 40, lg: 40, md: 32, sm: 20, xs: 16, "2xs": 16}
+export const pillTabIconSize: Record<PillTabSize, number> = {"3xl": 40, "2xl": 40, xl: 32, lg: 32, md: 20, sm: 16, xs: 16, "2xs": 14}
+export const pillTabTrailingIconSize: Record<PillTabSize, number> = {"3xl": 28, "2xl": 28, xl: 24, lg: 24, md: 16, sm: 16, xs: 14, "2xs": 12}
+export const pillTabTileIconSize: Record<PillTabSize, number> = {"3xl": 40, "2xl": 40, xl: 40, lg: 40, md: 32, sm: 20, xs: 16, "2xs": 16}
 
 /** An active tab's side padding, where a collapsed one has none (see `labelOnlyWhenActive` below). */
-const activePadding: Record<ToolTabSize, string> = {
+const activePadding: Record<PillTabSize, string> = {
     "3xl": "data-active:px-md!",
     "2xl": "data-active:px-md!",
     xl: "data-active:px-md!",
@@ -192,11 +195,11 @@ const activePadding: Record<ToolTabSize, string> = {
 type Labelled = {children: ReactNode; "aria-label"?: string}
 type IconOnly = {children?: undefined; "aria-label": string}
 
-export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> & {
+export type PillTabProps = Omit<ComponentProps<"button">, "value" | "children"> & {
     /** Identifies the tab; matches a `TabPanel` value. */
     value: TabValue
     /** Figma Size. Inside a bar defaults to the bar's size. */
-    size?: ToolTabSize | null
+    size?: PillTabSize | null
     /** Figma ToolTab/Horizontal (pill, default) or ToolTab/Vertical (square tile, icon over label). Inside a bar defaults to the bar's. */
     orientation?: "horizontal" | "vertical"
     icon?: Icon
@@ -210,15 +213,15 @@ export type ToolTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     count?: ReactNode
 } & (Labelled | IconOnly)
 
-export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
+export const PillTab = forwardRef<HTMLButtonElement, PillTabProps>(
     ({value, size, orientation, icon: LeadingIcon, trailingIcon: TrailingIcon, iconWeight = "light", tooltip, tooltipSide = "bottom", count, className, children, ...props}, ref) => {
         const bar = useTabBar()
         const activeValue = useActiveTabValue()
         // The bar context is typed for the widest set (Classic Tab Bar has a
-        // Display); Tool has no Display in Figma, so treat it as Large.
-        // A Tool Tab tops out at `3xl` (a flush `3xl` Segmented Control); a Classic bar's Display clamps to `2xl`.
-        const fromBar: ToolTabSize | undefined = bar?.size === "display" ? "2xl" : bar?.size
-        const resolvedSize: ToolTabSize = size ?? fromBar ?? "lg"
+        // Display); a Pill Tab has no Display in Figma, so treat it as Large.
+        // A Pill Tab tops out at `3xl` (a flush `3xl` Segmented Control); a Classic bar's Display clamps to `2xl`.
+        const fromBar: PillTabSize | undefined = bar?.size === "display" ? "2xl" : bar?.size
+        const resolvedSize: PillTabSize = size ?? fromBar ?? "lg"
         // ToolTabBar/Vertical/InLine: a column of Horizontal pills.
         const inline = bar?.orientation === "vertical" && bar.layout === "inline"
         const vertical = (orientation ?? (inline ? "horizontal" : bar?.orientation) ?? "horizontal") === "vertical"
@@ -235,7 +238,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                 ref={ref}
                 value={value}
                 className={cn(
-                    toolTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, generic: bar?.generic ?? false, orientation: vertical ? "vertical" : "horizontal"}),
+                    pillTabStyles({size: tileSize, stretch: bar?.stretch ?? false, ownBackground: !bar?.indicator, generic: bar?.generic ?? false, orientation: vertical ? "vertical" : "horizontal"}),
                     inline && "w-full justify-start",
                     // With a declared height, padding no longer makes the circle: a tab with no label showing drops
                     // its side padding and its minimum width (= height) does. A collapsed tab gets its padding back
@@ -249,7 +252,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
             >
                 {LeadingIcon && (
                     <LeadingIcon
-                        size={vertical ? toolTileIconSize[tileSize] : toolTabIconSize[tileSize]}
+                        size={vertical ? pillTabTileIconSize[tileSize] : pillTabIconSize[tileSize]}
                         weight={iconWeight}
                         className={cn(
                             "shrink-0",
@@ -277,7 +280,7 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
                         <span className={cn(count != null && !vertical && inline && "min-w-0 flex-1 truncate text-left")}>{children}</span>
                     ))}
                 {count != null && children != null && !vertical && <span className="shrink-0 tabular-nums opacity-70">{count}</span>}
-                {TrailingIcon && !vertical && <TrailingIcon size={toolTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
+                {TrailingIcon && !vertical && <TrailingIcon size={pillTabTrailingIconSize[resolvedSize]} weight={iconWeight} />}
             </BaseTabs.Tab>
         )
         if (tooltipContent == null) return tab
@@ -288,4 +291,4 @@ export const ToolTab = forwardRef<HTMLButtonElement, ToolTabProps>(
         )
     },
 )
-ToolTab.displayName = "ToolTab"
+PillTab.displayName = "PillTab"

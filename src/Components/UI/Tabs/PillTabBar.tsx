@@ -2,12 +2,16 @@ import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {cn} from '../../../lib/cn'
 import {controlHeight, stepDown} from '../../../lib/controlSize'
 import {TooltipProvider} from '../Tooltip/Tooltip'
-import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSize} from './Tabs'
+import {type StandaloneSelectionProps, TabBarContext, TabList, type PillTabBarSize} from './Tabs'
 
 /**
- * ToolTabBar — mirrors the Figma `ToolTabBar` set:
+ * PillTabBar — mirrors the Figma `ToolTabBar` set. Named `ToolTabBar` until 2026-12-09: Tej picked "Pill Tab Bar"
+ * because `Toolbar` and `ToolTabBar` were too easy to confuse.
  *
- * - **ToolTabBar/Horizontal** (default): a floating pill tray of `ToolTab`s
+ * Tabs, not tools: exactly one tab is selected, one view or context at a time — the job of a `ClassicTabBar`, as
+ * pills in a tray. Actions, toggles that stay on and menus belong in a `Toolbar`, which shares this tray.
+ *
+ * - **ToolTabBar/Horizontal** (default): a floating pill tray of `PillTab`s
  *   (mist shadow, backdrop blur, inverted 10% primary fill).
  * - **ToolTabBar/Vertical/Stacked** (`orientation="vertical"`): a column of
  *   square Vertical tiles, icon over label.
@@ -28,13 +32,13 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSi
  * `labels="always"` for a conventional labeled bar. Renders a Base UI `Tabs.List`; wrap it in
  * `<Tabs>` with `TabPanel`s, or use it alone with `value` / `onValueChange`.
  */
-export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
+export type PillTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
         /**
          * The tray's height on the control scale (56 / 48 / 40 / 32); its tabs are one size down, so 4px of tray
          * shows around them (Tej, 2026-10-31). A vertical bar has no tray: its tiles take the size itself.
          */
-        size?: ToolTabBarSize
+        size?: PillTabBarSize
         /** `active` (Figma): only the active tab shows its label. */
         labels?: "always" | "active"
         /** Arrow keys activate as they move focus. Default false (Enter / Space activates). */
@@ -63,7 +67,7 @@ export type ToolTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
         fill?: string
     }
 
-export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
+export const PillTabBar = forwardRef<HTMLDivElement, PillTabBarProps>(
     ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, fill, className, style, children, ...props}, ref) => {
         const tabSize = orientation === "vertical" ? size : stepDown[size]
         const context = useMemo(() => ({size: tabSize, stretch, labels, indicator: false, orientation, layout, generic}), [tabSize, stretch, labels, orientation, layout, generic])
@@ -101,4 +105,4 @@ export const ToolTabBar = forwardRef<HTMLDivElement, ToolTabBarProps>(
         )
     },
 )
-ToolTabBar.displayName = "ToolTabBar"
+PillTabBar.displayName = "PillTabBar"

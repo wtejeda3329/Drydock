@@ -3,12 +3,12 @@ import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cva} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {controlHeight, stepDown} from '../../../lib/controlSize'
-import {type StandaloneSelectionProps, TabBarContext, TabList, type ToolTabBarSize} from './Tabs'
+import {type StandaloneSelectionProps, TabBarContext, TabList, type PillTabBarSize} from './Tabs'
 
 /**
  * SegmentedControl — mirrors the Figma `SegmentedControl` set (Size).
  *
- * A full-width pill on the base surface whose `ToolTab`s share the width
+ * A full-width pill on the base surface whose `PillTab`s share the width
  * equally. Its size is its height on the control scale; the segments are one
  * size down, inset 4px, or the same size and edge to edge with `flush`. The active pill is a Base UI
  * `Tabs.Indicator` that slides between segments. Carries the Mist Shadow md
@@ -59,7 +59,7 @@ export const segmentedControlStyles = cva(
 export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange"> &
     StandaloneSelectionProps & {
         /** Figma Size — sizes every segment. */
-        size?: ToolTabBarSize
+        size?: PillTabBarSize
         /** Arrow keys activate as they move focus. Default true — a segmented control is a value picker. */
         activateOnFocus?: boolean
         loopFocus?: boolean
@@ -70,7 +70,7 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
          *  portal's blue-grey (Tej, 2026-10-28). The sliding pill is the same either way. */
         tint?: "base" | "neutral"
         /**
-         * Neutral instead of brand-tinted (Tej, 2026-10-31), as `ToolTabBar generic`: the sliding pill on a 25 %
+         * Neutral instead of brand-tinted (Tej, 2026-10-31), as `PillTabBar generic`: the sliding pill on a 25 %
          * neutral fill (Toolbar's "on"), the segments at 50 % ink, 75 % on hover and primary when selected (the brand
          * version's steps, in neutral). For internal tools and text-heavy pages; pair it with `tint="neutral"` on a tinted page.
          */
@@ -82,7 +82,7 @@ export type SegmentedControlProps = Omit<ComponentProps<"div">, "defaultValue" |
          */
         flush?: boolean
         /**
-         * The track's colour straight from a token, over `tint`, as ToolTabBar's and Accordion's `fill`: e.g.
+         * The track's colour straight from a token, over `tint`, as PillTabBar's and Accordion's `fill`: e.g.
          * `surface-transparent-10` (Tej, 2026-11-03) on a surface where neither the base track (the page's own colour
          * on drydock.design's header) nor the neutral wash fits. The sliding pill keeps its own look.
          */

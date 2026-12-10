@@ -3,9 +3,9 @@ import {Chip} from '../../../Components/UI/Chip/Chip'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {ClassicTab} from '../../../Components/UI/Tabs/ClassicTab'
 import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
-import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
+import {PillTab} from '../../../Components/UI/Tabs/PillTab'
 import {SegmentedControl} from '../../../Components/UI/Tabs/SegmentedControl'
-import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
+import {PillTabBar} from '../../../Components/UI/Tabs/PillTabBar'
 import {Menu} from '../../../Components/UI/Selections/Menu'
 import {MenuItem} from '../../../Components/UI/Selections/MenuItem'
 import {Toolbar, ToolbarButton, ToolbarIconButton, ToolbarSeparator, ToolbarToggle, ToolbarToggleGroup} from '../../../Components/UI/Toolbar/Toolbar'
@@ -60,28 +60,28 @@ export default function TabsContent() {
                 >
                     <Well>
                         <Labelled label="Text Label Tab Bar">
-                            <ToolTabBar size="3xl" aria-label="Text label tab bar" labels="always" defaultValue="three">
-                                <ToolTab value="one">Tab Item 1</ToolTab>
-                                <ToolTab value="two">Tab Item 2</ToolTab>
-                                <ToolTab value="three">Tab Item 3</ToolTab>
-                            </ToolTabBar>
+                            <PillTabBar size="3xl" aria-label="Text label tab bar" labels="always" defaultValue="three">
+                                <PillTab value="one">Tab Item 1</PillTab>
+                                <PillTab value="two">Tab Item 2</PillTab>
+                                <PillTab value="three">Tab Item 3</PillTab>
+                            </PillTabBar>
                         </Labelled>
                         <Labelled label="Text Label Tab Bar, extended to fill the width">
                             {/* `stretch` makes every tab `flex-1 min-w-0`, so on a phone the bar squeezed them narrower than
                                 their own labels and the text ran across its neighbours. `min-w-max` floors the bar at its
                                 natural width: it still fills the width wherever there is room, and scrolls once there isn't. */}
-                            <ToolTabBar size="3xl" aria-label="Stretched tab bar" labels="always" stretch defaultValue="three" className="min-w-max">
-                                <ToolTab value="one">Tab Item 1</ToolTab>
-                                <ToolTab value="two">Tab Item 2</ToolTab>
-                                <ToolTab value="three">Tab Item 3</ToolTab>
-                            </ToolTabBar>
+                            <PillTabBar size="3xl" aria-label="Stretched tab bar" labels="always" stretch defaultValue="three" className="min-w-max">
+                                <PillTab value="one">Tab Item 1</PillTab>
+                                <PillTab value="two">Tab Item 2</PillTab>
+                                <PillTab value="three">Tab Item 3</PillTab>
+                            </PillTabBar>
                         </Labelled>
                     </Well>
                     <Well>
                         <Labelled label="Icon Only Tab Bar — still tabs: one stays selected (for actions, see Toolbar)">
-                            <ToolTabBar size="3xl" aria-label="Toolbar" defaultValue="tabs">
-                                {TOOLBAR.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon} aria-label={l} />)}
-                            </ToolTabBar>
+                            <PillTabBar size="3xl" aria-label="Toolbar" defaultValue="tabs">
+                                {TOOLBAR.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon} aria-label={l} />)}
+                            </PillTabBar>
                         </Labelled>
                     </Well>
                     {/* Storybook addition: the bar's default behavior, which this site's own tab rows use. */}
@@ -90,9 +90,9 @@ export default function TabsContent() {
                             {/* The bar is a flex item inside the demo's scroller, so it shrank below its own tabs — which are
                                 `shrink-0` — and they spilled out of the pill. `shrink-0` keeps the tray around its tabs and
                                 hands the overflow to the scroller. */}
-                            <ToolTabBar size="3xl" aria-label="Active label tab bar" defaultValue="buttons" className="shrink-0">
-                                {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
-                            </ToolTabBar>
+                            <PillTabBar size="3xl" aria-label="Active label tab bar" defaultValue="buttons" className="shrink-0">
+                                {ITEMS.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon}>{l}</PillTab>)}
+                            </PillTabBar>
                         </Labelled>
                     </Well>
 
@@ -100,18 +100,18 @@ export default function TabsContent() {
                     <Well>
                         {TOOL_BAR_SIZES.map(([size, label]) => (
                             <Labelled key={size} label={label}>
-                                <ToolTabBar aria-label={`${label} tab bar`} size={size} labels="always" defaultValue="buttons">
-                                    {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
-                                </ToolTabBar>
+                                <PillTabBar aria-label={`${label} tab bar`} size={size} labels="always" defaultValue="buttons">
+                                    {ITEMS.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon}>{l}</PillTab>)}
+                                </PillTabBar>
                             </Labelled>
                         ))}
                     </Well>
                     {/* Storybook addition: the vertical tile variant (ToolTab/Vertical) added after this screen was designed. */}
                     <Well>
                         <Labelled label="Vertical tiles — the same tab as a square tile, icon over label, for rails and palettes">
-                            <ToolTabBar aria-label="Vertical tiles" orientation="vertical" size="md" defaultValue="buttons">
-                                {ITEMS.map(([v, l, Icon]) => <ToolTab key={v} value={v} icon={Icon}>{l}</ToolTab>)}
-                            </ToolTabBar>
+                            <PillTabBar aria-label="Vertical tiles" orientation="vertical" size="md" defaultValue="buttons">
+                                {ITEMS.map(([v, l, Icon]) => <PillTab key={v} value={v} icon={Icon}>{l}</PillTab>)}
+                            </PillTabBar>
                         </Labelled>
                     </Well>
                 </SectionCard>
@@ -158,9 +158,9 @@ export default function TabsContent() {
                         {SEGMENTED_SIZES.map(([size, label]) => (
                             <Labelled key={size} label={label}>
                                 <SegmentedControl aria-label={`Range, ${label}`} size={size} defaultValue="week" elevated={false} className="max-w-[520px]">
-                                    <ToolTab value="day">Day</ToolTab>
-                                    <ToolTab value="week">Week</ToolTab>
-                                    <ToolTab value="month">Month</ToolTab>
+                                    <PillTab value="day">Day</PillTab>
+                                    <PillTab value="week">Week</PillTab>
+                                    <PillTab value="month">Month</PillTab>
                                 </SegmentedControl>
                             </Labelled>
                         ))}
@@ -168,16 +168,16 @@ export default function TabsContent() {
                     <Well>
                         <Labelled label="Elevated — over content, with the mist shadow (the default)">
                             <SegmentedControl aria-label="Sort, elevated" size="xl" defaultValue="newest" className="max-w-[520px]">
-                                <ToolTab value="newest">Newest</ToolTab>
-                                <ToolTab value="oldest">Oldest</ToolTab>
-                                <ToolTab value="az">A → Z</ToolTab>
+                                <PillTab value="newest">Newest</PillTab>
+                                <PillTab value="oldest">Oldest</PillTab>
+                                <PillTab value="az">A → Z</PillTab>
                             </SegmentedControl>
                         </Labelled>
                         <Labelled label="Flat — on a plain surface">
                             <SegmentedControl aria-label="Sort, flat" size="xl" defaultValue="newest" elevated={false} className="max-w-[520px]">
-                                <ToolTab value="newest">Newest</ToolTab>
-                                <ToolTab value="oldest">Oldest</ToolTab>
-                                <ToolTab value="az">A → Z</ToolTab>
+                                <PillTab value="newest">Newest</PillTab>
+                                <PillTab value="oldest">Oldest</PillTab>
+                                <PillTab value="az">A → Z</PillTab>
                             </SegmentedControl>
                         </Labelled>
                     </Well>
@@ -258,11 +258,11 @@ export default function TabsContent() {
                         <p className="header-2xl text-text-secondary">Here is an example of using both tab components and a filter control</p>
                         <Well className="gap-density-xl">
                             <div className="w-full overflow-x-auto scrollbar-none">
-                                <ToolTabBar size="3xl" aria-label="Primary tabs" labels="always" defaultValue="primary">
-                                    <ToolTab value="label-1" icon={CursorClickIcon}>Label</ToolTab>
-                                    <ToolTab value="primary" icon={HouseIcon}>Primary Tab</ToolTab>
-                                    <ToolTab value="label-2" icon={TabsIcon}>Label</ToolTab>
-                                </ToolTabBar>
+                                <PillTabBar size="3xl" aria-label="Primary tabs" labels="always" defaultValue="primary">
+                                    <PillTab value="label-1" icon={CursorClickIcon}>Label</PillTab>
+                                    <PillTab value="primary" icon={HouseIcon}>Primary Tab</PillTab>
+                                    <PillTab value="label-2" icon={TabsIcon}>Label</PillTab>
+                                </PillTabBar>
                             </div>
                             <div className="w-full overflow-x-auto scrollbar-none">
                                 <ClassicTabBar aria-label="Secondary tabs" size="2xl" align="start" listClassName="w-full" defaultValue="secondary">

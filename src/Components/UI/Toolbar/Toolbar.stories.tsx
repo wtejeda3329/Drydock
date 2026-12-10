@@ -148,7 +148,7 @@ export const Vertical: Story = {
     ),
 };
 
-/** `size` sizes every item (the Button sizes); `sm` and `xs` also tighten the tray, as ToolTabBar's does at Xs. */
+/** `size` sizes every item (the Button sizes); `sm` and `xs` also tighten the tray, as PillTabBar's does at Xs. */
 export const Sizes: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 24, justifyItems: "start"}}>

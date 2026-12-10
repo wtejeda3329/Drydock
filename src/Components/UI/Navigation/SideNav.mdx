@@ -6,7 +6,7 @@ import * as SideNavStories from './SideNav.stories';
 # SideNav
 
 The collapsible rail, mirroring the Figma **Navigation/SideNav** set (Expanded: True · False — 290 / 96 wide, full
-height): Large Tool Tabs on `surface-elevation-0`, a rule under them, the Drydock cube mark filling the width above a
+height): Large Pill Tabs on `surface-elevation-0`, a rule under them, the Drydock cube mark filling the width above a
 72 × 72 sidebar toggle at the very bottom.
 
 ```tsx
@@ -27,7 +27,7 @@ import {SideNav, SideNavItem} from 'drydock-design-system'
 
 ## Items
 
-Each item is a [Large Tool Tab](?path=/docs/components-universal-tabs-tooltab--docs) rendered as a link: `p-md` around
+Each item is a [Large Pill Tab](?path=/docs/components-universal-tabs-pilltab--docs) rendered as a link: `p-md` around
 a Light icon at 40, `label-2xl`, `xs` apart; collapsed, each row is exactly the 72 × 72 circle around its icon.
 
 | State | Fill | Icon + label |
@@ -61,7 +61,7 @@ toggle is a button with `aria-expanded`; `expanded` / `onExpandedChange` control
 
 ## Generic
 
-`generic` makes the items, the rule under them and the default mark neutral: the items take the generic Tool Tab look. Brand-tinted is the default for consumer pages; use `generic` on internal tools and text-heavy pages (help, docs, settings, admin consoles). Anchors → Tinted and Generic shows every component both ways.
+`generic` makes the items, the rule under them and the default mark neutral: the items take the generic Pill Tab look. Brand-tinted is the default for consumer pages; use `generic` on internal tools and text-heavy pages (help, docs, settings, admin consoles). Anchors → Tinted and Generic shows every component both ways.
 
 ---
 
@@ -82,7 +82,7 @@ toggle is a button with `aria-expanded`; `expanded` / `onExpandedChange` control
   destinations or the [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) for the full list.
 - For the Drydock site's own navigation, use the [Iso Nav](?path=/docs/components-brand-specific-iso-nav--docs); this
   is the universal rail, not the site's one-off.
-- For switching views within one page, use a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) or a
+- For switching views within one page, use a [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) or a
   [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
 
 ## Recommendations
@@ -134,7 +134,7 @@ State for styling: `data-expanded` on the `nav` while expanded; `data-active` on
 - [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — when a row of links is enough.
 - [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) and [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) — the mobile forms.
 - [Iso Nav](?path=/docs/components-brand-specific-iso-nav--docs) — the Drydock site's own rail.
-- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) — the item's anatomy and states.
+- [PillTab](?path=/docs/components-universal-tabs-pilltab--docs) — the item's anatomy and states.
 - [Tooltip](?path=/docs/components-universal-tooltip--docs) — the collapsed labels.
 - [Drydock Logo](?path=/docs/components-brand-specific-drydock-logo--docs) — the default footer.
 

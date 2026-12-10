@@ -4,7 +4,7 @@ import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, CircleIcon, MoonIco
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
-import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
+import {PillTab} from '../../Components/UI/Tabs/PillTab'
 import {cn} from '../../lib/cn'
 import {useMemo} from 'react'
 import {brandInks} from '../builder/derive'
@@ -119,7 +119,7 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  *   carries the current brand's dot.
  * - Theme is a tertiary circle IconButton that flips a half turn as the sun
  *   and moon trade places.
- * - Density is a Segmented Control of three icon-only Tool Tabs (tight /
+ * - Density is a Segmented Control of three icon-only Pill Tabs (tight /
  *   normal / loose), which is itself the clearest demo of density: the
  *   control tightens and loosens with the choice.
  */
@@ -194,9 +194,9 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                     {/* Flush, so the pill is 48 like the brand dropdown and theme button beside it; no track colour (Tej,
                         2026-11-03): the base track is the header's own colour, so only the pill shows. */}
                     <SegmentedControl aria-label="Density" size="md" flush elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
-                        <ToolTab value="tight" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
-                        <ToolTab value="normal" icon={RowsIcon} aria-label="Normal" />
-                        <ToolTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
+                        <PillTab value="tight" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
+                        <PillTab value="normal" icon={RowsIcon} aria-label="Normal" />
+                        <PillTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
                     </SegmentedControl>
                 </div>
                 )}

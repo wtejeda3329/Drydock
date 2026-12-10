@@ -5,8 +5,8 @@ import {
     ListDashesIcon, MusicNoteIcon, PokerChipIcon, ShrimpIcon, SpinnerGapIcon, TabsIcon,
 } from '@phosphor-icons/react';
 import {TabPanel, Tabs, type TabValue} from './Tabs';
-import {ToolTab} from './ToolTab';
-import {ToolTabBar} from './ToolTabBar';
+import {PillTab} from './PillTab';
+import {PillTabBar} from './PillTabBar';
 
 const TOOLS = [
     ["buttons", "Buttons", CursorClickIcon],
@@ -23,9 +23,9 @@ const TOOLS = [
     ["info", "Info", InfoIcon],
 ] as const;
 
-const meta: Meta<typeof ToolTabBar> = {
-    title: "Components/Universal/Tabs/ToolTabBar",
-    component: ToolTabBar,
+const meta: Meta<typeof PillTabBar> = {
+    title: "Components/Universal/Tabs/PillTabBar",
+    component: PillTabBar,
     args: {
         size: "lg",
         labels: "active",
@@ -46,17 +46,17 @@ const meta: Meta<typeof ToolTabBar> = {
         onValueChange: {control: false},
     },
     render: (args) => (
-        <ToolTabBar {...args}>
+        <PillTabBar {...args}>
             {TOOLS.map(([value, label, Icon]) => (
-                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
             ))}
-        </ToolTabBar>
+        </PillTabBar>
     ),
 };
 
 export default meta;
 
-type Story = StoryObj<typeof ToolTabBar>;
+type Story = StoryObj<typeof PillTabBar>;
 
 export const Playground: Story = {};
 
@@ -73,11 +73,11 @@ export const VerticalStacked: Story = {
     render: (args) => (
         <div style={{display: "flex", gap: 40, alignItems: "flex-start"}}>
             {(["xs", "sm", "md", "lg"] as const).map((size) => (
-                <ToolTabBar key={size} {...args} size={size}>
+                <PillTabBar key={size} {...args} size={size}>
                     {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
-                </ToolTabBar>
+                </PillTabBar>
             ))}
         </div>
     ),
@@ -96,29 +96,29 @@ export const VerticalInLine: Story = {
     render: (args) => (
         <div style={{display: "flex", gap: 40, alignItems: "flex-start"}}>
             {(["xs", "sm", "md", "lg"] as const).map((size) => (
-                <ToolTabBar key={size} {...args} size={size}>
+                <PillTabBar key={size} {...args} size={size}>
                     {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
-                </ToolTabBar>
+                </PillTabBar>
             ))}
         </div>
     ),
 };
 
-/** Counts (`count` on each ToolTab): Figma's count text, at 70% of the label's ink, lined up at the right edge — Dock's inbox column (Figma 262:4651). */
+/** Counts (`count` on each PillTab): Figma's count text, at 70% of the label's ink, lined up at the right edge — Dock's inbox column (Figma 262:4651). */
 export const VerticalInLineCounts: Story = {
     name: "Vertical / InLine with Counts",
     parameters: {a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}}},
     args: {orientation: "vertical", layout: "inline", size: "sm", defaultValue: "all"},
     render: (args) => (
         <div style={{width: 288}}>
-            <ToolTabBar {...args} aria-label="Inboxes" stretch>
-                <ToolTab value="all" count="13,343">All Inboxes</ToolTab>
-                <ToolTab value="home" count="9,210">home@personal.example</ToolTab>
-                <ToolTab value="work" count="3,912">team@business.example</ToolTab>
-                <ToolTab value="hello" count="221">hello@business.example</ToolTab>
-            </ToolTabBar>
+            <PillTabBar {...args} aria-label="Inboxes" stretch>
+                <PillTab value="all" count="13,343">All Inboxes</PillTab>
+                <PillTab value="home" count="9,210">home@personal.example</PillTab>
+                <PillTab value="work" count="3,912">team@business.example</PillTab>
+                <PillTab value="hello" count="221">hello@business.example</PillTab>
+            </PillTabBar>
         </div>
     ),
 };
@@ -128,26 +128,26 @@ export const Generic: Story = {
     args: {generic: true, labels: "always"},
     render: (args) => (
         <div style={{display: "grid", gap: 24, justifyItems: "start"}}>
-            <ToolTabBar {...args} aria-label="Help sections">
+            <PillTabBar {...args} aria-label="Help sections">
                 {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
-            </ToolTabBar>
-            <ToolTabBar {...args} elevated={false} size="md" aria-label="Help sections, flat">
+            </PillTabBar>
+            <PillTabBar {...args} elevated={false} size="md" aria-label="Help sections, flat">
                 {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
-            </ToolTabBar>
-            <ToolTabBar {...args} elevated={false} size="md" fill="surface-transparent-10" aria-label="Help sections, 10 % surface">
+            </PillTabBar>
+            <PillTabBar {...args} elevated={false} size="md" fill="surface-transparent-10" aria-label="Help sections, 10 % surface">
                 {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
-            </ToolTabBar>
-            <ToolTabBar {...args} labels="active" aria-label="Help sections, collapsed">
+            </PillTabBar>
+            <PillTabBar {...args} labels="active" aria-label="Help sections, collapsed">
                 {TOOLS.slice(0, 8).map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
-            </ToolTabBar>
+            </PillTabBar>
         </div>
     ),
 };
@@ -162,11 +162,11 @@ export const LabelsAlways: Story = {
         a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
     },
     render: (args) => (
-        <ToolTabBar {...args}>
+        <PillTabBar {...args}>
             {TOOLS.slice(0, 5).map(([value, label, Icon]) => (
-                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
             ))}
-        </ToolTabBar>
+        </PillTabBar>
     ),
 };
 
@@ -174,11 +174,11 @@ export const Sizes: Story = {
     render: (args) => (
         <div style={{display: "grid", gap: 24, justifyItems: "start"}}>
             {(["lg", "md", "sm", "xs"] as const).map((size) => (
-                <ToolTabBar key={size} {...args} size={size}>
+                <PillTabBar key={size} {...args} size={size}>
                     {TOOLS.slice(0, 6).map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
-                </ToolTabBar>
+                </PillTabBar>
             ))}
         </div>
     ),
@@ -188,11 +188,11 @@ export const Sizes: Story = {
 export const WithPanels: Story = {
     render: (args) => (
         <Tabs defaultValue="buttons" style={{display: "grid", gap: 24, justifyItems: "start"}}>
-            <ToolTabBar {...args} defaultValue={undefined}>
+            <PillTabBar {...args} defaultValue={undefined}>
                 {TOOLS.slice(0, 4).map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
-            </ToolTabBar>
+            </PillTabBar>
             {TOOLS.slice(0, 4).map(([value, label]) => (
                 <TabPanel key={value} value={value} className="body-md text-text-secondary">
                     {label} panel — arrow keys move between tabs, Enter or Space activates.
@@ -206,11 +206,11 @@ function ControlledExample() {
     const [value, setValue] = useState<TabValue>("tabs");
     return (
         <div style={{display: "grid", gap: 12, justifyItems: "start"}}>
-            <ToolTabBar value={value} onValueChange={setValue}>
+            <PillTabBar value={value} onValueChange={setValue}>
                 {TOOLS.slice(0, 5).map(([v, label, Icon]) => (
-                    <ToolTab key={v} value={v} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={v} value={v} icon={Icon}>{label}</PillTab>
                 ))}
-            </ToolTabBar>
+            </PillTabBar>
             <span className="body-sm text-text-secondary">value: {String(value)}</span>
         </div>
     );
@@ -222,11 +222,11 @@ export const Controlled: Story = {
 
 export const DisabledTab: Story = {
     render: (args) => (
-        <ToolTabBar {...args}>
+        <PillTabBar {...args}>
             {TOOLS.slice(0, 5).map(([value, label, Icon], i) => (
-                <ToolTab key={value} value={value} icon={Icon} disabled={i === 2}>{label}</ToolTab>
+                <PillTab key={value} value={value} icon={Icon} disabled={i === 2}>{label}</PillTab>
             ))}
-        </ToolTabBar>
+        </PillTabBar>
     ),
 };
 
@@ -241,11 +241,11 @@ export const OverContent: Story = {
                 ))}
             </div>
             <div style={{position: "relative"}}>
-                <ToolTabBar {...args}>
+                <PillTabBar {...args}>
                     {TOOLS.map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
-                </ToolTabBar>
+                </PillTabBar>
             </div>
         </div>
     ),
@@ -266,11 +266,11 @@ export const Matrix: Story = {
                     <h2 className="header-md-semibold" style={{marginBottom: 12}}>labels = {labels}</h2>
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, display: "grid", gap: 24, justifyItems: "start", overflowX: "auto"}}>
                         {(["lg", "md", "sm", "xs"] as const).map((size) => (
-                            <ToolTabBar key={size} size={size} labels={labels} defaultValue="buttons">
+                            <PillTabBar key={size} size={size} labels={labels} defaultValue="buttons">
                                 {(labels === "active" ? TOOLS : TOOLS.slice(0, 6)).map(([value, label, Icon]) => (
-                                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                                 ))}
-                            </ToolTabBar>
+                            </PillTabBar>
                         ))}
                     </div>
                 </section>

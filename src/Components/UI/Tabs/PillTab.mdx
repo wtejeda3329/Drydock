@@ -1,29 +1,32 @@
 import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
-import * as ToolTabStories from './ToolTab.stories';
+import * as PillTabStories from './PillTab.stories';
 
-<Meta of={ToolTabStories} />
+<Meta of={PillTabStories} />
 
-# ToolTab
+# PillTab
 
-The pill tab with a big leading icon — the tool-palette flavour of a tab. Built with `cva` and `cn` on Base UI
+The pill-shaped tab with a big leading icon. Like every tab, it picks one view or context at a time; a tool that acts
+(an action, a toggle that stays on, a menu) is a [Toolbar](?path=/docs/components-universal-toolbar--docs)
+item instead. Named `ToolTab` until 2026-12-09, when Tej picked "Pill Tab Bar" because `Toolbar` and `ToolTabBar`
+were too easy to confuse; `ToolTab` still works for one release, as a deprecated alias. Built with `cva` and `cn` on Base UI
 `Tabs.Tab`, mirroring the Figma **ToolTab/Horizontal** set one-to-one: State (Default · Hover · Selected · Disabled) ×
 Size (Large · Medium · Small). Icon and label share one ink: `surface-transparent-primary-action-50` at rest,
 `primary-contrast` on hover and when selected. `orientation="vertical"` is Figma's **ToolTab/Vertical** set — the same
 tab as a square tile, icon over label (see Vertical below).
 
 ```tsx
-import {Tabs, TabPanel, ToolTab} from 'drydock-design-system'
+import {Tabs, TabPanel, PillTab} from 'drydock-design-system'
 ```
 
-A ToolTab always lives in a tab list: a [`ToolTabBar`](?path=/docs/components-universal-tabs-tooltabbar--docs)
+A PillTab always lives in a tab list: a [`PillTabBar`](?path=/docs/components-universal-tabs-pilltabbar--docs)
 or a [`SegmentedControl`](?path=/docs/components-universal-tabs-segmentedcontrol--docs). The bar hands it its size,
 whether it stretches, and whether its label shows only while active. The stories here wrap single tabs in a root
 so each state can be shown on its own.
 
 ## Playground
 
-<Canvas of={ToolTabStories.Playground} />
-<Controls of={ToolTabStories.Playground} />
+<Canvas of={PillTabStories.Playground} />
+<Controls of={PillTabStories.Playground} />
 
 ---
 
@@ -38,7 +41,7 @@ Selection is Base UI's `data-active` (and `aria-selected`); hover is `:hover`.
 | Active | `surface-primary-elevation-4` | `primary-contrast` |
 | Disabled | any of the above at 40% opacity | `text-disabled` |
 
-<Canvas of={ToolTabStories.States} />
+<Canvas of={PillTabStories.States} />
 
 ---
 
@@ -53,7 +56,7 @@ Corners are always `pill`.
 | `md` | `label-xl` · 20px | `sm` | `xs` | 32px | 24px | 56px |
 | `sm` | `label-md` · 16px | `sm` | `2xs` | 20px | 16px | 48px |
 
-<Canvas of={ToolTabStories.Sizes} />
+<Canvas of={PillTabStories.Sizes} />
 
 ---
 
@@ -64,12 +67,12 @@ and `aria-label` becomes required (enforced by TypeScript). Whenever the label i
 collapsed in a `labels="active"` bar — the tab shows it in a
 [`Tooltip`](?path=/docs/components-universal-tooltip--docs) on hover and focus (`tooltip` overrides, `tooltip={false}` opts out).
 
-<Canvas of={ToolTabStories.IconOnly} />
-<Canvas of={ToolTabStories.TrailingIcon} />
+<Canvas of={PillTabStories.IconOnly} />
+<Canvas of={PillTabStories.TrailingIcon} />
 
 ```tsx
-<ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
-<ToolTab value="nav" icon={CompassRoseIcon} aria-label="Navigation" />
+<PillTab value="buttons" icon={CursorClickIcon}>Buttons</PillTab>
+<PillTab value="nav" icon={CompassRoseIcon} aria-label="Navigation" />
 ```
 
 ---
@@ -78,7 +81,7 @@ collapsed in a `labels="active"` bar — the tab shows it in a
 
 A `primary-action` outline on keyboard focus via `focus-visible`. Code-only; Figma doesn't document it.
 
-<Canvas of={ToolTabStories.Focused} />
+<Canvas of={PillTabStories.Focused} />
 
 ---
 
@@ -94,7 +97,7 @@ icon over the label — Figma **ToolTab/Vertical**. Same four states; no trailin
 | `md` | 100 | `corner-sm` | `sm` | `xs` | 32 | `label-xl` |
 | `sm` | 86 | `corner-xs` | `sm` | `2xs` | 20 | `label-md` |
 
-<Canvas of={ToolTabStories.Vertical} />
+<Canvas of={PillTabStories.Vertical} />
 
 ---
 
@@ -103,7 +106,7 @@ icon over the label — Figma **ToolTab/Vertical**. Same four states; no trailin
 The complete Figma set — 4 states × 3 sizes, with icon + label, icon only, and label only. Hover is rendered
 statically via `data-hover`.
 
-<Canvas of={ToolTabStories.Matrix} />
+<Canvas of={PillTabStories.Matrix} />
 
 ---
 
@@ -111,40 +114,41 @@ statically via `data-hover`.
 
 ### When to Use
 
-- As the tab inside a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) (a floating tray) or a
+- As the tab inside a [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) (a floating tray) or a
   [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) (a segment) — the host hands it
   size, stretch and whether its label shows only while active.
-- When each tab has a strong icon: a tool palette, a toolbar of modes, a set of sections with recognizable glyphs.
-- Icon-only in a toolbar — the label shows in a [Tooltip](?path=/docs/components-universal-tooltip--docs) on hover
+- When each tab has a strong icon: a set of views, modes or sections with recognizable glyphs, one at a time.
+- Icon-only in a compact bar — the label shows in a [Tooltip](?path=/docs/components-universal-tooltip--docs) on hover
   and focus, automatically.
-- Vertical tiles (icon over label) for rails and palettes, stacked by `ToolTabBar orientation="vertical"`.
+- Vertical tiles (icon over label) for rails and palettes, stacked by `PillTabBar orientation="vertical"`.
 
 ### When Not to Use
 
-- On its own, outside a list — it is a `Tabs.Tab`; give it a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs)
+- On its own, outside a list — it is a `Tabs.Tab`; give it a [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs)
   or a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
 - For quiet text tabs with less height, use a [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) in a
   [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs).
 - For a filter that can be on together with others, use a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs)
   in a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
 - For an action with an icon, use a [Button](?path=/docs/components-universal-button-button--docs) or an
-  [IconButton](?path=/docs/components-universal-button-iconbutton--docs).
+  [IconButton](?path=/docs/components-universal-button-iconbutton--docs); for a row of tools (actions, toggles that
+  stay on, menus), a [Toolbar](?path=/docs/components-universal-toolbar--docs).
 - For one on / off state, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
 - For a navigation item, use [SideNav](?path=/docs/components-universal-navigation-sidenav--docs), whose items use the
-  Large Tool Tab look as links.
+  Large Pill Tab look as links.
 
 ## Recommendations
 
 | Do | Don't |
 |---|---|
-| Prefer icon plus label. Go icon-only in toolbars where the glyphs are unambiguous — the tooltip carries the label, preferring the bottom side. | Don't ship icon-only tabs to touch layouts: there is no hover for the tooltip, so labels should be used when possible. |
+| Prefer icon plus label. Go icon-only in compact bars where the glyphs are unambiguous — the tooltip carries the label, preferring the bottom side. | Don't ship icon-only tabs to touch layouts: there is no hover for the tooltip, so labels should be used when possible. |
 | Pass one Phosphor icon through `icon`; the tab sizes it (40 / 32 / 20) and sets the Light weight. | Don't pass a pre-sized or differently weighted icon; use `iconWeight` to change a whole set. |
 | Use `trailingIcon` sparingly — a caret, a status glyph — and never on a Vertical tile. | Don't stack two decorative icons on one tab. |
 | Give icon-only tabs an `aria-label` (TypeScript requires it); it is the tooltip text too. | Don't make the tooltip say something other than the accessible name. |
 | Keep labels short in a `labels="active"` bar — the active label unfolds over 300ms and the bar re-flows around it. | Don't put long labels in a collapsing bar. |
 | Let the bar set `size` and `orientation`; pass them only for a tab previewed outside a bar. | Don't mix sizes or orientations in one bar. |
 | Keep disabled tabs in place at 40% opacity in `text-disabled`; they stay focusable. | Don't disable most of a bar. |
-| Use `tooltip={false}` only when the label is visible somewhere else beside the tab. | Don't turn off tooltips in an icon-only toolbar. |
+| Use `tooltip={false}` only when the label is visible somewhere else beside the tab. | Don't turn off tooltips in an icon-only bar. |
 
 ## Content
 
@@ -156,7 +160,7 @@ statically via `data-hover`.
 
 ## Accessibility
 
-**Base UI provides.** `ToolTab` is a Base UI `Tabs.Tab`: a `button` with `role="tab"`, `aria-selected`,
+**Base UI provides.** `PillTab` is a Base UI `Tabs.Tab`: a `button` with `role="tab"`, `aria-selected`,
 `aria-controls` to its `TabPanel`, and a roving tabindex. In a `labels="active"` bar a collapsed label stays in the
 DOM (a 0fr grid column), so screen readers still read it while sighted users get the tooltip; the tooltip popup adds
 no ARIA of its own — the tab's name carries the label. Disabled tabs stay focusable (`data-disabled`).
@@ -179,15 +183,15 @@ statically, as the Matrix does.
 
 ## Related
 
-- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the tray that hosts it.
+- [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) — the tray that hosts it.
 - [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — the tab as an equal-width segment.
 - [ClassicTab](?path=/docs/components-universal-tabs-classictab--docs) — the quiet, underlined alternative.
 - [Tooltip](?path=/docs/components-universal-tooltip--docs) — what a hidden label shows in.
-- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the Large Tool Tab look as navigation.
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — the Large Pill Tab look as navigation.
 - [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — an icon that acts instead of selecting.
 
 ---
 
 ## API Reference
 
-<ArgTypes of={ToolTabStories} />
+<ArgTypes of={PillTabStories} />

@@ -4,15 +4,15 @@ const S = fileURLToPath(new URL("./out", import.meta.url));
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 1100 }, deviceScaleFactor: 1.5 });
 const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text().slice(0, 200)); });
-await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-tooltab--vertical&viewMode=story&globals=brand:drydock;theme:dark", { waitUntil: "networkidle" });
+await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-pilltab--vertical&viewMode=story&globals=brand:drydock;theme:dark", { waitUntil: "networkidle" });
 await page.waitForSelector("#storybook-root [role=tab]"); await page.waitForTimeout(300);
 const tiles = await page.locator("#storybook-root [role=tab]").evaluateAll((els) => els.slice(0, 12).map((e) => { const r = e.getBoundingClientRect(); const c = getComputedStyle(e); const icon = e.querySelector("svg"); const label = e.querySelector("span"); return [Math.round(r.width) + "×" + Math.round(r.height), c.flexDirection, c.borderRadius, c.padding, c.columnGap || c.gap, icon?.getAttribute("width"), label ? getComputedStyle(label).fontSize : "-", e.hasAttribute("data-active") ? "active:" + c.backgroundColor : e.hasAttribute("data-hover") ? "hover:" + c.backgroundColor : c.color]; }));
 console.log("vertical tiles (lg/md/sm × Default/Hover/Active/Disabled):"); for (const t of tiles) console.log("  ", JSON.stringify(t));
 const iconOnly = await page.locator("#storybook-root [role=tab]").evaluateAll((els) => els.slice(12, 15).map((e) => { const r = e.getBoundingClientRect(); return Math.round(r.width) + "×" + Math.round(r.height) + " " + (e.querySelector("span") ? "label" : "no-label") + " aria=" + e.getAttribute("aria-label"); }));
 console.log("icon-only tiles:", iconOnly);
-await page.screenshot({ path: `${S}/tooltab-vertical.png`, fullPage: true });
+await page.screenshot({ path: `${S}/pilltab-vertical.png`, fullPage: true });
 // Bar: column layout + keyboard
-await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-tooltabbar--vertical&viewMode=story&globals=brand:drydock;theme:dark", { waitUntil: "networkidle" });
+await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-pilltabbar--vertical&viewMode=story&globals=brand:drydock;theme:dark", { waitUntil: "networkidle" });
 await page.waitForSelector("#storybook-root [role=tablist]"); await page.waitForTimeout(300);
 const bars = await page.locator("#storybook-root [role=tablist]").evaluateAll((els) => els.map((e) => { const c = getComputedStyle(e); const r = e.getBoundingClientRect(); return [Math.round(r.width) + "×" + Math.round(r.height), c.flexDirection, c.borderRadius, e.getAttribute("aria-orientation")]; }));
 console.log("vertical bars:", JSON.stringify(bars));
@@ -20,6 +20,6 @@ const first = page.locator("#storybook-root [role=tablist]").first().locator("[r
 await first.first().focus(); await page.keyboard.press("ArrowDown");
 console.log("ArrowDown moves focus to:", await page.evaluate(() => document.activeElement?.textContent), "| ArrowRight:", await (async () => { await page.keyboard.press("ArrowRight"); return page.evaluate(() => document.activeElement?.textContent); })());
 console.log("labels visible on all tiles (labels=active bar):", await first.evaluateAll((els) => els.every((e) => { const s = e.querySelector("span"); return s && s.getBoundingClientRect().width > 10; })));
-await page.screenshot({ path: `${S}/tooltabbar-vertical.png` });
+await page.screenshot({ path: `${S}/pilltabbar-vertical.png` });
 console.log("errors:", errors.length ? errors : "none");
 await browser.close();

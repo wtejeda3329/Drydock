@@ -192,7 +192,7 @@ export default function NavigationContent() {
                     >
                         <p><strong className="header-2xl-bold">Note:</strong> This section does not detail the side navigation component used on this site — that is a one-off component created only for use on the Drydock Design System website. The component featured here is a more universal version.</p>
                         <p>The side nav component becomes necessary when there is complex navigation or a high quantity of primary navigation items available. The side nav should expand and collapse at user preference. When collapsed, the item labels should appear as a tooltip on hover.</p>
-                        <p>The nav items take advantage of the “<PageLink to="/components/tabs-toolbars">ToolTab</PageLink>” component, with the exception of left aligning the icon/text instead of centering it. Collapsing never moves an icon: only the labels fold away.</p>
+                        <p>The nav items take advantage of the “<PageLink to="/components/tabs-toolbars">PillTab</PageLink>” component, with the exception of left aligning the icon/text instead of centering it. Collapsing never moves an icon: only the labels fold away.</p>
                     </SectionCard>
                 </TabPanel>
 

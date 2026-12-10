@@ -12,8 +12,8 @@ import {StepperPill} from '../Components/UI/Stepper/StepperPill';
 import {ClassicTab} from '../Components/UI/Tabs/ClassicTab';
 import {ClassicTabBar} from '../Components/UI/Tabs/ClassicTabBar';
 import {SegmentedControl} from '../Components/UI/Tabs/SegmentedControl';
-import {ToolTab} from '../Components/UI/Tabs/ToolTab';
-import {ToolTabBar} from '../Components/UI/Tabs/ToolTabBar';
+import {PillTab} from '../Components/UI/Tabs/PillTab';
+import {PillTabBar} from '../Components/UI/Tabs/PillTabBar';
 import {TextField} from '../Components/UI/TextField/TextField';
 import {VerificationCode} from '../Components/UI/TextField/VerificationCode';
 import {Toolbar, ToolbarButton} from '../Components/UI/Toolbar/Toolbar';
@@ -84,19 +84,19 @@ const ROWS: {group: string; rows: Row[]}[] = [
                 name: 'Tabs inside that bar',
                 target: '[role="tab"]',
                 sizes: each(TRAYS, (s) => (
-                    <ToolTabBar size={s} labels="always" aria-label={`ToolTab ${s}`} defaultValue="a" elevated={false} className="bg-transparent p-0">
-                        <ToolTab value="a" icon={TabsIcon}>Label</ToolTab>
-                    </ToolTabBar>
+                    <PillTabBar size={s} labels="always" aria-label={`PillTab ${s}`} defaultValue="a" elevated={false} className="bg-transparent p-0">
+                        <PillTab value="a" icon={TabsIcon}>Label</PillTab>
+                    </PillTabBar>
                 )),
             },
             {
-                name: 'ToolTabBar',
+                name: 'PillTabBar',
                 target: '[role="tablist"]',
                 sizes: each(TRAYS, (s) => (
-                    <ToolTabBar size={s} labels="always" aria-label={`ToolTabBar ${s}`} defaultValue="a">
-                        <ToolTab value="a" icon={TabsIcon}>Label</ToolTab>
-                        <ToolTab value="b" icon={CompassRoseIcon}>Label</ToolTab>
-                    </ToolTabBar>
+                    <PillTabBar size={s} labels="always" aria-label={`PillTabBar ${s}`} defaultValue="a">
+                        <PillTab value="a" icon={TabsIcon}>Label</PillTab>
+                        <PillTab value="b" icon={CompassRoseIcon}>Label</PillTab>
+                    </PillTabBar>
                 )),
             },
             {
@@ -105,8 +105,8 @@ const ROWS: {group: string; rows: Row[]}[] = [
                 sizes: each(TRAYS, (s) => (
                     <div style={{width: 200}}>
                         <SegmentedControl size={s} aria-label={`Segmented ${s}`} defaultValue="a">
-                            <ToolTab value="a" icon={TabsIcon}>One</ToolTab>
-                            <ToolTab value="b" icon={CompassRoseIcon}>Two</ToolTab>
+                            <PillTab value="a" icon={TabsIcon}>One</PillTab>
+                            <PillTab value="b" icon={CompassRoseIcon}>Two</PillTab>
                         </SegmentedControl>
                     </div>
                 )),

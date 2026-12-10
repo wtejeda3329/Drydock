@@ -77,7 +77,7 @@ Vertical padding is the `density-md` token, so the bar breathes with `data-densi
 - As a tab in a [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs): the familiar underlined
   text tab, for switching the major sections of a page (the site's Layer 1) or the subsections within one (Layer 2).
 - When the tabs should stay quiet — a text label with an optional 16 / 20 / 24 icon, no box, and less height than a
-  Tool Tab.
+  Pill Tab.
 - With a `TabPanel` per value inside `Tabs`, or in a bar used alone as a value picker.
 
 ### When Not to Use
@@ -85,7 +85,7 @@ Vertical padding is the `density-md` token, so the bar breathes with `data-densi
 - On its own, outside a bar: the tab has no horizontal padding and, inside a bar, no underline of its own — the
   [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) spaces the tabs and slides the underline.
 - For icon-led or icon-only tabs, a toolbar, or a tray floating over content, use a
-  [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) in a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs).
+  [PillTab](?path=/docs/components-universal-tabs-pilltab--docs) in a [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs).
 - To pick one of a few values in place (a range, a unit), use a [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
 - For filters, use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) of Chips.
 - For page-to-page navigation, use [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — its items
@@ -96,8 +96,8 @@ Vertical padding is the `density-md` token, so the bar breathes with `data-densi
 
 | Do | Don't |
 |---|---|
-| Give every tab a label of one or two words; use `icon` and `trailingIcon` as accents. | Don't build an icon-only Classic Tab — there is no such variant; use a ToolTab with `aria-label`. |
-| Keep two to six tabs on one row; the bar clips anything wider. | Don't wrap or scroll Classic Tabs — with more sections, use a ToolTabBar with `labels="active"` or a Dropdown. |
+| Give every tab a label of one or two words; use `icon` and `trailingIcon` as accents. | Don't build an icon-only Classic Tab — there is no such variant; use a PillTab with `aria-label`. |
+| Keep two to six tabs on one row; the bar clips anything wider. | Don't wrap or scroll Classic Tabs — with more sections, use a PillTabBar with `labels="active"` or a Dropdown. |
 | Let the bar set `size` (it defaults to Figma's Small); pass `size` only for a tab previewed outside a bar. | Don't mix sizes in one bar. |
 | Keep a tab's `value` stable and matched to its `TabPanel`. | Don't derive values from array indexes that change between renders. |
 | Keep disabled tabs visible and focusable (40% opacity, `data-disabled`) and say why nearby. | Don't hide a disabled tab, or disable most of a bar. |
@@ -133,7 +133,7 @@ transitions.
 ## Related
 
 - [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) — the strip that hosts it.
-- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) and [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the icon-led tab and its tray.
+- [PillTab](?path=/docs/components-universal-tabs-pilltab--docs) and [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) — the icon-led tab and its tray.
 - [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — a value picker.
 - [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — the same look as a navigation link.
 

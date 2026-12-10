@@ -22,6 +22,8 @@ export const MIGRATION = {
     Chip: {map: {xs: 'xs', sm: 'sm', md: 'lg', lg: '2xl'}, default: 'md'},
     FilterRow: {map: {xs: 'xs', sm: 'sm', md: 'lg', lg: '2xl'}, default: 'md'},
     // Trays keep their items: the tabs, segments and tools look as they did; the tray around them is slimmer.
+    // ToolTabBar / ToolTab are PillTabBar / PillTab since 2026-12-09, after this move: code still on the old sizes
+    // imports them by the old names, so the old names are what to look for.
     ToolTabBar: {map: {xs: 'md', sm: 'lg', md: 'xl', lg: '3xl'}, default: 'lg', vertical: 'keep'},
     ToolTab: {map: {xs: 'sm', sm: 'md', md: 'lg', lg: '2xl'}, default: null},
     SegmentedControl: {map: {sm: 'lg', md: 'xl', lg: '3xl'}, default: 'md'},

@@ -19,7 +19,7 @@ keeps it looking the same on the new scale, so moving an app is a list of edits 
 
 - **A size is the component's outer height**, in every brand and every density. The heights are declared in
   `src/lib/controlSize.ts`; padding and line height no longer decide them.
-- **Trays are their size tall and hold items one size down**, centred, with 4px of tray around them: ToolTabBar,
+- **Trays are their size tall and hold items one size down**, centred, with 4px of tray around them: PillTabBar,
   SegmentedControl, Toolbar. `2xs` exists for the items inside an `xs` tray.
 - **Rows keep their own scale**: MenuItem (and Menu, Checkbox, Radio) and Accordion are unchanged.
 - **`display`** stays a size name where a component had one (TextField, Dropdown, ClassicTab): the same display
@@ -61,8 +61,8 @@ Old size and height → new size and height. A size not listed is unchanged.
 | Button, IconButton | 30 → `xs` 32 | 44 → `sm` 40 | 48 → `md` 48 | 64 → `xl` 64 | | `md`, unchanged |
 | Toolbar items (if sized) | 30 → `xs` | 44 → `sm` | 48 → `md` | 64 → `xl` | | from the toolbar |
 | Chip, FilterRow | 28 → `xs` 32 | 42 → `sm` 40 | 56 → `lg` 56 | 70 → `2xl` 72 | | `md` → write `lg` |
-| ToolTabBar | 50 → `md` 48 | 64 → `lg` 56 | 72 → `xl` 64 | 88 → `3xl` 80 | | `lg` → write `3xl` |
-| ToolTab inside it (if sized) | 42 → `sm` 40 | 48 → `md` 48 | 56 → `lg` 56 | 72 → `2xl` 72 | | from the bar |
+| PillTabBar (ToolTabBar before 2026-12-09) | 50 → `md` 48 | 64 → `lg` 56 | 72 → `xl` 64 | 88 → `3xl` 80 | | `lg` → write `3xl` |
+| PillTab (ToolTab) inside it (if sized) | 42 → `sm` 40 | 48 → `md` 48 | 56 → `lg` 56 | 72 → `2xl` 72 | | from the bar |
 | SegmentedControl | | 48 → `lg` 56, or `md` + `flush` 48 | 72 → `xl` 64 | 88 → `3xl` 80 | | `md` → write `xl` |
 | Toolbar | 38 → `sm` 40 | 52 → `md` 48 | 64 → `lg` 56 | 80 → `2xl` 72 | | `sm` → write `md` |
 | ClassicTabBar, ClassicTab | | 56 → `lg` 56 | 62 → `xl` 64 | 68 → `2xl` 72 | 74 → `display` 80 | `sm` → write `lg` |
@@ -74,7 +74,7 @@ Old size and height → new size and height. A size not listed is unchanged.
 
 Notes:
 
-- **Trays map by their items.** A ToolTabBar's tabs, a SegmentedControl's segments and a Toolbar's tools keep the
+- **Trays map by their items.** A PillTabBar's tabs, a SegmentedControl's segments and a Toolbar's tools keep the
   size they had; only the tray around them is slimmer (4px of inset where it used to be 8, or none on the old `sm`
   segmented control, which is why that one grows from 48 to 56). To keep the old `sm`'s flush look at its 48, write
   `size="md" flush` instead: the segments fill the control edge to edge, at any size.
@@ -82,7 +82,7 @@ Notes:
   land on `lg`. The old `sm` keeps its height and takes the old `md`'s text, one step larger.
 - **Display sizes differed by brand before** (the Drydock brand's display face made them 86–88). They are one height
   in every brand now.
-- **Vertical ToolTabBars are unchanged**: their tiles are their own squares, not on the scale.
+- **Vertical PillTabBars are unchanged**: their tiles are their own squares, not on the scale.
 - **Drydock's own pieces already moved**: SideNav's items are `2xl` tabs and its toggle an `xl` button, TopNav and
   NavSideDrawer links take the `lg` classic tab, and a menu's search bar takes the old bar of its size.
 

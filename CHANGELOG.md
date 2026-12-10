@@ -9,6 +9,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - **`AlertBanner` has no shadow** (Tej, 2026-12-09, from the Figma set). It docks flush under the nav as part of
   the page's chrome, and the Mist Shadow lg it shared with the floating Snackbar made it look like it hovered. The
   Snackbar and AlertDialogue keep theirs. Nothing to change in an app.
+- **`ToolTab` / `ToolTabBar` are now `PillTab` / `PillTabBar`** (Tej's pick "Pill Tab Bar", 2026-12-09). `Toolbar`
+  (tools: actions, toggles that stay on, menus) and `ToolTabBar` (tabs that pick exactly one view or context at a
+  time, the job of a `ClassicTabBar`, as pills in a tray) were too easy to confuse. The helpers and types follow:
+  `pillTabStyles`, `pillTabIconSize`, `pillTabTrailingIconSize`, `pillTabTileIconSize` (was `toolTileIconSize`),
+  `PillTabProps`, `PillTabVariantProps`, `PillTabBarProps`, `PillTabSize`, `PillTabBarSize`. Nothing looks or behaves
+  differently. **The old names still work for this release** as deprecated aliases of the new ones (your editor
+  strikes them through), and go in the next minor: switch your imports, e.g. `import {PillTab, PillTabBar} from
+  'drydock-design-system'`. In Storybook they are Tabs → PillTab and Tabs → PillTabBar.
 
 ### Fixed
 

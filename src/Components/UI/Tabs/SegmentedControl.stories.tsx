@@ -4,7 +4,7 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {NumberSquareOneIcon, NumberSquareThreeIcon, NumberSquareTwoIcon} from '@phosphor-icons/react';
 import {SegmentedControl} from './SegmentedControl';
 import {TabPanel, Tabs, type TabValue} from './Tabs';
-import {ToolTab} from './ToolTab';
+import {PillTab} from './PillTab';
 
 const SEGMENTS = [
     ["one", "Tab Item", NumberSquareOneIcon],
@@ -43,7 +43,7 @@ const meta: Meta<typeof SegmentedControl> = {
         <div style={{width: 726}}>
             <SegmentedControl {...args}>
                 {SEGMENTS.map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
             </SegmentedControl>
         </div>
@@ -62,7 +62,7 @@ export const Sizes: Story = {
             {(["xs", "sm", "md", "lg", "xl", "2xl", "3xl"] as const).map((size) => (
                 <SegmentedControl key={size} {...args} size={size}>
                     {SEGMENTS.map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
                 </SegmentedControl>
             ))}
@@ -83,7 +83,7 @@ export const Flush: Story = {
             {(Object.keys(SCALE) as (keyof typeof SCALE)[]).map((size) => (
                 <SegmentedControl key={size} {...args} size={size} flush aria-label={`Flush ${size}`}>
                     {SEGMENTS.map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
                 </SegmentedControl>
             ))}
@@ -106,10 +106,10 @@ export const LabelsOnly: Story = {
     render: (args) => (
         <div style={{width: 480}}>
             <SegmentedControl {...args}>
-                <ToolTab value="day">Day</ToolTab>
-                <ToolTab value="week">Week</ToolTab>
-                <ToolTab value="month">Month</ToolTab>
-                <ToolTab value="year">Year</ToolTab>
+                <PillTab value="day">Day</PillTab>
+                <PillTab value="week">Week</PillTab>
+                <PillTab value="month">Month</PillTab>
+                <PillTab value="year">Year</PillTab>
             </SegmentedControl>
         </div>
     ),
@@ -121,7 +121,7 @@ export const WithPanels: Story = {
         <Tabs defaultValue="one" style={{display: "grid", gap: 24, width: 726}}>
             <SegmentedControl {...args} defaultValue={undefined}>
                 {SEGMENTS.map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                 ))}
             </SegmentedControl>
             {SEGMENTS.map(([value], i) => (
@@ -138,9 +138,9 @@ function ControlledExample() {
     return (
         <div style={{display: "grid", gap: 12, width: 480}}>
             <SegmentedControl size="sm" value={value} onValueChange={setValue}>
-                <ToolTab value="day">Day</ToolTab>
-                <ToolTab value="week">Week</ToolTab>
-                <ToolTab value="month">Month</ToolTab>
+                <PillTab value="day">Day</PillTab>
+                <PillTab value="week">Week</PillTab>
+                <PillTab value="month">Month</PillTab>
             </SegmentedControl>
             <span className="body-sm text-text-secondary">value: {String(value)}</span>
         </div>
@@ -171,7 +171,7 @@ export const NeutralTint: Story = {
                         <span className="body-sm text-text-secondary">tint="{tint}"</span>
                         <SegmentedControl {...args} tint={tint} aria-label={`${tint} track`}>
                             {SEGMENTS.map(([value, label, Icon]) => (
-                                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                                <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                             ))}
                         </SegmentedControl>
                     </div>
@@ -191,7 +191,7 @@ export const Fill: Story = {
             <span className="body-sm text-text-secondary">fill="surface-transparent-10-inverted"</span>
             <SegmentedControl {...args} size="md" flush elevated={false} fill="surface-transparent-10-inverted" aria-label="Density">
                 {SEGMENTS.map(([value, label, Icon]) => (
-                    <ToolTab key={value} value={value} icon={Icon} aria-label={label} />
+                    <PillTab key={value} value={value} icon={Icon} aria-label={label} />
                 ))}
             </SegmentedControl>
         </div>
@@ -205,7 +205,7 @@ export const Generic: Story = {
             <div className="bg-surface-transparent-secondary-action-10" style={{display: "grid", gap: 24, padding: 24}}>
                 <SegmentedControl {...args} tint="neutral" generic aria-label="Generic">
                     {SEGMENTS.map(([value, label, Icon]) => (
-                        <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                        <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                     ))}
                 </SegmentedControl>
             </div>
@@ -218,7 +218,7 @@ export const DisabledSegment: Story = {
         <div style={{width: 726}}>
             <SegmentedControl {...args}>
                 {SEGMENTS.map(([value, label, Icon], i) => (
-                    <ToolTab key={value} value={value} icon={Icon} disabled={i === 1}>{label}</ToolTab>
+                    <PillTab key={value} value={value} icon={Icon} disabled={i === 1}>{label}</PillTab>
                 ))}
             </SegmentedControl>
         </div>
@@ -236,7 +236,7 @@ export const Matrix: Story = {
                     <div className="rounded-md border border-stroke-subtle" style={{padding: 16, width: 758}}>
                         <SegmentedControl size={size} defaultValue="one">
                             {SEGMENTS.map(([value, label, Icon]) => (
-                                <ToolTab key={value} value={value} icon={Icon}>{label}</ToolTab>
+                                <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>
                             ))}
                         </SegmentedControl>
                     </div>

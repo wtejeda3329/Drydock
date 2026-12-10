@@ -3,8 +3,8 @@ import {Button} from '../../../Components/UI/Button/Button'
 import {NeuChart} from './NeuChart'
 import mistIllustration from '../../../Assets/images/jpegs and pngs/MistCardIllustration.png'
 import cardImage from '../../../Assets/images/jpegs and pngs/CardImage.jpg'
-import {ToolTab} from '../../../Components/UI/Tabs/ToolTab'
-import {ToolTabBar} from '../../../Components/UI/Tabs/ToolTabBar'
+import {PillTab} from '../../../Components/UI/Tabs/PillTab'
+import {PillTabBar} from '../../../Components/UI/Tabs/PillTabBar'
 import {Labelled} from '../shared'
 
 const PRINCIPLES = [
@@ -101,11 +101,11 @@ export default function CardsContent() {
                             {/* Pie Card: transparent-neutral-10 stroke, transparent-10 glass with a 20px backdrop blur, the mist lg shadow and inner glow. */}
                             <div className="relative flex w-full flex-col gap-xl overflow-clip rounded-xl border border-surface-transparent-neutral-10 p-xl mist-shadow-lg">
                                 <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-surface-transparent-10 backdrop-blur-[20px]" />
-                                <ToolTabBar aria-label="Card tabs" size="lg" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md">
+                                <PillTabBar aria-label="Card tabs" size="lg" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md">
                                     {([['buttons', 'Buttons', NumberSquareOneIcon], ['card', 'Card Tab', NumberSquareTwoIcon], ['tab', 'Tab Item', NumberSquareThreeIcon]] as const).map(([v, l, Icon]) => (
-                                        <ToolTab key={v} value={v} icon={Icon} className="text-text-primary data-active:border data-active:border-surface-transparent-10 data-active:bg-surface-transparent-90 data-active:text-text-primary">{l}</ToolTab>
+                                        <PillTab key={v} value={v} icon={Icon} className="text-text-primary data-active:border data-active:border-surface-transparent-10 data-active:bg-surface-transparent-90 data-active:text-text-primary">{l}</PillTab>
                                     ))}
-                                </ToolTabBar>
+                                </PillTabBar>
                                 <h4 className="relative header-3xl-semibold text-text-primary">Headline</h4>
                                 <div className="relative flex h-[365px] w-full items-center justify-center overflow-clip rounded-lg backdrop-blur-[8px] mist-shadow-sm">
                                     <img src={mistIllustration} alt="" className="size-full object-cover" />

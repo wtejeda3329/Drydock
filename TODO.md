@@ -12,7 +12,7 @@ Move items to **Done** with the date when they ship.
 ### 2. Toggle and Base Toggle
 - [x] Built 2026-10-18 (unreleased). See **Done**.
 
-### 3. Tabs: vertical ToolTab and ToolTabBar variants
+### 3. Tabs: vertical PillTab and PillTabBar variants
 - [x] Built 2026-10-18 (unreleased). See **Done**.
 
 ## Queued (Tej, 2026-10-19)
@@ -26,7 +26,7 @@ Move items to **Done** with the date when they ship.
 ### 5. Bring drydock.design up to date
 - [ ] The site's component pages haven't kept up with 0.2.x–0.3.1. Add the
       components it doesn't show yet (Scrim, Toggle/ToggleBase, the vertical
-      ToolTab/ToolTabBar variants, dialog steps) and update the pages whose
+      PillTab/PillTabBar variants, dialog steps) and update the pages whose
       components changed (Checkbox/Radio, TextField multiline, Modal/Drawer
       scrims). Audit every page against the current package before starting.
 
@@ -34,7 +34,7 @@ Move items to **Done** with the date when they ship.
 - 2026-10-19 — Released 0.3.1: Checkbox / Radio / TextField multiline icons /
   Toggle centre on the label's first line; dialog steps (`onBack`, `step`).
 - 2026-10-18 — Tabs (Figma 4432:18816): ToolTab/Vertical XSmall (62 square);
-  ToolTabBar `orientation="vertical"` = Vertical/Stacked, new
+  PillTabBar `orientation="vertical"` = Vertical/Stacked, new
   `layout="inline"` = Vertical/InLine; vertical bars lose the tray (no fill,
   padding or shadow; gap 2xs, xs at Large). Released 0.3.0.
 - 2026-10-18 — `ToggleBase` (the bare switch) and `Toggle` (switch + required

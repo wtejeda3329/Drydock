@@ -67,21 +67,21 @@ Controls that have no visible label show one on hover automatically, so sighted 
 would have had:
 
 - **IconButton** shows its `aria-label`. Override with `tooltip`, or pass `tooltip={false}`.
-- **ToolTab** shows its `aria-label` when icon-only, and its label while collapsed in a `labels="active"` bar. The
+- **PillTab** shows its `aria-label` when icon-only, and its label while collapsed in a `labels="active"` bar. The
   active tab, whose label is visible, shows nothing.
 
 These built-in tooltips prefer the **bottom** side (a tooltip above an icon hides whatever the icon sits under),
 and flip when that would collide with the viewport.
 
 <Canvas of={TooltipStories.OnIconButton} />
-<Canvas of={TooltipStories.OnToolTabBar} />
+<Canvas of={TooltipStories.OnPillTabBar} />
 
 ---
 
 ## Grouping
 
 Wrap a toolbar or bar in `TooltipProvider`: once one tooltip has opened, moving to the next opens it instantly.
-`ToolTabBar` does this for you.
+`PillTabBar` does this for you.
 
 ```tsx
 <TooltipProvider>
@@ -127,7 +127,7 @@ shows quickly.
 - For feedback that something happened, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
 - On a control whose visible label already says it: pass `tooltip={false}` to an
   [IconButton](?path=/docs/components-universal-button-iconbutton--docs) that sits beside its label; the active
-  ToolTab already shows nothing.
+  PillTab already shows nothing.
 
 ---
 
@@ -189,7 +189,7 @@ carries `data-popup-open`. The popup is also tagged `data-slot="tooltip"`.
 ## Related
 
 - [IconButton](?path=/docs/components-universal-button-iconbutton--docs) — shows its label as a tooltip by default
-- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — collapsed tabs show theirs
+- [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) — collapsed tabs show theirs
 - [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — collapsed items show theirs to the right
 - [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the info glyph, and where required copy goes instead
 - [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) — when the hint should be an action

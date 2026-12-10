@@ -33,7 +33,7 @@ Ground rules for all of them
 twelve Components pages; page layers go in as `children`, positioned in card units with `cu()`.
 
 Page layers shipped: **Buttons** (3333:3954 — hover tints the slab's top surface, primary-action-25), **Tabs & Toolbars**
-(3354:3828 — an isometric ring in the Tool Tab hover token under each unselected icon on hover, icon → primary-contrast),
+(3354:3828 — an isometric ring in the Pill Tab hover token under each unselected icon on hover, icon → primary-contrast),
 **Text Fields** (3357:10724 — "Captain Ahab" types itself letter by letter with an isometric caret, holds, deletes, loops; the merged
 value faces were split per letter and every extrusion piece tagged, geometry measured in a browser by the generator),
 **Loading** (3353:4423 — a glow travels clockwise around the seven pills on their primary-action offset strokes, eight slots so the

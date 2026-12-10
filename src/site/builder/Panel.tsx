@@ -5,8 +5,8 @@ import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {menuItemGlyphSize} from '../../Components/UI/Selections/MenuItem'
 import {Toggle} from '../../Components/UI/Selections/Toggle'
 import {TextField} from '../../Components/UI/TextField/TextField'
-import {ToolTab} from '../../Components/UI/Tabs/ToolTab'
-import {ToolTabBar} from '../../Components/UI/Tabs/ToolTabBar'
+import {PillTab} from '../../Components/UI/Tabs/PillTab'
+import {PillTabBar} from '../../Components/UI/Tabs/PillTabBar'
 import {TabPanel, Tabs} from '../../Components/UI/Tabs/Tabs'
 import {Tooltip} from '../../Components/UI/Tooltip/Tooltip'
 import {cn} from '../../lib/cn'
@@ -245,12 +245,12 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
         <aside ref={aside} aria-label="Customization panel" className="flex w-full shrink-0 flex-col gap-density-5xl overflow-y-auto overscroll-contain scrollbar-subtle rounded-lg bg-surface-elevation-0 px-xl py-density-5xl lg:sticky lg:top-[calc(76px+var(--dd-density-xl))] lg:max-h-[calc(100vh-var(--panel-top,calc(76px+var(--dd-density-xl)))-var(--dd-density-xl))] lg:w-[550px]">
             <Tabs defaultValue="brand" className="flex flex-col gap-density-5xl">
                 <div className="sticky -top-density-5xl z-10 -mx-xl -mt-density-5xl w-[calc(100%+var(--dd-space-xl)*2)] overflow-x-auto scrollbar-none bg-surface-transparent-50 px-xl pt-density-5xl pb-density-md backdrop-blur-[12px]">
-                    <ToolTabBar aria-label="Customize" size="lg" labels="always">
-                        <ToolTab value="brand">Brand Details</ToolTab>
-                        <ToolTab value="colors">Colors</ToolTab>
-                        <ToolTab value="type">Typography</ToolTab>
-                        <ToolTab value="styles">Styles</ToolTab>
-                    </ToolTabBar>
+                    <PillTabBar aria-label="Customize" size="lg" labels="always">
+                        <PillTab value="brand">Brand Details</PillTab>
+                        <PillTab value="colors">Colors</PillTab>
+                        <PillTab value="type">Typography</PillTab>
+                        <PillTab value="styles">Styles</PillTab>
+                    </PillTabBar>
                 </div>
 
                 {/* The 6 is the focus ring: the inner box is padded by it so the ring is not clipped while the height

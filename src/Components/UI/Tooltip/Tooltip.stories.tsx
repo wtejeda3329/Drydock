@@ -2,8 +2,8 @@ import type {Meta, StoryObj} from '@storybook/react-vite';
 import {CompassRoseIcon, CursorClickIcon, PlusIcon, TabsIcon, TrashIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
-import {ToolTab} from '../Tabs/ToolTab';
-import {ToolTabBar} from '../Tabs/ToolTabBar';
+import {PillTab} from '../Tabs/PillTab';
+import {PillTabBar} from '../Tabs/PillTabBar';
 import {useState} from 'react';
 import {expect, userEvent, waitFor} from 'storybook/test';
 import {Tooltip, TooltipProvider} from './Tooltip';
@@ -190,16 +190,16 @@ export const OnIconButton: Story = {
     ),
 };
 
-/** Collapsed and icon-only ToolTabs show the label they would have had. The active tab, whose label is visible, doesn't. */
-export const OnToolTabBar: Story = {
+/** Collapsed and icon-only PillTabs show the label they would have had. The active tab, whose label is visible, doesn't. */
+export const OnPillTabBar: Story = {
     render: () => (
         <div style={row}>
-            <ToolTabBar defaultValue="buttons" size="md">
-                <ToolTab value="buttons" icon={CursorClickIcon}>Buttons</ToolTab>
-                <ToolTab value="navigation" icon={CompassRoseIcon}>Navigation</ToolTab>
-                <ToolTab value="tabs" icon={TabsIcon}>Tabs</ToolTab>
-                <ToolTab value="icon-only" icon={PlusIcon} aria-label="Icon Only" />
-            </ToolTabBar>
+            <PillTabBar defaultValue="buttons" size="md">
+                <PillTab value="buttons" icon={CursorClickIcon}>Buttons</PillTab>
+                <PillTab value="navigation" icon={CompassRoseIcon}>Navigation</PillTab>
+                <PillTab value="tabs" icon={TabsIcon}>Tabs</PillTab>
+                <PillTab value="icon-only" icon={PlusIcon} aria-label="Icon Only" />
+            </PillTabBar>
         </div>
     ),
 };

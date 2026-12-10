@@ -5,7 +5,7 @@ import * as SegmentedControlStories from './SegmentedControl.stories';
 
 # SegmentedControl
 
-A full-width pill whose [`ToolTab`](?path=/docs/components-universal-tabs-tooltab--docs)s share the width equally,
+A full-width pill whose [`PillTab`](?path=/docs/components-universal-tabs-pilltab--docs)s share the width equally,
 mirroring the Figma **SegmentedControl** set (Size: Small · Medium · Large). Base surface, `pill` corners. Small has
 no inner padding, so the active pill fills the control; Medium and Large inset the segments by `xs`. The active pill
 is a Base UI `Tabs.Indicator` that slides between segments. It carries the Mist Shadow md by default (`elevated`);
@@ -14,19 +14,19 @@ wash, for a page that is itself tinted.
 
 **Hover paints no fill** (Tej, 2026-10-14): the sliding pill is the only filled segment, so a hovered one never reads
 as a second selection. Instead its label and icon step up from `surface-transparent-primary-action-50` to `-75` —
-brighter, still short of the selected segment's `primary-contrast`. (A `ToolTabBar` keeps its 10% hover fill: it has
+brighter, still short of the selected segment's `primary-contrast`. (A `PillTabBar` keeps its 10% hover fill: it has
 no sliding pill, so the fill is the only hover it has.)
 
 It is a Base UI `Tabs.List`. Because a segmented control is usually a value picker, arrow keys switch the value
 immediately (`activateOnFocus` defaults to true).
 
 ```tsx
-import {SegmentedControl, ToolTab} from 'drydock-design-system'
+import {SegmentedControl, PillTab} from 'drydock-design-system'
 
 <SegmentedControl size="sm" value={range} onValueChange={setRange}>
-  <ToolTab value="day">Day</ToolTab>
-  <ToolTab value="week">Week</ToolTab>
-  <ToolTab value="month">Month</ToolTab>
+  <PillTab value="day">Day</PillTab>
+  <PillTab value="week">Week</PillTab>
+  <PillTab value="month">Month</PillTab>
 </SegmentedControl>
 ```
 
@@ -75,14 +75,14 @@ track reads as a hole. `tint="neutral"` paints a 10 % neutral wash instead, whic
 
 <Canvas of={SegmentedControlStories.NeutralTint} />
 
-When neither track fits, `fill` paints it from any token, as `ToolTabBar` and `Accordion` take it. On its own surface
+When neither track fits, `fill` paints it from any token, as `PillTabBar` and `Accordion` take it. On its own surface
 (`surface-elevation-0`) the base track and `surface-transparent-10` both vanish; `surface-transparent-10-inverted` shows.
 
 <Canvas of={SegmentedControlStories.Fill} />
 
 ## Generic
 
-`tint` changes only the track. `generic` takes the brand out of the rest, as `ToolTabBar generic`: the sliding pill
+`tint` changes only the track. `generic` takes the brand out of the rest, as `PillTabBar generic`: the sliding pill
 on a 25 % neutral fill, segments at 50 % ink (`surface-transparent-primary-50-inverted`), 75 % on hover and `text-primary` when selected: the
 brand version's steps, in neutral.
 Brand-tinted is for consumer pages; use `generic` (with `tint="neutral"` on a tinted page) on internal tools and
@@ -122,7 +122,7 @@ text-heavy pages.
 ### When Not to Use
 
 - To switch the sections of a page, use a [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs)
-  or a [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — Layers 1 and 2.
+  or a [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) — Layers 1 and 2.
 - For more than about five options, or long labels, use a [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
 - For several values selected at once, use a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) of Chips.
 - For one on / off setting, use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
@@ -173,8 +173,8 @@ segments switch content; `aria-label` on any icon-only segment.
 
 ## Related
 
-- [ToolTab](?path=/docs/components-universal-tabs-tooltab--docs) — the segment.
-- [ToolTabBar](?path=/docs/components-universal-tabs-tooltabbar--docs) — the same tabs as a floating tray.
+- [PillTab](?path=/docs/components-universal-tabs-pilltab--docs) — the segment.
+- [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs) — the same tabs as a floating tray.
 - [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) — the section switcher above it.
 - [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) — several values at once.
 - [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) — many values, one shown.
