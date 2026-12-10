@@ -82,10 +82,13 @@ and Display). Minimum width 247 (Display 300); a Dropdown's popup matches its tr
 
 ## A Menu Cut Short
 
-A menu never grows past the room it has: when its rows don't fit, the menu scrolls. On a phone that happens to short
-menus too. When a row is checked or selected, the menu **opens with that row in its middle**, so there are rows to see
-above and below it. A row near either end sits as near the middle as the menu allows. A Dropdown's list does the same.
+A menu never grows past the room it has: when its rows don't fit, they scroll inside the surface, and the surface
+stays put. On a phone that happens to short menus too. When a row is checked or selected, the menu **opens with that
+row in its middle**, so there are rows to see above and below it. A row near either end sits as near the middle as the
+menu allows. A Dropdown's list does the same.
 
+- **An edge fades where rows are hidden behind it**, and only there: at the first row the top edge is sharp, at the
+  last the bottom one is. A row the keyboard moves to is scrolled clear of the fade.
 - **The moment the reader scrolls, presses or types, the menu is theirs.** Nothing moves it again.
 - **Opened from the keyboard, focus is on the first row** (the WAI-ARIA menu button pattern), and that row stays in
   view. The checked row is an arrow key away.

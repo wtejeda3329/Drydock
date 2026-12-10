@@ -14,7 +14,7 @@ export const READER_ACTS = ["keydown", "wheel", "touchstart", "pointerdown"] as 
  *
  * ★ A `Menu` does the same since Tej's pick "Fix in Drydock" (2026-12-09, Dock's Text Style menu on an iPhone: in a
  * heading the checked row, Header xl, was below the fold, and Base UI's Menu brings nothing into view). Its scroller
- * is the popup itself.
+ * is the list of rows inside its surface (`MENU_LIST_CLASS`), as a Dropdown's is.
  *
  * Base UI does its own scroll at the list's full height, sometimes before the popup is cut to the room and sometimes
  * after (measured: a list cut to four rows opened on its first row with 3:00 PM chosen). So for the popup's first

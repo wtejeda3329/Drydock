@@ -244,11 +244,19 @@ const openByClickFrame = {
     },
 } as const;
 
-/** Opens the story's menu and waits for its opening motion, which scales it. Returns the popup: it is the scroller. */
+/**
+ * Opens the story's menu and waits for its opening motion, which scales it. Returns the menu's list of rows: it is what
+ * scrolls, inside the surface.
+ */
 async function openMenu(canvasElement: HTMLElement) {
     const trigger = canvasElement.querySelector<HTMLElement>("[aria-haspopup]")!;
     await userEvent.click(trigger);
     await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
+    return settledList();
+}
+
+/** The open menu's list, once its opening motion is over. */
+async function settledList() {
     const popup = await waitFor(() => {
         const found = document.querySelector<HTMLElement>('[data-slot="menu"]');
         expect(found).not.toBeNull();
@@ -259,25 +267,29 @@ async function openMenu(canvasElement: HTMLElement) {
         expect(style.opacity).toBe("1");
         expect(style.scale === "none" || style.scale === "1").toBe(true);
     });
-    return popup;
+    return popup.querySelector<HTMLElement>("[data-menu-list]")!;
 }
 
-/** How far the checked row's middle is from the menu's middle, in pixels: 0 is dead centre. */
-function checkedOffCentre(popup: HTMLElement) {
-    const checked = popup.querySelector<HTMLElement>("[data-on]");
+/** How far the checked row's middle is from the list's middle, in pixels: 0 is dead centre. */
+function checkedOffCentre(list: HTMLElement) {
+    const checked = list.querySelector<HTMLElement>("[data-on]");
     if (checked === null) return Infinity;
     const row = checked.getBoundingClientRect();
-    const box = popup.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
     return Math.abs(row.top + row.height / 2 - (box.top + box.height / 2));
 }
 
-/** True when the checked row is inside the menu's own box. */
-function checkedIsInView(popup: HTMLElement) {
-    const checked = popup.querySelector<HTMLElement>("[data-on]");
-    if (checked === null) return false;
-    const row = checked.getBoundingClientRect();
-    const box = popup.getBoundingClientRect();
-    return row.top >= box.top - 1 && row.bottom <= box.bottom + 1;
+/** True when `row` is inside the list's own box. */
+function inView(list: HTMLElement, row: HTMLElement | null) {
+    if (row === null) return false;
+    const r = row.getBoundingClientRect();
+    const box = list.getBoundingClientRect();
+    return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
+}
+
+/** Which of the list's edges fade: the ones with rows hidden behind them, and only those. */
+function fades(list: HTMLElement) {
+    return {top: list.dataset.fadeTop === "true", bottom: list.dataset.fadeBottom === "true"};
 }
 
 function HourMenu({chosen, radio = false}: {chosen: number; radio?: boolean}) {
@@ -305,63 +317,72 @@ function HourMenu({chosen, radio = false}: {chosen: number; radio?: boolean}) {
 /**
  * ★ A menu cut short opens on its checked row, in its MIDDLE, as a Dropdown's list does (Tej's pick "Fix in Drydock",
  * 2026-12-09: in Dock's Text Style menu on an iPhone the checked row was below the fold). Base UI's Menu brings nothing
- * into view, so a menu used to open at its top whatever was checked. The moment the reader scrolls, the menu is theirs.
+ * into view, so a menu used to open at its top whatever was checked. Its edges fade where rows are hidden behind them
+ * (his pick "Add the Fade", the same day). The rows scroll in a list inside the surface; the surface never scrolls.
  */
 export const LongMenu: Story = {
     name: "Long Menu, Checked Row in View",
     parameters: openByClickFrame,
     render: () => <HourMenu chosen={15} />,
     play: async ({canvasElement}) => {
-        const popup = await openMenu(canvasElement);
-        // This story's case: the menu is cut to the room under its trigger, and scrolls.
-        await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight + 40);
+        const list = await openMenu(canvasElement);
+        // This story's case: the menu is cut to the room under its trigger, and its list scrolls.
+        await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight + 40);
+        await expect(list.parentElement!.scrollHeight).toBeLessThanOrEqual(list.parentElement!.clientHeight + 1);
         // 3:00 PM is the sixteenth row: past the fold, so the menu had to open scrolled to it, in its middle.
-        await waitFor(() => expect(checkedOffCentre(popup)).toBeLessThan(2));
-        // Hours are hidden above and below it.
-        await expect(popup.scrollTop).toBeGreaterThan(40);
-        await expect(popup.scrollTop + popup.clientHeight).toBeLessThan(popup.scrollHeight - 40);
+        await waitFor(() => expect(checkedOffCentre(list)).toBeLessThan(2));
+        // Hours are hidden above and below it, so both edges fade.
+        await expect(list.scrollTop).toBeGreaterThan(40);
+        await expect(list.scrollTop + list.clientHeight).toBeLessThan(list.scrollHeight - 40);
+        await waitFor(() => expect(fades(list)).toEqual({top: true, bottom: true}));
     },
 };
 
-/** The moment the reader scrolls, the menu is theirs: scrolled to the first hour, it stays there. */
+/** The moment the reader scrolls, the menu is theirs: scrolled to the first hour, it stays there. Only its foot fades. */
 export const LongMenuReaderScrolls: Story = {
     name: "Long Menu, the Reader Scrolls",
     parameters: openByClickFrame,
     render: () => <HourMenu chosen={15} />,
     play: async ({canvasElement}) => {
-        const popup = await openMenu(canvasElement);
-        await waitFor(() => expect(checkedOffCentre(popup)).toBeLessThan(2));
-        fireEvent.wheel(popup, {deltaY: -400});
-        popup.scrollTop = 0;
+        const list = await openMenu(canvasElement);
+        await waitFor(() => expect(checkedOffCentre(list)).toBeLessThan(2));
+        fireEvent.wheel(list, {deltaY: -400});
+        list.scrollTop = 0;
         await new Promise((done) => setTimeout(done, 400));
-        await expect(popup.scrollTop).toBeLessThan(1);
+        await expect(list.scrollTop).toBeLessThan(1);
+        await waitFor(() => expect(fades(list)).toEqual({top: false, bottom: true}));
     },
 };
 
-/** Near the end of the menu the checked row sits as near the middle as the menu allows: the menu is at its end. */
+/**
+ * Near the end of the menu the checked row sits as near the middle as the menu allows: the menu is at its end. Hours
+ * are hidden above it and none below, so only the top edge fades.
+ */
 export const LongMenuNearTheEnd: Story = {
     name: "Long Menu, Checked Near the End",
     parameters: openByClickFrame,
     render: () => <HourMenu chosen={23} radio />,
     play: async ({canvasElement}) => {
-        const popup = await openMenu(canvasElement);
-        await expect(popup.scrollHeight).toBeGreaterThan(popup.clientHeight + 40);
+        const list = await openMenu(canvasElement);
+        await expect(list.scrollHeight).toBeGreaterThan(list.clientHeight + 40);
         // A radio row works the same as a selected one: 11:00 PM, the last row, is in view at the menu's end.
-        await waitFor(() => expect(checkedIsInView(popup)).toBe(true));
-        await waitFor(() => expect(popup.scrollTop + popup.clientHeight).toBeGreaterThan(popup.scrollHeight - 2));
+        await waitFor(() => expect(inView(list, list.querySelector("[data-on]"))).toBe(true));
+        await waitFor(() => expect(list.scrollTop + list.clientHeight).toBeGreaterThan(list.scrollHeight - 2));
+        await waitFor(() => expect(fades(list)).toEqual({top: true, bottom: false}));
     },
 };
 
-/** A menu that isn't cut short has nothing to scroll: it opens as it always did, whatever is checked. */
+/** A menu that isn't cut short has nothing to scroll: it opens as it always did, whatever is checked, and nothing fades. */
 export const ShortMenu: Story = {
     name: "Short Menu, Nothing Moves",
     parameters: menuFrame,
     render: () => <RadioExample />,
     play: async ({canvasElement}) => {
-        const popup = await openMenu(canvasElement);
-        await expect(popup.scrollHeight).toBeLessThanOrEqual(popup.clientHeight + 1);
+        const list = await openMenu(canvasElement);
+        await expect(list.scrollHeight).toBeLessThanOrEqual(list.clientHeight + 1);
         await new Promise((done) => setTimeout(done, 400));
-        await expect(popup.scrollTop).toBe(0);
+        await expect(list.scrollTop).toBe(0);
+        await expect(fades(list)).toEqual({top: false, bottom: false});
     },
 };
 
@@ -378,43 +399,35 @@ export const LongMenuFromTheKeyboard: Story = {
         trigger.focus();
         await userEvent.keyboard("{Enter}");
         await waitFor(() => expect(trigger.getAttribute("aria-expanded")).toBe("true"));
-        const popup = document.querySelector<HTMLElement>('[data-slot="menu"]')!;
-        await waitFor(() => expect(getComputedStyle(popup).opacity).toBe("1"));
+        const list = await settledList();
         await new Promise((done) => setTimeout(done, 500));
         const focused = document.activeElement as HTMLElement;
-        await expect(popup.contains(focused)).toBe(true);
-        const row = focused.getBoundingClientRect();
-        const box = popup.getBoundingClientRect();
-        await expect(row.top >= box.top - 1 && row.bottom <= box.bottom + 1).toBe(true);
+        await expect(list.contains(focused)).toBe(true);
+        await expect(inView(list, focused)).toBe(true);
     },
 };
 
 /**
  * Opened by a click, a menu is still the keyboard's: ↓ / ↑ / Home / End move along every row, each brought into view
- * as it is reached (Base UI's). This is what makes axe's `scrollable-region-focusable` a misreading for the stories
- * above that end open (see `menuFrame`).
+ * as it is reached (Base UI's), and clear of the fade (`scroll-py-5xl`). This is what makes axe's
+ * `scrollable-region-focusable` a misreading for the stories above that end open (see `openByClickFrame`).
  */
 export const LongMenuEveryRowByKeys: Story = {
     name: "Long Menu, Every Row by Keys",
     parameters: menuFrame,
     render: () => <HourMenu chosen={15} />,
     play: async ({canvasElement}) => {
-        const popup = await openMenu(canvasElement);
-        await waitFor(() => expect(checkedOffCentre(popup)).toBeLessThan(2));
-        const rows = [...popup.querySelectorAll<HTMLElement>('[role="menuitem"]')];
-        const inView = (row: HTMLElement) => {
-            const r = row.getBoundingClientRect();
-            const box = popup.getBoundingClientRect();
-            return r.top >= box.top - 1 && r.bottom <= box.bottom + 1;
-        };
+        const list = await openMenu(canvasElement);
+        await waitFor(() => expect(checkedOffCentre(list)).toBeLessThan(2));
+        const rows = [...list.querySelectorAll<HTMLElement>('[role="menuitem"]')];
         await userEvent.keyboard("{End}");
         await waitFor(() => expect(document.activeElement).toBe(rows.at(-1)));
-        await waitFor(() => expect(inView(rows.at(-1)!)).toBe(true));
+        await waitFor(() => expect(inView(list, rows.at(-1)!)).toBe(true));
         await userEvent.keyboard("{Home}");
         await waitFor(() => expect(document.activeElement).toBe(rows[0]));
-        await waitFor(() => expect(inView(rows[0])).toBe(true));
+        await waitFor(() => expect(inView(list, rows[0])).toBe(true));
         await userEvent.keyboard("{ArrowDown}{ArrowDown}");
         await waitFor(() => expect(document.activeElement).toBe(rows[2]));
-        await expect(inView(rows[2])).toBe(true);
+        await expect(inView(list, rows[2])).toBe(true);
     },
 };

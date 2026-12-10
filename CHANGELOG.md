@@ -6,15 +6,21 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
-- **`Menu`: a menu cut short opens with its checked row in view, in its middle, as a Dropdown's list does.** Base UI's
-  Menu brings nothing into view, so a menu that had to scroll always opened at its top, whatever was checked. On an
-  iPhone that hid the answer: in Dock's Text Style menu, opened in a heading, the checked row (Header xl) was below
-  the fold (2026-12-09). Now a checked or selected row (`data-on`) opens in the middle, or as near it as the menu
-  allows near either end, and the menu is the reader's the moment they scroll, press or type. Opened from the
-  keyboard, focus is on the first row and that row stays in view. A menu that fits doesn't move. Dropdown's rule
-  and Menu's are now one hook (`useChosenInMiddle`); Dropdown's behaviour is unchanged and every Dropdown story
-  passes as before. Nothing to change in an app. Proved by six new stories under Menu → A Menu Cut Short; the four
-  that check the centring fail on 0.6.11.
+- **`Menu`: a menu cut short opens with its checked row in view, in its middle, and its cut edges fade, as a
+  Dropdown's list does.** Base UI's Menu brings nothing into view, so a menu that had to scroll always opened at its
+  top, whatever was checked. On an iPhone that hid the answer: in Dock's Text Style menu, opened in a heading, the
+  checked row (Header xl) was below the fold (2026-12-09). Now a checked or selected row (`data-on`) opens in the
+  middle, or as near it as the menu allows near either end, and the menu is the reader's the moment they scroll,
+  press or type. Opened from the keyboard, focus is on the first row and that row stays in view. A menu that fits
+  doesn't move. Dropdown's rule and Menu's are now one hook (`useChosenInMiddle`); Dropdown's behaviour is unchanged
+  and every Dropdown story passes as before.
+- **`Menu`: its rows scroll inside the surface, and an edge fades where rows are hidden behind it** (Tej's pick "Add
+  the Fade", 2026-12-09). The popup used to be the scroller, so its own padding scrolled away and rows were cut hard
+  at the edge. The rows now sit in a list inside the surface (`[data-menu-list]`, with Dropdown's own list classes,
+  now shared as `MENU_LIST_CLASS`), so the surface's padding, border and shadow stay put. **If an app reached into a
+  Menu's popup for its scroll position** (`[data-slot="menu"]`'s `scrollTop`), read `[data-menu-list]` instead;
+  anything that only looks for rows inside the popup is unaffected. Proved by six new stories under Menu → A Menu Cut
+  Short: with the centring off, the four that check it fail; with the fade off, the three that check it fail.
 
 ## 0.6.11 — 2026-12-09
 

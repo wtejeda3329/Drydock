@@ -13,7 +13,7 @@ import {useTokenScope} from '../../../lib/tokenScope'
 import {searchBarStyles, searchBarIconSize} from '../SearchBar/SearchBar'
 import {RequiredMark} from '../TextField/RequiredMark'
 import {Tooltip} from '../Tooltip/Tooltip'
-import {MENU_SIDE_OFFSET, menuPopupMotion, menuSearchSlot, menuSurfaceStyles} from './Menu'
+import {MENU_LIST_CLASS, MENU_SIDE_OFFSET, menuPopupMotion, menuSearchSlot, menuSurfaceStyles} from './Menu'
 import {useChosenInMiddle, useOpenState} from './chosenInMiddle'
 import {MenuItem, MenuItemHostContext, type MenuItemHost, type MenuItemHostItemProps, type MenuItemSize} from './MenuItem'
 
@@ -270,7 +270,7 @@ const defaultFormatMultiple = (count: number) => `${count} Selected`
  * same length on purpose: a row the keyboard moves to is scrolled clear of the ramp, so the option a reader is ON is
  * never the dim one. It is a scroll offset, not padding, so it takes no room and follows the ramp, not the density.
  */
-const LIST_CLASS = "flex min-h-0 flex-col gap-[inherit] overflow-y-auto overscroll-contain scrollbar-subtle scroll-fade scroll-py-5xl outline-none"
+const LIST_CLASS = MENU_LIST_CLASS
 /**
  * ★ A list under or over its trigger shows eight rows and a half at most, then scrolls (Tej, 2026-12-08). A list of 23
  * hours used to be as tall as the room it was given, which under a field in a tall window is most of the screen. The

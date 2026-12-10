@@ -1,7 +1,8 @@
-import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, type Ref, useMemo, useState} from 'react'
+import {type ComponentProps, forwardRef, type ReactElement, type ReactNode, type Ref, useCallback, useMemo, useRef, useState} from 'react'
 import {Menu as BaseMenu} from '@base-ui/react/menu'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {useScrollFade} from '../../../lib/useScrollFade'
 import {useTokenScope} from '../../../lib/tokenScope'
 import {SearchBar, type SearchBarSize} from '../SearchBar/SearchBar'
 import {useChosenInMiddle, useOpenState} from './chosenInMiddle'
@@ -70,6 +71,18 @@ export const menuSurfaceStyles = cva(
 )
 
 export type MenuSurfaceVariantProps = VariantProps<typeof menuSurfaceStyles>
+
+/**
+ * The list of rows inside a popup: what scrolls when the rows don't fit, so the surface (its padding, border, shadow
+ * and corners) never does. `gap-[inherit]` takes the surface's row gap.
+ *
+ * ★ Where rows are hidden above or below, that edge fades (`scroll-fade`, told which edges by `useScrollFade`): a
+ * Dropdown's list since Tej's "Fade the Cut Edges" (2026-12-08), a Menu's since his "Add the Fade" (2026-12-09). The
+ * ramp is `space-5xl`, and `scroll-py-5xl` is the same length on purpose: a row the keyboard moves to is scrolled clear
+ * of the ramp, so the row a reader is ON is never the dim one. It is a scroll offset, not padding: it takes no room.
+ */
+export const MENU_LIST_CLASS =
+    "flex min-h-0 flex-col gap-[inherit] overflow-y-auto overscroll-contain scrollbar-subtle scroll-fade scroll-py-5xl outline-none"
 
 /** Enter / exit motion for popups built on the surface (Base UI `data-starting-style` / `data-ending-style`). */
 export const menuPopupMotion =
@@ -249,10 +262,17 @@ export function Menu({trigger, size = "sm", generic = false, type = "single", op
     const [container, triggerRef] = useTokenScope()
     const host = useMemo(() => ({size, type, generic, Item: MenuHostItem, Group: MenuHostGroup}), [size, type, generic])
     // ★ A menu cut short opens on its checked or selected row, in its middle, as a Dropdown's list does
-    // (`useChosenInMiddle`; Tej's pick "Fix in Drydock", 2026-12-09). The popup is the scroller.
-    const [popup, setPopup] = useState<HTMLDivElement | null>(null)
+    // (`useChosenInMiddle`; Tej's pick "Fix in Drydock", 2026-12-09), and its cut edges fade (his pick "Add the Fade",
+    // the same day). The rows scroll in a list inside the surface (`MENU_LIST_CLASS`), never the surface itself.
+    const listRef = useRef<HTMLDivElement | null>(null)
+    const [list, setList] = useState<HTMLDivElement | null>(null)
+    const attach = useCallback((element: HTMLDivElement | null) => {
+        listRef.current = element
+        setList(element)
+    }, [])
+    useScrollFade(listRef, list)
     const [isOpen, changed] = useOpenState(open, defaultOpen, onOpenChange)
-    useChosenInMiddle(isOpen, popup)
+    useChosenInMiddle(isOpen, list)
     return (
         <BaseMenu.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => changed(next)} modal={modal}>
             <BaseMenu.Trigger ref={triggerRef} render={trigger} />
@@ -265,17 +285,12 @@ export function Menu({trigger, size = "sm", generic = false, type = "single", op
                         `overflow-clip` (Tej, 2026-09-20 — Dock had to beat that
                         clip with an unlayered override to cap a colour menu). */}
                     <BaseMenu.Popup
-                        ref={setPopup}
                         data-slot="menu"
-                        className={cn(
-                            menuSurfaceStyles({size, generic}),
-                            "max-h-[var(--available-height)] overflow-y-auto overscroll-contain scrollbar-subtle",
-                            menuPopupMotion,
-                            "outline-none",
-                            className,
-                        )}
+                        className={cn(menuSurfaceStyles({size, generic}), "max-h-[var(--available-height)]", menuPopupMotion, "outline-none", className)}
                     >
-                        <MenuItemHostContext.Provider value={host}>{children}</MenuItemHostContext.Provider>
+                        <div ref={attach} data-menu-list="" className={MENU_LIST_CLASS}>
+                            <MenuItemHostContext.Provider value={host}>{children}</MenuItemHostContext.Provider>
+                        </div>
                     </BaseMenu.Popup>
                 </BaseMenu.Positioner>
             </BaseMenu.Portal>
