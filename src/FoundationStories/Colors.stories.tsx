@@ -263,7 +263,7 @@ function OverviewPage() {
     const primaryAction = (lightTheme.themed as Record<string, Ref>)["primary-action"];
     const box = (accent = false) => ({
         borderRadius: 12,
-        border: accent ? "2px solid var(--dd-primary-action)" : "1px solid var(--dd-stroke-primary)",
+        border: accent ? "2px solid var(--dd-primary-ink)" : "1px solid var(--dd-stroke-primary)",
         padding: "16px 24px",
     });
     const muted = {color: "var(--dd-text-tertiary)"};

@@ -8,7 +8,7 @@ import * as TextFieldStories from './TextField.stories';
 ## When to reach for this
 
 Free text. For a fixed set of options reach for [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs), and for a
-yes/no reach for [Checkbox](?path=/story/components-universal-selections-checkbox--playground).
+yes/no reach for [Checkbox](?path=/docs/components-universal-selections-checkbox--docs).
 
 **`required` is expected on any field that is.** It draws the asterisk and
 sets `required` on the control. Mark the required ones, not the optional
@@ -19,7 +19,7 @@ exceptions.
 **An asterisk is not a substitute for an error.** It says a field will be
 needed; `error` says what went wrong. A form needs both.
 
-A labeled single-line input, built with `cva` and `cn` on Base UI `Field` + `Input` and mirroring the Figma
+A labeled input (one line, or with `multiline` a Text Area that grows with its content), built with `cva` and `cn` on Base UI `Field` + `Input` and mirroring the Figma
 **Text Field** set one-to-one: Size (Small · Medium · Large · Display) × State (Rest · Hover · Active · Error ·
 Disabled) × Value, with the optional label, label tooltip, leading / trailing icons and helper / error text.
 
@@ -127,7 +127,7 @@ Before 0.4.0 the sizes were `sm` / `md` / `lg` / `display` at 55 / 58 / 61 / 76p
 - A one-time code or PIN: use [Verification Code](?path=/docs/components-universal-text-fields-verification-code--docs).
 - Choosing from known options: use [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
 - A yes / no setting: use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs); a check in a list is a [Menu Item](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) with `type="checkbox"`.
-- Paragraphs of text: this is a single-line input. Don't stretch it to hold multi-line content.
+- Paragraphs of text in a one-line field: pass `multiline` for a Text Area. It grows with its content from `rows`, and past `maxRows` it scrolls.
 
 ---
 

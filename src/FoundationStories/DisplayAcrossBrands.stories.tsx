@@ -156,7 +156,7 @@ function InUse({theme}: {theme: string}) {
                             {name} · display-7xl {px(`${brand}-display`)} · accent-8xl {px(`${brand}-accent`)}
                         </span>
                         <p data-measure={`${brand}-display`} className="display-7xl text-text-primary">Work from Home, Anywhere in the World</p>
-                        <p data-measure={`${brand}-accent`} className="accent-8xl text-primary-action">Anywhere</p>
+                        <p data-measure={`${brand}-accent`} className="accent-8xl text-primary-ink">Anywhere</p>
                     </div>
                 ))}
             </div>

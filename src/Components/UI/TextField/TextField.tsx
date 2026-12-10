@@ -105,6 +105,13 @@ export const textFieldIconSize: Record<TextFieldSize, {leading: number; trailing
  * observer, which fits again a frame later and the box visibly settles in two
  * steps while you type. A web font landing after the first measure re-wraps
  * the value, so `fonts.ready` gets one more pass.
+ *
+ * ★ It also fits on every `input` (2026-12-10): a field without `value` (its
+ * own `defaultValue`, or none) never re-renders as you type, so fitting on a
+ * change of `value` left it one size and scrolling inside. And past `maxRows`
+ * the box scrolls for real: `overflow-y` turns `auto` once the content is
+ * taller than the cap (it was always hidden, so a wheel couldn't reach the
+ * rest).
  */
 function useAutoGrow(value: unknown, enabled: boolean, maxRows: number | undefined) {
     const ref = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null)
@@ -114,11 +121,15 @@ function useAutoGrow(value: unknown, enabled: boolean, maxRows: number | undefin
         const el = ref.current
         if (el === null || !(el instanceof HTMLTextAreaElement)) return
         el.style.height = "auto"
+        let cap = Infinity
         if (maxRows !== undefined) {
             const line = parseFloat(getComputedStyle(el).lineHeight) || 0
             el.style.maxHeight = line > 0 ? `${line * maxRows}px` : ""
+            if (line > 0) cap = line * maxRows
         }
         el.style.height = `${el.scrollHeight}px`
+        // Hidden while it fits (no scrollbar flashing as it grows), scrollable once it's capped.
+        el.style.overflowY = el.scrollHeight > cap + 1 ? "auto" : "hidden"
     }, [maxRows])
 
     const attach = useCallback(
@@ -135,6 +146,7 @@ function useAutoGrow(value: unknown, enabled: boolean, maxRows: number | undefin
                 fit()
             })
             observer.observe(el)
+            el.addEventListener("input", fit)
             let cancelled = false
             void document.fonts?.ready.then(() => {
                 if (!cancelled) fit()
@@ -142,6 +154,7 @@ function useAutoGrow(value: unknown, enabled: boolean, maxRows: number | undefin
             return () => {
                 cancelled = true
                 observer.disconnect()
+                el.removeEventListener("input", fit)
             }
         },
         [enabled, fit],
@@ -280,7 +293,8 @@ export const TextField = forwardRef<HTMLInputElement | HTMLTextAreaElement, Text
                         className={cn(
                             "min-w-0 flex-1 bg-transparent text-text-primary outline-none placeholder:text-text-tertiary",
                             generic ? "caret-text-primary" : "caret-primary-action",
-                            multiline && "resize-none overflow-hidden",
+                            // Overflow is set by the grower: hidden while the box fits, `auto` past `maxRows`.
+                            multiline && "resize-none overflow-x-hidden",
                         )}
                         {...(multiline ? {render: <textarea rows={rows ?? 1} />} : {})}
                         {...inputProps}

@@ -1,0 +1,200 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SheetStories from './Sheet.stories';
+
+<Meta of={SheetStories} />
+
+# Sheet
+
+## When to reach for this
+
+**Any dialog in a product that runs on phones as well as computers.** A Sheet is a
+[Modal](?path=/docs/components-universal-modal-drawer-modal--docs) on a wide screen and a bottom
+[Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) on a phone, with one set of props. The two are
+already the same card on the same Base UI `Dialog`, so this is a pairing rather than a third component: one place
+decides which shell the props land in, instead of every product writing the same twenty lines (Tej, 2026-09-22).
+
+⚠️ **Don't pick the shell yourself.** A dialog that measures the window in an effect renders as a modal for a frame
+and then becomes a sheet, which on a phone is a visible flash of the wrong shape. Sheet reads the breakpoint during
+render (`useMediaQuery`, on `useSyncExternalStore`), so the first painted frame is already the right one.
+
+**`icon` is expected here too.** Every dialog carries its 32px mark, in both shells (see the Modal guide).
+
+Sheet has no Figma set of its own: it is Figma's **Modal** (Width: Narrow · Normal · Wide) above the breakpoint and
+Figma's **Drawer** (Size: Phone) below it.
+
+```tsx
+import {Sheet} from 'drydock-design-system'
+
+<Sheet
+  trigger={<Button hierarchy="secondary">Request a City</Button>}
+  icon={MapPinIcon}
+  title="Request a City"
+  description="Tell us where you need an endpoint and we'll look at putting one there."
+  cancel={{label: "Cancel"}}
+  confirm={{label: "Send Request", onClick: send}}
+  handle
+>
+  <TextField label="City" value={city} onValueChange={setCity} />
+</Sheet>
+```
+
+It takes every `Modal` prop (title, description, icon, cancel / confirm or a `footer`, `actions`, `tint`, `pill`,
+`scrim`, `disablePointerDismissal`, the step props, `trigger` or `open` / `onOpenChange`) and passes them to whichever
+shell is showing, plus the phone sheet's own:
+
+| Prop | Default | What it does |
+|---|---|---|
+| `width` | `normal` | The modal's width: `narrow` 400 · `normal` 600 · `wide` 800. Ignored on a phone, where the sheet is always full width. |
+| `handle` | off | Draws the bottom sheet's 40 × 3 grab handle. Off by default because Figma's Drawer has none; the Playground turns it on. |
+| `swipeToDismiss` | on | Swipe the phone sheet down to close it: from the handle always, from the body once it is scrolled to the top. |
+| `phoneQuery` | `(width < 48rem)` | The media query that picks the phone sheet. The default is below Tailwind's `md` (768px), where a modal stops fitting comfortably. |
+| `className` | — | Classes for the panel, whichever shell it lands in. |
+| `modalClassName` / `drawerClassName` | — | Classes for one shell only. |
+
+## Playground
+
+**Narrow the window past 768px and open it again.** Above, a modal; below, a bottom sheet you can swipe away: the
+same card, the same props, the same Base UI `Dialog` underneath.
+
+<Canvas of={SheetStories.Playground} />
+<Controls of={SheetStories.Playground} />
+
+---
+
+## The Breakpoint
+
+- **The shell is chosen during render.** `useMediaQuery` (exported) subscribes with `useSyncExternalStore`, so
+  nothing paints at the wrong breakpoint first. Rendered on a server it is the modal, because a server has no window
+  to measure; a phone corrects it on hydration.
+- **The open state is the Sheet's, even uncontrolled.** Each shell would otherwise own its own, and crossing the
+  breakpoint while open would unmount the modal and mount a closed drawer: the dialog shut itself the moment somebody
+  resized a window past 768px (measured 2026-09-24). Held one level up, an open Sheet stays open as it changes shape.
+- **The body is mounted again when the shell changes.** Whatever lives only inside the body (an uncontrolled field's
+  text, a scroll position) starts over when the window crosses the breakpoint or a phone turns sideways past 768px.
+  Keep a form's values in your own state, as the example above does.
+- **Change the breakpoint with `phoneQuery`** only when the product's layout changes at another width; pass a media
+  query string, e.g. `"(width < 40rem)"`.
+
+---
+
+## Tint
+
+`tint="neutral"` follows through to both shells: the panel's fill loses the brand tint, its stroke moves to the
+neutral ramp (`stroke-neutral-subtle`), and the header's icon disc goes neutral with it. Brand-tinted (the default) is
+right when the dialog is the brand talking — a subscribe flow, a plan picker — and too much on a dense or workaday
+panel (Tej, 2026-09-22). Use `neutral` on internal tools and text-heavy pages (help, docs, settings, admin consoles).
+Anchors → Tinted and Generic shows every component both ways.
+
+<Canvas of={SheetStories.Neutral} />
+
+---
+
+## Steps
+
+A Sheet steps forward inside itself exactly like a Modal: `onBack` puts the generic back arrow where the icon disc
+was, `step` moves focus to the panel when the step changes, and × / Escape (and a swipe down on a phone) close the
+whole sheet. They pass through to whichever shell is showing, so a stepped Sheet is a stepped modal on a wide screen
+and a stepped bottom sheet on a phone. The rules and an example are in
+[Modal → Steps](?path=/docs/components-universal-modal-drawer-modal--docs#steps).
+
+---
+
+## Usage Guidelines
+
+A Sheet interrupts the person's work the way a Modal does, so the Modal's rule holds: use one only when it is
+necessary. The anatomy, the scrolling body and its fades are the Modal's above the breakpoint and the Drawer's below
+it; their guides cover them.
+
+### When to Use
+
+- For any dialog in a product that is used on phones and computers alike: a short task (rename something, fill a field
+  or two), a confirmation that needs more than one line, a picker.
+- As the dialog of a step-by-step task that has to work at both sizes (`onBack` and `step`).
+- Whenever you would otherwise write a media query to choose between a Modal and a Drawer.
+
+### When Not to Use
+
+- For a dialog that is only ever shown at one size, use that shell directly: a
+  [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) in a desktop-only tool, a bottom
+  [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) in a phone-only app.
+- For a side panel beside the page (details, a settings panel), use a `left` or `right`
+  [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs). A Sheet is only ever centered or at the bottom.
+- For a yes / no question that must be answered before continuing, use
+  [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs).
+- For feedback on something that already happened, use
+  [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+- For navigation, use [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use a Sheet for every dialog of a product that runs at both sizes. | Choose between `Modal` and `Drawer` with a media query of your own; that is the code this component replaces, and in an effect it flashes the wrong shape for a frame. |
+| Set `width` for the modal: `narrow` for one field or a short message, `normal` (the default) for most tasks, `wide` for two columns. | Expect `width` to change the phone sheet. It is always full width. |
+| Put a class that only one shell needs in `modalClassName` or `drawerClassName`, and shared ones in `className`. | Put a modal-only width or offset in `className`, where the phone sheet gets it too. |
+| Keep a form's values in your own state (`value` / `onValueChange`), so they survive a change of shell. | Rely on an uncontrolled field inside the body; its text starts over when the window crosses the breakpoint. |
+| Leave `swipeToDismiss` on, and turn on `handle` so the gesture shows. | Turn the swipe off on a phone sheet without a reason. |
+| Give it a `title`, an `icon` and the ×, in both shells. | Take the × away (`dismissible={false}`): on a phone there is no Escape key. |
+| Finish one Sheet before starting another; a dialog that leads to another steps forward inside itself. | Close one Sheet and open the next, or open a Sheet from inside a Sheet. |
+| Check it at both sizes: open it, then narrow the window past 768px. | Test only the wide screen. |
+
+---
+
+## Content
+
+The Modal's rules, in both shells:
+
+- Titles in Title Case, one line at `header-xl-semibold`: "Request a City", "Rename Watchlist". On a phone the title
+  shares the row with the icon and the ×, so keep it to a few words. A title phrased as a question is sentence case.
+- `description` is one sentence in sentence case that says what the dialog is for; it is the dialog's accessible
+  description.
+- Body copy in sentence case at `body-md` (16px).
+- Button labels are Title Case verbs: "Send Request", "Save", "Delete Workspace" with `destructive: true`. Never
+  "Yes", "No" or "OK". The cancel label is "Cancel" or "Not Now".
+- `dismissLabel` names the × for assistive tech and its tooltip; the default "Close" is right almost everywhere.
+
+---
+
+## Accessibility
+
+Both shells are Base UI `Dialog`, so a Sheet is the same dialog at every size: `role="dialog"` with `aria-modal`,
+`aria-labelledby` pointing at the `title` and `aria-describedby` at the `description`, focus moved into the panel on
+open and trapped there, page scroll locked behind the scrim, Escape and the scrim click to close (the scrim is inert
+with `disablePointerDismissal`), and focus returned to the trigger on close. The × and the footer buttons are
+`Dialog.Close` parts. A body that is cut off and holds only words is a Tab stop of its own, so the keyboard can
+scroll it.
+
+What you do: pass a real `title` (required) and a `description` when there is body copy; open the Sheet from a real
+control passed as `trigger` (or your own with `open` / `onOpenChange`) so focus has somewhere to return; keep every
+control in the body a Drydock control. On a phone the sheet closes with a swipe down, the ×, or a tap on the scrim;
+keep the × (`dismissible`) so there is always a visible way out. Neither shell has a reduced-motion guard; add
+`motion-reduce:transition-none` through `className` if the product honors it.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus through the dialog's controls; focus stays inside |
+| Escape | Close the Sheet |
+| Enter / Space | Activate the focused button (back, ×, Cancel, Confirm) |
+
+State for styling: the panel is tagged `data-slot="modal"` on a wide screen and `data-slot="drawer"` on a phone, so a
+style can tell which shell is showing. The popup and the backdrop carry `data-open` while open, and
+`data-starting-style` / `data-ending-style` during the enter and exit transitions; the trigger carries
+`data-popup-open`.
+
+---
+
+## Related
+
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) — the shell on a wide screen, and the rules for steps
+- [Drawer](?path=/docs/components-universal-modal-drawer-drawer--docs) — the shell on a phone, and the side panels a Sheet doesn't make
+- [Alert Dialogue](?path=/docs/components-universal-notifications-alert-dialogue--docs) — the question that must be answered
+- [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) — feedback that needs no answer
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the field in a short form
+
+---
+
+## API Reference
+
+<ArgTypes of={SheetStories} />

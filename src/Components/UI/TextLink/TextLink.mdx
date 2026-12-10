@@ -1,0 +1,179 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as TextLinkStories from './TextLink.stories';
+
+<Meta of={TextLinkStories} />
+
+# Text Link
+
+A link inside a run of prose: the thing a sentence does when it points somewhere. Not a button and not a nav item.
+Every product has prose links, and none of them should be re-deciding how one looks.
+
+It is **dotted, not solid** (Tej, 2026-09-21): a solid underline under body copy competes with the copy, while a
+dotted rule reads as an aside you may follow. It goes solid on hover, so the affordance sharpens exactly when you are
+aiming at it. A link that opens a new tab **says so**, inline, with an arrow.
+
+```tsx
+import {TextLink} from 'drydock-design-system'
+
+<p className="body-md text-text-secondary">
+  The full terms are in <TextLink href="/terms">the agreement</TextLink>.
+</p>
+
+// Another site, in a new tab: the mark, the words for a screen reader, and rel="noopener"
+<TextLink href="https://example.com/help" newTab>open a ticket</TextLink>
+
+// A router's own link keeps the look
+<TextLink render={<Link to="/pricing" />}>the pricing page</TextLink>
+```
+
+It renders a plain `<a>`, and takes `render` for a router's own link, the same escape hatch `Button` uses: Drydock
+does not depend on a router and does not pick one for a product.
+
+## Playground
+
+<Canvas of={TextLinkStories.Playground} />
+<Controls of={TextLinkStories.Playground} />
+
+---
+
+## States
+
+| State | Ink | Underline |
+|---|---|---|
+| Rest | `text-link` | dotted, 1px thick, offset 4px |
+| Hover | `text-primary` | solid |
+| Keyboard focus | as at rest | plus a 2px `primary-ink` outline 2px outside, `corner-xs` corners |
+
+The ink eases over 300 ms. Hover applies only where a pointer can hover, so a tap on a phone leaves no stuck hover.
+The link has no size and no text style of its own: it takes the paragraph's, so it fits `body-sm` helper text and
+`body-lg` copy alike.
+
+---
+
+## New Tab
+
+`newTab` opens the link in a new tab **and** draws the mark that says so: an ArrowSquareOut (Regular, 16px) after the
+last word, plus "(opens in a new tab)" for a screen reader, which cannot see an arrow. It also sets
+`rel="noopener noreferrer"`, because without `noopener` the page you opened can reach back through `window.opener`.
+The two go together: `target="_blank"` without the mark is the thing people complain about.
+
+⚠️ The mark is bound to the last word with a non-breaking space, so it can never wrap onto a line by itself; an arrow
+alone on a new line reads as a rendering fault. Narrow the viewport and it stays attached.
+
+<Canvas of={TextLinkStories.NewTab} />
+
+---
+
+## In Prose
+
+In a paragraph, at the width prose actually runs.
+
+<Canvas of={TextLinkStories.InProse} />
+
+---
+
+## Router Links
+
+Pass your router's link element as `render` and TextLink clones it with its own look, `newTab` and children:
+
+```tsx
+import {Link} from 'react-router'
+
+<TextLink render={<Link to="/about" />}>about us</TextLink>
+```
+
+The `render` element keeps its own ref (`render={<Link ref={mine} to="/about" />}`): TextLink does not overwrite it.
+A `ref` on `TextLink` itself reaches the plain `<a>` only. `textLinkStyles` is exported too: the class list, for a
+link element you render yourself.
+
+---
+
+## Tinted and Generic
+
+There is no `generic`: `text-link` is the same in every brand, flipping only with the theme, so a link looks the same
+on a brand-tinted page and a generic one. Its focus ring is `primary-ink`, and focus rings stay brand on generic
+pages too.
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A link inside a sentence or a paragraph: body copy, helper text, a dialog's body, a Help page, terms.
+- A link to another site or a document that should open in a new tab, with `newTab`.
+- A link in prose to another page of the app, through `render` and the router's link.
+
+### When Not to Use
+
+- For an action (save, delete, open a dialog), use a [Button](?path=/docs/components-universal-button-button--docs).
+  A link goes somewhere; a button does something.
+- For a link that must read as a button, such as a hero's call to action, use a
+  [Button](?path=/docs/components-universal-button-button--docs) with `render={<a href="…" />}`.
+- For navigation bars and menus, use [Top Nav](?path=/docs/components-universal-navigation-topnav--docs),
+  [Side Nav](?path=/docs/components-universal-navigation-sidenav--docs),
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs) or
+  [Bottom Nav](?path=/docs/components-universal-navigation-bottomnav--docs); their items are links that know which page
+  is current.
+- For a whole card that goes somewhere, use an `interactive` [Card](?path=/docs/components-universal-card--docs) with
+  `render`.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Link the words that say where it goes: "the agreement", "the pricing page", "open a ticket". | Link "click here" or "here"; a screen reader's list of links reads them without the sentence. |
+| Use `newTab` for a link that opens a new tab; it draws the mark, says so to a screen reader and sets `rel`. | Set `target="_blank"` yourself; the mark and `noopener` come only with `newTab`. |
+| Keep punctuation and spaces outside the link, as the stories do. | Underline the comma or the full stop after the link text. |
+| Give every link an `href` (or a router link with its `to`). | Use a TextLink without an `href` as a button with an `onClick`; it isn't focusable and isn't a link. |
+| Pass a router's link through `render`, so it keeps TextLink's look. | Nest a TextLink inside a router's link, or a router's link inside a TextLink: that is a link inside a link. |
+| Let it take the paragraph's text style. | Give a link its own text size or weight through `className`. |
+
+---
+
+## Content
+
+- The link text is a few words of the sentence that name the destination, in the sentence's own case: "the
+  agreement", "open a ticket".
+- Keep it short: a phrase, not a whole sentence.
+- Don't write "(opens in a new tab)" or "↗" into the copy; `newTab` shows the mark and says it.
+- Name the same destination the same way everywhere on a page.
+
+---
+
+## Accessibility
+
+TextLink is a native `<a>` (or your router's element through `render`), so the browser provides the link role, the Tab
+stop, Enter to follow it, and the link's own context menu (open in a new tab, copy the address). No Base UI part is
+involved, as a link needs none. With `newTab` the arrow is `aria-hidden` and "(opens in a new tab)" is read after the
+link text from a visually hidden span, so the name is, for example, "open a ticket (opens in a new tab)". The link is
+not told apart by colour alone: the dotted underline is there at rest. Keyboard focus draws the `primary-ink` outline
+through `focus-visible`; a pointer click doesn't.
+
+What you provide: an `href`; link text that makes sense out of its sentence; a router's link through `render`, with
+its own ref if you need one.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from the link |
+| Enter | Follow the link |
+
+State for styling: `:hover` and `:focus-visible` (and `data-hover` to render the hover state statically in an
+exhibit); `target="_blank"` when `newTab` is set. TextLink adds no data attributes of its own.
+
+---
+
+## Related
+
+- [Button](?path=/docs/components-universal-button-button--docs) — actions, and links that must read as buttons
+- [Top Nav](?path=/docs/components-universal-navigation-topnav--docs) — links that navigate the app
+- [Card](?path=/docs/components-universal-card--docs) — a whole card as a link
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — helper text that may hold a link
+
+---
+
+## API Reference
+
+<ArgTypes of={TextLinkStories} />

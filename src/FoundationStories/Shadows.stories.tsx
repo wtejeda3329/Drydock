@@ -115,7 +115,7 @@ const ShadowShowcase = () => {
                                 onClick={() => setOpenGroup(openGroup === group.label ? null : group.label)}
                                 className={`body-xs px-sm py-xs rounded-xs cursor-pointer border ${
                                     group.items.some(i => i.value === bg)
-                                        ? 'border-primary-action text-primary-action bg-primary-action/10'
+                                        ? 'border-primary-ink text-primary-ink bg-primary-action/10'
                                         : 'border-stroke-subtle text-text-secondary bg-surface-elevation-1'
                                 }`}
                             >
@@ -127,7 +127,7 @@ const ShadowShowcase = () => {
                                         <button
                                             key={item.value}
                                             onClick={() => { setBg(item.value); setOpenGroup(null); }}
-                                            className={`body-xs px-sm py-xs cursor-pointer w-full text-left ${bg === item.value ? 'text-primary-action' : 'text-text-secondary hover:text-text-primary'}`}
+                                            className={`body-xs px-sm py-xs cursor-pointer w-full text-left ${bg === item.value ? 'text-primary-ink' : 'text-text-secondary hover:text-text-primary'}`}
                                             style={{display: 'block'}}
                                         >
                                             {item.label}

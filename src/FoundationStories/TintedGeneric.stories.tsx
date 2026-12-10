@@ -1,7 +1,33 @@
 import {type ReactNode, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {BellIcon, CompassRoseIcon, HouseIcon, MagnifyingGlassIcon, TabsIcon, UserIcon} from '@phosphor-icons/react';
+import {
+    BellIcon,
+    ChartLineIcon,
+    CompassRoseIcon,
+    GridFourIcon,
+    HouseIcon,
+    ListBulletsIcon,
+    MagnifyingGlassIcon,
+    MapTrifoldIcon,
+    MinusIcon,
+    PlusIcon,
+    TabsIcon,
+    UserIcon,
+    WifiHighIcon,
+    WifiSlashIcon,
+} from '@phosphor-icons/react';
+import {Accordion} from '../Components/UI/Accordion/Accordion';
+import {Button} from '../Components/UI/Button/Button';
+import {Card, CardBody, CardTitle} from '../Components/UI/Card/Card';
 import {Chip} from '../Components/UI/Chip/Chip';
+import {DatePicker} from '../Components/UI/DatePicker/DatePicker';
+import {ModalCard} from '../Components/UI/Modal/Modal';
+import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav';
+import {SearchBar} from '../Components/UI/SearchBar/SearchBar';
+import {PillTab} from '../Components/UI/Tabs/PillTab';
+import {PillTabBar} from '../Components/UI/Tabs/PillTabBar';
+import {SegmentedControl} from '../Components/UI/Tabs/SegmentedControl';
+import {Toolbar, ToolbarIconButton, ToolbarSeparator, ToolbarToggle} from '../Components/UI/Toolbar/Toolbar';
 import {DailyLine} from '../Components/UI/Charts/DailyLine';
 import {StatTile} from '../Components/UI/Charts/StatTile';
 import {FilterRow} from '../Components/UI/FilterRow/FilterRow';
@@ -53,6 +79,17 @@ function StepperDemo({generic}: {generic: boolean}) {
     );
 }
 
+function AccordionDemo({generic}: {generic: boolean}) {
+    const [open, setOpen] = useState(false);
+    return (
+        <div style={{width: 360}}>
+            <Accordion icon={WifiSlashIcon} title="Why is my router offline?" tint={generic ? 'neutral' : 'brand'} size="sm" isOpen={open} onToggle={() => setOpen(!open)}>
+                <p>Check that it is plugged in and its light is green.</p>
+            </Accordion>
+        </div>
+    );
+}
+
 function Board() {
     return (
         <div className="bg-surface-elevation-1">
@@ -81,12 +118,18 @@ function Board() {
                 <Pair name="TextField">
                     {(g) => <div style={{width: 260}}><TextField size="sm" generic={g} placeholder="Router name" icon={MagnifyingGlassIcon} aria-label={g ? 'Generic field' : 'Brand field'} /></div>}
                 </Pair>
+                <Pair name="SearchBar">
+                    {(g) => <div style={{width: 260}}><SearchBar size="sm" generic={g} shortcut={false} placeholder="Search routers" aria-label={g ? 'Generic search' : 'Brand search'} /></div>}
+                </Pair>
                 <Pair name="Dropdown">
                     {(g) => (
                         <div style={{width: 260}}>
                             <Dropdown size="sm" generic={g} aria-label={g ? 'Generic dropdown' : 'Brand dropdown'} placeholder="Dataset" options={[{value: 'live', label: 'Live Fleet'}, {value: 'sample', label: 'Sample Fleet'}]} />
                         </div>
                     )}
+                </Pair>
+                <Pair name="DatePicker">
+                    {(g) => <div style={{width: 260}}><DatePicker size="sm" generic={g} defaultValue="2026-12-10" aria-label={g ? 'Generic date' : 'Brand date'} /></div>}
                 </Pair>
                 <Pair name="Menu rows">
                     {(g) => (
@@ -117,6 +160,25 @@ function Board() {
                             <ClassicTab value="a">Overview</ClassicTab>
                             <ClassicTab value="b">Routers</ClassicTab>
                         </ClassicTabBar>
+                    )}
+                </Pair>
+                <Pair name="PillTabBar">
+                    {(g) => (
+                        <PillTabBar size="sm" generic={g} defaultValue="map" aria-label={g ? 'Generic views' : 'Brand views'}>
+                            <PillTab value="map" icon={MapTrifoldIcon}>Map</PillTab>
+                            <PillTab value="list" icon={ListBulletsIcon}>List</PillTab>
+                            <PillTab value="usage" icon={ChartLineIcon}>Usage</PillTab>
+                        </PillTabBar>
+                    )}
+                </Pair>
+                <Pair name="Toolbar">
+                    {(g) => (
+                        <Toolbar size="sm" generic={g} aria-label={g ? 'Map Tools, generic' : 'Map Tools'}>
+                            <ToolbarIconButton icon={PlusIcon} aria-label="Zoom In" />
+                            <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" />
+                            <ToolbarSeparator />
+                            <ToolbarToggle icon={GridFourIcon} aria-label="Show the Grid" defaultPressed />
+                        </Toolbar>
                     )}
                 </Pair>
                 <Pair name="Stepper">{(g) => <StepperDemo generic={g} />}</Pair>
@@ -151,9 +213,36 @@ function Board() {
                         </div>
                     )}
                 </Pair>
+                <Pair name="Card">
+                    {(g) => (
+                        <div style={{width: 320}}>
+                            <Card tint={g ? 'neutral' : 'brand'} elevated={!g}>
+                                <CardTitle>Travel Router</CardTitle>
+                                <CardBody>Online, with 3 devices connected.</CardBody>
+                            </Card>
+                        </div>
+                    )}
+                </Pair>
+                <Pair name="Accordion">{(g) => <AccordionDemo generic={g} />}</Pair>
                 <Pair name="Snackbar">{(g) => <Snackbar generic={g} title="Copied" description="The command is on your clipboard." />}</Pair>
                 <Pair name="AlertDialogue">
                     {(g) => <AlertDialogueCard generic={g} title="Update the fleet list?" description="Fleet will show the routers in the repo." confirm={{label: 'Update'}} cancel={{label: 'Cancel'}} />}
+                </Pair>
+                {/* The bare panel: Modal and Drawer paint the same fill, stroke, and icon disc for each `tint`, over their scrim (`overlay`). */}
+                <Pair name="Modal / Drawer">
+                    {(g) => (
+                        <ModalCard
+                            width="narrow"
+                            overlay
+                            tint={g ? 'neutral' : 'brand'}
+                            icon={WifiHighIcon}
+                            title="Rename the Router"
+                            description="The new name shows on the map and in every report."
+                            cancel={{label: 'Cancel'}}
+                            confirm={{label: 'Rename'}}
+                            onDismiss={() => {}}
+                        />
+                    )}
                 </Pair>
                 <Pair name="SideNav">
                     {(g) => (
@@ -165,6 +254,22 @@ function Board() {
                         </div>
                     )}
                 </Pair>
+            </div>
+            {/* A TopNav runs full width as well. Each sits in a section, so neither one is taken for the page's banner landmark. */}
+            <div className="flex flex-col gap-density-md bg-surface-transparent-secondary-action-10 pb-density-xl">
+                {[false, true].map((g) => (
+                    <section key={String(g)} className="flex flex-col gap-density-xs">
+                        <span className="px-xl body-sm text-text-secondary">{g ? 'TopNav, generic' : 'TopNav, brand-tinted'}</span>
+                        <TopNav
+                            generic={g}
+                            navLabel={g ? 'Generic top navigation' : 'Brand top navigation'}
+                            actions={<Button hierarchy="secondary" size="sm" generic={g}>Get Help</Button>}
+                        >
+                            <TopNavItem href="#" active>Fleet</TopNavItem>
+                            <TopNavItem href="#">Routers</TopNavItem>
+                        </TopNav>
+                    </section>
+                ))}
             </div>
             {/* A banner runs full width, so it gets its own rows rather than a column. */}
             <div className="flex flex-col">
@@ -181,23 +286,48 @@ const meta: Meta = {
 };
 export default meta;
 
-function BottomNavBoard() {
+/** The board's tinted page, for a component shown in a story of its own. */
+function Ground({children}: {children: ReactNode}) {
     return (
         <div className="bg-surface-elevation-1">
-            <div className="flex flex-col gap-density-xl bg-surface-transparent-secondary-action-10 p-xl">
-                <Pair name="BottomNav">
-                    {(g) => (
-                        <div style={{width: 320}}>
-                            <BottomNav generic={g} safeArea={false} aria-label={g ? 'Generic navigation' : 'Brand navigation'}>
-                                <BottomNavItem icon={HouseIcon} href="#" active>Home</BottomNavItem>
-                                <BottomNavItem icon={BellIcon} href="#">Alerts</BottomNavItem>
-                                <BottomNavItem icon={UserIcon} href="#">Account</BottomNavItem>
-                            </BottomNav>
-                        </div>
-                    )}
-                </Pair>
-            </div>
+            <div className="flex flex-col gap-density-xl bg-surface-transparent-secondary-action-10 p-xl">{children}</div>
         </div>
+    );
+}
+
+function SegmentedControlBoard() {
+    return (
+        <Ground>
+            <Pair name="SegmentedControl">
+                {(g) => (
+                    <div style={{width: 320}}>
+                        <SegmentedControl size="sm" generic={g} tint={g ? 'neutral' : 'base'} defaultValue="day" aria-label={g ? 'Generic range' : 'Brand range'}>
+                            <PillTab value="day">Day</PillTab>
+                            <PillTab value="week">Week</PillTab>
+                            <PillTab value="month">Month</PillTab>
+                        </SegmentedControl>
+                    </div>
+                )}
+            </Pair>
+        </Ground>
+    );
+}
+
+function BottomNavBoard() {
+    return (
+        <Ground>
+            <Pair name="BottomNav">
+                {(g) => (
+                    <div style={{width: 320}}>
+                        <BottomNav generic={g} safeArea={false} aria-label={g ? 'Generic navigation' : 'Brand navigation'}>
+                            <BottomNavItem icon={HouseIcon} href="#" active>Home</BottomNavItem>
+                            <BottomNavItem icon={BellIcon} href="#">Alerts</BottomNavItem>
+                            <BottomNavItem icon={UserIcon} href="#">Account</BottomNavItem>
+                        </BottomNav>
+                    </div>
+                )}
+            </Pair>
+        </Ground>
     );
 }
 
@@ -231,6 +361,23 @@ export const BottomNavSideBySide: StoryObj = {
                     {id: 'landmark-unique', enabled: false},
                     {id: 'color-contrast', enabled: false},
                 ],
+            },
+        },
+    },
+};
+
+/**
+ * SegmentedControl on its own: the brand form's segments at rest are `primary-ink-muted`, which measures 3.88:1 over the
+ * dark track (CombJelly) — the same design decision as its own stories (flagged to Tej 2026-09-14), excepted here so
+ * the rest of the board keeps its contrast check.
+ */
+export const SegmentedControlSideBySide: StoryObj = {
+    name: 'SegmentedControl',
+    render: () => <SegmentedControlBoard />,
+    parameters: {
+        a11y: {
+            config: {
+                rules: [{id: 'color-contrast', enabled: false}],
             },
         },
     },

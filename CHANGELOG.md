@@ -24,6 +24,19 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   20px label where Figma's PillTab/Vertical has 24, the 100 tile 16 (Figma 20), the 86 tile 12 (Figma 16). They are
   back to 24 / 20 / 16, and 12 on the 62 tile as before. Horizontal tabs are unchanged. Nothing to do when updating;
   check a vertical bar whose labels are long words, which now take more room.
+- **A Text Area (`TextField multiline`) grows as you type without `value`.** It re-fitted its height only when its
+  `value` prop changed, so a field on `defaultValue` (or none) stayed the size it opened at and scrolled inside. It
+  now re-fits on every input as well.
+- **Past `maxRows`, a Text Area scrolls.** Its overflow was always hidden, so the lines past the cap couldn't be
+  reached with a wheel or a trackpad. It stays hidden while the box fits, and turns to scrolling once the text is
+  taller than the cap. The `Multiline` story tests both.
+
+### Docs
+
+- Usage guides for **Sheet**, **Checkbox and Radio** (one guide, as they share a stories file) and **TextLink**, so
+  `drydock.json` now points 76 of 87 components at a guide (72 before). The Dropdown, MenuItem, TextField and Modal
+  guides link to them, and Button's sends links in body copy to TextLink.
+- TextField's guide no longer calls it single-line only: `multiline` is the Text Area.
 
 ### Site
 
@@ -35,6 +48,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   column.
 - Header: the Storybook link is a pill, and the density switch is three toolbar toggles, the same tertiary circle
   button as the theme switch beside it.
+- Notifications: the Alert Banner demo docks a real banner under the header, edge to edge, picked by reason chips (one
+  at a time; the × or leaving the page clears it), in place of four banners boxed in a card, which broke the rule
+  that a banner is full width only. Sticky page tabs sit under a docked banner.
+- New demos: Checkbox and Radio, the bare ToggleBase switch, the Text Area and Text Link (Text Fields), and the
+  Skeleton (Loading). The destructive menu row is `MenuItem destructive`; Navigation's and Privacy's links in copy are
+  TextLinks; the delete dialogue and the two dialogues without one have icons for their subject; the plan picker
+  closes on a scrim click; the info tooltip opens on a tap; Cards uses the brand ink.
+- Copy brought up to date with the components across the pages.
 
 ## 0.7.1 — 2026-12-10
 

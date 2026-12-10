@@ -1,0 +1,223 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as CheckboxStories from './Checkbox.stories';
+
+<Meta of={CheckboxStories} />
+
+# Checkbox and Radio
+
+## When to reach for this
+
+A box somebody ticks on a form (`Checkbox`), or one of a few choices that should all be in view (`Radio`, inside a
+`RadioGroup`).
+
+⚠️ **They are NOT [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs), and the
+difference is why they exist.** A MenuItem is a full-bleed row: it fills its container, carries a hover wash and a
+selected wash, and rounds to a pill. That is right inside a menu, where the row is the hit target and the wash is the
+highlight. On a form it is wrong: a checkbox sitting in a tinted pill reads as a selected menu option rather than as a
+box somebody ticked (Tej, 2026-09-24). So these are the same mark with none of the row: they hug their content, the
+label is the hit target, and hover only moves the ink. Reach for `MenuItem` when the row IS inside a menu.
+
+⚠️ **A `Radio` always sits inside a `RadioGroup`.** A lone radio is a checkbox that cannot be unchecked: a control with
+no way back, not a choice.
+
+Both are built on Base UI (`Checkbox`, `Radio`) with the marks of the Figma **MenuItem** set's Checkbox and Radio
+types, and they share one size scale, one set of states and one `generic` option.
+
+```tsx
+import {Checkbox, Radio} from 'drydock-design-system'
+import {RadioGroup} from '@base-ui/react/radio-group'
+
+<Checkbox checked={terms} onCheckedChange={setTerms}>
+  I accept the Terms and Conditions
+</Checkbox>
+
+<RadioGroup
+  value={billing}
+  onValueChange={(next) => setBilling(String(next))}
+  aria-label="Billing period"
+  className="flex flex-col gap-2xs"
+>
+  <Radio value="quarterly">Billed quarterly</Radio>
+  <Radio value="annually">Billed annually</Radio>
+</RadioGroup>
+```
+
+`RadioGroup` comes from `@base-ui/react`, which every Drydock project installs beside the package. It renders a plain
+`div`, so the layout is yours.
+
+## Playground
+
+<Canvas of={CheckboxStories.Playground} />
+<Controls of={CheckboxStories.Playground} />
+
+---
+
+## In a Form
+
+A gate in a form: the thing somebody must tick before the button means anything, and an optional opt-in under it. A
+label may run to two lines; the glyph stays on the first.
+
+<Canvas of={CheckboxStories.InAForm} />
+
+---
+
+## Radio
+
+`Radio` is the same mark, one of many, in a Base UI `RadioGroup` that owns the value (`value` / `defaultValue` /
+`onValueChange`, and `name` to post it with a form). Every `Radio` needs its own `value`. A disabled radio keeps its
+place in the group.
+
+<Canvas of={CheckboxStories.Radios} />
+
+For one of many as rows inside a menu, or as a standalone pill list, use `MenuItemGroup` with
+[MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) rows instead.
+
+---
+
+## States
+
+| State | Label | Glyph |
+|---|---|---|
+| Unchecked | `text-secondary` | Light square (Checkbox) or circle (Radio), in the label's ink |
+| Hover | `text-primary` | the same mark, in `text-primary` |
+| Checked | `text-primary` | Fill check-square or radio-button in `primary-ink` (`text-primary` when `generic`) |
+| Disabled | as above at 40 % opacity, with no pointer events | |
+
+The ink eases between states over 300 ms. Keyboard focus draws a 2px `primary-ink` outline 2px outside the glyph and
+the label together, with `corner-xs` corners: the label is part of the hit target, so it is part of what focus shows.
+There is no background and no radius in any state.
+
+---
+
+## Sizes
+
+The size names are the [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs)'s and
+name the label's text style; the glyph follows it. Glyph and label sit `2xs` apart.
+
+| Size | Label | Glyph |
+|---|---|---|
+| `sm` | `body-sm` · 14px | 16px |
+| `md` (default) | `body-md` · 16px | 18px |
+| `lg` | `body-lg` · 18px | 20px |
+| `display` | `header-2xl-medium` · 24px | 24px |
+
+The glyph sits in a box exactly one line of the label's text style tall, so it centres on the label's first line in
+every brand and density, and stays there when the label wraps. These are not on the control height scale: a `md`
+checkbox is as tall as its label's lines, not 48px like a `md` Button.
+
+---
+
+## Generic
+
+`generic` draws the checked mark in `text-primary` instead of the brand's `primary-ink`; the focus ring stays brand.
+Brand-tinted is the default for consumer pages; use `generic` on internal tools and text-heavy pages (help, docs,
+settings, admin consoles). Anchors → Tinted and Generic shows every component both ways.
+
+```tsx
+<Checkbox generic defaultChecked>Show tunnels</Checkbox>
+```
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A single box to tick on a form: accepting terms, an opt-in ("Tell me when new cities open"). The In a Form story.
+- Any of several independent options on a form or a settings page, each its own `Checkbox`, applied when the form is
+  saved or sent.
+- `Radio`: exactly one of a few options that should all be visible at once, such as a billing period, in a
+  `RadioGroup`.
+
+### When Not to Use
+
+- For a row inside a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs), a
+  [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) or a picker sheet, use
+  [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs); its host gives it the row, the
+  highlight and the right role.
+- For one setting that takes effect the moment it flips (notifications, dark mode), use
+  [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs). A checkbox waits for Save; a switch
+  promises an immediate effect.
+- For one of many when the list is long or room is short, use
+  [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+- For one of a few views or values switched in place, use
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For filters over a list, use [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs)s in a
+  [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs).
+- For an action, use a [Button](?path=/docs/components-universal-button-button--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use `Checkbox` and `Radio` on a form, and `MenuItem` inside a menu. | Use `MenuItem type="checkbox"` on a form; it reads as a selected menu option. |
+| Put every `Radio` in a `RadioGroup` with a name: `aria-label`, or `aria-labelledby` pointing at a visible heading. | Render a `Radio` on its own; it can never be unchecked. |
+| Give each one its label as `children`; the label is the hit target and the accessible name. | Leave the label out and set your own text beside the glyph: only the glyph is clickable then, and it has no name. |
+| Keep one size across a group, `md` by default, and match it to the body copy around it. | Mix sizes in one group, or expect a size to match the height of a Button of the same name. |
+| Drive it one way: `checked` + `onCheckedChange` when the state lives elsewhere, `defaultChecked` otherwise (`value` / `defaultValue` on a `RadioGroup`). | Pass both `checked` and `defaultChecked`. |
+| Post it with a form through `name` (and `value`); the hidden input carries it. | Mirror the state into a hidden input of your own. |
+| Keep a disabled option in place and say why in its label ("SMS (coming soon)"). | Remove an option to disable it, or disable it without a reason. |
+| Use the brand mark on consumer pages and `generic` on internal tools and text-heavy pages. | Mix tinted and generic checkboxes on one page. |
+| Use the two states the mark draws: ticked and not. | Pass `indeterminate`: it sets `aria-checked="mixed"`, but there is no mixed mark, so the box draws empty. |
+
+---
+
+## Content
+
+- Labels in sentence case that say what ticking it means: "I accept the Terms and Conditions", "Email me about new
+  markets". Product names and documents keep their own casing.
+- A checkbox label may be a full sentence and may wrap; end it with a period only when it is a sentence. Short
+  options take no trailing punctuation.
+- Radio labels in a group share their grammar: all nouns or all phrases ("Billed quarterly", "Billed annually").
+- Say it in the positive: the label names what ticking turns on, so a ticked box never means "don't".
+- A short reason may follow a disabled option in parentheses: "SMS (coming soon)".
+
+---
+
+## Accessibility
+
+Base UI `Checkbox` renders a `span` with `role="checkbox"` and `aria-checked` (and `aria-required` /
+`aria-readonly` when set), with a hidden `<input type="checkbox">` beside it that posts `value` (or "on") under
+`name` when ticked. Base UI `Radio` is the same with `role="radio"`, and its `RadioGroup` is a `role="radiogroup"`
+with a roving tab stop: the group is one Tab stop, and the arrow keys move through it and select as they go. The
+label is a child of the control, so its text is the accessible name and clicking anywhere on it ticks the box. The
+glyph is `aria-hidden`.
+
+What you provide: a label as `children`, or `aria-label` on one without; a name for every `RadioGroup`; `name` when
+it posts with a form; `disabled` through the prop, never by styling. The hover and focus-visible states are built in.
+Under a finger the target is the glyph and the label, as tall as the label's lines: there is no 44 minimum here, as
+there is on a MenuItem row.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move to the next / previous checkbox; a `RadioGroup` is one Tab stop |
+| Space | Tick or untick a checkbox; select the focused radio |
+| Enter | On a checkbox in a form, submit the form through its submit button; it does not tick the box |
+| ↓ / ↑ and → / ← | In a `RadioGroup`: move to the next / previous radio and select it |
+
+State for styling: `data-checked` / `data-unchecked`, `data-disabled`, `data-readonly` and `data-required` on the
+control (and `data-indeterminate` on a checkbox); inside a Base UI `Field`, `data-valid` / `data-invalid`,
+`data-touched`, `data-dirty`, `data-filled` and `data-focused` as well. The control is a Tailwind `group`, so
+`group-data-checked:` styles what is inside it, which is how the mark swaps. `data-hover` renders the hover state
+statically in an exhibit.
+
+---
+
+## Related
+
+- [MenuItem](?path=/docs/components-universal-selections-dropdown-menu-menuitem--docs) — the same marks as rows in a menu, and `MenuItemGroup`
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) — one setting that applies as it flips
+- [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs) — one of many, attached to a field
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the field beside them in a form
+- [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs) — one of a few values in place
+
+---
+
+## API Reference
+
+The table is `Checkbox`'s. `Radio` takes the same `size`, `generic` and `children`, a required `value`, and
+`disabled` / `readOnly` / `required`; which radio is checked, and the handler, belong to the `RadioGroup`.
+
+<ArgTypes of={CheckboxStories} />

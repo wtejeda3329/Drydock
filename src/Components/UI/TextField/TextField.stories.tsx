@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, within} from 'storybook/test';
 import {CalendarBlankIcon, EnvelopeIcon, MagnifyingGlassIcon} from '@phosphor-icons/react';
 import {TextField} from './TextField';
 
@@ -185,4 +186,18 @@ export const Multiline: Story = {
             />
         </div>
     ),
+    // 2026-12-10: a field without `value` grew only when React re-rendered it, so typing into one left it a single
+    // size, scrolling inside; and past `maxRows` its overflow was hidden, so the rest couldn't be scrolled to.
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const grows = canvas.getByLabelText("Starts at three rows") as HTMLTextAreaElement;
+        const before = grows.getBoundingClientRect().height;
+        await userEvent.type(grows, "One{Enter}Two{Enter}Three{Enter}Four{Enter}Five");
+        await expect(grows.getBoundingClientRect().height).toBeGreaterThan(before + 10);
+        await expect(grows.scrollHeight - grows.clientHeight).toBeLessThanOrEqual(1);
+        const capped = canvas.getByLabelText("Capped at three rows") as HTMLTextAreaElement;
+        await expect(getComputedStyle(capped).overflowY).toBe("auto");
+        capped.scrollTop = capped.scrollHeight;
+        await expect(capped.scrollTop).toBeGreaterThan(0);
+    },
 };
