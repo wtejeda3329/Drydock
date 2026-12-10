@@ -4,7 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Site
+
+- **Tooltips: the "?" glyph opens on a tap.** It does nothing else, like the info glyph beside it, so it takes
+  `openOnClick` too; on a phone a tap on it used to open nothing. The intro now says to tap either icon. Site only.
 
 ## 0.7.3 — 2026-12-10
 
