@@ -2,6 +2,7 @@ import {type ComponentProps, forwardRef, useMemo} from 'react'
 import {cn} from '../../../lib/cn'
 import {controlHeight, stepDown} from '../../../lib/controlSize'
 import {TooltipProvider} from '../Tooltip/Tooltip'
+import {PillIndicator} from './pillMotion'
 import {type StandaloneSelectionProps, TabBarContext, TabList, type PillTabBarSize} from './Tabs'
 
 /**
@@ -26,9 +27,13 @@ import {type StandaloneSelectionProps, TabBarContext, TabList, type PillTabBarSi
  *
  *
  * Figma shows the label on the active tab only, with the rest collapsed to
- * icons — that is `labels="active"` (the default); the label unfolds and the
- * bar re-flows over 300ms when the selection moves; collapsed tabs show their
- * label in a tooltip, grouped so the second opens instantly. Use
+ * icons — that is `labels="active"` (the default); collapsed tabs show their
+ * label in a tooltip, grouped so the second opens instantly.
+ *
+ * ★ A horizontal bar has ONE pill, and it moves (Tej, 2026-12-10: "improve both vastly", the bar's smoothness and
+ * its animation): on a change of tab it slides and stretches to the new tab, the tabs between glide over, the new
+ * label fades in as it arrives and the old one fades out. Only transforms and opacity move, so the motion runs off
+ * the main thread and a page rendering under the change can't stall it (see `pillMotion.tsx`). Use
  * `labels="always"` for a conventional labeled bar. Renders a Base UI `Tabs.List`; wrap it in
  * `<Tabs>` with `TabPanel`s, or use it alone with `value` / `onValueChange`.
  */
@@ -65,13 +70,19 @@ export type PillTabBarProps = Omit<ComponentProps<"div">, "defaultValue" | "onCh
          * `fill`. A translucent one takes on the page under the bar. The tabs keep their own look (`generic` or not).
          */
         fill?: string
+        /**
+         * The moving pill's own look, for a bar whose design gives the active tab one (a fill and a border, e.g. the
+         * glass Card tabs): Tailwind classes on the pill. Style the active tab here, not with `data-active:` classes on
+         * the tabs, which would stay put while the pill moves. Horizontal bars only.
+         */
+        pillClassName?: string
     }
 
 export const PillTabBar = forwardRef<HTMLDivElement, PillTabBarProps>(
-    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, fill, className, style, children, ...props}, ref) => {
+    ({size = "lg", labels = "active", orientation = "horizontal", layout = "stacked", stretch = false, generic = false, elevated = true, fill, pillClassName, className, style, children, ...props}, ref) => {
         const tabSize = orientation === "vertical" ? size : stepDown[size]
-        const context = useMemo(() => ({size: tabSize, stretch, labels, indicator: false, orientation, layout, generic}), [tabSize, stretch, labels, orientation, layout, generic])
         const vertical = orientation === "vertical"
+        const context = useMemo(() => ({size: tabSize, stretch, labels, indicator: false, pill: !vertical, orientation, layout, generic}), [tabSize, stretch, labels, vertical, orientation, layout, generic])
         return (
             <TabBarContext.Provider value={context}>
                 <TabList
@@ -86,7 +97,8 @@ export const PillTabBar = forwardRef<HTMLDivElement, PillTabBarProps>(
                               ]
                             : [
                                   // The tray is its size tall, its tabs one size down and centred (Tej, 2026-10-31).
-                                  "inline-flex items-center gap-2xs px-2xs rounded-pill",
+                                  // Relative: the moving pill is placed in it.
+                                  "relative inline-flex items-center gap-2xs px-2xs rounded-pill",
                                   controlHeight[size],
                                   // An outline, not a border: a border would add 2px to a height that is the scale.
                                   generic ? "outline-solid outline-1 -outline-offset-1 outline-stroke-neutral-subtle bg-surface-elevation-1" : "bg-surface-transparent-primary-action-10-inverted",
@@ -99,7 +111,15 @@ export const PillTabBar = forwardRef<HTMLDivElement, PillTabBarProps>(
                     style={fill && !vertical ? {backgroundColor: `var(--dd-${fill})`, ...style} : style}
                     {...props}
                 >
-                    <TooltipProvider>{children}</TooltipProvider>
+                    <TooltipProvider>
+                        {vertical ? (
+                            children
+                        ) : (
+                            <PillIndicator labelsActive={labels === "active"} generic={generic} pillClassName={pillClassName}>
+                                {children}
+                            </PillIndicator>
+                        )}
+                    </TooltipProvider>
                 </TabList>
             </TabBarContext.Provider>
         )

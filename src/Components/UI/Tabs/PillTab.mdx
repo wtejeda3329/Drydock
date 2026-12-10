@@ -145,7 +145,7 @@ statically via `data-hover`.
 | Pass one Phosphor icon through `icon`; the tab sizes it (40 / 32 / 20) and sets the Light weight. | Don't pass a pre-sized or differently weighted icon; use `iconWeight` to change a whole set. |
 | Use `trailingIcon` sparingly — a caret, a status glyph — and never on a Vertical tile. | Don't stack two decorative icons on one tab. |
 | Give icon-only tabs an `aria-label` (TypeScript requires it); it is the tooltip text too. | Don't make the tooltip say something other than the accessible name. |
-| Keep labels short in a `labels="active"` bar — the active label unfolds over 300ms and the bar re-flows around it. | Don't put long labels in a collapsing bar. |
+| Keep labels short in a `labels="active"` bar — the active label opens as the bar's pill arrives and the bar grows or shrinks around it. | Don't put long labels in a collapsing bar. |
 | Let the bar set `size` and `orientation`; pass them only for a tab previewed outside a bar. | Don't mix sizes or orientations in one bar. |
 | Keep disabled tabs in place at 40% opacity in `text-disabled`; they stay focusable. | Don't disable most of a bar. |
 | Use `tooltip={false}` only when the label is visible somewhere else beside the tab. | Don't turn off tooltips in an icon-only bar. |

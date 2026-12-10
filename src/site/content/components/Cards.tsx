@@ -101,9 +101,9 @@ export default function CardsContent() {
                             {/* Pie Card: transparent-neutral-10 stroke, transparent-10 glass with a 20px backdrop blur, the mist lg shadow and inner glow. */}
                             <div className="relative flex w-full flex-col gap-xl overflow-clip rounded-xl border border-surface-transparent-neutral-10 p-xl mist-shadow-lg">
                                 <div aria-hidden className="pointer-events-none absolute inset-0 rounded-[inherit] bg-surface-transparent-10 backdrop-blur-[20px]" />
-                                <PillTabBar aria-label="Card tabs" size="lg" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md">
+                                <PillTabBar aria-label="Card tabs" size="lg" labels="always" stretch defaultValue="card" className="relative border border-surface-transparent-neutral-10 bg-surface-transparent-10 backdrop-blur-[16px] mist-shadow-md" pillClassName="border border-surface-transparent-10 bg-surface-transparent-90">
                                     {([['buttons', 'Buttons', NumberSquareOneIcon], ['card', 'Card Tab', NumberSquareTwoIcon], ['tab', 'Tab Item', NumberSquareThreeIcon]] as const).map(([v, l, Icon]) => (
-                                        <PillTab key={v} value={v} icon={Icon} className="text-text-primary data-active:border data-active:border-surface-transparent-10 data-active:bg-surface-transparent-90 data-active:text-text-primary">{l}</PillTab>
+                                        <PillTab key={v} value={v} icon={Icon} className="text-text-primary data-active:text-text-primary">{l}</PillTab>
                                     ))}
                                 </PillTabBar>
                                 <h4 className="relative header-3xl-semibold text-text-primary">Headline</h4>

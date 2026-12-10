@@ -26,13 +26,15 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     if (page === undefined) return <Navigate to={`/${hub}/${pages[0]!.value}`} replace />
     const Content = CONTENT[`${hub}/${page.value}`]
     const Graphic = GRAPHICS[`${hub}/${page.value}`]
+    // The hero's boundary is keyed by page, so a hero still loading shows its placeholder instead of holding the whole
+    // change of page (a router transition waits on a boundary it already shows); the sections are fetched ahead.
     return (
         <SitePage
             base={hub}
             tabs={pages}
             current={page.value}
             tabsLabel={label}
-            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <Suspense fallback={<div className="min-h-[420px] w-full rounded-lg bg-surface-primary-elevation-2" aria-hidden />}><Graphic /></Suspense> : undefined}}
+            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <Suspense key={page.value} fallback={<div className="min-h-[420px] w-full rounded-lg bg-surface-primary-elevation-2" aria-hidden />}><Graphic /></Suspense> : undefined}}
         >
             {Content ? <Suspense fallback={null}><Content /></Suspense> : (
             <>

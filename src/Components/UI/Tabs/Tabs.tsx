@@ -60,6 +60,11 @@ export type TabBarContextValue = {
     labels: "always" | "active"
     /** The bar draws the active state with a sliding `Tabs.Indicator`, so tabs must not draw their own. */
     indicator: boolean
+    /**
+     * A horizontal Pill Tab Bar: the bar paints the active pill and moves it (`pillMotion.tsx`), so a tab paints no
+     * active fill and animates no layout of its own. Unlike `indicator`, tabs keep their hover fill.
+     */
+    pill?: boolean
     /** Pill Tab Bar only: a column of tabs (↑ / ↓ move focus). */
     orientation?: "horizontal" | "vertical"
     /** Pill Tab Bar, vertical only: square tiles (`stacked`) or full-width pills (`inline`). */

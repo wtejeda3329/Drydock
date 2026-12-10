@@ -32,12 +32,31 @@ import {Tabs, TabPanel, PillTabBar, PillTab} from 'drydock-design-system'
 ## Playground
 
 Figma shows the label on the active tab only, with the others collapsed to icons. That is the default,
-`labels="active"`: the label unfolds and the bar re-flows over 300ms when the selection moves, the collapsed
-labels stay available to screen readers, and hovering a collapsed tab shows its label in a tooltip (grouped, so the
-next one opens instantly).
+`labels="active"`: when the selection moves, one pill slides to the new tab and the label opens as it arrives (see
+Motion, below), the collapsed labels stay available to screen readers, and hovering a collapsed tab shows its label
+in a tooltip (grouped, so the next one opens instantly).
 
 <Canvas of={PillTabBarStories.Playground} />
 <Controls of={PillTabBarStories.Playground} />
+
+## Motion
+
+A horizontal bar has **one pill**. On a change of tab it slides and stretches from the old tab to the new one, the
+tabs between glide to their new places, the tray grows or shrinks with them, and the new label fades in as the pill
+arrives while the old one fades out where it was. The move is a spring of 460 ms that settles rather than stops.
+
+Every piece moves by `transform` and `opacity` only, so the browser runs the motion off the main thread: a page that
+renders under the change of tab (a router swapping the page, the usual reason to change tab) can't stall it. A
+second click mid-move carries on from where the pill is drawn. With reduced motion everything goes straight to its
+new place. The story below clicks a far tab, clicks again mid-move and checks that the pill never jumps and ends
+exactly on the active tab.
+
+<Canvas of={PillTabBarStories.PillMoves} />
+
+The pill wears the bar's active fill: the brand's `surface-primary-elevation-4`, or the neutral fill when `generic`.
+When a design gives the active tab a look of its own (a border, a different fill), put it on the pill with
+`pillClassName`, not on the tabs with `data-active:` classes, which would stay put while the pill moves. Vertical
+bars keep a fill on each tab and don't move a pill.
 
 ---
 
@@ -157,8 +176,8 @@ A disabled tab stays focusable, so keyboard users can discover it, but it can't 
 
 ## Content
 
-- Tab labels in Title Case, one or two words and similar in length — the active label unfolds and the bar re-flows
-  around it.
+- Tab labels in Title Case, one or two words and similar in length — the active label opens and the bar grows or
+  shrinks around it.
 - The bar's `aria-label` is a sentence-case noun phrase: "Primary tabs", "Views".
 - Icon-only tabs: `aria-label` is the label; the tooltip repeats it.
 - Order by workflow; the default tab first when possible.
@@ -183,7 +202,9 @@ their tokens.
 | Escape | Close an open tooltip |
 
 **State for styling.** Tabs: `data-active`, `data-disabled`, `data-activation-direction`; the list:
-`data-orientation`, `data-activation-direction`. The active label unfolds from `group-data-active`.
+`data-orientation`, `data-activation-direction`. The active label opens from `group-data-active`; the moving pill is
+`[data-pill-indicator]`, behind the tabs and hidden from assistive technology (the tab's own state carries the
+selection).
 
 ## Related
 

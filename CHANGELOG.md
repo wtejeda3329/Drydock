@@ -4,7 +4,29 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Changed
+
+- **PillTabBar moves one pill** (Tej, 2026-12-10: "improve both vastly", after the bar's smoothness regressed). On a
+  change of tab in a horizontal bar, one pill slides and stretches from the old tab to the new one, the tabs between
+  glide to their new places, the tray grows or shrinks with them, and the new label fades in as the pill arrives. It
+  used to animate `grid-template-columns`, padding and widths, a layout on every frame, so any work on the page (a
+  router rendering the new page) froze the bar mid-move. Now every piece moves by `transform` and `opacity` only and
+  runs on the compositor: at 4× CPU slowdown no main-thread task passes 30 ms during a switch. A second click
+  mid-move carries on from where the pill is; reduced motion goes straight to the new tab. Vertical bars are
+  unchanged. **If you styled the active tab with `data-active:` fills or borders on the tabs, move that look to the
+  bar's new `pillClassName` prop**: the tabs no longer paint an active fill in a horizontal bar, the pill does.
+  The deprecated `ToolTab` / `ToolTabBar` aliases behave the same.
+
+### Site
+
+- The hub tab bar answers a click at once: it showed the new tab only once the page's code had loaded (230–780 ms on
+  a cold page, because the router's navigation is a transition); now it moves in 22–69 ms, and the hub's pages are
+  fetched while the browser is idle and when a tab is hovered or focused.
+- The Icons page's hero loaded the whole Phosphor library (986 KB gzipped); it imports the 90 icons it draws
+  (92 KB), and its scrolling columns read their heights before writing, one style pass a frame instead of one per
+  column.
+- Header: the Storybook link is a pill, and the density switch is three toolbar toggles, the same tertiary circle
+  button as the theme switch beside it.
 
 ## 0.7.1 — 2026-12-10
 

@@ -1,5 +1,97 @@
-import * as Phosphor from '@phosphor-icons/react'
-import {useEffect, useRef, type ComponentType, type CSSProperties} from 'react'
+import {
+    BackpackIcon,
+    BarnIcon,
+    BirdIcon,
+    BlueprintIcon,
+    BombIcon,
+    BookBookmarkIcon,
+    BookmarkIcon,
+    BriefcaseIcon,
+    BroomIcon,
+    BugDroidIcon,
+    CheersIcon,
+    CityIcon,
+    DogIcon,
+    FarmIcon,
+    FileZipIcon,
+    GhostIcon,
+    GiftIcon,
+    HandEyeIcon,
+    HockeyIcon,
+    JeepIcon,
+    JoystickIcon,
+    KnifeIcon,
+    LaptopIcon,
+    MailboxIcon,
+    MaskSadIcon,
+    MeteorIcon,
+    MoneyWavyIcon,
+    NuclearPlantIcon,
+    PaletteIcon,
+    PanoramaIcon,
+    ParachuteIcon,
+    PawPrintIcon,
+    PenIcon,
+    PencilLineIcon,
+    PhoneIncomingIcon,
+    PianoKeysIcon,
+    PiggyBankIcon,
+    PingPongIcon,
+    PinwheelIcon,
+    PipeIcon,
+    PipeWrenchIcon,
+    PlanetIcon,
+    PlantIcon,
+    PlayCircleIcon,
+    PlaylistIcon,
+    PlugIcon,
+    PlugsConnectedIcon,
+    PopcornIcon,
+    PopsicleIcon,
+    PottedPlantIcon,
+    PowerIcon,
+    PrinterIcon,
+    QrCodeIcon,
+    RadioIcon,
+    ReceiptIcon,
+    RocketLaunchIcon,
+    RowsPlusBottomIcon,
+    RssIcon,
+    SailboatIcon,
+    ScalesIcon,
+    ScanIcon,
+    ScanSmileyIcon,
+    ScissorsIcon,
+    ScooterIcon,
+    ScrewdriverIcon,
+    ScribbleIcon,
+    ScrollIcon,
+    SealCheckIcon,
+    SecurityCameraIcon,
+    SelectionSlashIcon,
+    ShapesIcon,
+    ShareFatIcon,
+    ShareNetworkIcon,
+    ShirtFoldedIcon,
+    ShootingStarIcon,
+    ShowerIcon,
+    ShuffleAngularIcon,
+    SketchLogoIcon,
+    SkullIcon,
+    SmileyMeltingIcon,
+    SneakerIcon,
+    SolarPanelIcon,
+    SparkleIcon,
+    SpinnerBallIcon,
+    StorefrontIcon,
+    StrategyIcon,
+    SubwayIcon,
+    VirusIcon,
+    YarnIcon,
+    YinYangIcon,
+} from '@phosphor-icons/react'
+import type {Icon as IconComponent} from '@phosphor-icons/react/dist/lib/types'
+import {useEffect, useRef} from 'react'
 import {cn} from '../../lib/cn'
 import {useReducedMotion} from './useReducedMotion'
 import {Texture} from './Texture'
@@ -13,19 +105,17 @@ import {Texture} from './Texture'
  * 2026-09-09), easing back when it leaves. Driven by one requestAnimationFrame so speed changes never jump; reduced
  * motion shows the resting grid.
  */
-const COLUMNS: string[][] = [
-    ['Bomb', 'Sailboat', 'ScanSmiley', 'Scales', 'Scribble', 'RocketLaunch', 'Plant', 'Pinwheel', 'Popsicle', 'Shapes'],
-    ['BookBookmark', 'Ghost', 'HandEye', 'Hockey', 'Mailbox', 'Parachute', 'MoneyWavy', 'Panorama', 'QrCode', 'City'],
-    ['Bird', 'Subway', 'PiggyBank', 'Yarn', 'YinYang', 'Barn', 'Backpack', 'Jeep', 'Joystick', 'Knife'],
-    ['Blueprint', 'FileZip', 'Pen', 'Dog', 'Virus', 'Laptop', 'PawPrint', 'Farm', 'Gift', 'NuclearPlant'],
-    ['Broom', 'SolarPanel', 'PhoneIncoming', 'Printer', 'SpinnerBall', 'PencilLine', 'MaskSad', 'PianoKeys', 'Meteor', 'Palette'],
-    ['Cheers', 'Strategy', 'Storefront', 'Sparkle', 'Scroll', 'RowsPlusBottom', 'Receipt', 'PingPong', 'Popcorn', 'SecurityCamera'],
-    ['Bookmark', 'ShirtFolded', 'ShuffleAngular', 'Skull', 'Sneaker', 'SmileyMelting', 'Plug', 'Pipe', 'PottedPlant', 'SelectionSlash'],
-    ['BugDroid', 'Scooter', 'Scissors', 'Shower', 'SketchLogo', 'SealCheck', 'PlayCircle', 'PipeWrench', 'Power', 'ShareFat'],
-    ['Briefcase', 'Scan', 'Screwdriver', 'PlugsConnected', 'ShootingStar', 'Rss', 'Playlist', 'Planet', 'Radio', 'ShareNetwork'],
+const COLUMNS: IconComponent[][] = [
+    [BombIcon, SailboatIcon, ScanSmileyIcon, ScalesIcon, ScribbleIcon, RocketLaunchIcon, PlantIcon, PinwheelIcon, PopsicleIcon, ShapesIcon],
+    [BookBookmarkIcon, GhostIcon, HandEyeIcon, HockeyIcon, MailboxIcon, ParachuteIcon, MoneyWavyIcon, PanoramaIcon, QrCodeIcon, CityIcon],
+    [BirdIcon, SubwayIcon, PiggyBankIcon, YarnIcon, YinYangIcon, BarnIcon, BackpackIcon, JeepIcon, JoystickIcon, KnifeIcon],
+    [BlueprintIcon, FileZipIcon, PenIcon, DogIcon, VirusIcon, LaptopIcon, PawPrintIcon, FarmIcon, GiftIcon, NuclearPlantIcon],
+    [BroomIcon, SolarPanelIcon, PhoneIncomingIcon, PrinterIcon, SpinnerBallIcon, PencilLineIcon, MaskSadIcon, PianoKeysIcon, MeteorIcon, PaletteIcon],
+    [CheersIcon, StrategyIcon, StorefrontIcon, SparkleIcon, ScrollIcon, RowsPlusBottomIcon, ReceiptIcon, PingPongIcon, PopcornIcon, SecurityCameraIcon],
+    [BookmarkIcon, ShirtFoldedIcon, ShuffleAngularIcon, SkullIcon, SneakerIcon, SmileyMeltingIcon, PlugIcon, PipeIcon, PottedPlantIcon, SelectionSlashIcon],
+    [BugDroidIcon, ScooterIcon, ScissorsIcon, ShowerIcon, SketchLogoIcon, SealCheckIcon, PlayCircleIcon, PipeWrenchIcon, PowerIcon, ShareFatIcon],
+    [BriefcaseIcon, ScanIcon, ScrewdriverIcon, PlugsConnectedIcon, ShootingStarIcon, RssIcon, PlaylistIcon, PlanetIcon, RadioIcon, ShareNetworkIcon],
 ]
-type IconComponent = ComponentType<{size?: number; weight?: 'light'; className?: string; style?: CSSProperties; 'aria-hidden'?: boolean}>
-const icon = (name: string) => (Phosphor as unknown as Record<string, IconComponent>)[`${name}Icon`]
 /** Figma column offsets: 0 / -46 / -23 px (heights 718 / 672 / 695), and loop durations that never sync up. */
 const OFFSET = [0, -46, -23]
 const DURATION = [30, 72, 44, 90, 26, 58, 38, 80, 50] // seconds per loop — a ~3.5× spread, no two alike (Tej, 2026-09-09: "more variation in speed")
@@ -55,10 +145,12 @@ export function IconsHero({className}: {className?: string}) {
         const tick = (now: number) => {
             const dt = Math.min(0.05, (now - last) / 1000)
             last = now
+            // Every height read before any transform is written: reading one after a write forced a style pass per
+            // column, nine a frame (found in the tab bar's performance pass, 2026-12-10).
+            const loops = tracks.current.map((el) => (el ? el.scrollHeight / 2 : 0))
             tracks.current.forEach((el, i) => {
-                if (!el) return
-                const loop = el.scrollHeight / 2
-                if (!loop) return
+                const loop = loops[i]
+                if (!el || !loop) return
                 const target = hovered.current === i ? HOVER_BOOST : 1
                 boost[i] = boost[i]! + (target - boost[i]!) * Math.min(1, dt * 4)
                 const dir = DIRECTION[i]!
@@ -73,7 +165,7 @@ export function IconsHero({className}: {className?: string}) {
     return (
         <div aria-hidden className={cn('relative min-h-[420px] w-full overflow-hidden rounded-lg bg-surface-secondary-elevation-2 text-surface-secondary-elevation-5', className)}>
             <div className="absolute inset-0 flex justify-center gap-[21px] px-md">
-                {COLUMNS.map((names, col) => (
+                {COLUMNS.map((icons, col) => (
                     <div
                         key={col}
                         className="relative w-[46px] shrink-0 overflow-hidden"
@@ -83,10 +175,9 @@ export function IconsHero({className}: {className?: string}) {
                     >
                         {/* Two copies back to back; the track moves by half its height for a seamless loop. */}
                         <div ref={(el) => { tracks.current[col] = el }} className="flex flex-col gap-[23px] will-change-transform">
-                            {[...names, ...names].map((name, i) => {
-                                const Icon = icon(name)
-                                return Icon ? <Icon key={`${name}-${i}`} size={46} weight="light" className="shrink-0" style={{opacity: OPACITY[col]![i % names.length]}} aria-hidden /> : null
-                            })}
+                            {[...icons, ...icons].map((Icon, i) => (
+                                <Icon key={i} size={46} weight="light" className="shrink-0" style={{opacity: OPACITY[col]![i % icons.length]}} aria-hidden />
+                            ))}
                         </div>
                     </div>
                 ))}

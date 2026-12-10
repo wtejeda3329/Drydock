@@ -1,23 +1,47 @@
 import {lazy, type ComponentType} from 'react'
 
+/** `${hub}/${tab}` → the code for the page's sections, loaded on demand. */
+const LOADERS: Record<string, () => Promise<{default: ComponentType}>> = {
+    'anchors/tokens': () => import('./anchors/Tokens'),
+    'anchors/colors': () => import('./anchors/Colors'),
+    'anchors/typography': () => import('./anchors/Typography'),
+    'anchors/spacing': () => import('./anchors/Spacing'),
+    'anchors/elevation': () => import('./anchors/Elevation'),
+    'anchors/icons': () => import('./anchors/Icons'),
+    'components/buttons': () => import('./components/Buttons'),
+    'components/navigation': () => import('./components/Navigation'),
+    'components/tabs-toolbars': () => import('./components/Tabs'),
+    'components/cards': () => import('./components/Cards'),
+    'components/text-fields': () => import('./components/TextFields'),
+    'components/modals': () => import('./components/Modals'),
+    'components/accordions': () => import('./components/Accordions'),
+    'components/menus': () => import('./components/Menus'),
+    'components/chips': () => import('./components/Chips'),
+    'components/notifications': () => import('./components/Notifications'),
+    'components/loading': () => import('./components/Loading'),
+    'components/tooltips': () => import('./components/Tooltips'),
+}
+
+const loading = new Map<string, Promise<{default: ComponentType}>>()
+/** One import per page, shared by the page and by `preloadContent`. */
+const load = (key: string) => {
+    let promise = loading.get(key)
+    if (!promise) {
+        promise = LOADERS[key]!()
+        // A failed load (offline) is forgotten, so the next attempt fetches again.
+        promise.catch(() => loading.delete(key))
+        loading.set(key, promise)
+    }
+    return promise
+}
+
 /** `${hub}/${tab}` → the page's sections. Pages missing here render the structural placeholder. */
-export const CONTENT: Record<string, ComponentType> = {
-    'anchors/tokens': lazy(() => import('./anchors/Tokens')),
-    'anchors/colors': lazy(() => import('./anchors/Colors')),
-    'anchors/typography': lazy(() => import('./anchors/Typography')),
-    'anchors/spacing': lazy(() => import('./anchors/Spacing')),
-    'anchors/elevation': lazy(() => import('./anchors/Elevation')),
-    'anchors/icons': lazy(() => import('./anchors/Icons')),
-    'components/buttons': lazy(() => import('./components/Buttons')),
-    'components/navigation': lazy(() => import('./components/Navigation')),
-    'components/tabs-toolbars': lazy(() => import('./components/Tabs')),
-    'components/cards': lazy(() => import('./components/Cards')),
-    'components/text-fields': lazy(() => import('./components/TextFields')),
-    'components/modals': lazy(() => import('./components/Modals')),
-    'components/accordions': lazy(() => import('./components/Accordions')),
-    'components/menus': lazy(() => import('./components/Menus')),
-    'components/chips': lazy(() => import('./components/Chips')),
-    'components/notifications': lazy(() => import('./components/Notifications')),
-    'components/loading': lazy(() => import('./components/Loading')),
-    'components/tooltips': lazy(() => import('./components/Tooltips')),
+export const CONTENT: Record<string, ComponentType> = Object.fromEntries(Object.keys(LOADERS).map((key) => [key, lazy(() => load(key))]))
+
+/**
+ * Fetch a page's code before it is opened (a tab hovered or focused, or the browser idle), so a change of tab never
+ * waits on the network (Tej, 2026-12-10, the tab bar's performance pass). Unknown keys do nothing.
+ */
+export function preloadContent(key: string) {
+    if (LOADERS[key]) void load(key).catch(() => {})
 }

@@ -103,7 +103,7 @@ export default function Layout() {
                 actions={
                     <div className="hidden items-center gap-md md:flex">
                         {/* `md`, as every control in this row (SiteControls): one row, one height (Tej, 2026-11-01). */}
-                        <Button hierarchy="tertiary" size="md" trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'header'})} />}>
+                        <Button hierarchy="tertiary" size="md" pill trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'header'})} />}>
                             Storybook
                         </Button>
                         <SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} />

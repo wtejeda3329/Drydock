@@ -36,10 +36,13 @@ import {type PillTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
  * to stretch, and whether the label shows only while active. While no label is
  * visible the leading icon's box is at least one line of label text in both
  * directions, so icon-only tabs are circles the same height as labeled ones
- * (Small: 48, not 44). An active-only label unfolds with a grid-column
- * transition (0fr → 1fr) plus a fade, so the tab widens smoothly instead of
- * the label popping in. In a bar with a sliding indicator the tab leaves its
- * active fill to the indicator.
+ * (Small: 48, not 44). An active-only label is a grid column (0fr → 1fr).
+ * In a horizontal Pill Tab Bar the tab takes its new layout at once and
+ * paints no active fill: the bar moves one pill and plays the tabs from where
+ * they were (`pillMotion.tsx`). Elsewhere (a SideNav item) the column
+ * transitions with a fade, so the tab widens smoothly instead of the label
+ * popping in. In a bar with a sliding indicator the tab leaves its active
+ * fill to the indicator.
  *
  * Whenever the label is not visible — an icon-only tab, or a collapsed tab in
  * a `labels="active"` bar — hovering or focusing shows a `Tooltip` with the
@@ -228,6 +231,8 @@ export const PillTab = forwardRef<HTMLButtonElement, PillTabProps>(
         const tileSize = resolvedSize
         // A vertical bar always shows its labels, tiles and pills alike.
         const labelOnlyWhenActive = !vertical && !inline && bar?.labels === "active"
+        // A horizontal Pill Tab Bar paints and moves the active pill itself, and plays the label in and out (pillMotion.tsx).
+        const pill = bar?.pill === true && !vertical && !inline
         // Pull the folded label back over the tab's own gap — sm and xs use 2xs.
         const gapClass = resolvedSize === "sm" || resolvedSize === "xs" ? "-ml-2xs" : "-ml-xs"
         // The label is hidden for icon-only tabs, and for collapsed tabs in a labels="active" bar.
@@ -245,19 +250,24 @@ export const PillTab = forwardRef<HTMLButtonElement, PillTabProps>(
                     // as it opens. ★ Only a lone icon: an icon + trailing caret (a menu tool) keeps its padding, or
                     // the pair runs edge to edge in the hover fill (Dock's editor toolbar, Tej 2026-11-06).
                     !vertical && children == null && !TrailingIcon && "px-0!",
-                    labelOnlyWhenActive && ["px-0! transition-[color,background-color,border-color,box-shadow,opacity,padding]", activePadding[resolvedSize]],
+                    labelOnlyWhenActive && ["px-0!", !pill && "transition-[color,background-color,border-color,box-shadow,opacity,padding]", activePadding[resolvedSize]],
+                    // The bar's pill is the active fill, so the active tab paints none, hovered or not; it is
+                    // positioned so the pill (behind it in the list) stays behind it and a fading label can sit in it.
+                    pill && "relative data-active:bg-transparent data-active:hover:bg-transparent data-active:data-hover:bg-transparent",
                     className,
                 )}
                 {...props}
             >
                 {LeadingIcon && (
                     <LeadingIcon
+                        data-pill-icon=""
                         size={vertical ? pillTabTileIconSize[tileSize] : pillTabIconSize[tileSize]}
                         weight={iconWeight}
                         className={cn(
                             "shrink-0",
                             // Never shorter than a line of label text, so icon-only tabs match labeled ones (Small: 48).
-                            !vertical && "min-h-[1lh] transition-[min-width] duration-300 ease-in-out",
+                            !vertical && "min-h-[1lh]",
+                            !vertical && !pill && "transition-[min-width] duration-300 ease-in-out",
                             // …and as wide as that line while no label is visible, so an icon-only tab is a circle.
                             !vertical && (children == null ? "min-w-[1lh]" : labelOnlyWhenActive ? "min-w-[1lh] group-data-active:min-w-auto" : undefined),
                         )}
@@ -267,8 +277,11 @@ export const PillTab = forwardRef<HTMLButtonElement, PillTabProps>(
                     (labelOnlyWhenActive ? (
                         // Collapsed to a 0fr column (and pulled back over the gap) until active, then unfolds.
                         <span
+                            data-pill-label=""
                             className={cn(
-                                "grid grid-cols-[0fr] opacity-0 transition-[grid-template-columns,margin,opacity] duration-300 ease-in-out",
+                                "grid grid-cols-[0fr] opacity-0",
+                                // In a Pill Tab Bar the layout changes at once and the bar plays the move (pillMotion.tsx).
+                                !pill && "transition-[grid-template-columns,margin,opacity] duration-300 ease-in-out",
                                 "group-data-active:grid-cols-[1fr] group-data-active:opacity-100 group-data-active:ml-0",
                                 gapClass,
                             )}

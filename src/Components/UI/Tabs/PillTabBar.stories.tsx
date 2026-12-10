@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, waitFor, within} from 'storybook/test';
 import {
     AppWindowIcon, ClipboardTextIcon, CompassRoseIcon, CursorClickIcon, IdentificationCardIcon, InfoIcon,
     ListDashesIcon, MusicNoteIcon, PokerChipIcon, ShrimpIcon, SpinnerGapIcon, TabsIcon,
@@ -59,6 +60,58 @@ export default meta;
 type Story = StoryObj<typeof PillTabBar>;
 
 export const Playground: Story = {};
+
+/** Resume the paused animations. */
+// eslint-disable-next-line storybook/context-in-play-function -- Web Animations' `play`, not a story's play function
+const resumeAll = () => document.getAnimations().forEach((animation) => animation.play());
+
+/** Where the pill is drawn: its three pieces mid-move, else the pill at rest. */
+function pillSpan(list: HTMLElement) {
+    const [, , rest, pieces] = Array.from(list.querySelector("[data-pill-indicator]")!.children) as HTMLElement[];
+    if (pieces!.style.visibility === "visible") return {left: pieces!.children[0]!.getBoundingClientRect().left, right: pieces!.children[2]!.getBoundingClientRect().right, moving: true};
+    const r = rest!.getBoundingClientRect();
+    return {left: r.left, right: r.right, moving: false};
+}
+
+/**
+ * ONE pill moves (2026-12-10, Tej: "improve both vastly"): on a change of tab it slides and stretches to the new tab,
+ * the tabs between glide over, the tray grows or shrinks with it, the new label fades in as it arrives. Every piece
+ * moves by transform and opacity, so the motion runs off the main thread. The test: clicking a far tab starts the
+ * pill where the old tab was, a second click mid-move carries on from where the pill is drawn (no jump), and at rest
+ * the pill sits exactly on the active tab, the list paints its own tray again and no fading copy of a label is left.
+ */
+export const PillMoves: Story = {
+    args: {size: "xl"},
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const list = canvas.getByRole("tablist");
+        const start = list.querySelector<HTMLElement>("[role=tab][data-active]")!.getBoundingClientRect();
+        await userEvent.click(canvas.getByRole("tab", {name: "Lists"}));
+        // The move starts where the old tab was (the pieces, paused at their first frame).
+        document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; });
+        const first = pillSpan(list);
+        await expect(first.moving).toBe(true);
+        await expect(Math.abs(first.left - start.left)).toBeLessThan(1.5);
+        // Mid-move, a second tab: the pill carries on from where it is drawn.
+        document.getAnimations().forEach((a) => { a.currentTime = 150; });
+        const mid = pillSpan(list);
+        // Clicked while the move is held at that frame, so "where it is drawn" is exactly `mid`.
+        await userEvent.click(canvas.getByRole("tab", {name: "Navigation"}));
+        document.getAnimations().forEach((a) => { a.pause(); if (!a.effect?.getTiming().delay) a.currentTime = 0; });
+        const again = pillSpan(list);
+        await expect(Math.abs(again.left - mid.left)).toBeLessThan(1.5);
+        await expect(Math.abs(again.right - mid.right)).toBeLessThan(1.5);
+        resumeAll();
+        // At rest: on the active tab, exactly.
+        await waitFor(() => expect(pillSpan(list).moving).toBe(false), {timeout: 2000});
+        const tab = canvas.getByRole("tab", {name: "Navigation"}).getBoundingClientRect();
+        const rest = pillSpan(list);
+        await expect(Math.abs(rest.left - tab.left)).toBeLessThan(0.5);
+        await expect(Math.abs(rest.right - tab.right)).toBeLessThan(0.5);
+        await expect(list.style.backgroundColor).toBe("");
+        await expect(list.querySelectorAll("[role=tab] > span[aria-hidden]").length).toBe(0);
+    },
+};
 
 /** PillTabBar/Vertical/Stacked (`orientation="vertical"`): square tiles, icon over label, no tray. ↑ / ↓ move focus. */
 export const VerticalStacked: Story = {

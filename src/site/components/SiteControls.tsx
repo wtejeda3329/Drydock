@@ -3,8 +3,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, CircleIcon, MoonIcon, RowsIcon, SunIcon} from '@phosphor-icons/react'
 import {IconButton} from '../../Components/UI/IconButton/IconButton'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
-import {SegmentedControl} from '../../Components/UI/Tabs/SegmentedControl'
-import {PillTab} from '../../Components/UI/Tabs/PillTab'
+import {Toolbar, ToolbarToggle, ToolbarToggleGroup} from '../../Components/UI/Toolbar/Toolbar'
 import {cn} from '../../lib/cn'
 import {useMemo} from 'react'
 import {brandInks} from '../builder/derive'
@@ -119,9 +118,11 @@ function ControlLabel({show, children}: {show: boolean; children: string}) {
  *   carries the current brand's dot.
  * - Theme is a tertiary circle IconButton that flips a half turn as the sun
  *   and moon trade places.
- * - Density is a Segmented Control of three icon-only Pill Tabs (tight /
- *   normal / loose), which is itself the clearest demo of density: the
- *   control tightens and loosens with the choice.
+ * - Density is three icon-only toggles in a Toolbar, one of them on (tight /
+ *   normal / loose). ★ They are the same IconButton as the theme button beside
+ *   them (Tej, 2026-12-10: "make sure they use the same REAL drydock button"):
+ *   they were Pill Tabs in a Segmented Control, with their own icon size, ink
+ *   and hover. The one that is on wears the Toolbar's "on" look.
  */
 export function SiteControls({value, onChange, layout = 'row', source = 'header', showBrand = true, showDensity = true, className}: {
     value: SitePrefs
@@ -191,13 +192,25 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                 {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
-                    {/* Flush, so the pill is 48 like the brand dropdown and theme button beside it; no track colour (Tej,
-                        2026-11-03): the base track is the header's own colour, so only the pill shows. */}
-                    <SegmentedControl aria-label="Density" size="md" flush elevated={false} value={value.density} onValueChange={(d) => { if (d !== value.density) track('density_switched', {from: value.density, to: String(d), source}); onChange({density: d as Density}) }}>
-                        <PillTab value="tight" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
-                        <PillTab value="normal" icon={RowsIcon} aria-label="Normal" />
-                        <PillTab value="loose" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
-                    </SegmentedControl>
+                    {/* `md` toggles in a `md` toolbar, so each is 48 like the brand dropdown and theme button beside them; no
+                        tray colour or inset (Tej, 2026-11-03: the header's own colour is the track, so only the "on" circle
+                        shows). One is always on: pressing the one that is on leaves it on. */}
+                    <Toolbar aria-label="Density" size="md" elevated={false} className="bg-transparent px-0">
+                        <ToolbarToggleGroup
+                            selection="single"
+                            value={[value.density]}
+                            onValueChange={(next) => {
+                                const d = next[0] as Density | undefined
+                                if (!d || d === value.density) return
+                                track('density_switched', {from: value.density, to: d, source})
+                                onChange({density: d})
+                            }}
+                        >
+                            <ToolbarToggle value="tight" size="md" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
+                            <ToolbarToggle value="normal" size="md" icon={RowsIcon} aria-label="Normal" />
+                            <ToolbarToggle value="loose" size="md" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
+                        </ToolbarToggleGroup>
+                    </Toolbar>
                 </div>
                 )}
                 {/* items-start, or the circle stretches to the stacked column's width and keeps its aspect ratio —
