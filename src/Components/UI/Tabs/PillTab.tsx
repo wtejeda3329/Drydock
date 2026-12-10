@@ -8,13 +8,13 @@ import {Tooltip, type TooltipSide} from '../Tooltip/Tooltip'
 import {type PillTabSize, type TabValue, useActiveTabValue, useTabBar} from './Tabs'
 
 /**
- * PillTab — mirrors the Figma `ToolTab` set 1:1 (State × Size). Named `ToolTab` until 2026-12-09 (Tej
+ * PillTab — mirrors the Figma `PillTab` set 1:1 (State × Size). Named `ToolTab` until 2026-12-09 (Tej
  * picked "Pill Tab Bar": `Toolbar` and `ToolTabBar` were too easy to confuse).
  *
  * A pill tab with a big leading icon. It is a tab: in its bar exactly one is
  * selected, one view or context at a time, as in a `ClassicTabBar`. A tool
  * that acts (an action, a toggle that stays on, a menu) is a `Toolbar` item.
- * `orientation="vertical"` is Figma's ToolTab/Vertical (Tej's call
+ * `orientation="vertical"` is Figma's PillTab/Vertical (Tej's call
  * 2026-09-07: a prop, not a second component): a fixed square tile —
  * 124 / 100 / 86 with corners md / sm / xs, `p-md` / `p-sm` / `p-sm`, the
  * icon over the label — same states, no trailing icon, label always shown.
@@ -27,7 +27,7 @@ import {type PillTabSize, type TabValue, useActiveTabValue, useTabBar} from './T
  * In a vertical `inline` bar the tab is a Horizontal pill that fills the
  * bar's width, its content left-aligned.
  *
- * `count` is Figma's count text (ToolTab/Horizontal, Dock's inbox column 262:4651):
+ * `count` is Figma's count text (PillTab/Horizontal, Dock's inbox column 262:4651):
  * a number after the label at 70% of its ink — the unread in an inbox, the items in a
  * list. In an inline vertical bar the label takes the room between, so the counts
  * line up at the right edge. Never on a Vertical tile.
@@ -95,7 +95,7 @@ export const pillTabStyles = cva(
                 true: "text-surface-transparent-primary-50-inverted data-active:text-text-primary",
                 false: "text-surface-transparent-primary-action-50 data-active:text-primary-contrast",
             },
-            // Figma ToolTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
+            // Figma PillTab/Vertical (4745:8024): a square tile, icon over label, corner instead of pill.
             // The pill radius lives here, not in the base: until cn learned Drydock's names (src/lib/cn.ts,
             // 2026-11-01) a vertical `rounded-md` couldn't override `rounded-pill` (stylesheet order won).
             orientation: {
@@ -155,7 +155,7 @@ export const pillTabStyles = cva(
             {orientation: "vertical", size: ["lg", "xl", "2xl", "3xl"], className: "size-[124px] p-md gap-xs rounded-md"},
             {orientation: "vertical", size: "md", className: "size-[100px] p-sm gap-xs rounded-sm"},
             {orientation: "vertical", size: "sm", className: "size-[86px] p-sm gap-2xs rounded-xs"},
-            // Figma ToolTab/Vertical Size=XSmall (4954:1752): a 62 square like the other tiles (Tej, 2026-10-18).
+            // Figma PillTab/Vertical Size=XSmall (4954:1752): a 62 square like the other tiles (Tej, 2026-10-18).
             // Figma's `py-sm` is implicit: 16 icon + 2xs + 18 label = 38, centred in 62, leaves 12 above and below.
             {orientation: "vertical", size: ["xs", "2xs"], className: "size-[62px] px-xs gap-2xs rounded-xs"},
         ],
@@ -200,7 +200,7 @@ export type PillTabProps = Omit<ComponentProps<"button">, "value" | "children"> 
     value: TabValue
     /** Figma Size. Inside a bar defaults to the bar's size. */
     size?: PillTabSize | null
-    /** Figma ToolTab/Horizontal (pill, default) or ToolTab/Vertical (square tile, icon over label). Inside a bar defaults to the bar's. */
+    /** Figma PillTab/Horizontal (pill, default) or PillTab/Vertical (square tile, icon over label). Inside a bar defaults to the bar's. */
     orientation?: "horizontal" | "vertical"
     icon?: Icon
     trailingIcon?: Icon
@@ -222,7 +222,7 @@ export const PillTab = forwardRef<HTMLButtonElement, PillTabProps>(
         // A Pill Tab tops out at `3xl` (a flush `3xl` Segmented Control); a Classic bar's Display clamps to `2xl`.
         const fromBar: PillTabSize | undefined = bar?.size === "display" ? "2xl" : bar?.size
         const resolvedSize: PillTabSize = size ?? fromBar ?? "lg"
-        // ToolTabBar/Vertical/InLine: a column of Horizontal pills.
+        // PillTabBar/Vertical/InLine: a column of Horizontal pills.
         const inline = bar?.orientation === "vertical" && bar.layout === "inline"
         const vertical = (orientation ?? (inline ? "horizontal" : bar?.orientation) ?? "horizontal") === "vertical"
         const tileSize = resolvedSize

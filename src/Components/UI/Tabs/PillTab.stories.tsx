@@ -162,7 +162,7 @@ function MatrixTable({variant, orientation = "horizontal"}: { variant: "icon-lab
     );
 }
 
-/** Figma ToolTab/Vertical — square tiles (124 / 100 / 86), icon over label, 4 states × 3 sizes, plus icon-only tiles. */
+/** Figma PillTab/Vertical — square tiles (124 / 100 / 86), icon over label, 4 states × 3 sizes, plus icon-only tiles. */
 export const Vertical: Story = {
     parameters: {
         layout: "fullscreen",

@@ -60,7 +60,7 @@ type Story = StoryObj<typeof PillTabBar>;
 
 export const Playground: Story = {};
 
-/** ToolTabBar/Vertical/Stacked (`orientation="vertical"`): square tiles, icon over label, no tray. ↑ / ↓ move focus. */
+/** PillTabBar/Vertical/Stacked (`orientation="vertical"`): square tiles, icon over label, no tray. ↑ / ↓ move focus. */
 export const VerticalStacked: Story = {
     name: "Vertical / Stacked",
     parameters: {
@@ -83,7 +83,7 @@ export const VerticalStacked: Story = {
     ),
 };
 
-/** ToolTabBar/Vertical/InLine (`orientation="vertical" layout="inline"`): Horizontal pills, all as wide as the widest, left-aligned. */
+/** PillTabBar/Vertical/InLine (`orientation="vertical" layout="inline"`): Horizontal pills, all as wide as the widest, left-aligned. */
 export const VerticalInLine: Story = {
     name: "Vertical / InLine",
     parameters: {

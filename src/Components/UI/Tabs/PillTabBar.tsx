@@ -5,17 +5,17 @@ import {TooltipProvider} from '../Tooltip/Tooltip'
 import {type StandaloneSelectionProps, TabBarContext, TabList, type PillTabBarSize} from './Tabs'
 
 /**
- * PillTabBar — mirrors the Figma `ToolTabBar` set. Named `ToolTabBar` until 2026-12-09: Tej picked "Pill Tab Bar"
+ * PillTabBar — mirrors the Figma `PillTabBar` set. Named `ToolTabBar` until 2026-12-09: Tej picked "Pill Tab Bar"
  * because `Toolbar` and `ToolTabBar` were too easy to confuse.
  *
  * Tabs, not tools: exactly one tab is selected, one view or context at a time — the job of a `ClassicTabBar`, as
  * pills in a tray. Actions, toggles that stay on and menus belong in a `Toolbar`, which shares this tray.
  *
- * - **ToolTabBar/Horizontal** (default): a floating pill tray of `PillTab`s
+ * - **PillTabBar/Horizontal** (default): a floating pill tray of `PillTab`s
  *   (mist shadow, backdrop blur, inverted 10% primary fill).
- * - **ToolTabBar/Vertical/Stacked** (`orientation="vertical"`): a column of
+ * - **PillTabBar/Vertical/Stacked** (`orientation="vertical"`): a column of
  *   square Vertical tiles, icon over label.
- * - **ToolTabBar/Vertical/InLine** (`orientation="vertical" layout="inline"`):
+ * - **PillTabBar/Vertical/InLine** (`orientation="vertical" layout="inline"`):
  *   a column of Horizontal pills, icon beside label, every one as wide as the
  *   widest and left-aligned.
  *

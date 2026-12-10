@@ -106,7 +106,7 @@ export default function TabsContent() {
                             </Labelled>
                         ))}
                     </Well>
-                    {/* Storybook addition: the vertical tile variant (ToolTab/Vertical) added after this screen was designed. */}
+                    {/* Storybook addition: the vertical tile variant (PillTab/Vertical) added after this screen was designed. */}
                     <Well>
                         <Labelled label="Vertical tiles — the same tab as a square tile, icon over label, for rails and palettes">
                             <PillTabBar aria-label="Vertical tiles" orientation="vertical" size="md" defaultValue="buttons">
