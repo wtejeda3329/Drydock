@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.1 — 2026-12-10
+
 ### Changed
 
 - **Disabled text is a touch darker in light mode** (Tej's pick, 2026-12-10). `text-disabled` in light is now
