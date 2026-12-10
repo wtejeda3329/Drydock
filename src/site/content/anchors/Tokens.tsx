@@ -15,10 +15,10 @@ export default function TokensContent() {
                         <strong>Primitives:</strong> Tokens begin with simple numbers and colors. The numbers are generally in multiples of 4 to keep everything mathematically consistent and limit the number of primitives to choose from. The colors are a specially curated set of named palettes, each with 15 shades from extremely light to almost black.
                     </li>
                     <li>
-                        <strong>Density & Breakpoint Layer:</strong> Density and breakpoint tokens use the primitive numbers to create sets of tokens to control spacing, hierarchy, typography size, and anything else size related.
+                        <strong>Density & Breakpoint Layer:</strong> Density and breakpoint tokens use the primitive numbers to create sets of tokens to control spacing, hierarchy, typography size, line height, and corner radii.
                         <br />
                         <br />
-                        The breakpoint tokens automate the size of elements from larger desktop views to smaller mobile views. This means that when the screen width hits a certain width, all elements; typography, spacing, corner radii, all reduce in size. Currently, there is only a mobile breakpoint, but tablet and ultra-wide breakpoints will be added soon.
+                        The breakpoint tokens automate the size of elements from larger desktop views to smaller mobile views. This means that when the screen width hits a certain width, typography, spacing, and corner radii all reduce in size, while controls keep their heights. Currently, there is only a mobile breakpoint, but tablet and ultra-wide breakpoints will be added soon.
                         <br />
                         <br />
                         Density can be pre-determined for specific apps or pages within the code, individual components, or even by the user if you give them a control in the interface. Density currently has 3 modes:
@@ -29,7 +29,7 @@ export default function TokensContent() {
                         </ul>
                     </li>
                     <li>
-                        <strong>Brand Layer:</strong> This is where the look and feel really starts to take shape. Each brand should have its own “mode”, where all colors and size tokens can be selected. The colors will pull from the primitive palette, while the size tokens will be pulled from the density layer. This is also where a brand could have multiple modes, i.e. if a “premium” mode for a brand uses a different color scheme than the base scheme.
+                        <strong>Brand Layer:</strong> This is where the look and feel really starts to take shape. Each brand should have its own “mode”, where all colors and size tokens can be selected. The colors will pull from the primitive palette, while the size tokens will be pulled from the breakpoint layer. This is also where a brand could have multiple modes, i.e. if a “premium” mode for a brand uses a different color scheme than the base scheme.
                     </li>
                     <li>
                         <strong>Semantic Layer:</strong> This is the “surface” layer. These are the top-level tokens that are seen in the final interface. This layer also allows for a dark mode and light mode by pulling the colors from the brand tokens and the brand token color inversions, which all pull from the primitives.

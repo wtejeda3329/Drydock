@@ -7,6 +7,7 @@ import {IsoNavItems} from '../Components/DDWebsiteComponents/IsoNavItems.tsx'
 import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavSideDrawer'
 import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
+import {SiteBannerDock, SiteBannerProvider, useSiteBannerDock} from './components/SiteBanner'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
 import {useBuilder} from './builder/store'
 import {isSavedBrand, useSavedBrands, useSiteBrands} from './builder/siteBrands'
@@ -64,6 +65,9 @@ export default function Layout() {
         const ok = prefs.brand === 'custom' ? draft.addedToSite : isSavedBrand(prefs.brand) ? savedBrands.some((b) => b.id === prefs.brand) : siteBrands.includes(prefs.brand)
         if (!ok) update({brand: siteBrands[0] ?? 'drydock'})
     }, [prefs.brand, siteBrands, savedBrands, draft.addedToSite, update])
+    // A page's AlertBanner docks under the header (components/SiteBanner.tsx); <main> moves down by its height.
+    const banner = useSiteBannerDock()
+    const headerHeight = builder ? 76 : HEADER_HEIGHT
 
     return (
         <div
@@ -117,6 +121,9 @@ export default function Layout() {
                         </TopNavItem>
                     ))}
             </TopNav>
+            {/* The banner slot: directly under the header, edge to edge, in the header's own gutter (the TopNav's
+                px-lg / lg:pl-[328px], or the Builder's), so the banner's text lines up with the page under it. */}
+            <SiteBannerDock dock={banner} top={headerHeight} className={builder ? "px-lg md:px-10xl" : "px-lg lg:pl-[328px]"} />
 
             {/* ── isometric column + Iso Nav (desktop) ─────────────── */}
             <aside className={builder ? "hidden" : "pointer-events-none fixed top-0 bottom-0 left-0 z-50 hidden w-[400px] overflow-visible lg:block"}>
@@ -138,9 +145,12 @@ export default function Layout() {
                 </div>
             </aside>
 
-            <main className={builder ? "min-h-screen overflow-x-clip" : "min-h-screen overflow-x-clip lg:pl-[312px]"} style={{paddingTop: builder ? 76 : HEADER_HEIGHT}}>
-                <Outlet context={prefs} />
-            </main>
+            {/* --site-banner-height: for anything sticky under the header, so it can sit under the banner too. */}
+            <SiteBannerProvider value={banner.context}>
+                <main className={builder ? "min-h-screen overflow-x-clip" : "min-h-screen overflow-x-clip lg:pl-[312px]"} style={{paddingTop: headerHeight + banner.height, ['--site-banner-height' as string]: `${banner.height}px`}}>
+                    <Outlet context={prefs} />
+                </main>
+            </SiteBannerProvider>
         </div>
     )
 }

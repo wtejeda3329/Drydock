@@ -1,11 +1,13 @@
-import {useState} from 'react'
+import {useId, useState} from 'react'
+import {RadioGroup} from '@base-ui/react/radio-group'
 import {CampfireIcon, CaretDownIcon, ChartScatterIcon, CheckerboardIcon, CoatHangerIcon, DotsThreeVerticalIcon, GlobeIcon, SelectionAllIcon, TrashIcon} from '@phosphor-icons/react'
 import {Button} from '../../../Components/UI/Button/Button'
 import {IconButton} from '../../../Components/UI/IconButton/IconButton'
 import {Dropdown} from '../../../Components/UI/Selections/Dropdown'
 import {Menu, MenuSurface} from '../../../Components/UI/Selections/Menu'
 import {MenuItem, MenuItemGroup} from '../../../Components/UI/Selections/MenuItem'
-import {Toggle} from '../../../Components/UI/Selections/Toggle'
+import {Checkbox, Radio} from '../../../Components/UI/Selections/Checkbox'
+import {Toggle, ToggleBase} from '../../../Components/UI/Selections/Toggle'
 import {Labelled, SectionCard, Well} from '../shared'
 
 const PALETTES = ['Abyssal gray', 'Phthalo green', 'Coastal aqua', 'Arctic cyan', 'Bioluminescent blue', 'Trench navy', 'Fathom purple', 'Anemone pink'].map((label) => ({value: label.toLowerCase().replace(/ /g, '-'), label}))
@@ -13,7 +15,7 @@ const SIZES = [['sm', 'Small'], ['md', 'Medium'], ['lg', 'Large'], ['display', '
 // A dropdown's sizes are the control scale (its trigger's height); its menu rows keep their own.
 const DROPDOWN_SIZES = [['sm', 'SM · 40'], ['md', 'MD · 48'], ['lg', 'LG · 56'], ['xl', 'XL · 64'], ['display', 'Display · 72']] as const
 
-/** The Figma menu example's rows: an icon before each label, the last one destructive. */
+/** The Figma menu example's rows: an icon before each label (MenuItem takes it in its children), the last one `destructive`. */
 function OverflowItems({onPick}: {onPick: (label: string) => void}) {
     const rows = [['Menu Item 1', CheckerboardIcon], ['Menu Item 2', CoatHangerIcon], ['Menu Item 3', ChartScatterIcon], ['Menu Item 4', CampfireIcon], ['Select all', SelectionAllIcon]] as const
     return (
@@ -21,14 +23,29 @@ function OverflowItems({onPick}: {onPick: (label: string) => void}) {
             {rows.map(([label, Icon]) => (
                 <MenuItem key={label} label={label} onSelect={() => onPick(label)}><span className="flex items-center gap-xs"><Icon size={20} />{label}</span></MenuItem>
             ))}
-            <MenuItem label="Destructive Item" onSelect={() => onPick('Destructive Item')}><span className="flex items-center gap-xs text-status-error"><TrashIcon size={20} />Destructive Item</span></MenuItem>
+            <MenuItem destructive label="Destructive Item" onSelect={() => onPick('Destructive Item')}><span className="flex items-center gap-xs"><TrashIcon size={20} />Destructive Item</span></MenuItem>
         </>
+    )
+}
+
+/** A settings row that names its switch with its own text: the case ToggleBase is for (the switch is named by `aria-labelledby`). */
+function SettingRow({title, caption, defaultChecked}: {title: string; caption: string; defaultChecked?: boolean}) {
+    const id = useId()
+    return (
+        <div className="flex w-full items-center justify-between gap-xl py-density-sm">
+            <div className="flex min-w-0 flex-col">
+                <span id={id} className="body-md-medium text-text-primary">{title}</span>
+                <span className="body-sm text-text-tertiary">{caption}</span>
+            </div>
+            <ToggleBase aria-labelledby={id} defaultChecked={defaultChecked} />
+        </div>
     )
 }
 
 /**
  * Components → Menus. Figma 3341:6641 gives the intro and the overflow example; the rest documents the Selections
- * family the way Storybook has it — Menu Item, Menu surface, Dropdown, Toggle — since the design is thin here (Tej 2026-09-08).
+ * family the way Storybook has it — Menu Item, Menu surface, Dropdown, Checkbox and Radio, Toggle and ToggleBase — since the
+ * design is thin here (Tej 2026-09-08; Checkbox, Radio and ToggleBase added 2026-12-10).
  */
 export default function MenusContent() {
     const [picked, setPicked] = useState<string | null>(null)
@@ -165,9 +182,47 @@ export default function MenusContent() {
                 </SectionCard>
 
                 <SectionCard
+                    title="Checkbox and Radio"
+                    elevation={5}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>Checkboxes and radios are the menu item's marks, made for forms. They leave the row behind, so there's no wash, no pill, and nothing stretching to fill its container. The label is part of the hit target and hover only moves the ink, which means a ticked box reads as something you agreed to rather than a menu option you happen to be sitting on.</p>
+                            <p>Use a checkbox for an option that applies when the form is sent, like accepting the terms, or for a list where any number can be on. Use radios when exactly one of a few options can be picked and they should all stay in view. Radios always live in a group, because a lone radio is just a checkbox that can't be unchecked. And when a choice should take effect the moment it flips, that's a toggle.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Checkboxes in a form, where the label is part of the hit target">
+                            <div className="flex flex-col items-start gap-xs">
+                                <Checkbox>I accept the terms and conditions</Checkbox>
+                                <Checkbox defaultChecked>Email me when a new version ships</Checkbox>
+                                <Checkbox disabled>Text me too (coming soon)</Checkbox>
+                            </div>
+                        </Labelled>
+                        <Labelled label="Radios in a group: one of many, and the arrow keys move between them">
+                            <RadioGroup defaultValue="annually" aria-label="Billing" className="flex flex-col items-start gap-xs">
+                                <Radio value="monthly">Billed monthly</Radio>
+                                <Radio value="annually">Billed annually</Radio>
+                                <Radio value="lifetime" disabled>Lifetime (coming soon)</Radio>
+                            </RadioGroup>
+                        </Labelled>
+                        <Labelled label="Sizes, shared by both: small, medium, large, and display">
+                            <div className="flex flex-wrap items-center gap-xl">
+                                {SIZES.map(([size, label]) => <Checkbox key={size} size={size} defaultChecked={size === 'md'}>{label}</Checkbox>)}
+                            </div>
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
                     title="Toggle"
                     elevation={5}
-                    intro={<p className="body-xl">For a single on/off choice, a switch says it faster than a menu. Two sizes, medium and large; hover lifts the track, disabled dims it. Space and Enter flip it, and it carries a hidden input so it posts with a form.</p>}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>For a single on/off choice, a switch says it faster than a menu. Two sizes, medium and large; hover lifts the track, disabled dims it. Space and Enter flip it, and it carries a hidden input so it posts with a form.</p>
+                            <p>The switch on its own is ToggleBase: the same track without the label row, for a settings list or a table that already names it with its own text. It still needs a name for screen readers, so give it an aria-label or point it at that text.</p>
+                        </div>
+                    }
                 >
                     <Well>
                         <Labelled label="Medium and large, on and off">
@@ -182,6 +237,21 @@ export default function MenusContent() {
                             <div className="flex flex-wrap items-center gap-xl">
                                 <Toggle disabled defaultChecked label="Managed by policy" />
                                 <Toggle disabled label="Unavailable" />
+                            </div>
+                        </Labelled>
+                        <Labelled label="ToggleBase, the bare switch: medium and large, off and on">
+                            <div className="flex flex-wrap items-center gap-xl">
+                                {/* Each named for what it turns on, never for whether it is (Toggle's Content rule). */}
+                                <ToggleBase aria-label="Sound" />
+                                <ToggleBase aria-label="Live odds" defaultChecked />
+                                <ToggleBase size="lg" aria-label="Haptics" />
+                                <ToggleBase size="lg" aria-label="Captions" defaultChecked />
+                            </div>
+                        </Labelled>
+                        <Labelled label="In a settings list that names each switch with its own text">
+                            <div className="flex w-full max-w-[420px] flex-col">
+                                <SettingRow title="Price alerts" caption="When a market you follow moves" defaultChecked />
+                                <SettingRow title="Weekly digest" caption="Every Monday morning" />
                             </div>
                         </Labelled>
                     </Well>

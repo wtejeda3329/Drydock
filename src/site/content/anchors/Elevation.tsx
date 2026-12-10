@@ -17,7 +17,7 @@ const others = (row: number) => SURFACES.filter((_, i) => i !== row)
 
 const PRIMARY = [
     {label: 'xs', className: 'primary-shadow-xs'}, {label: 'sm', className: 'primary-shadow-sm'}, {label: 'md', className: 'primary-shadow-md'},
-    {label: 'lg', className: 'primary-shadow-lg'}, {label: 'xl', className: 'primary-shadow-xl'},
+    {label: 'lg', className: 'primary-shadow-lg'}, {label: 'xl', className: 'primary-shadow-xl'}, {label: '2xl', className: 'primary-shadow-2xl'},
 ]
 const PAPER = [
     {label: 'xs', className: 'paper-shadow-xs'}, {label: 'sm', className: 'paper-shadow-sm'}, {label: 'md', className: 'paper-shadow-md'},
@@ -25,7 +25,7 @@ const PAPER = [
 ]
 const MIST = [
     {label: 'xs', className: 'mist-shadow-xs'}, {label: 'sm', className: 'mist-shadow-sm'}, {label: 'md', className: 'mist-shadow-md'},
-    {label: 'lg', className: 'mist-shadow-lg'}, {label: 'xl', className: 'mist-shadow-xl'},
+    {label: 'lg', className: 'mist-shadow-lg'}, {label: 'xl', className: 'mist-shadow-xl'}, {label: 'glow', className: 'mist-shadow-glow'},
 ]
 
 /** Figma "ShadowTestDark": a 162-tall cell holding one corner-lg card that carries the shadow under test. */
@@ -48,11 +48,15 @@ function Row({surface, cards}: {surface: string; cards: {surface: string; shadow
     )
 }
 
-/** Six rows (one per surface) × the five sizes of a shadow family, on the five other surfaces. */
+/**
+ * Six rows (one per surface) × every size of a shadow family, on the five other surfaces. Primary has a sixth size:
+ * its 2xl shares the xl card's surface, so the top two steps sit side by side on the same ground.
+ */
 function SizeGrid({sizes}: {sizes: {label: string; className: string}[]}) {
-    return SURFACES.map((rowSurface, r) => (
-        <Row key={rowSurface} surface={rowSurface} cards={others(r).map((surface, i) => ({surface, shadow: sizes[i].className, label: sizes[i].label}))} />
-    ))
+    return SURFACES.map((rowSurface, r) => {
+        const grounds = others(r)
+        return <Row key={rowSurface} surface={rowSurface} cards={sizes.map((size, i) => ({surface: grounds[Math.min(i, grounds.length - 1)], shadow: size.className, label: size.label}))} />
+    })
 }
 
 function Group({label, children}: {label: string; children: React.ReactNode}) {
@@ -92,7 +96,7 @@ export default function ElevationContent() {
                                 <li>Surface-Tertiary-Elevation-[1-5]</li>
                                 <li>Surface-[Success/Warning/Error]</li>
                                 <li>Surface-Splash-[1-4]</li>
-                                <li>Scrim-[Light, Medium, Heavy]</li>
+                                <li>Surface-Scrim-[Light, Medium, Heavy]</li>
                             </ol>
                         </li>
                     </ol>
@@ -129,15 +133,15 @@ export default function ElevationContent() {
                 <div className="mx-auto flex w-full max-w-[968px] flex-col header-2xl text-text-secondary">
                     <ol className="list-decimal pl-4xl" start={2}>
                         <li className="whitespace-pre-wrap">
-                            Drop Shadow Styles: Drydock has 15 preset styles for drop shadows. The themed drop shadow styles and “paper shadow” style are configured with branded color tokens that serve two purposes; first, to ensure the color of the shadow has a slight tint of a brand’s primary color, and second, to handle the color’s transparency in such a way that the shadow shows up subtly in light mode, but is still visible in dark mode (except on Surface-Primary-Elevation-0)
+                            Drop Shadow Styles: Drydock has 23 preset styles for drop shadows. The themed drop shadow styles and “paper shadow” style are configured with branded color tokens that serve two purposes; first, to ensure the color of the shadow has a slight tint of a brand’s primary color, and second, to handle the color’s transparency in such a way that the shadow shows up subtly in light mode, but is still visible in dark mode (except on Surface-Elevation-0)
                             <br />
                             <br />
                             These are the shadow styles currently in Drydock:
                             <ol className="list-[lower-alpha] pl-4xl">
                                 <li>Primary-Shadow-[xs-2xl]</li>
                                 <li>Paper-Shadow-[xs-xl]</li>
-                                <li>Mist-Shadow-[xs-xl]</li>
-                                <li>Neu-Shadow-[sm &amp; lg]</li>
+                                <li>Mist-Shadow-[xs-xl &amp; Glow]</li>
+                                <li>Neu-Shadow-[sm &amp; lg] (Regular, Always Black, and Action Color)</li>
                             </ol>
                         </li>
                     </ol>

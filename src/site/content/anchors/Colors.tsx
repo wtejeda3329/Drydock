@@ -31,6 +31,7 @@ export default function ColorsContent() {
             <PageSection>
                 <p>The Design Tokens page explained the technical structure that makes up the final colors you see in an interface and how all of the colors are connected behind the scenes.</p>
                 <p>This page will simply display what a final set of brand colors looks like as well as show the complete palette of primitive colors that each brand can choose from to achieve their desired look and feel.</p>
+                <p>Primary Action is meant to be a fill, like the background of a primary button. When the brand color is used as text, icons, or outlines, Drydock uses Primary Ink instead, the deep end of the same color, so it stays readable in light mode.</p>
             </PageSection>
 
             {/* Brand Themed Colors */}

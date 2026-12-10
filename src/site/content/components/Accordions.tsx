@@ -23,7 +23,7 @@ export default function AccordionsContent() {
                 <SectionCard
                     title="Sizes"
                     elevation={2}
-                    intro={<p className="body-xl">Three sizes, each with its own row height, icon and title scale, and expanded corner radius. They are live: hover one for the connector, click it to expand, and click again to collapse.</p>}
+                    intro={<p className="body-xl">Three sizes, each with its own row height, icon and title scale, and expanded corner radius. An accordion narrower than 480px steps down to Small, so on a phone all three show as Small. They are live: hover one for the connector, click it to expand, and click again to collapse.</p>}
                 >
                     <Well>
                         {SIZES.map(([size, label, note]) => (

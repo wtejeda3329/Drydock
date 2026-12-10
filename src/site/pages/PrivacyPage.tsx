@@ -1,4 +1,5 @@
 import {NavLink} from 'react-router-dom'
+import {TextLink} from '../../Components/UI/TextLink/TextLink'
 import {PageSection} from '../components/PageSection'
 import {usePageTitle} from '../components/usePageTitle'
 import {isInternal} from '../analytics'
@@ -20,8 +21,8 @@ export default function PrivacyPage() {
                         <li><span className="text-text-primary">Do Not Track is honored.</span> If your browser sends it, the site sends nothing.</li>
                         <li><span className="text-text-primary">No session recording.</span> The site records named events: which page, which tab, which control, how long. It does not record your screen or what you type.</li>
                     </ul>
-                    <p>The measuring is done with <a className="text-primary-action underline hover:text-primary-action-hover" href="https://posthog.com" target="_blank" rel="noreferrer">PostHog</a> for events and <a className="text-primary-action underline hover:text-primary-action-hover" href="https://www.cloudflare.com/web-analytics/" target="_blank" rel="noreferrer">Cloudflare Web Analytics</a> for traffic and page speed, both configured as above. The Drydock npm package and the Builder's exports contain no analytics of any kind.</p>
-                    <p>Questions or objections: the site is made by one person, and the <NavLink to="/" className="text-primary-action underline hover:text-primary-action-hover">home page</NavLink> is the way in.</p>
+                    <p>The measuring is done with <TextLink href="https://posthog.com" newTab>PostHog</TextLink> for events and <TextLink href="https://www.cloudflare.com/web-analytics/" newTab>Cloudflare Web Analytics</TextLink> for traffic and page speed, both configured as above. The Drydock npm package and the Builder's exports contain no analytics of any kind.</p>
+                    <p>Questions or objections: the site is made by one person, and the <TextLink render={<NavLink to="/" />}>home page</TextLink> is the way in.</p>
                     {internal && <p className="body-sm text-text-tertiary">This device is marked as internal traffic; its visits are excluded from every chart. Open any page with <code>?internal=0</code> to clear that.</p>}
                 </div>
             </PageSection>

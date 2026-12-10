@@ -27,7 +27,7 @@ function Donut() {
         <div className="relative size-[258px] max-w-full">
             <NeuChart className="absolute inset-[-1.94%] size-[103.88%] overflow-visible" />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <span className="display-6xl-bold text-primary-action">$15,212</span>
+                <span className="display-6xl-bold text-primary-ink">$15,212</span>
                 <span className="header-xl-bold text-text-secondary">Total</span>
             </div>
         </div>
@@ -121,7 +121,7 @@ export default function CardsContent() {
 
                     <Labelled label="Simple Card" align="start">
                         <div className="flex w-full items-center gap-md rounded-md bg-surface-transparent-10-inverted p-md backdrop-blur-[6px]">
-                            <CubeTransparentIcon size={48} aria-hidden className="shrink-0 text-primary-action" />
+                            <CubeTransparentIcon size={48} aria-hidden className="shrink-0 text-primary-ink" />
                             <span className="header-3xl text-text-primary">Transparency</span>
                         </div>
                     </Labelled>
@@ -130,13 +130,13 @@ export default function CardsContent() {
                     <Labelled label="Call-to-Action Card" align="start">
                         <button
                             type="button"
-                            className="group flex w-[361px] max-w-full cursor-pointer items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-density-sm text-left primary-shadow-md transition-[background-color,box-shadow] hover:bg-surface-elevation-1 hover:primary-shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action"
+                            className="group flex w-[361px] max-w-full cursor-pointer items-center gap-md rounded-sm bg-surface-elevation-0 px-md py-density-sm text-left primary-shadow-md transition-[background-color,box-shadow] hover:bg-surface-elevation-1 hover:primary-shadow-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink"
                         >
                             <span className="flex min-w-0 flex-1 flex-col">
                                 <span className="label-md text-text-primary">Complete Your Weekly Survey</span>
                                 <span className="body-xs text-text-tertiary">Week of 6/17 - 6/24</span>
                             </span>
-                            <CaretRightIcon size={32} aria-hidden className="shrink-0 text-primary-action transition-transform group-hover:translate-x-2xs" />
+                            <CaretRightIcon size={32} aria-hidden className="shrink-0 text-primary-ink transition-transform group-hover:translate-x-2xs" />
                         </button>
                     </Labelled>
 
@@ -147,10 +147,10 @@ export default function CardsContent() {
                                 <span className="flex items-center gap-2xs body-xs text-text-secondary"><span aria-hidden className="size-[10px] rounded-pill bg-splash-1" />Fulfillment Rating</span>
                                 <span className="flex items-baseline gap-2xs"><span className="header-4xl-bold text-text-primary">5</span><span className="label-md text-text-tertiary">/ 7</span></span>
                             </div>
-                            <button type="button" aria-label="Delete" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-sm bg-surface-error text-unchanging-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">
+                            <button type="button" aria-label="Delete" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-sm bg-surface-error text-unchanging-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink">
                                 <TrashIcon size={20} />
                             </button>
-                            <button type="button" aria-label="Swap" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-sm bg-primary-action text-text-on-primary transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-action">
+                            <button type="button" aria-label="Swap" className="flex size-[36px] shrink-0 cursor-pointer items-center justify-center rounded-sm bg-primary-action text-text-on-primary transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink">
                                 <SwapIcon size={20} />
                             </button>
                         </div>

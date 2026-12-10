@@ -10,6 +10,7 @@ import {TopNav, TopNavItem} from '../../../Components/UI/Navigation/TopNav'
 import {ClassicTab, classicTabStyles} from '../../../Components/UI/Tabs/ClassicTab'
 import {ClassicTabBar} from '../../../Components/UI/Tabs/ClassicTabBar'
 import {TabPanel, Tabs} from '../../../Components/UI/Tabs/Tabs'
+import {TextLink} from '../../../Components/UI/TextLink/TextLink'
 import {cn} from '../../../lib/cn'
 
 const NAV_ITEMS = ['Nav Item 1', 'Selected Item', 'Nav Item 3', 'Nav Item 4', 'Nav Item 5']
@@ -28,11 +29,6 @@ function SectionCard({title, children, demo}: {title: string; children: ReactNod
             {demo}
         </div>
     )
-}
-
-/** In-copy link to another hub page. */
-function PageLink({to, children}: {to: string; children: ReactNode}) {
-    return <Link to={to} className="underline decoration-from-font underline-offset-4 transition-colors hover:text-primary-action">{children}</Link>
 }
 
 /** Phone status bar (Figma: iOS 9:41 · island · signal/wifi/battery). */
@@ -118,7 +114,7 @@ export default function NavigationContent() {
                         }
                     >
                         <p>The top nav is a simple navigation element allowing users to select their desired location within an app or a site. If too many items become necessary for top level navigation, consider using the <strong className="header-2xl-bold">side navigation.</strong></p>
-                        <p>The nav items in the TopNav use the “<PageLink to="/components/tabs-toolbars">ClassicTab</PageLink>” component, but the selected state OMITS the bottom stroke of the selected state to distinguish it from any tabs that may be within a page’s content.</p>
+                        <p>The nav items in the TopNav use the “<TextLink render={<Link to="/components/tabs-toolbars" />}>ClassicTab</TextLink>” component, but the selected state OMITS the bottom stroke of the selected state to distinguish it from any tabs that may be within a page’s content.</p>
                     </SectionCard>
 
                     <SectionCard
@@ -192,7 +188,7 @@ export default function NavigationContent() {
                     >
                         <p><strong className="header-2xl-bold">Note:</strong> This section does not detail the side navigation component used on this site — that is a one-off component created only for use on the Drydock Design System website. The component featured here is a more universal version.</p>
                         <p>The side nav component becomes necessary when there is complex navigation or a high quantity of primary navigation items available. The side nav should expand and collapse at user preference. When collapsed, the item labels should appear as a tooltip on hover.</p>
-                        <p>The nav items take advantage of the “<PageLink to="/components/tabs-toolbars">PillTab</PageLink>” component, with the exception of left aligning the icon/text instead of centering it. Collapsing never moves an icon: only the labels fold away.</p>
+                        <p>The nav items take advantage of the “<TextLink render={<Link to="/components/tabs-toolbars" />}>PillTab</TextLink>” component, with the exception of left aligning the icon/text instead of centering it. Collapsing never moves an icon: only the labels fold away.</p>
                     </SectionCard>
                 </TabPanel>
 

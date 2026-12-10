@@ -1,13 +1,16 @@
-import {useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 import {DownloadSimpleIcon} from '@phosphor-icons/react'
+import {track} from '../../analytics'
 import {CJLights} from '../../../Components/Brand/CJLights/CJLights'
 import {CJLightsInline} from '../../../Components/Brand/CJLights/CJLightsInline'
 import {CJLightsInteractive} from '../../../Components/Brand/CJLights/CJLightsInteractive'
 import {CJLightsStatic} from '../../../Components/Brand/CJLights/CJLightsStatic'
 import {CJLightsWave} from '../../../Components/Brand/CJLights/CJLightsWave'
 import {Button} from '../../../Components/UI/Button/Button'
+import {Card, CardBody, CardCaption, CardTitle} from '../../../Components/UI/Card/Card'
 import {LightLoader, LightLoaderInteractive, LightLoaderStatic, LightLoaderWave} from '../../../Components/UI/Loader/LightLoader'
 import {Loader} from '../../../Components/UI/Loader/Loader'
+import {Skeleton, SkeletonGroup, SkeletonText, useLoadingDelay} from '../../../Components/UI/Skeleton/Skeleton'
 import {Labelled, SectionCard, Well} from '../shared'
 
 const SIZES = [['xs', 'Xs · 14'], ['sm', 'Small · 20'], ['md', 'Medium · 24'], ['lg', 'Large · 32'], ['xl', 'Xl · 48']] as const
@@ -27,12 +30,73 @@ function LoadingButton() {
     )
 }
 
+/** The Skeleton demo's reports: one loads in place of another, so each load is a first load (nothing on screen to keep). */
+const REPORTS = [
+    {harbor: 'Boston Harbor', when: 'Today', body: 'Clear skies, light chop, and a westerly breeze at 8 knots. A good day to be on the water.', detail: 'High tide 2:41 PM · Water 54°F'},
+    {harbor: 'Portsmouth', when: 'Tomorrow', body: 'Fog in the morning that burns off by noon, then flat water and a light breeze out of the south.', detail: 'High tide 3:26 PM · Water 52°F'},
+    {harbor: 'Newport', when: 'Saturday', body: 'Bright and breezy, 15 knots out of the southwest with gusts in the afternoon. Reef early.', detail: 'High tide 4:12 PM · Water 55°F'},
+]
+
+/** How long the demo's load takes: long enough to see the skeleton once its 300 ms have passed. */
+const LOAD_MS = 1600
+
+/**
+ * A card that loads another report: nothing for the first 300 ms (`useLoadingDelay`), then its skeleton (one
+ * `SkeletonGroup` status, mounted per load), then the report the moment it lands. The report and its skeleton share
+ * one grid cell, so the card holds its size the whole way through and nothing under it moves.
+ */
+function SkeletonDemo() {
+    const [index, setIndex] = useState(0)
+    const [loading, setLoading] = useState(false)
+    const showSkeleton = useLoadingDelay(loading)
+    const timer = useRef<number | undefined>(undefined)
+    useEffect(() => () => window.clearTimeout(timer.current), [])
+    const load = () => {
+        track('demo_interacted', {page: 'loading', component: 'Skeleton', action: 'load'})
+        window.clearTimeout(timer.current)
+        setLoading(true)
+        timer.current = window.setTimeout(() => {
+            setIndex((i) => (i + 1) % REPORTS.length)
+            setLoading(false)
+        }, LOAD_MS)
+    }
+    const report = REPORTS[index]
+    return (
+        <div className="flex w-full flex-col items-center gap-density-xl">
+            <Card className="max-w-96">
+                <div className="grid">
+                    <div className={loading ? 'invisible col-start-1 row-start-1 flex flex-col gap-density-md' : 'col-start-1 row-start-1 flex flex-col gap-density-md'} aria-hidden={loading || undefined}>
+                        <CardCaption>{report.when}</CardCaption>
+                        <CardTitle>{report.harbor}</CardTitle>
+                        <CardBody>
+                            <p>{report.body}</p>
+                            <p className="body-xs text-text-secondary">{report.detail}</p>
+                        </CardBody>
+                    </div>
+                    {showSkeleton && (
+                        <SkeletonGroup label="Loading the harbor report" className="col-start-1 row-start-1 flex flex-col gap-density-md">
+                            {/* Each shape sits in a line box of the real text style, so it is the text's own height. */}
+                            <span className="absolute top-md right-xl block w-12 body-sm">{'\u00a0'}<Skeleton className="absolute inset-x-0 top-1/4 h-1/2" /></span>
+                            <span className="relative block header-2xl-semibold">{'\u00a0'}<Skeleton className="absolute left-0 top-1/4 h-1/2 w-44" /></span>
+                            <div className="flex flex-col gap-density-xs">
+                                <SkeletonText size="sm" lines={2} />
+                                <SkeletonText size="xs" lines={1} className="w-1/2" />
+                            </div>
+                        </SkeletonGroup>
+                    )}
+                </div>
+            </Card>
+            <Button size="sm" onClick={load}>Load Another Report</Button>
+        </div>
+    )
+}
+
 /** Components → Loading. Copy from Figma (3341:8342, the two unfinished sentences completed). The Light Loader shows the token strip; the brand rules in drydock.css swap in CombJelly's own spectrum under that brand. */
 export default function LoadingContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="flex flex-col gap-density-md header-2xl text-text-secondary">
-                <p>Drydock has two loaders. A standard spinning loader and the “Light Loader”, which has several different variations on its own.</p>
+                <p>Drydock has three loaders: a standard spinning loader, the “Light Loader”, which has several different variations on its own, and the skeleton, which holds the shape of content that's on its way.</p>
                 <p>The Light Loader should only be used if it is fitting of the brand, as it is a more expressive and non-typical loading visual, otherwise, the standard loader gets the job done just fine.</p>
             </div>
 
@@ -40,7 +104,7 @@ export default function LoadingContent() {
                 <SectionCard
                     title="Standard Loader"
                     elevation={2}
-                    intro={<p className="body-xl">A spinning gap in the brand's action color. Four of its five sizes match the icon sizes of the buttons it stands in for, the fifth is for a page, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
+                    intro={<p className="body-xl">A spinning gap in the color of the text around it, or in the brand's ink color once it carries a label. Four of its five sizes match the icon sizes of the buttons it stands in for, the fifth is for a page, and it can carry a label and a caption when the wait needs explaining. A brand can have every standard loader become the Light Loader automatically, buttons included.</p>}
                 >
                     <Well>
                         <Labelled label="Sizes — xs through xl, in pixels">
@@ -67,7 +131,7 @@ export default function LoadingContent() {
                     elevation={3}
                     intro={
                         <div className="flex flex-col gap-density-md body-xl">
-                            <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen colored pills animated the way a ctenophore's cilia scatter light. The strip takes the brand's colors — the three action colors in three shades each, then the first three splash colors — so any brand can adopt it; switch the brand in the header to see it retint. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
+                            <p>Inspired by the natural lights of comb jellies, the Light Loader is a strip of eighteen colored pills animated the way a ctenophore's cilia scatter light. The strip takes the brand's colors — the three action colors in three shades each, then the first three splash colors at three strengths each — so any brand can adopt it; switch the brand in the header to see it retint. Five variants share the strip: four ways to animate it, and a compact inline form for buttons.</p>
                             <p>Every variant scales to its container's width and accepts a class name and style for sizing, so the same strip works as a page loader, a divider or a brand moment.</p>
                         </div>
                     }
@@ -112,6 +176,23 @@ export default function LoadingContent() {
                             </tbody>
                         </table>
                     </div>
+                </SectionCard>
+
+                <SectionCard
+                    title="Skeleton"
+                    elevation={4}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>The skeleton holds the shape of content that's on its way. Soft, pulsing shapes sit right where the title, the text, and the details will land, so the page keeps its layout and nothing jumps when the content arrives.</p>
+                            <p>It also knows when to stay out of the way. A load has to last 300 ms before the skeleton shows up at all, so a quick one never flashes, and the content takes its place the moment it lands. Save it for content with a known shape; an action in progress, like saving or sending, still gets the standard loader.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Load another report, and the skeleton holds its place until it lands">
+                            <SkeletonDemo />
+                        </Labelled>
+                    </Well>
                 </SectionCard>
             </div>
         </section>

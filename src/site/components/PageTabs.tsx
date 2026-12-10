@@ -58,7 +58,8 @@ export function PageTabs({base, tabs, current, label}: {base: string; tabs: Page
     return (
         <div
             className="sticky z-30 -mx-md -mb-[36px] overflow-x-auto pl-md pr-[calc(var(--dd-space-md)+28px)] pt-density-xl pb-[calc(var(--dd-density-xs)+36px)] scrollbar-none"
-            style={{top: HEADER_HEIGHT}}
+            // Under the header AND any banner docked beneath it (Layout's <main> publishes the banner's height).
+            style={{top: `calc(${HEADER_HEIGHT}px + var(--site-banner-height, 0px))`}}
         >
             <PillTabBar
                 size="3xl"

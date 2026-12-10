@@ -17,13 +17,14 @@ export default function TooltipsContent() {
                 <SectionCard
                     title="Tooltip Example"
                     elevation={2}
-                    intro={<p className="body-xl">Hover or focus the info icon. A tooltip can carry a supporting line under its label, and points from whichever side has room.</p>}
+                    intro={<p className="body-xl">Hover, focus, or tap the info icon. A tooltip can carry a supporting line under its label, and points from whichever side has room.</p>}
                 >
                     <TooltipProvider>
                         <Well>
                             <Labelled label="On an icon, and with supporting text">
                                 <div className="flex flex-wrap items-center justify-center gap-xl">
-                                    <Tooltip content="This is a tooltip">
+                                    {/* An info glyph does nothing else, so a tap opens it (`openOnClick`); a tap on a control only runs the control. */}
+                                    <Tooltip content="This is a tooltip" openOnClick>
                                         <IconButton hierarchy="tertiary" size="md" circle icon={InfoIcon} aria-label="Info" tooltip={false} />
                                     </Tooltip>
                                     <Tooltip content="Sync status" supporting="Last synced 2 minutes ago">

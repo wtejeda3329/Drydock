@@ -1,16 +1,54 @@
+import {CloudCheckIcon, HourglassMediumIcon, WifiSlashIcon, WrenchIcon} from '@phosphor-icons/react'
 import {track} from '../../analytics'
 import {Button} from '../../../Components/UI/Button/Button'
-import {AlertBanner} from '../../../Components/UI/Notifications/AlertBanner'
+import {Chip} from '../../../Components/UI/Chip/Chip'
+import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
+import type {NotificationReason} from '../../../Components/UI/Notifications/Notification'
 import {Snackbar, SnackbarProvider, useSnackbar} from '../../../Components/UI/Notifications/Snackbar'
+import {type SiteBannerMessage, useSiteBanner} from '../../components/SiteBanner'
 import {Labelled, SectionCard, Well} from '../shared'
 
 /**
- * Snackbars and banners are `w-full` rows, so an exhibit of them is only ever as wide as what holds it. On desktop
- * that is the whole well (728) — wider than the 600 snackbar Figma draws — so the rows keep a 48px inset there and show
- * the component near its designed width. On a phone the well is ~302 and every pixel of it belongs to the message:
- * the same inset used to leave the copy column at ~33px and wrap a one-line message over 4–5 lines.
+ * Snackbars are `w-full` rows, so an exhibit of them is only ever as wide as what holds it. On desktop that is the
+ * whole well (728) — wider than the 600 snackbar Figma draws — so the rows keep a 48px inset there and show the
+ * component near its designed width. On a phone the well is ~302 and every pixel of it belongs to the message: the
+ * same inset used to leave the copy column at ~33px and wrap a one-line message over 4–5 lines.
  */
 const ROWS = 'flex w-full flex-col gap-density-md md:px-7xl'
+
+/**
+ * The Alert Banner demo's four banners, one per reason. A banner is full width only, docked under the header (never in
+ * a card, never stacked), so the demo docks the real thing there through the site shell (`useSiteBanner`). Each icon
+ * names the message's subject; the color already says the reason.
+ */
+const BANNERS: Record<NotificationReason, SiteBannerMessage & {label: string}> = {
+    info: {id: 'info', label: 'Info', reason: 'info', icon: WrenchIcon, title: 'Scheduled maintenance tonight from 1–2 AM ET.'},
+    error: {id: 'error', label: 'Error', reason: 'error', icon: WifiSlashIcon, title: "We couldn't save your changes. Check your connection and try again."},
+    warning: {id: 'warning', label: 'Warning', reason: 'warning', icon: HourglassMediumIcon, title: 'Your trial ends in 3 days.', action: {label: 'Upgrade'}},
+    success: {id: 'success', label: 'Success', reason: 'success', icon: CloudCheckIcon, title: 'Your changes were saved.'},
+}
+const REASONS = ['info', 'error', 'warning', 'success'] as const
+
+/** One reason at a time: picking one docks its banner, picking it again (or its ×) takes it away. */
+function BannerPicker() {
+    const [banner, setBanner] = useSiteBanner()
+    return (
+        <FilterRow
+            selection="single"
+            aria-label="Alert banner reason"
+            value={banner ? [banner.id] : []}
+            onValueChange={(value) => {
+                const reason = REASONS.find((r) => r === value[0])
+                track('demo_interacted', {page: 'notifications', component: 'AlertBanner', action: reason ? `show_${reason}` : 'hide'})
+                setBanner(reason ? BANNERS[reason] : null)
+            }}
+        >
+            {REASONS.map((reason) => (
+                <Chip key={reason} value={reason}>{BANNERS[reason].label}</Chip>
+            ))}
+        </FilterRow>
+    )
+}
 
 function ToastButtons() {
     const snackbar = useSnackbar()
@@ -37,7 +75,7 @@ export default function NotificationsContent() {
                 <SectionCard
                     title="Snackbar"
                     elevation={2}
-                    intro={<p className="body-xl">Four reasons, one shape: info takes the glass, the others take their status color. Live, they stack from the bottom, pause while you hover them, and clear themselves after five seconds.</p>}
+                    intro={<p className="body-xl">Four reasons, one shape: info takes the glass, the others take their status color. Live, they stack from the bottom with the newest in front, open into a column and pause while you hover, focus, or tap the stack, and clear themselves after five seconds.</p>}
                 >
                     <Well>
                         <Labelled label="The four reasons — info with an action, error, warning, success" align="start">
@@ -59,16 +97,16 @@ export default function NotificationsContent() {
                 <SectionCard
                     title="Alert Banner"
                     elevation={3}
-                    intro={<p className="body-xl">When the message belongs to the page rather than the moment — a service notice, a warning that stays until it's read — the same row runs edge to edge as a banner and can be dismissed.</p>}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>When the message belongs to the page rather than the moment, like a service notice or a trial that's about to end, the same row runs as a banner. A banner is full width only: docked right under the header, edge to edge of the screen, and never boxed into a card or a column, which is why there isn't one sitting in this card.</p>
+                            <p>Pick a reason below and a real one docks under the header, one at a time, because a stack of banners buries the page. Pick it again or dismiss it with the × to take it away, and it clears itself when you leave the page.</p>
+                        </div>
+                    }
                 >
                     <Well>
-                        <Labelled label="The four reasons — info, error, warning with an action, success — all dismissible" align="start">
-                            <div className={ROWS}>
-                                <AlertBanner reason="info" title="Scheduled maintenance tonight from 1–2 AM ET." dismissible />
-                                <AlertBanner reason="error" title="We couldn't save your changes. Check your connection and try again." dismissible />
-                                <AlertBanner reason="warning" title="Your trial ends in 3 days." action={{label: 'Upgrade'}} dismissible />
-                                <AlertBanner reason="success" title="Your changes were saved." dismissible />
-                            </div>
+                        <Labelled label="Pick a reason to dock its banner under the header">
+                            <BannerPicker />
                         </Labelled>
                     </Well>
                 </SectionCard>

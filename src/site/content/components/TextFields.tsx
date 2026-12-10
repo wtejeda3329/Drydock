@@ -1,9 +1,11 @@
+import {Link} from 'react-router-dom'
 import {EnvelopeSimpleIcon, LockIcon, UserIcon} from '@phosphor-icons/react'
 import {DatePicker, toDateKey} from '../../../Components/UI/DatePicker/DatePicker'
 import {Dropdown} from '../../../Components/UI/Selections/Dropdown'
 import {SearchBar} from '../../../Components/UI/SearchBar/SearchBar'
 import {TextField} from '../../../Components/UI/TextField/TextField'
 import {VerificationCode} from '../../../Components/UI/TextField/VerificationCode'
+import {TextLink} from '../../../Components/UI/TextLink/TextLink'
 import {Labelled, SectionCard, Well} from '../shared'
 
 // The control scale (src/lib/controlSize.ts): a size is the box's height, shared with every control of that size.
@@ -13,7 +15,12 @@ const SIX_WEEKS_OUT = new Date(TODAY.getFullYear(), TODAY.getMonth(), TODAY.getD
 
 const SIZE_LABEL = {sm: 'SM · 40', md: 'MD · 48', lg: 'LG · 56', xl: 'XL · 64'} as const
 
-/** Components → Text Fields (Figma "Forms", 3341:4914). Our copy on the site's section-card pattern; Search folds in here (Tej 2026-09-08). */
+const FILLED_NOTES = "Brand-colored text, icons, and focus rings now use the brand's ink, so they hold their contrast on light surfaces. Fills keep the action color."
+
+/**
+ * Components → Text Fields (Figma "Forms", 3341:4914). Our copy on the site's section-card pattern; Search folds in here (Tej 2026-09-08).
+ * Text Area (TextField `multiline`) and Text Link joined 2026-12-10; Text Link sits here because Storybook files it under Text Fields.
+ */
 export default function TextFieldsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
@@ -46,6 +53,21 @@ export default function TextFieldsContent() {
                         ))}
                         <Labelled align="start" label="Display · 72">
                             <TextField size="display" placeholder="Placeholder" aria-label="Display field" className="w-full max-w-[520px]" />
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Text Area"
+                    elevation={3}
+                    intro={<p className="body-xl">A text area is the standard input with multiline turned on, for anything longer than a line: a description, a note, or a message. It keeps the same label, hint, and states, but instead of a drag handle it grows with whatever is typed, so nothing ever hides behind a scrollbar. Give it a starting height in rows and it grows from there.</p>}
+                >
+                    <Well>
+                        <Labelled align="start" label="Empty and filled, starting at three rows and growing with the text">
+                            <div className="grid w-full grid-cols-1 items-start gap-xl md:grid-cols-2">
+                                <TextField multiline rows={3} size="lg" label="Release notes" placeholder="What changed in this version?" helper="A sentence or two is plenty." />
+                                <TextField multiline rows={3} size="lg" label="Summary" helper="A sentence or two is plenty." defaultValue={FILLED_NOTES} />
+                            </div>
                         </Labelled>
                     </Well>
                 </SectionCard>
@@ -101,6 +123,30 @@ export default function TextFieldsContent() {
                                 helper="We deliver within the next six weeks."
                                 fieldClassName="max-w-[320px]"
                             />
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Text Link"
+                    elevation={5}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>A text link isn't a field, but it lives with them because it's what a sentence does when it points somewhere. It's dotted at rest, so it reads as an aside you can follow instead of competing with the copy around it, and it goes solid on hover so the affordance sharpens right when you're aiming at it.</p>
+                            <p>A link that opens a new tab says so with a small arrow, bound to its last word so it never ends up on a line by itself. In an app, it renders your router's own link, which is how the links in this site's copy work.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled align="start" label="In a sentence, dotted at rest and solid on hover">
+                            <p className="max-w-[620px] body-xl text-text-secondary">
+                                Every control sits on the same height scale as the <TextLink render={<Link to="/components/buttons" />}>buttons</TextLink>, and every color comes from <TextLink render={<Link to="/anchors/colors" />}>the brand's palette</TextLink>.
+                            </p>
+                        </Labelled>
+                        <Labelled align="start" label="Opening a new tab, with the arrow that says so">
+                            <p className="max-w-[620px] body-xl text-text-secondary">
+                                Drydock installs from <TextLink href="https://www.npmjs.com/package/drydock-design-system" newTab>its package on npm</TextLink> with one command.
+                            </p>
                         </Labelled>
                     </Well>
                 </SectionCard>

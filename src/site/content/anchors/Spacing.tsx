@@ -1,10 +1,12 @@
 import desktop from '../../../../tokens/breakpoints/desktop.json'
+import density from '../../../../tokens/density/normal.json'
 import {PageSection} from '../../components/PageSection'
 import {Callout, DemoCard, Principles, Token, useTokenValue} from '../shared'
 
 const SPACING_KEYS = Object.keys((desktop as {spacing: Record<string, unknown>}).spacing).filter((k) => k !== 'none')
 const CORNER_KEYS = Object.keys((desktop as {corners: Record<string, unknown>}).corners)
-const DENSITY_KEYS = ['3xs', '2xs', 'xs', 'sm', 'md', 'lg', 'xl', '2xl', '3xl']
+/** Every density step, 4xs to 23xl (the three modes share one set of names; `none` is not a step). */
+const DENSITY_KEYS = Object.keys((density as {spacing: Record<string, unknown>}).spacing).filter((k) => k !== 'none')
 
 function SpaceBar({token}: {token: string}) {
     const {ref, value} = useTokenValue(`--dd-space-${token}`)
@@ -19,8 +21,9 @@ function SpaceBar({token}: {token: string}) {
 
 function DensityBar({token}: {token: string}) {
     const {ref, value} = useTokenValue(`--dd-density-${token}`)
+    // 112: `density-23xl` runs 98–100px wide on desktop in every brand, so no label wraps.
     return (
-        <div className="grid items-center gap-sm" style={{gridTemplateColumns: '96px 1fr 56px'}}>
+        <div className="grid items-center gap-sm" style={{gridTemplateColumns: '112px 1fr 56px'}}>
             <Token>density-{token}</Token>
             <div className="h-[12px] rounded-3xs bg-secondary-action" style={{width: `var(--dd-density-${token})`, minWidth: 1}} />
             <span ref={ref} className="body-sm text-text-tertiary">{value}</span>
@@ -32,7 +35,7 @@ function CornerBox({token}: {token: string}) {
     const {ref, value} = useTokenValue(`--dd-corner-${token}`)
     return (
         <div className="flex flex-col items-center gap-density-xs">
-            <div className="size-[72px] border-2 border-primary-action bg-surface-transparent-primary-action-10" style={{borderRadius: `var(--dd-corner-${token})`}} />
+            <div className="size-[72px] border-2 border-primary-ink bg-surface-transparent-primary-action-10" style={{borderRadius: `var(--dd-corner-${token})`}} />
             <Token>{token}</Token>
             <span ref={ref} className="body-sm text-text-tertiary">{value}</span>
         </div>
