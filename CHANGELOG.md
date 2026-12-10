@@ -4,7 +4,13 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **A PillTabBar with `fill` keeps its tray.** 0.7.2's moving pill cleared the tab list's inline paint when it came
+  to rest, and the bar's `fill` is set inline, so a bar with `fill` lost it from its first render and showed the
+  default tray instead (Fleet's Set Up and Help bars, opaque where they were 10 %). The pill now puts back exactly
+  what the list had, and only what the move itself covered. Bars without `fill` were not affected. Nothing to do
+  when updating. Story: PillTabBar → Fill Stays On (fails on 0.7.2).
 
 ## 0.7.2 — 2026-12-10
 

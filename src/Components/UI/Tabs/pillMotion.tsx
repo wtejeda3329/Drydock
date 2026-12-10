@@ -29,6 +29,11 @@ import {type TabValue, useActiveTabValue} from './Tabs'
  * are. With reduced motion everything goes straight to its new place.
  */
 
+/** What a move covers on the list itself (its look goes to the tray copies), put back at rest. */
+const LIST_PAINT = ["background-color", "box-shadow", "backdrop-filter", "-webkit-backdrop-filter", "outline-color", "border-color"]
+/** What the move covers each with while it runs (the rest are `transparent`). */
+const COVERED_WITH: Record<string, string> = {"box-shadow": "none", "backdrop-filter": "none", "-webkit-backdrop-filter": "none"}
+
 /** The move: a spring, damping 0.8 (a 1.5 % overshoot, so it settles rather than stops). */
 const DURATION = 460
 /** The new label: in once the pill is most of the way there. The old label: out before the pill has left it. */
@@ -113,6 +118,12 @@ class PillMotion extends Component<Props> {
     private observer: ResizeObserver | null = null
     /** Mid-move: the pill is in pieces (and the tray in halves, if its width changes). */
     private moving = false
+    /**
+     * The list's own inline paint, kept while a move covers it and put back after. ⚠️ Put back, never removed: the
+     * bar sets its own `fill` inline (PillTabBar's `style`), and clearing `background-color` at rest wiped it, so a
+     * bar with `fill` lost its tray from the first render (Fleet's Set Up and Help, 0.7.2; fixed 2026-12-10).
+     */
+    private listPaint: Map<string, [string, string]> | null = null
 
     /**
      * The tab list is the indicator's parent. (Not a ref handed down from the bar: a parent's ref is attached after its
@@ -215,9 +226,17 @@ class PillMotion extends Component<Props> {
             const inner = half.firstElementChild as HTMLElement | null
             if (inner) inner.style.width = "0px"
         }
-        // The list paints its own tray again.
+        // The list paints its own tray again: exactly what it had inline before the move, which may be its `fill`.
         const list = this.list
-        if (list) for (const p of ["background-color", "box-shadow", "backdrop-filter", "-webkit-backdrop-filter", "outline-color", "border-color"]) list.style.removeProperty(p)
+        if (list && this.listPaint) {
+            for (const [p, [value, priority]] of this.listPaint) {
+                // Only what the move itself wrote: a `fill` React changed mid-move is already the new one.
+                if (list.style.getPropertyValue(p) !== (COVERED_WITH[p] ?? "transparent")) continue
+                if (value) list.style.setProperty(p, value, priority)
+                else list.style.removeProperty(p)
+            }
+        }
+        this.listPaint = null
     }
 
     /** Everything goes back to rest when this animation ends, unless a newer move has taken over. */
@@ -408,6 +427,8 @@ class PillMotion extends Component<Props> {
         const x1 = Math.max(oldR, newR) + reach(newR - oldR) + SHADOW_ROOM
         trayL.style.clipPath = `polygon(${x0}px ${y0}px, ${seam}px ${y0}px, ${seam}px ${y1}px, ${x0}px ${y1}px)`
         trayR.style.clipPath = `polygon(${seam}px ${y0}px, ${x1}px ${y0}px, ${x1}px ${y1}px, ${seam}px ${y1}px)`
+        // Keep the list's own inline paint (its `fill`) to put back at rest, then hand its look to the copies.
+        this.listPaint ??= new Map(LIST_PAINT.map((p) => [p, [list.style.getPropertyValue(p), list.style.getPropertyPriority(p)]]))
         for (const p of ["background-color", "outline-color", "border-color"]) list.style.setProperty(p, "transparent")
         for (const p of ["box-shadow", "backdrop-filter", "-webkit-backdrop-filter"]) list.style.setProperty(p, "none")
         trayL.style.visibility = "visible"

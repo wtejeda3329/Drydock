@@ -117,6 +117,57 @@ export const PillMoves: Story = {
     },
 };
 
+/**
+ * A bar with its own `fill` keeps it: at rest, after a move and after a click mid-move. The moving pill hands the
+ * tray's look to two copies while it runs and puts the list's own paint back after; in 0.7.2 it CLEARED that paint
+ * instead, which wiped the `fill` the bar sets inline, from the first render on (Fleet's Set Up and Help bars lost
+ * their 10 % tray, 2026-12-10). The same goes for a tray with no `fill`: its class look comes back untouched.
+ */
+export const FillStaysOn: Story = {
+    // Only the active tab labelled (the default), so tabs change width and the tray's copies cover the list mid-move.
+    args: {elevated: false, size: "md"},
+    render: (args) => (
+        <div style={{display: "grid", gap: 16, justifyItems: "start"}}>
+            <PillTabBar {...args} fill="surface-transparent-10" aria-label="With a fill">
+                {TOOLS.slice(0, 4).map(([value, label, Icon]) => <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>)}
+            </PillTabBar>
+            <PillTabBar {...args} aria-label="Without one">
+                {TOOLS.slice(0, 4).map(([value, label, Icon]) => <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>)}
+            </PillTabBar>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const filled = canvas.getByRole("tablist", {name: "With a fill"});
+        const plain = canvas.getByRole("tablist", {name: "Without one"});
+        // What the token resolves to here, read from a probe painted with it.
+        const probe = document.createElement("div");
+        probe.style.backgroundColor = "var(--dd-surface-transparent-10)";
+        filled.parentElement!.appendChild(probe);
+        const fill = getComputedStyle(probe).backgroundColor;
+        probe.remove();
+        const paint = (list: HTMLElement) => getComputedStyle(list).backgroundColor;
+        const plainAtRest = paint(plain);
+        await expect(paint(filled)).toBe(fill);
+        const settle = async () => {
+            await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => undefined)));
+            await new Promise((done) => requestAnimationFrame(() => done(null)));
+        };
+        // After a move.
+        await userEvent.click(within(filled).getByRole("tab", {name: "Cards"}));
+        await userEvent.click(within(plain).getByRole("tab", {name: "Cards"}));
+        await settle();
+        await expect(paint(filled)).toBe(fill);
+        await expect(paint(plain)).toBe(plainAtRest);
+        // After a click while the bar is still moving.
+        await userEvent.click(within(filled).getByRole("tab", {name: "Buttons"}));
+        await userEvent.click(within(filled).getByRole("tab", {name: "Navigation"}));
+        await settle();
+        await expect(paint(filled)).toBe(fill);
+        await expect(filled.style.backgroundColor).toBe("var(--dd-surface-transparent-10)");
+    },
+};
+
 /** PillTabBar/Vertical/Stacked (`orientation="vertical"`): square tiles, icon over label, no tray. ↑ / ↓ move focus. */
 export const VerticalStacked: Story = {
     name: "Vertical / Stacked",
