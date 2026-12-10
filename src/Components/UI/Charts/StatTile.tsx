@@ -15,9 +15,11 @@ import {glassFill, neutralSurface} from '../Card/Card'
  * numbers is not decoration. A tile with `onClick` (or `render`, for a link) is a Base UI `Button` with Card's hover —
  * the hairline brightens, the fill lifts — and the brand focus ring: the drill-down into what the number counts.
  *
- * The change says which way AND whether that is good, with an arrow and a signed figure, never colour alone: green
- * (`status-success`) when it moved the good way, red (`status-error`) when it moved the bad way, ink when it didn't
- * move. A leading "+" or "−" (U+2212, the minus sign) picks the arrow; `goodWhen` says which way is good.
+ * The change says which way AND whether that is good, with an arrow and a signed figure, never colour alone. The
+ * ARROW carries the colour — green (`status-success`) when it moved the good way, red (`status-error`) the bad way —
+ * and the figure is ink; a change that didn't move is a dash in `text-secondary`. ⚠️ Not the figure in green/red:
+ * light mode's status colours fall under 4.5:1 as text on a tinted section (green 3.8–4.3:1, red ~3.5:1; Lyfeboat's
+ * red 4.38:1 even on its own glass), while an arrow, a graphic, needs 3:1 (Tej, 2026-12-10). A leading "+" or "−" (U+2212, the minus sign) picks the arrow; `goodWhen` says which way is good.
  */
 export const statTileStyles = cva(
     ['relative flex min-w-0 flex-col items-start gap-density-xs rounded-md px-md py-density-md text-left text-text-primary', glassFill],
@@ -79,10 +81,16 @@ export const StatTile = forwardRef<HTMLElement, StatTileProps>(
                             <span
                                 className={cn(
                                     'inline-flex items-center gap-3xs body-xs-semibold tabular-nums',
-                                    way === 'flat' ? 'text-text-secondary' : good ? 'text-status-success' : 'text-status-error',
+                                    way === 'flat' ? 'text-text-secondary' : 'text-text-primary',
                                 )}
                             >
-                                <Arrow size={14} weight="bold" aria-hidden />
+                                <Arrow
+                                    size={14}
+                                    weight="bold"
+                                    aria-hidden
+                                    data-change-arrow
+                                    className={way === 'flat' ? undefined : good ? 'text-status-success' : 'text-status-error'}
+                                />
                                 {change}
                             </span>
                         )}

@@ -55,6 +55,50 @@ export const Changes: Story = {
     ),
 };
 
+/**
+ * The worst case for the change's colours: light mode, Lyfeboat, on a tinted section (the Tinted and Generic board's).
+ * The ARROW carries green or red and the figure is ink: as text, light mode's status colours fell under 4.5:1 here
+ * (green 3.8–4.3:1, red ~3.5:1), and Lyfeboat's red failed even on a plain surface (4.38:1). An arrow is a graphic
+ * and needs 3:1. Axe checks the text; the test checks which part carries the colour (Tej, 2026-12-10).
+ */
+export const OnATintInLight: Story = {
+    globals: {theme: "light", brand: "lyfeboat"},
+    render: (args) => (
+        <div className="bg-surface-elevation-1">
+            <div className="bg-surface-transparent-secondary-action-10 p-xl" style={{display: "grid", gap: 16, gridTemplateColumns: "repeat(3, 240px)"}}>
+                <StatTile {...args} label="Visits" value="1,284" change="+18%" note="against the 7 days before" />
+                <StatTile {...args} label="Visits" value="902" change="−12%" note="against the 7 days before" />
+                <StatTile {...args} label="Refunds" value="7" change="+2" goodWhen="down" note="against the 7 days before" />
+                <StatTile {...args} generic label="Live Customers" value="128" change="+4" note="6 started, 2 ended" />
+                <StatTile {...args} generic label="Refunds" value="3" change="−2" goodWhen="down" note="against the 7 days before" />
+                <StatTile {...args} label="City Requests" value="14" change="No change" note="against the 7 days before" />
+            </div>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        // What each token resolves to here, read from probes painted with them.
+        const ink = (token: string) => {
+            const probe = document.createElement("span");
+            probe.style.color = `var(--dd-${token})`;
+            canvasElement.firstElementChild!.appendChild(probe);
+            const c = getComputedStyle(probe).color;
+            probe.remove();
+            return c;
+        };
+        const [green, red, primary, secondary] = ["status-success", "status-error", "text-primary", "text-secondary"].map(ink);
+        const arrows = Array.from(canvasElement.querySelectorAll<SVGElement>("[data-change-arrow]"));
+        const look = arrows.map((a) => [getComputedStyle(a).color, getComputedStyle(a.parentElement!).color]);
+        await expect(look).toEqual([
+            [green, primary], // +18%, up is good
+            [red, primary], // −12%
+            [red, primary], // +2 refunds, down is good
+            [green, primary], // generic: the same colours
+            [green, primary], // −2 refunds
+            [secondary, secondary], // No change: a dash in text-secondary
+        ]);
+    },
+};
+
 /** A row of four, the way a dashboard opens: one size, one height, the grid deciding the width. */
 export const HeadlineRow: Story = {
     render: (args) => (

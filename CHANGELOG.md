@@ -4,6 +4,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Changed
+
+- **StatTile: the arrow carries the colour, the figure is ink.** The signed figure ("+18%", "−12%") was green or red;
+  as text, light mode's status colours fall under 4.5:1 on a tinted section (green about 4:1, red about 3.5:1), and
+  Lyfeboat's red failed even on its own glass (4.38:1). Now the arrow is green or red (a graphic, which needs 3:1) and
+  the figure is `text-primary`; "No change" stays a dash in `text-secondary`. Dark mode looks the same apart from the
+  figure's colour. Nothing to do when updating. Story: Stat Tile → On a Tint in Light (fails before this).
+
 ### Site
 
 - **Tooltips: the "?" glyph opens on a tap.** It does nothing else, like the info glyph beside it, so it takes

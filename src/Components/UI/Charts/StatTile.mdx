@@ -30,7 +30,7 @@ import {StatTile} from 'drydock-design-system'
 |---|---|
 | Label | `body-sm` in `text-secondary` |
 | Value | `header-3xl-semibold` in `text-primary`, tabular figures |
-| Change | an arrow and the signed figure, `body-xs-semibold`: `status-success` when it moved the good way, `status-error` when it moved the bad way, `text-secondary` when it didn't move |
+| Change | an arrow and the signed figure, `body-xs-semibold`. The arrow carries the colour: `status-success` when it moved the good way, `status-error` when it moved the bad way. The figure is `text-primary`; a change that didn't move is a dash and its words in `text-secondary` |
 | Note | `body-xs` in `text-tertiary` |
 
 The surface is Card's: the brand glass (`surface-transparent-primary-action-10-inverted`, the `stroke-subtle` hairline,
@@ -47,6 +47,12 @@ The change says which way and whether that is good, with an arrow AND a signed f
 fall (refunds, errors, cancellations). Pass `null` when there's nothing fair to compare with, like a first week.
 
 <Canvas of={StatTileStories.Changes} />
+
+The colour is on the arrow, not the figure. As text, the status colours fall under 4.5:1 in light mode on a tinted
+section (green about 4:1, red about 3.5:1); an arrow is a graphic, which needs 3:1, and the figure in ink reads at any
+brand, mode or background. Here, the worst case — Lyfeboat in light, on a tinted section:
+
+<Canvas of={StatTileStories.OnATintInLight} />
 
 ---
 
@@ -105,7 +111,7 @@ ring. A tile with neither is a plain `div`.
 | Keep a row to three or four tiles of one size, and let the grid decide their width. | Mix tile sizes in a row, or squeeze six into it. |
 | Format the value before passing it: "1,284", "12.9K", "3.2%", "$4,120". | Pass a raw float ("0.03214") or a number with more precision than anyone acts on. |
 | Name the period the change compares with in the note ("against the 7 days before"), or once above the row. | Show a change with no way to tell what it's against. |
-| Set `goodWhen="down"` for counts that should fall, so fewer refunds reads green. | Let a drop in refunds read red because it went down. |
+| Set `goodWhen="down"` for counts that should fall, so fewer refunds gets a green arrow. | Let a drop in refunds get a red arrow because it went down. |
 | Pass `null` for the change when there's nothing fair to compare with. | Show "+100%" for a first week, or "+∞". |
 | Make every tile in a row interactive, or none of them. | Leave one tile in a clickable row static: nobody can tell which ones respond. |
 | Use `generic` on internal tools and text-heavy pages. | Put the brand glass on an admin console's numbers. |
