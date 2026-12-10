@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.0 — 2026-12-10
+
 ### Changed
 
 - **Light mode reads better: the brand colour as ink has its own tokens** (Tej's picks, 2026-12-10). In light mode a
