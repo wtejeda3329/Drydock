@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.6.12 — 2026-12-10
+
 ### Fixed
 
 - **`Menu`: a menu cut short opens with its checked row in view, in its middle, and its cut edges fade, as a
