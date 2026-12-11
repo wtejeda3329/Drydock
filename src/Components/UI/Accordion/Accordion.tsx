@@ -61,6 +61,8 @@ interface AccordionProps {
     responsive?: boolean
     /** Hold the hover state (for static exhibits of the three states). */
     forceHover?: boolean
+    /** Hold the pressed state, as `forceHover` does the hover (a static exhibit). */
+    forcePressed?: boolean
 }
 
 const sizeConfig = {
@@ -99,6 +101,8 @@ const sizeConfig = {
 const ROW_GAP = 'var(--dd-space-xl)'        // 24 between pill and button
 /** Hover over a `fill`: a 10 % neutral layer on top of it. */
 const HOVER_OVERLAY = 'var(--dd-surface-transparent-primary-10-inverted)'
+/** Held down over a `fill`: the next rung, 25 % (src/styles/base.css's pressed rule). */
+const PRESS_OVERLAY = 'var(--dd-surface-transparent-primary-25-inverted)'
 
 type Rgba = [number, number, number, number]
 
@@ -118,7 +122,7 @@ const over = (top: Rgba, under: Rgba): Rgba => [0, 1, 2].map((i) => top[i] * top
  * ancestors' backgrounds, from the first opaque one up. Tokens are read back through a probe so any CSS colour works.
  * Null when it can't tell (no opaque ancestor, a colour space it doesn't parse); the hover then stays translucent.
  */
-function solidOver(el: HTMLElement | null, fill: string): string | null {
+function solidOver(el: HTMLElement | null, fill: string, layer: string = HOVER_OVERLAY): string | null {
     if (!el) return null
     const probe = document.createElement('span')
     el.appendChild(probe)
@@ -127,7 +131,7 @@ function solidOver(el: HTMLElement | null, fill: string): string | null {
         return parseColor(getComputedStyle(probe).backgroundColor)
     }
     const top = read(fill)
-    const hover = read(HOVER_OVERLAY)
+    const hover = read(layer)
     probe.remove()
     const behind: Rgba[] = []
     for (let node = el.parentElement; node; node = node.parentElement) {
@@ -160,9 +164,16 @@ export function Accordion({
                               size = 'lg',
                               responsive = true,
                               forceHover = false,
+                              forcePressed = false,
                           }: AccordionProps) {
     const [pointerHovered, setHovered] = useState(false)
     const hovered = forceHover || pointerHovered
+    // Held down (Tej, 2026-12-11: pressed states for everything): a pointer pressed on the row, or Space held on its
+    // button. The JS twin of the `pressed:` variant, because the row's colours are computed here, not in classes.
+    // Which held it: a blur ends a key's press only, since focus moving inside the row (a press on the title moves it to
+    // the trigger) must not end a pointer's.
+    const [pressedBy, setPressed] = useState<'pointer' | 'key' | null>(null)
+    const pressed = forcePressed || pressedBy !== null
     const triggerRef = useRef<HTMLButtonElement>(null)
     const itemRef = useRef<HTMLDivElement>(null)
     const rowRef = useRef<HTMLDivElement>(null)
@@ -218,7 +229,15 @@ export function Accordion({
         : elevation < 5
             ? `var(--dd-${ramp}-${elevation + 1})`
             : `color-mix(in srgb, var(--dd-primary-action) 10%, ${bg})`
-    const lit = hovered && !isOpen
+    // Held, one rung past hover: two elevations up; past elevation 5, the 10 % primary-action tint and then 25 %.
+    const pressBg = custom
+        ? PRESS_OVERLAY
+        : elevation < 4
+            ? `var(--dd-${ramp}-${elevation + 2})`
+            : `color-mix(in srgb, var(--dd-primary-action) ${elevation < 5 ? 10 : 25}%, var(--dd-${ramp}-5))`
+    const lit = (hovered || pressed) && !isOpen
+    const litBg = pressed ? pressBg : hoverBg
+    const litOverlay = pressed ? PRESS_OVERLAY : HOVER_OVERLAY
     // ⚠️ A translucent `fill` and the connector. The connector sits BEHIND the pill and the circle, overlapping both:
     // opaque, the overlap is hidden; translucent, it shows through as lenses at each end, and masking it out instead
     // leaves anti-aliased hairlines wherever two translucent edges meet (both tried, 2026-10-31). So while hovered the
@@ -228,17 +247,17 @@ export function Accordion({
     const [solidHover, setSolidHover] = useState<string | null>(null)
     useLayoutEffect(() => {
         if (!custom || !lit) return
-        const measure = () => setSolidHover(solidOver(rowRef.current, custom))
+        const measure = () => setSolidHover(solidOver(rowRef.current, custom, litOverlay))
         measure()
-    }, [custom, lit])
+    }, [custom, lit, litOverlay])
     const solid = custom && lit ? solidHover : null
     const surface: CSSProperties = solid
         ? {background: solid}
         : custom
-            ? {backgroundColor: custom, backgroundImage: lit ? `linear-gradient(${HOVER_OVERLAY}, ${HOVER_OVERLAY})` : 'none'}
-            : {background: lit ? hoverBg : bg}
+            ? {backgroundColor: custom, backgroundImage: lit ? `linear-gradient(${litOverlay}, ${litOverlay})` : 'none'}
+            : {background: lit ? litBg : bg}
     const connectorFill = custom && solidHover ? solidHover : bg
-    const connectorHover = custom && solidHover ? undefined : hoverBg
+    const connectorHover = custom && solidHover ? undefined : litBg
     // ⚠️ The circle is CAPPED at its size's own button. It was sized to the
     // pill's closed height, so a question that ran to two lines grew the pill
     // AND ballooned the circle beside it, and that row bulged out of an even
@@ -260,17 +279,28 @@ export function Accordion({
             ref={rowRef}
             value={isOpen ? [ITEM] : []}
             onValueChange={onToggle}
-            className="relative flex items-start cursor-pointer select-auto"
+            className="pressable relative flex items-start cursor-pointer select-auto"
             style={{gap: ROW_GAP}}
-            onMouseEnter={() => setHovered(true)}
-            onMouseLeave={() => setHovered(false)}
+            // Hover is a pointer's that hovers: a finger's tap sends a mouse-enter too, which left the row lit after it.
+            onPointerEnter={(event) => event.pointerType !== 'touch' && setHovered(true)}
+            onPointerLeave={() => {
+                setHovered(false)
+                setPressed(null)
+            }}
+            onPointerDown={(event) => event.isPrimary && event.button === 0 && setPressed('pointer')}
+            onPointerUp={() => setPressed(null)}
+            onPointerCancel={() => setPressed(null)}
+            onContextMenu={() => setPressed(null)}
+            onKeyDown={(event) => event.key === ' ' && !event.repeat && setPressed('key')}
+            onKeyUp={(event) => event.key === ' ' && setPressed(null)}
+            onBlur={() => setPressed((by) => (by === 'key' ? null : by))}
             onClick={handleRowClick}
         >
             {/* Left: pill when closed, card when open */}
             <BaseAccordion.Item
                 ref={itemRef}
                 value={ITEM}
-                className="flex-1 min-w-0 overflow-hidden transition-all duration-500 ease-in-out relative z-10 flex flex-col"
+                className={`flex-1 min-w-0 overflow-hidden transition-all ${pressed ? 'duration-100' : 'duration-500'} ease-in-out relative z-10 flex flex-col`}
                 style={{
                     ...surface,
                     borderRadius: isOpen ? s.cardRadius : pillRadius,
@@ -329,8 +359,10 @@ export function Accordion({
                     className="overflow-hidden relative h-(--accordion-panel-height) transition-[height,opacity] duration-500 ease-in-out data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0"
                 >
                     {/* Body sits under the title, indented by the icon width + gap */}
+                    {/* `tap-flash`: the row is `pressable`, which is inherited, so the app's own links and buttons in the
+                        panel get the browser's tap flash back. */}
                     <div
-                        className={`${s.bodyClass} text-text-secondary`}
+                        className={`${s.bodyClass} text-text-secondary tap-flash`}
                         style={{paddingLeft: `calc(${s.iconSize}px + ${INNER_GAP})`}}
                     >
                         {children}
@@ -358,7 +390,7 @@ export function Accordion({
             {/* Right: circle when closed, rounded square when open — visual echo of the trigger */}
             <div
                 aria-hidden
-                className="shrink-0 flex items-center justify-center transition-all duration-500 ease-in-out relative z-10 overflow-hidden"
+                className={`shrink-0 flex items-center justify-center transition-all ${pressed ? 'duration-100' : 'duration-500'} ease-in-out relative z-10 overflow-hidden`}
                 style={{
                     ...surface,
                     width: btn,

@@ -32,6 +32,9 @@ export const classicTabStyles = cva(
         "after:absolute after:inset-x-0 after:bottom-0 after:h-0 after:border-b-2 after:border-transparent after:transition-colors after:duration-300",
         "hover:text-text-primary",
         "data-active:text-text-primary",
+        // Pressed (src/styles/base.css): the ink is already at the top on hover, so the step past it is a faint
+        // underline, half the chosen one's strength, while held. A tab never moves. A nav link has none (`nav`).
+        "pressable pressed:duration-100 pressed:after:duration-100 pressed:text-text-primary",
         "focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-ink focus-visible:rounded-xs",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -60,10 +63,24 @@ export const classicTabStyles = cva(
                 true: "",
                 false: "",
             },
+            /**
+             * A nav link (TopNav, the nav drawer), not a tab: held, it shows the chosen link's look a moment early, its
+             * ink and no underline, so letting go changes nothing (Tej, 2026-12-11, "Native Tab-Bar Feel").
+             */
+            nav: {
+                true: "no-touch-callout",
+                false: "",
+            },
         },
         compoundVariants: [
             {ownUnderline: true, generic: false, className: "data-active:after:border-primary-action"},
             {ownUnderline: true, generic: true, className: "data-active:after:border-text-primary"},
+            {nav: false, generic: false, className: "pressed:after:border-surface-transparent-primary-action-50"},
+            {nav: false, generic: true, className: "pressed:after:border-surface-transparent-primary-50-inverted"},
+            {ownUnderline: true, generic: false, className: "data-active:pressed:after:border-primary-action"},
+            {ownUnderline: true, generic: true, className: "data-active:pressed:after:border-text-primary"},
+            // No underline of its own (a bar's sliding one, TopNav, the nav drawer): the chosen one shows none pressed.
+            {ownUnderline: false, className: "data-active:pressed:after:border-transparent"},
             {
                 // Display's underline is the Brand Gradient, so it is a 2px
                 // background rather than a border — a border cannot carry a
@@ -85,7 +102,7 @@ export const classicTabStyles = cva(
                 className: "data-active:after:h-[2px] data-active:after:border-b-0 data-active:after:gradient-brand-x",
             },
         ],
-        defaultVariants: {size: "sm", ownUnderline: true, generic: false},
+        defaultVariants: {size: "sm", ownUnderline: true, generic: false, nav: false},
     },
 )
 

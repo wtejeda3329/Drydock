@@ -57,17 +57,19 @@ export const stepperPillStyles = cva(
             // alone. An upcoming step you cannot reach yet looks identical
             // under the cursor as away from it, which is the only honest
             // thing for a control that will not respond.
-            {reachable: true, status: "upcoming", className: "hover:border-stroke-primary hover:bg-surface-transparent-primary-25"},
+            {reachable: true, status: "upcoming", className: "hover:border-stroke-primary hover:bg-surface-transparent-primary-25 pressed:border-stroke-primary pressed:bg-surface-transparent-primary-50"},
+            // Pressed (src/styles/base.css): a step you can go to presses in 3 % and goes one rung past its hover.
+            {reachable: true, className: "pressable transition-[color,background-color,border-color,scale,--dd-overlay] pressed:duration-100 pressed:scale-97 motion-reduce:transition-[color,background-color,border-color,--dd-overlay]"},
             // ⚠️ An OVERLAY, not a different fill. Swapping to
             // `primary-action` on hover would put the ink against a colour
             // chosen for buttons — in CombJelly's dark theme that is a light
             // mint, and white text on it measures 2.6:1. A translucent wash
             // over the accent lifts it visibly and cannot change what the
             // ink is sitting on by more than a few percent.
-            {reachable: true, status: ["complete", "failed"], className: "hover:overlay-surface-transparent-10-inverted"},
+            {reachable: true, status: ["complete", "failed"], className: "hover:overlay-surface-transparent-10-inverted pressed:overlay-surface-transparent-10-inverted"},
             {generic: true, status: "active", className: "border-text-primary"},
             {generic: true, status: ["complete", "failed"], className: "bg-surface-transparent-primary-25-inverted"},
-            {generic: true, reachable: true, status: "upcoming", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted"},
+            {generic: true, reachable: true, status: "upcoming", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted pressed:border-stroke-neutral-primary pressed:bg-surface-transparent-primary-25-inverted"},
         ],
         defaultVariants: {generic: false, size: "md", status: "upcoming", reachable: false},
     },
@@ -111,7 +113,9 @@ const typography: Record<StepperPillSize, {number: string; label: string; check:
  * still under.)
  */
 const ink: Record<StepperStatus, {number: string; label: string}> = {
-    upcoming: {number: "text-text-disabled", label: "text-text-tertiary"},
+    // Held, a step you can go to shows the active step's ink a moment early: on the deeper held fill the disabled
+    // number fell to 2.9:1 (Tej, 2026-12-11, "Keep Text Readable"). Only a reachable pill is ever held (base.css).
+    upcoming: {number: "text-text-disabled group-pressed/pill:text-text-primary", label: "text-text-tertiary group-pressed/pill:text-text-primary"},
     active: {number: "text-text-primary", label: "text-text-primary"},
     complete: {number: "text-text-primary", label: "text-text-primary"},
     // The ✗ is the only red: the label stays as readable as a completed one's. See `FailedMark` for why it sits on

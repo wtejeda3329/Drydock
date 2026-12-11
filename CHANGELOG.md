@@ -4,7 +4,52 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+### Added
+
+- **Every control has a pressed look: held down, it goes one step past its hover.** Tej, 2026-12-11: "we're missing
+  pressed states for everything" (his pick, "Deeper Fill + Press-In"; code only, no Figma variants). A new `pressed:`
+  variant (`src/styles/base.css`) matches a control while it is held by a click or a tap (or Space, on a native button),
+  and on any element carrying `data-pressing`, the static hook a story uses, as `data-hover` is for hover; never on a
+  disabled or read-only control. The rule, one per case: a see-through fill goes one rung past its hover on the token
+  ladder (10 → 25 → 50); a solid fill keeps its hover fill; and Button, IconButton, Chip, Card, StatTile and StepperPill
+  also press in 3 %, Checkbox and Radio their glyph 10 %. **Held text stays readable** (his pick "Keep Text Readable"):
+  where the deeper fill took a label under 4.5:1, its brand ink steps up to `text-primary` (secondary and tertiary
+  Buttons, IconButton, Chip, Toolbar buttons, a step you can go to), and an "on" control (a selected Chip, a Toolbar
+  toggle that's on, a done StepperPill), a destructive Button and the generic primary keep their hover fill and press
+  in. Under reduced motion the press-in still shows, at once, so held never looks like hover. A phone never hovers, so
+  until now a tap there got iOS's grey box and nothing else; each control now turns that box off (`pressable`) and
+  shows its own press. Proved in Anchors → Pressed and Other States: every control, tinted and generic, in all six
+  brands and both themes, fails if held looks like hover or rest or reads worse than 4.5:1 (or than its rest and
+  hover, where those were already lower). It is NOT Base UI's `data-pressed`, which means a toggle is on. Nothing to do
+  when updating.
+- **Nothing flashes between pressed and chosen** (Tej, the same day: "an awkward few frames where the pressed state turns
+  off… then goes to the rest state, then the selected state"). Measured frame by frame in Chromium and in iPhone
+  Safari, every control a click turns on (Anchors → Pressed and Other States → Press to Pick) goes from held straight
+  to chosen.
+- **Nav items act like a native tab bar** (SideNav, TopNav, BottomNav, NavSideDrawer; his picks "Native Tab-Bar Feel"
+  and "Show It On at Once"). Held, an item shows the chosen look a moment early: SideNav's chosen fill, BottomNav's
+  filled icon in brand ink (it no longer shrinks and then pops to the filled one), the chosen ink with no underline in
+  TopNav and the drawer. Let go and it is on at once, and the old one off, even when the app turns it on later (a page
+  that loads first): the app's own `active` takes over as soon as any item's changes, and if none does within a second
+  the nav goes back to what the app says. Only a link to a page in this tab does this: a ⌘-click, or an item with no
+  `href` that opens a sheet, doesn't. `aria-current` stays the app's. On a phone a finger held on an item shows no link
+  menu, and letting go on it opens it (iOS sends no click after a long hold on a link). Nothing to do when updating.
+- **Button and IconButton stay lit while the menu, popover or dialog they open is open**, as Dropdown and Toolbar did.
+  A new `trigger-open:` variant matches it: `aria-expanded` on a control that has a popup.
+- **A read-only TextField reads as fixed:** no fill and no hover, focused or not. It still focuses, and its text still
+  selects.
+- **Checkbox, Radio and Toggle show invalid** in `status-error` (label and glyph; a ring in the Toggle's track), from a
+  Base UI `Field`'s validity or their own new `invalid` prop, which also sets `aria-invalid`.
+
 ### Changed
+
+- **Overlays fade with their control** (Tej's pick "Fade Like Fills", 2026-12-11). An `overlay-*` (a primary Button's
+  hover, a selected Chip's, an on Toggle's) was a background image, which can't fade, so it snapped on while the fill
+  under it faded: a Toggle clicked on dimmed for a moment on its way to the brand colour. Its colour is now a registered
+  property, `--dd-overlay`, that fades like any colour. ⚠️ If an app puts `overlay-*` on its own elements, list the
+  transitions and name `--dd-overlay` among them (`transition-[background-color,--dd-overlay]`); with `transition-all`
+  it still snaps (Chromium leaves the property out of `all`; Safari jumps the background image). Any element whose class
+  contains `overlay-` now carries a transparent background image in the base layer, which the app's own styles override.
 
 - **PillTabBar, Toolbar: the chosen tab shows on any card.** The active fill was a solid
   `surface-primary-elevation-4`, nearly the colour of an elevation-3 or -4 card, so on drydock.design's own Tabs page
@@ -24,6 +69,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   Lyfeboat's red failed even on its own glass (4.38:1). Now the arrow is green or red (a graphic, which needs 3:1) and
   the figure is `text-primary`; "No change" stays a dash in `text-secondary`. Dark mode looks the same apart from the
   figure's colour. Nothing to do when updating. Story: Stat Tile → On a Tint in Light (fails before this).
+
+### Fixed
+
+- **Toolbar items no longer look "on" while their tooltip shows.** The "on" look keyed on Base UI's `data-popup-open`,
+  which a Tooltip's trigger carries too, so hovering or focusing a toolbar icon lit it as if it were toggled on. It
+  keys on `trigger-open` now: a real menu, popover or dialog open.
+- **Accordion: a tap no longer leaves the row lit.** A finger's tap sent a mouse-enter, and the hover stayed until the
+  next tap elsewhere. Hover is a pointer's that hovers now.
 
 ### Site
 

@@ -27,6 +27,8 @@ export const textLinkStyles = [
     "text-text-link underline decoration-dotted decoration-1 underline-offset-4",
     "transition-colors duration-300",
     "hover:text-text-primary hover:decoration-solid",
+    // Pressed (src/styles/base.css): the solid underline thickens, one step past hover.
+    "pressable pressed:duration-100 pressed:text-text-primary pressed:decoration-solid pressed:decoration-2",
     "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink focus-visible:rounded-xs",
 ]
 

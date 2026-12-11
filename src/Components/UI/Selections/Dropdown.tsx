@@ -78,11 +78,14 @@ export const dropdownTriggerStyles = cva(
                 false: [
                     "border-stroke-primary bg-surface-transparent-primary-10",
                     "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
+                    // Pressed (src/styles/base.css): one rung past hover, and the open outline a moment early. A field never moves.
+                    "pressable pressed:duration-100 pressed:bg-surface-transparent-primary-50 pressed:border-primary-ink",
                     "data-popup-open:bg-surface-transparent-primary-10! data-popup-open:border-primary-ink! focus-visible:border-primary-ink",
                 ],
                 true: [
                     "border-stroke-neutral-primary bg-surface-transparent-neutral-10",
                     "hover:bg-surface-transparent-primary-10-inverted hover:border-surface-transparent-primary-50-inverted",
+                    "pressable pressed:duration-100 pressed:bg-surface-transparent-primary-25-inverted pressed:border-text-secondary",
                     "data-popup-open:bg-surface-transparent-neutral-10! data-popup-open:border-text-secondary! focus-visible:border-text-secondary",
                 ],
             },

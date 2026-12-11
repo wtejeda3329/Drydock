@@ -129,6 +129,12 @@ You must:
 State for styling: `data-expanded` on the `nav` while expanded; `data-active` on the current item (beside
 `aria-current`); `aria-expanded` on the toggle; `data-hover` renders the hover state statically in docs.
 
+Held and picked (Tej, 2026-12-11, "Native Tab-Bar Feel"): held down, an item shows the chosen item's fill and ink a moment early, so
+letting go changes nothing. A pick shows at once: `data-active` moves to the item you chose when you let go, before
+the app turns it on, and the app's `active` takes over as soon as any item's changes (or after a second, if none does).
+`aria-current` is always the app's. Only a link (`href`) to this tab picks; a ⌘-click doesn't. On a phone a finger held
+on an item shows no link menu, and letting go on it opens it.
+
 ## Related
 
 - [TopNav](?path=/docs/components-universal-navigation-topnav--docs) — when a row of links is enough.

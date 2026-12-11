@@ -1046,7 +1046,9 @@
 /* Hover overlays — paint a transparent token over an existing background
    (Figma "overlay fill" pattern), e.g. `hover:overlay-surface-transparent-primary-25`. */
 @utility overlay-* {
-    background-image: linear-gradient(--value(--color-*), --value(--color-*));
+    /* The colour is `--dd-overlay` (registered in src/styles/base.css) so it fades with the control's other colours. */
+    --dd-overlay: --value(--color-*);
+    background-image: linear-gradient(var(--dd-overlay), var(--dd-overlay));
 }
 
 /* ========== BRAND-SPECIFIC FONT OVERRIDES ========== */

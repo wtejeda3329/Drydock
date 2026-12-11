@@ -1,5 +1,6 @@
 import {Children, type ComponentProps, forwardRef, type ReactElement, type ReactNode} from 'react'
 import {cn} from '../../../lib/cn'
+import {NavPickProvider, useNavItem} from '../../../lib/navPress'
 import {RenderAs} from '../../../lib/renderAs'
 import {DrydockLogo} from '../../Brand/DrydockLogo'
 import {classicTabStyles} from '../Tabs/ClassicTab'
@@ -25,12 +26,15 @@ export type TopNavItemProps = Omit<ComponentProps<"a">, "children"> & {
     children: ReactNode
 }
 
-export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({active = false, render, className, children, ...props}, ref) => {
+export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
+    // A pick shows at once, and a long hold opens the link (src/lib/navPress.tsx). Held = the chosen ink, no underline.
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
-        "data-active": active || undefined,
-        className: cn(classicTabStyles({size: "lg", ownUnderline: false}), "no-underline", className),
+        "data-active": shown || undefined,
+        className: cn(classicTabStyles({size: "lg", ownUnderline: false, nav: true}), "no-underline", className),
         ...props,
+        ...handlers,
     }
     return <RenderAs render={render} as="a" ref={ref} {...shared}>{children}</RenderAs>
 })
@@ -94,7 +98,7 @@ export const TopNav = forwardRef<HTMLElement, TopNavProps>(({brand, children, ac
             {mark && <div className="flex shrink-0 items-center">{mark}</div>}
             {Children.toArray(children).length > 0 && (
                 <nav aria-label={navLabel} className="flex min-w-0 items-center gap-xl self-stretch">
-                    {children}
+                    <NavPickProvider>{children}</NavPickProvider>
                 </nav>
             )}
             {/* ⚠️ `md`, matching the Figma's RightStuff. It was `sm`, so

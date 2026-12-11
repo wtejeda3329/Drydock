@@ -41,9 +41,14 @@ const labelStyles: Record<CheckboxSize, string> = {
 }
 
 const shared = [
-    "group inline-flex w-fit max-w-full cursor-pointer select-none items-center text-left pointer-coarse:min-h-11",
+    "group/check inline-flex w-fit max-w-full cursor-pointer select-none items-center text-left pointer-coarse:min-h-11",
     "text-text-secondary transition-colors duration-300 hover:text-text-primary",
     "data-checked:text-text-primary",
+    // Pressed (src/styles/base.css): the label's ink to the top, and the glyph (below) takes the marked ink and presses in.
+    "pressable pressed:duration-100 pressed:text-text-primary",
+    // Invalid (Tej, 2026-12-11: "Invalid Checkbox, Radio, Toggle"): the label and the glyph in `status-error`, as a
+    // TextField's label and box. From Base UI's Field (`data-invalid`) or the control's own `invalid`.
+    "data-invalid:text-status-error data-invalid:hover:text-status-error data-invalid:pressed:text-status-error",
     "disabled:pointer-events-none disabled:opacity-40 data-disabled:pointer-events-none data-disabled:opacity-40",
     // ⚠️ The ring is on the whole control, not on the glyph alone: the label
     // is part of the hit target, so it should be part of what focus shows.
@@ -60,11 +65,20 @@ const shared = [
  * glyph sat 1.5px low and the text read as too high.
  */
 function glyphBox(size: CheckboxSize) {
-    return cn("flex h-lh shrink-0 items-center", labelStyles[size])
+    return cn("flex h-lh shrink-0 items-center transition-[scale] duration-300 group-pressed/check:duration-100 group-pressed/check:scale-90 motion-reduce:transition-none", labelStyles[size])
 }
 
-/** The marked glyph's ink: the brand's, or neutral when `generic`. */
-const ink = (generic: boolean) => (generic ? "text-text-primary" : "text-primary-ink")
+/** The marked glyph's ink: the brand's, or neutral when `generic`. Red when invalid. */
+const ink = (generic: boolean) => cn(generic ? "text-text-primary" : "text-primary-ink", "group-data-invalid/check:text-status-error")
+/** The empty glyph, held down: the marked ink a moment early, or red still when invalid. */
+const heldInk = (generic: boolean) =>
+    cn(generic ? "group-pressed/check:text-text-primary" : "group-pressed/check:text-primary-ink", "group-data-invalid/check:group-pressed/check:text-status-error")
+
+/**
+ * The control's own `invalid`, only when set: an `aria-invalid` / `data-invalid` of `undefined` would erase the ones
+ * Base UI's Field sets from its own validity.
+ */
+export const invalidProps = (invalid: boolean | undefined) => (invalid ? {"aria-invalid": true, "data-invalid": ""} : {})
 
 /** Glyph and label, the glyph on the label's first line; centred in the control, which is 44 tall under a finger. */
 const content = "flex min-w-0 items-start gap-2xs"
@@ -73,19 +87,21 @@ export type CheckboxProps = Omit<ComponentProps<typeof BaseCheckbox.Root>, "rend
     size?: CheckboxSize
     /** A neutral check instead of the brand's, for internal tools and text-heavy pages (Tej, 2026-10-31). */
     generic?: boolean
+    /** Failed a form's check: the label and glyph turn `status-error`. Inside a Base UI `Field`, its own validity does it. */
+    invalid?: boolean
     children?: ReactNode
 }
 
 export const Checkbox = forwardRef<HTMLButtonElement, CheckboxProps>(
-    ({size = "md", generic = false, className, children, ...props}, ref) => {
+    ({size = "md", generic = false, invalid, className, children, ...props}, ref) => {
         const glyph = menuItemGlyphSize[size].leading
         return (
-            <BaseCheckbox.Root ref={ref} className={cn(shared, className)} {...props}>
+            <BaseCheckbox.Root ref={ref} className={cn(shared, className)} {...invalidProps(invalid)} {...props}>
                 <span className={content}>
                     <span aria-hidden className={glyphBox(size)}>
-                        <SquareIcon size={glyph} weight="light" className="shrink-0 group-data-checked:hidden group-data-indeterminate:hidden" />
-                        <CheckSquareIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block group-data-indeterminate:hidden", ink(generic))} />
-                        <MinusSquareIcon data-mixed-mark size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-indeterminate:block", ink(generic))} />
+                        <SquareIcon size={glyph} weight="light" className={cn("shrink-0 group-data-checked/check:hidden group-data-indeterminate/check:hidden", heldInk(generic))} />
+                        <CheckSquareIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked/check:block group-data-indeterminate/check:hidden", ink(generic))} />
+                        <MinusSquareIcon data-mixed-mark size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-indeterminate/check:block", ink(generic))} />
                     </span>
                     {children != null && <span className={cn("min-w-0", labelStyles[size])}>{children}</span>}
                 </span>
@@ -104,18 +120,20 @@ export type RadioProps = Omit<ComponentProps<typeof BaseRadio.Root>, "render"> &
     size?: CheckboxSize
     /** A neutral check instead of the brand's, for internal tools and text-heavy pages (Tej, 2026-10-31). */
     generic?: boolean
+    /** Failed a form's check: the label and glyph turn `status-error`. Inside a Base UI `Field`, its own validity does it. */
+    invalid?: boolean
     children?: ReactNode
 }
 
 export const Radio = forwardRef<HTMLButtonElement, RadioProps>(
-    ({size = "md", generic = false, className, children, ...props}, ref) => {
+    ({size = "md", generic = false, invalid, className, children, ...props}, ref) => {
         const glyph = menuItemGlyphSize[size].leading
         return (
-            <BaseRadio.Root ref={ref} className={cn(shared, className)} {...props}>
+            <BaseRadio.Root ref={ref} className={cn(shared, className)} {...invalidProps(invalid)} {...props}>
                 <span className={content}>
                     <span aria-hidden className={glyphBox(size)}>
-                        <CircleIcon size={glyph} weight="light" className="shrink-0 group-data-checked:hidden" />
-                        <RadioButtonIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked:block", ink(generic))} />
+                        <CircleIcon size={glyph} weight="light" className={cn("shrink-0 group-data-checked/check:hidden", heldInk(generic))} />
+                        <RadioButtonIcon size={glyph} weight="fill" className={cn("hidden shrink-0 group-data-checked/check:block", ink(generic))} />
                     </span>
                     {children != null && <span className={cn("min-w-0", labelStyles[size])}>{children}</span>}
                 </span>

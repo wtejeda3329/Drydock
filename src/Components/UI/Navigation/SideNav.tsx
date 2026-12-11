@@ -2,6 +2,7 @@ import {type ComponentProps, createContext, forwardRef, type ReactElement, type 
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {SidebarSimpleIcon} from '@phosphor-icons/react'
 import {cn} from '../../../lib/cn'
+import {NavPickProvider, useNavItem} from '../../../lib/navPress'
 import {RenderAs} from '../../../lib/renderAs'
 import {DrydockLogo} from '../../Brand/DrydockLogo'
 import {IconButton} from '../IconButton/IconButton'
@@ -47,21 +48,26 @@ export type SideNavItemProps = Omit<ComponentProps<"a">, "children"> & {
     children: ReactNode
 }
 
-export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({icon: ItemIcon, active = false, render, className, children, ...props}, ref) => {
+export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({icon: ItemIcon, active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
     const {expanded, generic} = useContext(SideNavContext)
+    // A pick shows at once, and a long hold opens the item (src/lib/navPress.tsx).
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
-        "data-active": active || undefined,
+        "data-active": shown || undefined,
         className: cn(
             // The old Large Pill Tab, which is `2xl` on the control scale (72 tall); the rail is built around it.
             pillTabStyles({size: "2xl", ownBackground: true, generic}),
             // The rail is its own opaque surface, so the current item keeps the solid fill and brand ink a pill tab had
             // until 2026-12-11 (a tab bar's chosen pill went see-through then, to show on high cards; this never sat on one).
-            !generic && "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4 data-active:text-primary-contrast data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
-            "flex w-full justify-start overflow-hidden no-underline",
+            // Held, an item shows that chosen look a moment early, so letting go changes nothing (Tej, 2026-12-11,
+            // "Native Tab-Bar Feel": the see-through held fill cross-faded into a different solid one).
+            !generic && "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4 data-active:text-primary-contrast data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast pressed:bg-surface-primary-elevation-4 pressed:text-primary-contrast data-active:pressed:bg-surface-primary-elevation-4 data-active:pressed:text-primary-contrast",
+            "flex w-full justify-start overflow-hidden no-underline no-touch-callout",
             className,
         ),
         ...props,
+        ...handlers,
     }
     const content = (
         <>
@@ -120,6 +126,7 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
         const art = footer === undefined ? <DrydockLogo variant="mark" title="" preserveAspectRatio="xMinYMax meet" className={cn("h-auto max-h-full w-full", generic ? "text-text-tertiary" : "text-primary-action")} /> : footer
         return (
             <SideNavContext.Provider value={{expanded: isExpanded, generic}}>
+                <NavPickProvider>
                 <TooltipProvider>
                     <nav
                         ref={ref}
@@ -164,6 +171,7 @@ export const SideNav = forwardRef<HTMLElement, SideNavProps>(
                         </div>
                     </nav>
                 </TooltipProvider>
+                </NavPickProvider>
             </SideNavContext.Provider>
         )
     },

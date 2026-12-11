@@ -2,6 +2,7 @@ import {type ComponentProps, forwardRef, type ReactElement, type ReactNode} from
 import {Dialog} from '@base-ui/react/dialog'
 import {ListIcon} from '@phosphor-icons/react'
 import {cn} from '../../../lib/cn'
+import {NavPickProvider, useNavItem} from '../../../lib/navPress'
 import {dialogScrim} from '../Modal/Modal'
 import type {ScrimWeight} from '../Scrim/Scrim'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
@@ -27,16 +28,18 @@ export type NavSideDrawerItemProps = Omit<ComponentProps<"a">, "children"> & {
     children: ReactNode
 }
 
-export const NavSideDrawerItem = forwardRef<HTMLAnchorElement, NavSideDrawerItemProps>(({active = false, render, className, children, onClick, ...props}, ref) => {
+export const NavSideDrawerItem = forwardRef<HTMLAnchorElement, NavSideDrawerItemProps>(({active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
+    // A pick shows at once, and a long hold opens the link (src/lib/navPress.tsx). Held = the chosen ink, no underline.
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
-        "data-active": active || undefined,
+        "data-active": shown || undefined,
         // Figma leaves the Classic Tab underline off in this component (Tej 2026-09-07): the active link reads by ink alone.
-        className: cn(classicTabStyles({size: "lg", ownUnderline: false}), "w-full justify-start no-underline", className),
+        className: cn(classicTabStyles({size: "lg", ownUnderline: false, nav: true}), "w-full justify-start no-underline", className),
         ...props,
     }
     return (
-        <Dialog.Close ref={ref as never} render={render ?? <a />} {...({...shared, onClick} as ComponentProps<typeof Dialog.Close>)}>
+        <Dialog.Close ref={ref as never} render={render ?? <a />} {...({...shared, ...handlers} as unknown as ComponentProps<typeof Dialog.Close>)}>
             {children}
         </Dialog.Close>
     )
@@ -79,7 +82,7 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
                 >
                     {brand != null && <div className="flex h-[35px] items-center">{brand}</div>}
                     <nav aria-label="Primary" className="flex w-full flex-col">
-                        {children}
+                        <NavPickProvider>{children}</NavPickProvider>
                     </nav>
                     {footer != null && <div className="mt-auto w-full">{footer}</div>}
                 </Dialog.Popup>

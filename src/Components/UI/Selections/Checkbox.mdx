@@ -80,6 +80,8 @@ For one of many as rows inside a menu, or as a standalone pill list, use `MenuIt
 |---|---|---|
 | Unchecked | `text-secondary` | Light square (Checkbox) or circle (Radio), in the label's ink |
 | Hover | `text-primary` | the same mark, in `text-primary` |
+| Held (pressed) | `text-primary` | the empty mark takes the checked ink (`primary-ink`, or `text-primary` when `generic`; `status-error` when invalid) and the glyph presses in 10 % (at once under reduced motion). Never while read-only or disabled |
+| Invalid (`invalid`, or a Base UI `Field` that failed) | `status-error` | `status-error`; `aria-invalid` is set |
 | Checked | `text-primary` | Fill check-square or radio-button in `primary-ink` (`text-primary` when `generic`) |
 | Mixed (`indeterminate`, Checkbox only) | as at rest | Fill minus-square in `primary-ink` (`text-primary` when `generic`); it wins over `checked` |
 | Disabled | as above at 40 % opacity, with no pointer events | |

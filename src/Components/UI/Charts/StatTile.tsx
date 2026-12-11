@@ -26,14 +26,14 @@ export const statTileStyles = cva(
     {
         variants: {
             interactive: {
-                true: 'cursor-pointer select-none outline-none transition-[border-color,background-color] duration-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink',
+                true: 'cursor-pointer select-none outline-none transition-[border-color,background-color,scale] duration-300 pressable pressed:duration-100 pressed:scale-97 motion-reduce:transition-[border-color,background-color] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink',
                 false: '',
             },
             generic: {true: neutralSurface, false: ''},
         },
         compoundVariants: [
-            {interactive: true, generic: false, className: 'hover:border-primary-ink hover:bg-surface-transparent-primary-action-25-inverted'},
-            {interactive: true, generic: true, className: 'hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted'},
+            {interactive: true, generic: false, className: 'hover:border-primary-ink hover:bg-surface-transparent-primary-action-25-inverted pressed:border-primary-ink pressed:bg-surface-transparent-primary-action-50-inverted'},
+            {interactive: true, generic: true, className: 'hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted pressed:border-stroke-neutral-primary pressed:bg-surface-transparent-primary-25-inverted'},
         ],
         defaultVariants: {interactive: false, generic: false},
     },

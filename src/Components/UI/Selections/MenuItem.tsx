@@ -40,6 +40,8 @@ export const menuItemStyles = cva(
     [
         "group flex w-full items-center text-left cursor-pointer select-none outline-none",
         "px-md py-density-sm gap-2xs text-text-tertiary transition-colors duration-300",
+        // Pressed (src/styles/base.css): a row only deepens, one rung past its hover; it never moves.
+        "pressable pressed:duration-100",
         "data-on:text-text-primary",
         "focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-ink",
         // Inside a host (Menu, Dropdown) the arrow keys move focus row by row and the HIGHLIGHT wash already shows
@@ -82,15 +84,17 @@ export const menuItemStyles = cva(
                     "hover:bg-surface-transparent-primary-action-10 data-highlighted:bg-surface-transparent-primary-action-10",
                     "data-on:bg-surface-transparent-primary-action-10",
                     "data-on:hover:bg-surface-transparent-primary-action-25 data-on:data-highlighted:bg-surface-transparent-primary-action-25",
+                    "pressed:bg-surface-transparent-primary-action-25 data-on:pressed:bg-surface-transparent-primary-action-50",
                 ],
                 true: [
                     "hover:bg-surface-transparent-primary-10-inverted data-highlighted:bg-surface-transparent-primary-10-inverted",
                     "data-on:bg-surface-transparent-primary-10-inverted",
                     "data-on:hover:bg-surface-transparent-primary-25-inverted data-on:data-highlighted:bg-surface-transparent-primary-25-inverted",
+                    "pressed:bg-surface-transparent-primary-25-inverted data-on:pressed:bg-surface-transparent-primary-50-inverted",
                 ],
             },
             destructive: {
-                true: "text-status-error! hover:bg-surface-error/25 data-highlighted:bg-surface-error/25",
+                true: "text-status-error! hover:bg-surface-error/25 data-highlighted:bg-surface-error/25 pressed:bg-surface-error/50",
                 false: "",
             },
         },

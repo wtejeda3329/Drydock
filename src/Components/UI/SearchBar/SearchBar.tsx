@@ -212,6 +212,9 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
                                     "flex shrink-0 cursor-pointer items-center justify-center rounded-pill text-text-tertiary transition-[background-color,color] duration-300",
                                     generic ? "hover:bg-surface-transparent-primary-10-inverted" : "hover:bg-surface-transparent-primary-action-10",
                                     "hover:text-text-primary",
+                                    // Pressed (src/styles/base.css): one rung past hover.
+                                    "pressable pressed:duration-100 pressed:text-text-primary",
+                                    generic ? "pressed:bg-surface-transparent-primary-25-inverted" : "pressed:bg-surface-transparent-primary-action-25",
                                     "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
                                     clearPadding[size],
                                 )}

@@ -2,6 +2,7 @@ import {type ComponentProps, forwardRef, type ReactNode} from 'react'
 import {Switch} from '@base-ui/react/switch'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
+import {invalidProps} from './Checkbox'
 
 /**
  * ToggleBase — the switch on its own, Figma `_ToggleBase`.
@@ -23,9 +24,15 @@ import {cn} from '../../../lib/cn'
 export const toggleStyles = cva(
     [
         "group relative inline-flex shrink-0 items-center rounded-pill p-3xs cursor-pointer select-none outline-none",
-        "bg-surface-transparent-neutral-50 transition-colors duration-300",
+        // `--dd-overlay`: the on track's hover and held overlays fade with its fill (src/styles/base.css).
+        "bg-surface-transparent-neutral-50 transition-[color,background-color,border-color,outline-color,--dd-overlay] duration-300",
         // The track lights up when its own label is hovered too (`Toggle` is the `group/toggle`).
         "hover:bg-surface-transparent-neutral-75 group-hover/toggle:bg-surface-transparent-neutral-75",
+        // Pressed (src/styles/base.css): one rung past hover, on the track itself or anywhere on its Toggle's row.
+        "pressable pressed:duration-100 group-pressed/toggle:duration-100",
+        "pressed:bg-surface-transparent-neutral-90 group-pressed/toggle:bg-surface-transparent-neutral-90",
+        // Invalid (Tej, 2026-12-11): a `status-error` ring inside the track (the outline is the focus ring's).
+        "data-invalid:inset-ring-2 data-invalid:inset-ring-status-error",
         "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         "data-disabled:opacity-40 data-disabled:pointer-events-none",
     ],
@@ -43,10 +50,14 @@ export const toggleStyles = cva(
                 false: [
                     "data-checked:bg-primary-action data-checked:hover:bg-primary-action data-checked:hover:overlay-surface-transparent-25",
                     "data-checked:group-hover/toggle:bg-primary-action data-checked:group-hover/toggle:overlay-surface-transparent-25",
+                    "data-checked:pressed:bg-primary-action data-checked:pressed:overlay-surface-transparent-50",
+                    "data-checked:group-pressed/toggle:bg-primary-action data-checked:group-pressed/toggle:overlay-surface-transparent-50",
                 ],
                 true: [
                     "data-checked:bg-surface-elevation-0-inverted data-checked:hover:bg-surface-elevation-0-inverted data-checked:hover:overlay-surface-transparent-primary-25",
                     "data-checked:group-hover/toggle:bg-surface-elevation-0-inverted data-checked:group-hover/toggle:overlay-surface-transparent-primary-25",
+                    "data-checked:pressed:bg-surface-elevation-0-inverted data-checked:pressed:overlay-surface-transparent-primary-50",
+                    "data-checked:group-pressed/toggle:bg-surface-elevation-0-inverted data-checked:group-pressed/toggle:overlay-surface-transparent-primary-50",
                 ],
             },
         },
@@ -83,6 +94,9 @@ type SwitchProps = {
     defaultChecked?: boolean
     onCheckedChange?: (checked: boolean) => void
     disabled?: boolean
+    /** Failed a form's check: a `status-error` ring in the track (and the label in it, on a `Toggle`). Inside a Base UI
+        `Field`, its own validity does it. */
+    invalid?: boolean
     /** Form field name (hidden input). */
     name?: string
     /** Form value when on. */
@@ -92,9 +106,10 @@ type SwitchProps = {
 export type ToggleBaseProps = Omit<ComponentProps<"span">, "onChange" | "value"> & SwitchProps
 
 export const ToggleBase = forwardRef<HTMLSpanElement, ToggleBaseProps>(
-    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, name, value, className, ...props}, ref) => (
+    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, invalid, name, value, className, ...props}, ref) => (
         <Switch.Root
             ref={ref}
+            {...invalidProps(invalid)}
             checked={checked}
             defaultChecked={defaultChecked}
             onCheckedChange={onCheckedChange ? (next) => onCheckedChange(next) : undefined}
@@ -134,13 +149,16 @@ export type ToggleProps = Omit<ComponentProps<"label">, "onChange"> &
  * on hover. The ref goes to the switch, so it can be focused.
  */
 export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
-    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, name, value, label, labelSide = "end", className, ...props}, ref) => (
+    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, invalid, name, value, label, labelSide = "end", className, ...props}, ref) => (
         <label
             className={cn(
                 "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-start gap-xs transition-colors duration-300",
                 labelType[size],
                 "text-text-tertiary hover:text-text-secondary",
                 "has-[[data-checked]]:text-text-primary has-[[data-checked]]:hover:text-text-secondary",
+                // Held: the ink one step past hover. Invalid: `status-error`, as a TextField's label.
+                "pressable pressed:duration-100 pressed:text-text-primary has-[[data-checked]]:pressed:text-text-primary",
+                "has-[[data-invalid]]:text-status-error has-[[data-invalid]]:hover:text-status-error has-[[data-invalid]]:pressed:text-status-error",
                 disabled && "pointer-events-none",
                 labelSide === "start" && "flex-row-reverse",
                 className,
@@ -159,6 +177,7 @@ export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
                     defaultChecked={defaultChecked}
                     onCheckedChange={onCheckedChange}
                     disabled={disabled}
+                    invalid={invalid}
                     name={name}
                     value={value}
                 />

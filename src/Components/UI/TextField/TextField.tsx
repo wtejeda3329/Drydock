@@ -67,11 +67,18 @@ export const textFieldBoxStyles = cva(
                     "border-stroke-primary bg-surface-transparent-primary-10",
                     "hover:bg-surface-transparent-primary-25 hover:border-surface-transparent-primary-action-50",
                     "group-data-focused:bg-surface-transparent-primary-10! group-data-focused:border-primary-ink! data-focused:bg-surface-transparent-primary-10! data-focused:border-primary-ink!",
+                    // Read-only (Tej, 2026-12-11: "Read-Only Text Fields"): no fill and no hover, so it reads as fixed. Its
+                    // text still selects and copies, and focus still shows (the outline above), for the keyboard. Focused,
+                    // it keeps no fill: the focused rest fill above is `!`, so this restates it with one more condition.
+                    "has-[[readonly]]:bg-transparent has-[[readonly]]:hover:bg-transparent has-[[readonly]]:hover:border-stroke-primary",
+                    "has-[[readonly]]:group-data-focused:bg-transparent! has-[[readonly]]:data-focused:bg-transparent!",
                 ],
                 true: [
                     "border-stroke-neutral-primary bg-surface-transparent-neutral-10",
                     "hover:bg-surface-transparent-primary-10-inverted hover:border-surface-transparent-primary-50-inverted",
                     "group-data-focused:bg-surface-transparent-neutral-10! group-data-focused:border-text-secondary! data-focused:bg-surface-transparent-neutral-10! data-focused:border-text-secondary!",
+                    "has-[[readonly]]:bg-transparent has-[[readonly]]:hover:bg-transparent has-[[readonly]]:hover:border-stroke-neutral-primary",
+                    "has-[[readonly]]:group-data-focused:bg-transparent! has-[[readonly]]:data-focused:bg-transparent!",
                 ],
             },
             multiline: {

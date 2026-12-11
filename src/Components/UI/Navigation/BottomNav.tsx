@@ -1,6 +1,7 @@
 import {type ComponentProps, createContext, forwardRef, type ReactElement, type ReactNode, useCallback, useContext, useEffect, useRef} from 'react'
 import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cn} from '../../../lib/cn'
+import {NavPickProvider, useNavItem} from '../../../lib/navPress'
 import {RenderAs} from '../../../lib/renderAs'
 
 /** Set by `BottomNav`: its items are neutral. */
@@ -35,26 +36,34 @@ export type BottomNavItemProps = Omit<ComponentProps<"a">, "children"> & {
     children: ReactNode
 }
 
-export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>(({icon: ItemIcon, active = false, render, className, children, ...props}, ref) => {
+export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>(({icon: ItemIcon, active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
     const {generic} = useContext(BottomNavContext)
+    // A pick shows at once, and a long hold opens the item (src/lib/navPress.tsx).
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
-        "data-active": active || undefined,
+        "data-active": shown || undefined,
         className: cn(
             // `flex-1`: the bar divides evenly between its items, whatever the
             // count, and `items-center` centres each one in its share.
-            "group flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-xs-semibold text-text-disabled no-underline cursor-pointer select-none outline-none transition-colors duration-300",
+            "group/bottom-nav-item flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-xs-semibold text-text-disabled no-underline cursor-pointer select-none no-touch-callout outline-none transition-colors duration-300",
             "hover:text-text-primary",
             generic ? "data-active:text-text-primary" : "data-active:text-primary-ink",
+            // Pressed (src/styles/base.css): a nav item held shows the chosen item a moment early, its ink and its filled
+            // icon, so letting go changes nothing (Tej, 2026-12-11, "Native Tab-Bar Feel": the icon used to shrink 10 %
+            // and then pop to the bigger filled one). A phone never hovers, so this is the only answer a tap gets.
+            "pressable pressed:duration-100",
+            generic ? "pressed:text-text-primary" : "pressed:text-primary-ink",
             "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-ink focus-visible:rounded-xs",
             className,
         ),
         ...props,
+        ...handlers,
     }
     const content = (
         <>
-            <ItemIcon size={24} weight="light" className="shrink-0 group-data-active:hidden" aria-hidden />
-            <ItemIcon size={24} weight="fill" className="hidden shrink-0 group-data-active:block" aria-hidden />
+            <ItemIcon size={24} weight="light" className="shrink-0 group-data-active/bottom-nav-item:hidden group-pressed/bottom-nav-item:hidden" aria-hidden />
+            <ItemIcon size={24} weight="fill" className="hidden shrink-0 group-data-active/bottom-nav-item:block group-pressed/bottom-nav-item:block" aria-hidden />
             <span className="whitespace-nowrap">{children}</span>
         </>
     )
@@ -135,6 +144,7 @@ export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, saf
     useBottomInset(nav)
     return (
         <BottomNavContext.Provider value={{generic}}>
+            <NavPickProvider>
             <nav
                 ref={setNav}
                 aria-label="Primary"
@@ -149,6 +159,7 @@ export const BottomNav = forwardRef<HTMLElement, BottomNavProps>(({children, saf
                 {/* eslint-disable-next-line drydock/spacing-axis -- the bar is a fixed 51 + its rule (Figma 719:6985); density padding inside it would overflow. */}
                 <div className="flex h-[51px] items-start pt-xs">{children}</div>
             </nav>
+            </NavPickProvider>
         </BottomNavContext.Provider>
     )
 })

@@ -90,6 +90,8 @@ export const datePickerDayStyles = cva(
         "flex items-center justify-center rounded-pill cursor-pointer select-none outline-none transition-[background-color,color,border-color] duration-300",
         "focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-ink",
         "disabled:cursor-default disabled:opacity-40",
+        // Pressed (src/styles/base.css): a day only deepens, one rung past hover; the grid never moves.
+        "pressable pressed:duration-100",
     ],
     {
         variants: {
@@ -101,8 +103,8 @@ export const datePickerDayStyles = cva(
         compoundVariants: [
             {selected: true, generic: false, className: "bg-primary-action text-text-on-primary"},
             {selected: true, generic: true, className: "bg-text-primary text-surface-elevation-0"},
-            {selected: false, generic: false, className: "enabled:hover:bg-surface-transparent-primary-action-10"},
-            {selected: false, generic: true, className: "enabled:hover:bg-surface-transparent-primary-10-inverted"},
+            {selected: false, generic: false, className: "enabled:hover:bg-surface-transparent-primary-action-10 enabled:pressed:bg-surface-transparent-primary-action-25"},
+            {selected: false, generic: true, className: "enabled:hover:bg-surface-transparent-primary-10-inverted enabled:pressed:bg-surface-transparent-primary-25-inverted"},
             // ★ `text-disabled` on purpose (Tej, 2026-11-06): the neighbouring months recede. It fails axe contrast, and Tej
             // ruled that acceptable here; the stories exclude these cells (`data-outside`) from the contrast rule only.
             {selected: false, outside: true, className: "text-text-disabled"},
@@ -350,11 +352,11 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                                             triggerEl.current?.focus()
                                         }}
                                         className={cn(
-                                            "pointer-events-auto -m-2xs flex cursor-pointer items-center justify-center rounded-pill p-2xs text-text-tertiary transition-[background-color,color] duration-300 hover:text-text-primary",
+                                            "pointer-events-auto -m-2xs flex cursor-pointer items-center justify-center rounded-pill p-2xs text-text-tertiary transition-[background-color,color] duration-300 hover:text-text-primary pressable pressed:duration-100 pressed:text-text-primary",
                                             // ⚠️ A thumb needs 44 and the × is 26 to 36 across, so on a touch screen its target is a 44 square
                                             // centred on it. Never under a mouse: there it would take clicks meant for the caret beside it.
                                             "relative pointer-coarse:before:absolute pointer-coarse:before:top-1/2 pointer-coarse:before:left-1/2 pointer-coarse:before:size-11 pointer-coarse:before:-translate-1/2 pointer-coarse:before:content-['']",
-                                            generic ? "hover:bg-surface-transparent-primary-10-inverted" : "hover:bg-surface-transparent-primary-action-10",
+                                            generic ? "hover:bg-surface-transparent-primary-10-inverted pressed:bg-surface-transparent-primary-25-inverted" : "hover:bg-surface-transparent-primary-action-10 pressed:bg-surface-transparent-primary-action-25",
                                             "outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
                                         )}
                                     >

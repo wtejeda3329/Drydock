@@ -29,7 +29,15 @@ export const chipStyles = cva(
     [
         "group inline-flex shrink-0 items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "rounded-pill border bg-transparent",
-        "transition-all duration-300",
+        // A list, never `all`, and `--dd-overlay` in it, so an overlay fades (src/styles/base.css): Chromium leaves a
+        // registered colour out of `all`, and under `all` Safari moves `background-image` in one jump.
+        "transition-[color,background-color,border-color,outline-color,border-radius,box-shadow,opacity,scale,--dd-overlay] duration-300",
+        // Pressed (src/styles/base.css): one rung past hover and a 3 % press-in. Base UI's `data-pressed` is SELECTED here.
+        // A selected chip held keeps its hover fill (it is "on", and the deeper fill took its label under 4.5:1), and an
+        // unselected one's brand ink steps up to `text-primary` (Tej, 2026-12-11, "Keep Text Readable").
+        "pressable pressed:duration-100 pressed:scale-97",
+        // Reduced motion: the press-in still shows, at once (src/styles/base.css).
+        "motion-reduce:transition-[color,background-color,border-color,border-radius,box-shadow,opacity,--dd-overlay]",
         "data-pressed:border-transparent",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         "disabled:opacity-40 disabled:pointer-events-none data-disabled:opacity-40 data-disabled:pointer-events-none",
@@ -59,12 +67,15 @@ export const chipStyles = cva(
              */
             generic: {
                 false: [
-                    "border-stroke-primary text-primary-ink hover:bg-surface-transparent-primary-action-10-inverted",
+                    "border-stroke-primary text-primary-ink hover:bg-surface-transparent-primary-action-10-inverted pressed:bg-surface-transparent-primary-action-25-inverted pressed:text-text-primary",
                     "data-pressed:bg-primary-action data-pressed:text-text-on-primary data-pressed:hover:bg-primary-action data-pressed:hover:overlay-surface-transparent-10",
+                    "data-pressed:pressed:bg-primary-action data-pressed:pressed:overlay-surface-transparent-10 data-pressed:pressed:text-text-on-primary",
                 ],
                 true: [
                     "border-stroke-neutral-primary text-text-secondary hover:bg-surface-transparent-primary-10-inverted hover:text-text-primary",
+                    "pressed:bg-surface-transparent-primary-25-inverted pressed:text-text-primary",
                     "data-pressed:bg-surface-transparent-primary-25-inverted data-pressed:text-text-primary data-pressed:hover:bg-surface-transparent-primary-25-inverted",
+                    "data-pressed:pressed:bg-surface-transparent-primary-25-inverted",
                 ],
             },
         },

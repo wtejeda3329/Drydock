@@ -61,10 +61,11 @@ export type ToolbarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl"
 const trayHeight: Record<ToolbarSize, string> = {xs: controlHeight.xs, sm: controlHeight.sm, md: controlHeight.md, lg: controlHeight.lg, xl: controlHeight.xl, "2xl": controlHeight["2xl"]}
 const trayWidth: Record<ToolbarSize, string> = {xs: controlWidth.xs, sm: controlWidth.sm, md: controlWidth.md, lg: controlWidth.lg, xl: controlWidth.xl, "2xl": controlWidth["2xl"]}
 
-/** "On": a pressed toggle, or a tool whose menu is open. Hover keeps it on. */
+/** "On": a pressed toggle, or a tool whose menu is open. Hover keeps it on; held down, an "on" toggle goes one rung past
+    it, as everything does (src/styles/base.css; Base UI's `data-pressed` is ON, the `pressed:` variant is HELD). */
 const on = {
-    themed: "data-pressed:bg-surface-transparent-primary-action-25 data-pressed:text-text-primary data-pressed:hover:bg-surface-transparent-primary-action-25 data-popup-open:bg-surface-transparent-primary-action-25 data-popup-open:text-text-primary",
-    generic: "data-pressed:bg-surface-transparent-primary-25-inverted! data-popup-open:bg-surface-transparent-primary-25-inverted!",
+    themed: "data-pressed:bg-surface-transparent-primary-action-25 data-pressed:text-text-primary data-pressed:hover:bg-surface-transparent-primary-action-25 trigger-open:bg-surface-transparent-primary-action-25 trigger-open:text-text-primary data-pressed:pressed:bg-surface-transparent-primary-action-25",
+    generic: "data-pressed:bg-surface-transparent-primary-25-inverted! trigger-open:bg-surface-transparent-primary-25-inverted! data-pressed:pressed:bg-surface-transparent-primary-25-inverted!",
 }
 
 export type ToolbarProps = Omit<ComponentProps<"div">, "dir" | "aria-label"> & {

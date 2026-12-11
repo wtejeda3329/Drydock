@@ -31,7 +31,13 @@ import {CJLightsInline} from '../../Brand/CJLights/CJLightsInline'
 export const buttonStyles = cva(
     [
         "inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
-        "transition-all duration-300",
+        // A list, never `all`, and `--dd-overlay` in it, so an overlay fades (src/styles/base.css): Chromium leaves a
+        // registered colour out of `all`, and under `all` Safari moves `background-image` in one jump.
+        "transition-[color,background-color,border-color,outline-color,border-radius,box-shadow,opacity,scale,--dd-overlay] duration-300",
+        // Pressed (src/styles/base.css): one rung past hover and a 3 % press-in, in fast and out at the button's own pace.
+        "pressable pressed:duration-100 pressed:scale-97",
+        // Reduced motion: the press-in still shows, at once, so held never looks like hover; nothing moves (it fades nothing).
+        "motion-reduce:transition-[color,background-color,border-color,border-radius,box-shadow,opacity,--dd-overlay]",
         "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
         // `focusableWhenDisabled` swaps the native attribute for aria-disabled, so `:disabled` alone stops matching and
         // a disabled button reads as live. Base UI sets `data-disabled` either way (Tej caught it on the site 2026-09-15).
@@ -40,9 +46,14 @@ export const buttonStyles = cva(
     {
         variants: {
             hierarchy: {
-                primary: "bg-primary-action text-text-on-primary hover:bg-primary-action-hover",
-                secondary: "bg-transparent border border-stroke-primary text-primary-ink hover:bg-surface-transparent-primary-action-10",
-                tertiary: "bg-transparent text-primary-ink hover:bg-surface-transparent-primary-action-10",
+                // A button that opens a menu keeps its hover look while the menu is open (`trigger-open`, base.css; Tej
+                // 2026-12-11: it read as at rest, where Dropdown and Toolbar already stayed lit). Not `data-popup-open`:
+                // a Tooltip's trigger carries that too, so an IconButton took the look whenever its label showed.
+                // Held, the brand ink steps up to `text-primary`: on the deeper fill it fell under 4.5:1 (CombJelly light,
+                // 3.9). Tej, 2026-12-11, "Keep Text Readable": held never makes a label harder to read.
+                primary: "bg-primary-action text-text-on-primary hover:bg-primary-action-hover pressed:bg-primary-action-hover trigger-open:bg-primary-action-hover",
+                secondary: "bg-transparent border border-stroke-primary text-primary-ink hover:bg-surface-transparent-primary-action-10 pressed:bg-surface-transparent-primary-action-25 pressed:text-text-primary trigger-open:bg-surface-transparent-primary-action-10",
+                tertiary: "bg-transparent text-primary-ink hover:bg-surface-transparent-primary-action-10 pressed:bg-surface-transparent-primary-action-25 pressed:text-text-primary trigger-open:bg-surface-transparent-primary-action-10",
             },
             // ⚠️ HEIGHTS ARE DECLARED, where they used to be emergent. Only
             // `xs` stated one; every other size was whatever its padding plus
@@ -104,8 +115,8 @@ export const buttonStyles = cva(
         },
         compoundVariants: [
             // Corner contraction on hover — primary & secondary only, never pill.
-            {hierarchy: ["primary", "secondary"], size: ["xl", "lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs"},
-            {hierarchy: ["primary", "secondary"], size: ["xs", "2xs"], pill: false, className: "hover:rounded-button-sharp"},
+            {hierarchy: ["primary", "secondary"], size: ["xl", "lg", "md", "sm"], pill: false, className: "hover:rounded-button-3xs pressed:rounded-button-3xs trigger-open:rounded-button-3xs"},
+            {hierarchy: ["primary", "secondary"], size: ["xs", "2xs"], pill: false, className: "hover:rounded-button-sharp pressed:rounded-button-sharp trigger-open:rounded-button-sharp"},
             // iconOnly: a square, as wide as the size is tall. The width is
             // declared like the height: padding plus an icon only ever
             // approximated it, and `aspect-square` squares the content box.
@@ -122,13 +133,16 @@ export const buttonStyles = cva(
             // ⚠️ Secondary / tertiary hover is `surface-error` at 25 %, not the solid token
             // (Tej, 2026-10-20): there are no transparent error tokens, and the solid dark
             // red sat on any non-default surface as a block. Same colour, see-through.
-            {destructive: true, hierarchy: "primary", className: "bg-status-error! text-text-primary-inverted! hover:bg-status-error! hover:overlay-surface-transparent-primary-10-inverted"},
-            {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error/25!"},
-            {destructive: true, hierarchy: "tertiary", className: "text-status-error! hover:bg-surface-error/25!"},
+            {destructive: true, hierarchy: "primary", className: "bg-status-error! text-text-primary-inverted! hover:bg-status-error! hover:overlay-surface-transparent-primary-10-inverted pressed:bg-status-error! pressed:overlay-surface-transparent-primary-25-inverted trigger-open:overlay-surface-transparent-primary-10-inverted"},
+            // Held, a destructive button keeps its hover fill and presses in: its ink is the warning, so it can't step up
+            // to `text-primary` as a brand label does, and on `surface-error/50` it read at 3.8:1 (Tej's "Keep Text
+            // Readable", 2026-12-11). The same for the generic primary, whose `-50` overlay greyed it to 3.9:1.
+            {destructive: true, hierarchy: "secondary", className: "border-status-error/10! text-status-error! hover:bg-surface-error/25! pressed:bg-surface-error/25! trigger-open:bg-surface-error/25!"},
+            {destructive: true, hierarchy: "tertiary", className: "text-status-error! hover:bg-surface-error/25! pressed:bg-surface-error/25! trigger-open:bg-surface-error/25!"},
             // Generic — monochrome "inverted surface" button for use on brand-colored surfaces.
-            {generic: true, destructive: false, hierarchy: "primary", className: "bg-surface-elevation-0-inverted! text-text-primary-inverted! hover:bg-surface-elevation-0-inverted! hover:overlay-surface-transparent-primary-25"},
-            {generic: true, destructive: false, hierarchy: "secondary", className: "border-stroke-neutral-primary! text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted!"},
-            {generic: true, destructive: false, hierarchy: "tertiary", className: "text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted!"},
+            {generic: true, destructive: false, hierarchy: "primary", className: "bg-surface-elevation-0-inverted! text-text-primary-inverted! hover:bg-surface-elevation-0-inverted! hover:overlay-surface-transparent-primary-25 pressed:bg-surface-elevation-0-inverted! pressed:overlay-surface-transparent-primary-25 trigger-open:overlay-surface-transparent-primary-25"},
+            {generic: true, destructive: false, hierarchy: "secondary", className: "border-stroke-neutral-primary! text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted! pressed:bg-surface-transparent-primary-25-inverted! trigger-open:bg-surface-transparent-primary-10-inverted!"},
+            {generic: true, destructive: false, hierarchy: "tertiary", className: "text-surface-elevation-0-inverted! hover:bg-surface-transparent-primary-10-inverted! pressed:bg-surface-transparent-primary-25-inverted! trigger-open:bg-surface-transparent-primary-10-inverted!"},
         ],
         defaultVariants: {
             hierarchy: "primary",

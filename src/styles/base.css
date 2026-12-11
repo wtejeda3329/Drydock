@@ -1,4 +1,4 @@
-/* Drydock — base rules that travel with the stylesheet (not tokens): the hover variant and the page ground. */
+/* Drydock — base rules that travel with the stylesheet (not tokens): the hover and pressed variants and the page ground. */
 
 /* `hover:` utilities also apply when an element carries `data-hover` — lets
    Storybook / docs render hover states statically without touching components. */
@@ -10,6 +10,75 @@
     }
     &[data-hover] {
         @slot;
+    }
+}
+
+/* `pressed:` — while a control is held down: a click or a tap in progress, or Space held on a focused native button (Tej,
+   2026-12-11: "we're missing pressed states for everything"; his pick "Deeper Fill + Press-In"). The rule, one per case:
+   a translucent fill goes ONE RUNG PAST its hover on the token ladder (10 → 25 → 50); a solid fill keeps its hover
+   fill (no token goes further in the same direction in every brand: DeadByte's hover darkens its white where Drydock's
+   lightens its cyan); and buttons, icon buttons, chips and clickable cards also press in by 3 %. Rows, tabs, menu
+   items, nav items and fields only deepen. A phone never hovers, so there the press is the only feedback a tap gets.
+   It is NOT Base UI's `data-pressed`, which means a toggle is ON. An element carrying `data-pressing` shows it too,
+   so stories render the pressed state statically, as `data-hover` does for hover. Code only: Figma has no pressed
+   variants (Tej, the same day: "we do NOT need these in Figma"). */
+@custom-variant pressed {
+    /* Not on a control that won't act: disabled, or read-only (Base UI's `data-readonly` on a Checkbox, Radio or
+       Switch that can't be changed). */
+    &:active:not(:disabled, [data-disabled], [aria-disabled="true"], [data-readonly], [aria-readonly="true"]) {
+        @slot;
+    }
+    &[data-pressing] {
+        @slot;
+    }
+}
+
+/* `trigger-open:` — a control whose menu, popover, list or dialog is open: `aria-expanded` on a control that has a popup.
+   Not Base UI's `data-popup-open`, which a Tooltip's trigger carries too, so every IconButton (a tooltip by default)
+   took its open look while its label showed (the adversarial review, 2026-12-11). And not `aria-expanded` alone, which
+   a disclosure carries (SideNav's toggle while the rail is open). `:where()` keeps it at one attribute's weight, so a
+   held look still wins over it, as it did over `data-popup-open`. */
+@custom-variant trigger-open {
+    &[aria-expanded="true"]:where([aria-haspopup]:not([aria-haspopup="false"])) {
+        @slot;
+    }
+}
+
+/* A control with its own pressed look turns off the browser's tap flash (iOS paints a grey box over whatever is
+   tapped, square whatever the control's corners). Per control, never on the body: an app's own elements keep theirs.
+   ⚠️ The property is inherited, so put it on the control itself; where a control holds an app's own content (an
+   Accordion's panel), `tap-flash` on that content gives its links and buttons the browser's flash back. */
+@utility pressable {
+    -webkit-tap-highlight-color: transparent;
+}
+
+@utility tap-flash {
+    -webkit-tap-highlight-color: initial;
+}
+
+/* A nav item is app chrome, not a link to share: a finger held on it shows no Safari link menu (Open in New Tab…), and
+   letting go opens it, as a native tab bar does (Tej, 2026-12-11, "Native Tab-Bar Feel"; src/lib/navPress.ts). */
+@utility no-touch-callout {
+    -webkit-touch-callout: none;
+}
+
+/* Overlays fade (Tej, 2026-12-11, "Fade Like Fills"). An `overlay-*` (src/styles/utilities.css) was a background
+   image, which CSS can't fade, so it snapped on while the fill under it faded: a Toggle clicked on dimmed for ~60 ms on
+   its way to the brand colour. Now the overlay's colour is a registered property that transitions like any colour, and
+   anything that can wear an overlay always carries the (transparent, at rest) layer, so there is something to fade
+   from. ⚠️ A component lists its transitions and names `--dd-overlay` among them, never `transition-all`: Chromium leaves a
+   registered colour out of `all`, and with `all` Safari also "transitions" `background-image`, in one jump, so the
+   overlay snapped there either way (measured in iOS 26 Safari, 2026-12-11; Playwright's WebKit doesn't repaint it at
+   all, so prove a fade in real Safari, not there). */
+@property --dd-overlay {
+    syntax: "<color>";
+    inherits: false;
+    initial-value: transparent;
+}
+
+@layer base {
+    [class*="overlay-"] {
+        background-image: linear-gradient(var(--dd-overlay), var(--dd-overlay));
     }
 }
 

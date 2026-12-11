@@ -53,6 +53,9 @@ export const pillTabStyles = cva(
     [
         "group inline-flex items-center justify-center whitespace-nowrap cursor-pointer select-none",
         "transition-[color,background-color,border-color,box-shadow,opacity] duration-300",
+        // Pressed (src/styles/base.css): a tab only deepens, one rung past its hover, which for a bar that paints its
+        // own fills is the chosen tab's fill a moment early. The chosen tab keeps its look: pressing it does nothing.
+        "pressable pressed:duration-100",
         // Ink, hover and the active fill live in the compound variants below:
         // they differ between brand-tinted and generic, and between a bar that
         // paints its own fills and one with a sliding indicator.
@@ -120,6 +123,8 @@ export const pillTabStyles = cva(
                     // which vanished on an elevation-3 or -4 card. A segmented control and a SideNav keep it: each is opaque.
                     "data-active:bg-surface-transparent-primary-action-25 data-active:hover:bg-surface-transparent-primary-action-25",
                     "data-active:text-text-primary data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
+                    "pressed:bg-surface-transparent-primary-action-25 pressed:text-text-primary",
+                    "data-active:pressed:bg-surface-transparent-primary-action-25 data-active:pressed:text-text-primary",
                 ],
             },
             // SegmentedControl (Tej, 2026-10-14): hover paints NO fill, so
@@ -132,6 +137,9 @@ export const pillTabStyles = cva(
                 className: [
                     "hover:text-primary-ink-hover data-hover:text-primary-ink-hover",
                     "data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
+                    // Pressed: the ink one step past hover, and still no fill (his 2026-10-14 ruling holds). In light the
+                    // hover ink is already the brand's deepest, so the step is `text-primary`; a chosen segment keeps its ink.
+                    "pressed:text-text-primary data-active:pressed:text-primary-contrast",
                 ],
             },
             {
@@ -141,6 +149,7 @@ export const pillTabStyles = cva(
                     "hover:bg-surface-transparent-primary-10-inverted hover:text-text-primary",
                     "data-hover:bg-surface-transparent-primary-10-inverted data-hover:text-text-primary",
                     "data-active:bg-surface-transparent-primary-25-inverted data-active:hover:bg-surface-transparent-primary-25-inverted",
+                    "pressed:bg-surface-transparent-primary-25-inverted pressed:text-text-primary data-active:pressed:bg-surface-transparent-primary-25-inverted",
                 ],
             },
             {
@@ -149,6 +158,7 @@ export const pillTabStyles = cva(
                 className: [
                     "hover:text-surface-transparent-primary-75-inverted data-hover:text-surface-transparent-primary-75-inverted",
                     "data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
+                    "pressed:text-text-primary",
                 ],
             },
             // Horizontal: the declared height, and never narrower than tall, so a tab with no visible label is a circle.
@@ -262,7 +272,7 @@ export const PillTab = forwardRef<HTMLButtonElement, PillTabProps>(
                     labelOnlyWhenActive && ["px-0!", !pill && "transition-[color,background-color,border-color,box-shadow,opacity,padding]", activePadding[resolvedSize]],
                     // The bar's pill is the active fill, so the active tab paints none, hovered or not; it is
                     // positioned so the pill (behind it in the list) stays behind it and a fading label can sit in it.
-                    pill && "relative data-active:bg-transparent data-active:hover:bg-transparent data-active:data-hover:bg-transparent",
+                    pill && "relative data-active:bg-transparent data-active:hover:bg-transparent data-active:data-hover:bg-transparent data-active:pressed:bg-transparent",
                     className,
                 )}
                 {...props}

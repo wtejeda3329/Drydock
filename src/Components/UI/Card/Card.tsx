@@ -107,7 +107,7 @@ export function tintedSurface(tint: SurfaceTint, overlay: boolean): string {
 export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rounded-md px-xl py-density-md text-left", glassFill], {
     variants: {
         interactive: {
-            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color] duration-300 focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
+            true: "cursor-pointer select-none transition-[border-color,background-color,box-shadow,color,scale] duration-300 pressable pressed:duration-100 pressed:scale-97 motion-reduce:transition-[border-color,background-color,box-shadow,color] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
             false: "",
         },
         /** The Figma card: the inner glow, Mist Shadow lg and the 16px backdrop blur. `false` is a flat panel: none of them. */
@@ -121,8 +121,8 @@ export const cardStyles = cva(["relative flex w-full flex-col gap-density-md rou
         },
     },
     compoundVariants: [
-        {interactive: true, tint: "brand", className: "hover:border-primary-ink hover:bg-surface-transparent-primary-action-25-inverted"},
-        {interactive: true, tint: "neutral", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted"},
+        {interactive: true, tint: "brand", className: "hover:border-primary-ink hover:bg-surface-transparent-primary-action-25-inverted pressed:border-primary-ink pressed:bg-surface-transparent-primary-action-50-inverted"},
+        {interactive: true, tint: "neutral", className: "hover:border-stroke-neutral-primary hover:bg-surface-transparent-primary-10-inverted pressed:border-stroke-neutral-primary pressed:bg-surface-transparent-primary-25-inverted"},
     ],
     defaultVariants: {interactive: false, elevated: true, tint: "brand"},
 })
