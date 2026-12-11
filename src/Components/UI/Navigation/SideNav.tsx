@@ -55,6 +55,9 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
         className: cn(
             // The old Large Pill Tab, which is `2xl` on the control scale (72 tall); the rail is built around it.
             pillTabStyles({size: "2xl", ownBackground: true, generic}),
+            // The rail is its own opaque surface, so the current item keeps the solid fill and brand ink a pill tab had
+            // until 2026-12-11 (a tab bar's chosen pill went see-through then, to show on high cards; this never sat on one).
+            !generic && "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4 data-active:text-primary-contrast data-active:hover:text-primary-contrast data-active:data-hover:text-primary-contrast",
             "flex w-full justify-start overflow-hidden no-underline",
             className,
         ),

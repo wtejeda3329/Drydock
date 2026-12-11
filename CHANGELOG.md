@@ -6,6 +6,19 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **PillTabBar, Toolbar: the chosen tab shows on any card.** The active fill was a solid
+  `surface-primary-elevation-4`, nearly the colour of an elevation-3 or -4 card, so on drydock.design's own Tabs page
+  a chosen tab all but vanished and a hovered one showed more. It is a see-through `surface-transparent-primary-action-25`
+  now, stepping up from whatever is under it, with the label in `text-primary` (it was `primary-contrast`, which falls
+  under 4.5:1 on that fill), as the generic tab has. The same for a tinted Toolbar's pressed toggle and open menu. SegmentedControl and SideNav
+  are unchanged: each sits on an opaque surface of its own. Nothing to do when updating; a bar on
+  a low surface looks a little brighter. Story: PillTabBar → On a High Card (fails before this).
+- **Drawer: nothing drawn along the screen's edge.** Tej, 2026-12-11: sheets and side panels never wear the Mist
+  Shadow; it lit the edges they meet the screen on. So did the glass's own inner glow (`glassGlow`) and its border.
+  Drawer had `mist-shadow-sm` on `glassBase`; it is `glassFill` now, with the 4px backdrop blur the shadow used to
+  carry, and a border only on its open edge (a bottom sheet's top, a side panel's inner side). `Sheet` on a phone is a Drawer, so it changes too; Modal (and `Sheet`
+  on a wide screen) keeps its Mist Shadow. Nothing to do when updating.
+
 - **StatTile: the arrow carries the colour, the figure is ink.** The signed figure ("+18%", "−12%") was green or red;
   as text, light mode's status colours fall under 4.5:1 on a tinted section (green about 4:1, red about 3.5:1), and
   Lyfeboat's red failed even on its own glass (4.38:1). Now the arrow is green or red (a graphic, which needs 3:1) and

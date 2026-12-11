@@ -114,7 +114,12 @@ export const pillTabStyles = cva(
                 className: [
                     "hover:bg-surface-transparent-primary-action-10 hover:text-primary-contrast",
                     "data-hover:bg-surface-transparent-primary-action-10 data-hover:text-primary-contrast",
-                    "data-active:bg-surface-primary-elevation-4 data-active:hover:bg-surface-primary-elevation-4",
+                    // The chosen tab: a see-through brand fill, so it steps up from whatever surface the bar is on, and
+                    // `text-primary` on it, as the generic tab has (Tej, 2026-12-11: "you can't see the tabs because of
+                    // the high elevation backgrounds"). It was `surface-primary-elevation-4` with `primary-contrast`,
+                    // which vanished on an elevation-3 or -4 card. A segmented control and a SideNav keep it: each is opaque.
+                    "data-active:bg-surface-transparent-primary-action-25 data-active:hover:bg-surface-transparent-primary-action-25",
+                    "data-active:text-text-primary data-active:hover:text-text-primary data-active:data-hover:text-text-primary",
                 ],
             },
             // SegmentedControl (Tej, 2026-10-14): hover paints NO fill, so

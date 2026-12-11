@@ -168,13 +168,52 @@ export const FillStaysOn: Story = {
     },
 };
 
+/**
+ * On a high card (Tej, 2026-12-11: "you can't see the tabs because of the high elevation backgrounds"). The chosen
+ * pill was a solid `surface-primary-elevation-4`, nearly an elevation-4 card's own colour; it is see-through now, so
+ * it steps up from whatever is under it, with its label in `text-primary`.
+ */
+export const OnAHighCard: Story = {
+    parameters: {
+        // The tabs at rest keep their 50 % ink (Figma; flagged to Tej 2026-09-14, see Vertical / Stacked): on this card
+        // it measures under the 4.5:1 axe wants. What this story proves is the chosen tab, checked in its play.
+        a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
+    },
+    args: {size: "lg", labels: "always"},
+    render: (args) => (
+        <div className="rounded-lg bg-surface-primary-elevation-4 p-xl">
+            <PillTabBar {...args} aria-label="On an elevation-4 card" defaultValue="tabs">
+                {TOOLS.slice(0, 3).map(([value, label, Icon]) => <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>)}
+            </PillTabBar>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const list = within(canvasElement).getByRole("tablist", {name: "On an elevation-4 card"});
+        // The moving pill at rest: the indicator's rounded span, once it has been placed on the chosen tab.
+        const pill = await waitFor(() => {
+            const rest = [...list.querySelectorAll<HTMLElement>("[data-pill-indicator] span.rounded-pill")].find((el) => el.dataset.placed);
+            if (!rest) throw new Error("the pill isn't placed yet");
+            return rest;
+        });
+        const alpha = (colour: string) => Number(/rgba?\([^)]*?,\s*([\d.]+)\)/.exec(colour)?.[1] ?? (colour.startsWith("rgb(") ? 1 : NaN));
+        // See-through, so the card shows through it and it can't match the card.
+        await expect(alpha(getComputedStyle(pill).backgroundColor)).toBeLessThan(1);
+        const probe = document.createElement("span");
+        probe.style.color = "var(--dd-text-primary)";
+        list.parentElement!.appendChild(probe);
+        const ink = getComputedStyle(probe).color;
+        probe.remove();
+        await expect(getComputedStyle(within(list).getByRole("tab", {name: "Tabs"})).color).toBe(ink);
+    },
+};
+
 /** PillTabBar/Vertical/Stacked (`orientation="vertical"`): square tiles, icon over label, no tray. ↑ / ↓ move focus. */
 export const VerticalStacked: Story = {
     name: "Vertical / Stacked",
     parameters: {
         // A tab at rest paints its icon and label in surface-transparent-primary-action-50 (Figma). Over the bar's
         // own tinted tray that measures 3.82:1, under the 4.5:1 axe wants — a design decision flagged to Tej
-        // 2026-09-14, not a bug to patch in a story. Hover and active lift the ink to primary-contrast.
+        // 2026-09-14, not a bug to patch in a story. Hover lifts the ink to primary-contrast, and active to text-primary.
         a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
     },
     args: {orientation: "vertical", layout: "stacked"},
@@ -197,7 +236,7 @@ export const VerticalInLine: Story = {
     parameters: {
         // A tab at rest paints its icon and label in surface-transparent-primary-action-50 (Figma). Over the bar's
         // own tinted tray that measures 3.82:1, under the 4.5:1 axe wants — a design decision flagged to Tej
-        // 2026-09-14, not a bug to patch in a story. Hover and active lift the ink to primary-contrast.
+        // 2026-09-14, not a bug to patch in a story. Hover lifts the ink to primary-contrast, and active to text-primary.
         a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
     },
     args: {orientation: "vertical", layout: "inline"},

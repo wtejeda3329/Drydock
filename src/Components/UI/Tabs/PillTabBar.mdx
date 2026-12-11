@@ -53,7 +53,8 @@ exactly on the active tab.
 
 <Canvas of={PillTabBarStories.PillMoves} />
 
-The pill wears the bar's active fill: the brand's `surface-primary-elevation-4`, or the neutral fill when `generic`.
+The pill wears the bar's active fill: the brand's see-through `surface-transparent-primary-action-25`, which shows on any card
+whatever its elevation, or the neutral fill when `generic`.
 When a design gives the active tab a look of its own (a border, a different fill), put it on the pill with
 `pillClassName`, not on the tabs with `data-active:` classes, which would stay put while the pill moves. Vertical
 bars keep a fill on each tab and don't move a pill.

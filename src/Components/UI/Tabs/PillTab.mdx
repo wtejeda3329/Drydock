@@ -11,7 +11,7 @@ item instead. Named `ToolTab` until 2026-12-09, when Tej picked "Pill Tab Bar" b
 were too easy to confuse; `ToolTab` still works for one release, as a deprecated alias. Built with `cva` and `cn` on Base UI
 `Tabs.Tab`, mirroring the Figma **PillTab/Horizontal** set one-to-one: State (Default · Hover · Selected · Disabled) ×
 Size (Large · Medium · Small). Icon and label share one ink: `primary-ink-muted` at rest,
-`primary-contrast` on hover and when selected. `orientation="vertical"` is Figma's **PillTab/Vertical** set — the same
+`primary-contrast` on hover, `text-primary` when selected. `orientation="vertical"` is Figma's **PillTab/Vertical** set — the same
 tab as a square tile, icon over label (see Vertical below).
 
 ```tsx
@@ -38,8 +38,13 @@ Selection is Base UI's `data-active` (and `aria-selected`); hover is `:hover`.
 |---|---|---|
 | Default | none | `primary-ink-muted` |
 | Hover | `surface-transparent-primary-action-10` | `primary-contrast` |
-| Active | `surface-primary-elevation-4` | `primary-contrast` |
+| Active | `surface-transparent-primary-action-25` | `text-primary` |
 | Disabled | any of the above at 40% opacity | `text-disabled` |
+
+The active fill is see-through, so it steps up from whatever the bar sits on: a solid `surface-primary-elevation-4`
+(until 2026-12-11) all but vanished on an elevation-3 or -4 card, where it was nearly the card's own colour. A
+`SegmentedControl`'s selected segment and a `SideNav`'s current item keep `surface-primary-elevation-4` and
+`primary-contrast`: each sits on an opaque surface of its own.
 
 <Canvas of={PillTabStories.States} />
 
@@ -196,7 +201,7 @@ gets its tokens.
 | Enter / Space | Activate the focused tab (immediately on focus in a SegmentedControl) |
 | Escape | Close an open tooltip |
 
-**State for styling.** `data-active` (the ink and, outside an indicator bar, the `surface-primary-elevation-4`
+**State for styling.** `data-active` (the ink and, outside an indicator bar, the `surface-transparent-primary-action-25`
 fill), `data-disabled`, `data-orientation`, `data-activation-direction`; `data-hover` renders the hover state
 statically, as the Matrix does.
 

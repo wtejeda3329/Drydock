@@ -23,8 +23,8 @@ import {Tooltip, TooltipProvider, type TooltipSide} from '../Tooltip/Tooltip'
  *   tool reads as active while its menu is open.
  * - `ToolbarSeparator`, `ToolbarGroup`.
  *
- * "On" is PillTab's active look (`surface-primary-elevation-4`, `primary-contrast`
- * ink), for a pressed toggle and for a tool whose menu is open, as Dock's
+ * "On" is PillTab's active look (`surface-transparent-primary-action-25`, `text-primary`
+ * ink; a solid `surface-primary-elevation-4` until 2026-12-11, lost on a high card), for a pressed toggle and for a tool whose menu is open, as Dock's
  * rich-text editor shows its tools (Tej, 2026-09-19; brought into Drydock
  * 2026-10-28). `generic` swaps the tint for neutral: the tray on the generic
  * Menu's surface, neutral ink, and "on" a stronger neutral fill.
@@ -63,7 +63,7 @@ const trayWidth: Record<ToolbarSize, string> = {xs: controlWidth.xs, sm: control
 
 /** "On": a pressed toggle, or a tool whose menu is open. Hover keeps it on. */
 const on = {
-    themed: "data-pressed:bg-surface-primary-elevation-4 data-pressed:text-primary-contrast data-pressed:hover:bg-surface-primary-elevation-4 data-popup-open:bg-surface-primary-elevation-4 data-popup-open:text-primary-contrast",
+    themed: "data-pressed:bg-surface-transparent-primary-action-25 data-pressed:text-text-primary data-pressed:hover:bg-surface-transparent-primary-action-25 data-popup-open:bg-surface-transparent-primary-action-25 data-popup-open:text-text-primary",
     generic: "data-pressed:bg-surface-transparent-primary-25-inverted! data-popup-open:bg-surface-transparent-primary-25-inverted!",
 }
 

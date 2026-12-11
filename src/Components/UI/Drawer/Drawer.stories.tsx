@@ -145,6 +145,42 @@ export const ScrollingFades: Story = {
 };
 
 /**
+ * Nothing is drawn along the screen's edge (Tej, 2026-12-11: "sheets and side panels should NEVER have the mist
+ * shadow - it looks weird since it shows up on the edge borders too... They can stay in the modals though"). Each
+ * side opened in turn: no shadow, no inner glow, and a border only on its open edge. Not in the sidebar.
+ */
+export const NothingOnTheScreensEdge: Story = {
+    render: (args) => (
+        <div style={{display: "flex", gap: 12}}>
+            {SIDES.map((side) => (
+                <Drawer key={side} {...args} side={side} title={`From the ${side}`} trigger={<Button hierarchy="secondary">{`Open ${side}`}</Button>} />
+            ))}
+        </div>
+    ),
+    tags: ["!dev", "!autodocs"],
+    play: async ({canvas}) => {
+        // Which border each side keeps: the one edge that faces the page.
+        const open: Record<DrawerSide, string> = {bottom: "top", left: "right", right: "left"};
+        for (const side of SIDES) {
+            await userEvent.click(canvas.getByRole("button", {name: `Open ${side}`}));
+            const panel = await waitFor(() => {
+                const el = document.querySelector<HTMLElement>("[data-slot='drawer']");
+                if (el === null) throw new Error(`the ${side} drawer has not opened`);
+                return el;
+            });
+            const look = getComputedStyle(panel);
+            await expect(look.boxShadow).toBe("none");
+            await expect(getComputedStyle(panel, "::after").boxShadow).toBe("none");
+            for (const edge of ["top", "right", "bottom", "left"]) {
+                await expect(`${edge} ${look.getPropertyValue(`border-${edge}-width`)}`).toBe(`${edge} ${edge === open[side] ? "1px" : "0px"}`);
+            }
+            await userEvent.keyboard("{Escape}");
+            await waitFor(() => expect(document.querySelector("[data-slot='drawer']")).toBeNull());
+        }
+    },
+};
+
+/**
  * The Scrolling story, reached from the keyboard. Its body is thirty clauses
  * and nothing else, so nothing in it can take focus — and a scroller is
  * scrolled by whatever in it has focus. The body is therefore a Tab stop

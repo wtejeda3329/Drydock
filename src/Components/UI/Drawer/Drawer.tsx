@@ -4,7 +4,7 @@ import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
 import {TokenScopeMarker, useTokenScope} from '../../../lib/tokenScope'
-import {glassBase, tintedSurface, type SurfaceTint} from '../Card/Card'
+import {glassFill, tintedSurface, type SurfaceTint} from '../Card/Card'
 import {DialogBody, DialogFooter, DialogHeader, dialogBackButton, dialogCloseButton, dialogScrim, type DialogStepProps, useStepFocus} from '../Modal/Modal'
 import type {ScrimWeight} from '../Scrim/Scrim'
 import {useSwipeToDismiss} from './useSwipeToDismiss'
@@ -22,18 +22,23 @@ import type {NotificationAction} from '../Notifications/Notification'
 export type DrawerSide = "bottom" | "left" | "right"
 
 /**
- * ⚠️ `mist-shadow-sm`, the lightest of the three. A bottom sheet is
- * ATTACHED to its edge and barely leaves the page — it arrived with the
- * heaviest shadow in the scale (Tej, 2026-09-22). The blur descends with
- * the shadow, so this also sets the panel's backdrop blur at 4px.
+ * ⚠️ No shadow and no inner glow. A sheet or a side panel is ATTACHED to
+ * its edge, and the Mist Shadow's inner glow, and the glass's own 20px one
+ * (`glassGlow`), lit the edges it meets the screen on too (Tej, 2026-12-11:
+ * "sheets and side panels should NEVER have the mist shadow - it looks weird
+ * since it shows up on the edge borders too... They can stay in the modals
+ * though"). It had been `mist-shadow-sm` since 2026-09-22. So it is the glass
+ * fill alone (`glassFill`); the shadow utility carried the 4px backdrop blur,
+ * so the blur is its own class now.
  */
-export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-density-md text-left outline-none", glassBase, "mist-shadow-sm", "transition-[translate] duration-300 ease-out"], {
+export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-density-md text-left outline-none", glassFill, "backdrop-blur-[4px]", "transition-[translate] duration-300 ease-out"], {
     variants: {
         side: {
+            // No border on any side that meets the screen: only the open edge is drawn (Tej, 2026-12-11, above).
             // Never under a phone's status bar (env(safe-area-inset-top) is 0 where there is none).
-            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl)-env(safe-area-inset-top,0px))] rounded-t-md border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
-            left: "inset-y-0 left-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
-            right: "inset-y-0 right-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
+            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl)-env(safe-area-inset-top,0px))] rounded-t-md border-x-0 border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
+            left: "inset-y-0 left-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-y-0 border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
+            right: "inset-y-0 right-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-y-0 border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
         },
     },
     defaultVariants: {side: "bottom"},

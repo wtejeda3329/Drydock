@@ -451,7 +451,7 @@ class PillMotion extends Component<Props> {
                     </span>
                     <span
                         ref={(el) => { this.rest = el }}
-                        className={cn("absolute top-0 left-0 rounded-pill opacity-0", generic ? "bg-surface-transparent-primary-25-inverted" : "bg-surface-primary-elevation-4", pillClassName)}
+                        className={cn("absolute top-0 left-0 rounded-pill opacity-0", generic ? "bg-surface-transparent-primary-25-inverted" : "bg-surface-transparent-primary-action-25", pillClassName)}
                     />
                     <span ref={(el) => { this.pieces = el }} className="invisible absolute top-0 left-0">
                         <span ref={(el) => { this.capL = el }} className="absolute top-0 left-0 rounded-l-pill" />

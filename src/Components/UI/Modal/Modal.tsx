@@ -32,7 +32,8 @@ export type ModalWidth = keyof typeof modalWidths
  * heaviest shadow in the scale and neither wants it: a modal is one step
  * off the page (Tej, 2026-09-22). The blur rides with the shadow — see
  * `glassBase` — so this is also what sets the panel's backdrop blur, at 8px
- * instead of 12.
+ * instead of 12. A modal keeps its shadow; a Drawer has none since 2026-12-11
+ * (Tej: "They can stay in the modals though").
  */
 export const modalStyles = cva(
     ["relative flex w-full flex-col gap-xs rounded-md px-xl py-density-md text-left", glassBase, "mist-shadow-md"],
