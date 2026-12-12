@@ -35,10 +35,12 @@ export const drawerStyles = cva(["fixed z-50 flex flex-col gap-xs px-xl py-densi
     variants: {
         side: {
             // No border on any side that meets the screen: only the open edge is drawn (Tej, 2026-12-11, above).
-            // Never under a phone's status bar (env(safe-area-inset-top) is 0 where there is none).
-            bottom: "inset-x-0 bottom-0 max-h-[calc(100vh-var(--spacing-3xl)-env(safe-area-inset-top,0px))] rounded-t-md border-x-0 border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
-            left: "inset-y-0 left-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-y-0 border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
-            right: "inset-y-0 right-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-y-0 border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
+            // Never under a phone's status bar, and its buttons clear the home indicator (env(safe-area-inset-*) is 0
+            // where there is none, and in any app that isn't edge to edge). Never taller than the screen actually
+            // showing: `svh`, as Modal's, so Safari's toolbars can't push the header and × off the top (2026-12-11).
+            bottom: "inset-x-0 bottom-0 pb-[calc(var(--spacing-density-md)+env(safe-area-inset-bottom,0px))] max-h-[calc(100svh-var(--spacing-3xl)-env(safe-area-inset-top,0px))] rounded-t-md border-x-0 border-b-0 data-starting-style:translate-y-full data-ending-style:translate-y-full",
+            left: "inset-y-0 left-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] pb-[calc(var(--spacing-density-md)+env(safe-area-inset-bottom,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-r-md border-y-0 border-l-0 data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
+            right: "inset-y-0 right-0 pt-[calc(var(--spacing-density-md)+env(safe-area-inset-top,0px))] pb-[calc(var(--spacing-density-md)+env(safe-area-inset-bottom,0px))] w-[400px] max-w-[calc(100vw-var(--spacing-3xl))] rounded-l-md border-y-0 border-r-0 data-starting-style:translate-x-full data-ending-style:translate-x-full",
         },
     },
     defaultVariants: {side: "bottom"},

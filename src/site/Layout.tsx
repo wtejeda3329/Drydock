@@ -1,4 +1,4 @@
-import {NavLink, Outlet, useLocation} from 'react-router-dom'
+import {Link, NavLink, Outlet, useLocation} from 'react-router-dom'
 import {AnchorIcon, ArrowSquareOutIcon, DiamondsFourIcon, HouseIcon, SlidersHorizontalIcon} from '@phosphor-icons/react'
 import {Button} from '../Components/UI/Button/Button'
 import {DrydockLogo} from '../Components/Brand/DrydockLogo'
@@ -7,7 +7,9 @@ import {IsoNavItems} from '../Components/DDWebsiteComponents/IsoNavItems.tsx'
 import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavSideDrawer'
 import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {SiteControls, useSitePrefs} from './components/SiteControls'
+import {whenPageTitled} from './components/usePageTitle'
 import {SiteBannerDock, SiteBannerProvider, useSiteBannerDock} from './components/SiteBanner'
+import {PageErrorBoundary} from './components/PageErrorBoundary'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
 import {useBuilder} from './builder/store'
 import {isSavedBrand, useSavedBrands, useSiteBrands} from './builder/siteBrands'
@@ -17,11 +19,13 @@ import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage} from './pages/hubs'
 import './builder/fonts.css'
 import './graphics/graphics.css'
 
+// Hubs link straight to their first tab: `/anchors` and `/components` only redirect there. `match` is what lights the link
+// (a plain Link, not a NavLink: a NavLink drops the item's aria-current="page" wherever its own `to` doesn't match).
 const NAV_ITEMS = [
-    {to: '/', label: 'Home', icon: HouseIcon},
-    {to: '/anchors', label: 'Anchors', icon: AnchorIcon},
-    {to: '/components', label: 'Components', icon: DiamondsFourIcon},
-    {to: '/playground', label: 'Playground', icon: SlidersHorizontalIcon},
+    {to: '/', match: '/', label: 'Home', icon: HouseIcon},
+    {to: `/anchors/${ANCHOR_PAGES[0]!.value}`, match: '/anchors', label: 'Anchors', icon: AnchorIcon},
+    {to: `/components/${COMPONENT_PAGES[0]!.value}`, match: '/components', label: 'Components', icon: DiamondsFourIcon},
+    {to: '/playground', match: '/playground', label: 'Playground', icon: SlidersHorizontalIcon},
 ]
 
 /** The component reference, built into the site under /storybook/ (scripts/build-site.mjs). */
@@ -45,15 +49,19 @@ export default function Layout() {
     // A new page starts at its top: switching tabs from halfway down a long page otherwise drops the reader into the
     // middle of the next one (Tej 2026-09-14). Instant, not smooth — a tab switch should feel like a swap, not a ride.
     useEffect(() => { window.scrollTo({top: 0, left: 0, behavior: 'instant' as ScrollBehavior}) }, [pathname])
+    // One page view per page actually shown, sent once that page has set its title (a lazy page sets it late). A path
+    // that only redirects (`/anchors`, a hub's unknown tab) is no page: the page it lands on sends the view.
     useEffect(() => {
         const [, hub, tab] = pathname.split('/')
         const pages: HubPage[] | undefined = hub === 'anchors' ? ANCHOR_PAGES : hub === 'components' ? COMPONENT_PAGES : undefined
         const page = pages?.find((p) => p.value === tab)
-        const id = requestAnimationFrame(() => pageview({path: pathname, hub: pages ? hub : undefined, tab: page?.value, title: document.title}))
-        return () => cancelAnimationFrame(id)
+        if (pages && !page) return undefined
+        let off = () => {}
+        const id = requestAnimationFrame(() => { off = whenPageTitled(pathname, (title) => pageview({path: pathname, hub: pages ? hub : undefined, tab: page?.value, title})) })
+        return () => { cancelAnimationFrame(id); off() }
     }, [pathname])
     useEffect(() => { setCommon({brand: prefs.brand, theme: prefs.theme, density: prefs.density}) }, [prefs.brand, prefs.theme, prefs.density])
-    const isActive = (to: string) => (to === '/' ? pathname === '/' : pathname.startsWith(to))
+    const isActive = (match: string) => (match === '/' ? pathname === '/' : pathname.startsWith(match))
     // The Builder takes the whole width under the header (Figma: no iso column on those screens).
     const builder = pathname.startsWith('/playground')
     // On the Playground the user's own default density drives the page (no density switcher there).
@@ -94,8 +102,8 @@ export default function Layout() {
                             brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}
                             footer={<SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" />}
                         >
-                            {NAV_ITEMS.map(({to, label}) => (
-                                <NavSideDrawerItem key={to} active={isActive(to)} render={<NavLink to={to} end={to === '/'} />}>
+                            {NAV_ITEMS.map(({to, match, label}) => (
+                                <NavSideDrawerItem key={to} active={isActive(match)} render={<Link to={to} />}>
                                     {label}
                                 </NavSideDrawerItem>
                             ))}
@@ -115,8 +123,8 @@ export default function Layout() {
                 }
             >
                 {builder &&
-                    NAV_ITEMS.map(({to, label}) => (
-                        <TopNavItem key={to} active={isActive(to)} render={<NavLink to={to} end={to === '/'} />} className="hidden md:inline-flex">
+                    NAV_ITEMS.map(({to, match, label}) => (
+                        <TopNavItem key={to} active={isActive(match)} render={<Link to={to} />} className="hidden md:inline-flex">
                             {label}
                         </TopNavItem>
                     ))}
@@ -148,7 +156,10 @@ export default function Layout() {
             {/* --site-banner-height: for anything sticky under the header, so it can sit under the banner too. */}
             <SiteBannerProvider value={banner.context}>
                 <main className={builder ? "min-h-screen overflow-x-clip" : "min-h-screen overflow-x-clip lg:pl-[312px]"} style={{paddingTop: headerHeight + banner.height, ['--site-banner-height' as string]: `${banner.height}px`}}>
-                    <Outlet context={prefs} />
+                    {/* A page that fails to load (its code didn't arrive) leaves the shell up and shows the error banner. */}
+                    <PageErrorBoundary resetKey={pathname}>
+                        <Outlet context={prefs} />
+                    </PageErrorBoundary>
                 </main>
             </SiteBannerProvider>
         </div>

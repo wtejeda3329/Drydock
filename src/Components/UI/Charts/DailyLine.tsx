@@ -54,7 +54,8 @@ export const DailyLine = forwardRef<HTMLDivElement, DailyLineProps>(
         const area = points.length ? `${line} L${x(points.length - 1).toFixed(1)},${y(0)} L${x(0).toFixed(1)},${y(0)} Z` : ''
         const total = points.reduce((n, p) => n + p.value, 0)
         const last = points.length - 1
-        const labelled = points.length <= 1 ? [0] : [0, Math.floor(last / 2), last]
+        // The first, middle and last days, each once: with two days the middle one is the first.
+        const labelled = points.length <= 1 ? [0] : [...new Set([0, Math.floor(last / 2), last])]
         const at = index !== null && index <= last ? index : null
         const atPoint = at === null ? null : points[at]
         const lastPoint = points[last]

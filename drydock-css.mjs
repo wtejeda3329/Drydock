@@ -6,7 +6,9 @@
  */
 import { num, pct } from "./drydock-tokens-core.mjs";
 
-export const MOBILE_QUERY = "@media (max-width: 768px)";
+// Below Tailwind's `md` (48rem = 768px), the same line the components switch on (useMediaQuery's PHONE_QUERY):
+// at exactly 768 the sizes are desktop, like the layout (Tej, 2026-12-11; it was `max-width: 768px`).
+export const MOBILE_QUERY = "@media (width < 48rem)";
 export const DENSITY_ORDER = ["tight", "normal", "loose"];
 
 const px = (v) => `${v}px`;

@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1400, height: 1200 } });
 for (const id of ["components-universal-button-button--matrix", "components-universal-button-iconbutton--matrix"]) {
   await page.goto(`http://localhost:8123/iframe.html?id=${id}&viewMode=story&globals=brand:drydock;theme:dark`, { waitUntil: "networkidle" });

@@ -204,6 +204,44 @@ export const OnPillTabBar: Story = {
     ),
 };
 
+/**
+ * A `TooltipProvider`'s `delay` is the group's: every tooltip in it waits that long, unless one sets its own. Each
+ * Tooltip used to hand Base UI its 300 ms default, which beats a provider's, so a provider's delay did nothing. A
+ * tooltip with no provider above still waits 300 ms. Not in the sidebar.
+ */
+export const ProviderDelay: Story = {
+    tags: ["!dev", "!autodocs"],
+    render: () => (
+        <div style={row}>
+            <TooltipProvider delay={1200}>
+                <Tooltip content="Waits for the group">
+                    <Button hierarchy="secondary">In a slow group</Button>
+                </Tooltip>
+            </TooltipProvider>
+            <Tooltip content="Waits 300 ms">
+                <Button hierarchy="secondary">On its own</Button>
+            </Tooltip>
+        </div>
+    ),
+    play: async ({canvas, canvasElement}) => {
+        const shown = (text: string) => canvasElement.ownerDocument.body.querySelector('[data-slot="tooltip"]')?.textContent === text;
+        const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+        await userEvent.hover(canvas.getByRole("button", {name: "In a slow group"}));
+        await wait(600);
+        await expect(shown("Waits for the group"), "not yet: the group waits 1200 ms").toBe(false);
+        await waitFor(() => expect(shown("Waits for the group"), "then it opens").toBe(true), {timeout: 2000});
+        await userEvent.unhover(canvas.getByRole("button", {name: "In a slow group"}));
+        await waitFor(() => expect(canvasElement.ownerDocument.body.querySelector('[data-slot="tooltip"]')).toBeNull());
+
+        await userEvent.hover(canvas.getByRole("button", {name: "On its own"}));
+        await wait(100);
+        await expect(shown("Waits 300 ms"), "not at once").toBe(false);
+        await waitFor(() => expect(shown("Waits 300 ms"), "open by 300 ms and a little").toBe(true), {timeout: 500});
+        await userEvent.unhover(canvas.getByRole("button", {name: "On its own"}));
+    },
+};
+
 /* ── Full matrix ───────────────────────────────────────────────────────── */
 const ARROWS = [
     {label: "None", props: {arrow: false}},

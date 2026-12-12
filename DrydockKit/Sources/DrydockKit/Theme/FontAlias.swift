@@ -11,6 +11,7 @@
 //
 
 import SwiftUI
+import CoreText
 
 public enum DrydockFontAlias {
     /// Display name (as used in brand tokens) → PostScript name (as Font.custom expects).
@@ -49,6 +50,16 @@ public enum DrydockFontAlias {
     /// still get a best-effort lookup (and obvious in font inspection).
     public static func resolve(_ displayName: String) -> String {
         map[displayName.lowercased()] ?? displayName
+    }
+
+    /// The line height SwiftUI lays a face out at by itself at `size`: ascent + descent.
+    /// SwiftUI leaves out the font's own leading (hhea lineGap), so counting it over-corrects
+    /// every face that has one (Oxanium, IBM 3270, Snowbell); measured on iOS, 2026-12-11.
+    /// This is what `lineSpacing` is added to. A face that isn't registered measures as the
+    /// system's fallback, the face SwiftUI would draw instead.
+    public static func naturalLineHeight(_ displayName: String, size: CGFloat) -> CGFloat {
+        let font = CTFontCreateWithName(resolve(displayName) as CFString, size, nil)
+        return CTFontGetAscent(font) + CTFontGetDescent(font)
     }
 }
 

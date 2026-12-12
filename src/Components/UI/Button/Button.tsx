@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, isValidElement} from 'react'
+import {type ComponentProps, forwardRef, isValidElement, type MouseEvent} from 'react'
 import {Button as BaseButton} from '@base-ui/react/button'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {SpinnerGapIcon} from '@phosphor-icons/react'
@@ -176,7 +176,7 @@ type DefaultProps = {
 export type ButtonProps = ComponentProps<"button"> & ButtonVariantProps & {
     /** Base UI render prop — swap the underlying element, e.g. `render={<a href="/docs" />}`. */
     render?: ComponentProps<typeof BaseButton>["render"]
-    /** Keep a disabled button in the tab order (announced as disabled) instead of removing it. */
+    /** Keep a disabled button in the tab order (announced as disabled) instead of removing it. A loading one always stays. */
     focusableWhenDisabled?: boolean
     leadingIcon?: Icon
     trailingIcon?: Icon
@@ -197,21 +197,70 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 {TrailingIcon && <TrailingIcon size={iconSize} weight={iconWeight} />}
             </>
         )
+        // Loading, the real content stays (invisible) to hold the size, under a spinner.
+        const inner = loading ? (
+            <>
+                <span aria-hidden className="contents invisible">{content}</span>
+                {/* That copy holds the size but not the name — `visibility: hidden` takes it out of the
+                    accessibility tree too — so the label is repeated for screen readers (axe button-name,
+                    2026-09-14). An icon-only button is named by its required `aria-label`. */}
+                {!iconOnly && children != null && <span className="sr-only">{children}</span>}
+                <span className="absolute inset-0 flex items-center justify-center">
+                    {iconOnly ? (
+                        // Icon-only buttons are squares: the CJ Lights strip (39:10) would
+                        // stretch them, so every brand gets the spinner here.
+                        <SpinnerGapIcon size={iconSize} className="animate-spin" />
+                    ) : (
+                        <>
+                            <span className="dd-loader-default inline-flex">
+                                <SpinnerGapIcon size={iconSize} className="animate-spin" />
+                            </span>
+                            {/* ⚠️ Full width, not `max-w-[60%]`. The
+                                loader box is `inset-0`, so it already
+                                spans the button's padding — capping the
+                                strip at 60% only moved the hard clip
+                                inwards. It goes edge to edge and the
+                                mask (see `dd-loader-cj` in
+                                utilities.css) softens both ends. */}
+                            <CJLightsInline className="dd-loader-cj hidden w-full justify-center" style={{height: iconSize}} />
+                        </>
+                    )}
+                </span>
+            </>
+        ) : (
+            content
+        )
         // A link styled as a button (`render={<a href=… />}`, a router link) stays a LINK (2026-11-01, Fleet's Print
         // Its Label): through Base UI's Button the <a> either got role="button" (nativeButton false) or a warning that
         // it isn't a <button>. The element takes the button's look directly instead, and keeps its own role.
         if (props.render && isValidElement(props.render) && props.render.type !== "button") {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars -- `disabled` has no meaning on a link
-            const {render, disabled, ...linkProps} = props
+            const {render, disabled, focusableWhenDisabled, ...linkProps} = props
+            // ★ Disabled or loading, a link goes nowhere, as such a button does nothing (2026-12-11: it stayed a live
+            // link at full strength, and Enter ran its onClick and followed it). No `href`, still a link to assistive
+            // tech, announced and styled as disabled (`data-disabled`, as Base UI marks a button), its click prevented
+            // (a router link checks `defaultPrevented`) and out of the tab order unless it's loading or
+            // `focusableWhenDisabled`, as a button is.
+            const inert = disabled || loading
+                ? {
+                      href: undefined,
+                      role: "link",
+                      "aria-disabled": true,
+                      "data-disabled": "",
+                      tabIndex: loading || focusableWhenDisabled ? 0 : -1,
+                      onClick: (event: MouseEvent) => event.preventDefault(),
+                  }
+                : null
             return (
                 <RenderAs
                     as="a"
                     render={render}
                     ref={ref}
                     className={cn(buttonStyles({hierarchy, size, pill, generic, fullWidth, destructive, iconOnly}), "relative", className)}
+                    aria-busy={loading || undefined}
                     {...linkProps}
+                    {...inert}
                 >
-                    {content}
+                    {inner}
                 </RenderAs>
             )
         }
@@ -222,39 +271,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
                 aria-busy={loading || undefined}
                 {...props}
                 disabled={loading || props.disabled}
+                // ★ Loading keeps the focus (2026-12-11). The native `disabled` dropped it to the page, so a keyboard user
+                // who pressed Save lost their place and never heard it was busy. Base UI marks it `aria-disabled` and
+                // `data-disabled` instead, which is what the disabled look reads, and ignores its presses.
+                focusableWhenDisabled={loading || props.focusableWhenDisabled}
             >
-                {loading ? (
-                    <>
-                        <span aria-hidden className="contents invisible">{content}</span>
-                        {/* That copy holds the size but not the name — `visibility: hidden` takes it out of the
-                            accessibility tree too — so the label is repeated for screen readers (axe button-name,
-                            2026-09-14). An icon-only button is named by its required `aria-label`. */}
-                        {!iconOnly && children != null && <span className="sr-only">{children}</span>}
-                        <span className="absolute inset-0 flex items-center justify-center">
-                            {iconOnly ? (
-                                // Icon-only buttons are squares: the CJ Lights strip (39:10) would
-                                // stretch them, so every brand gets the spinner here.
-                                <SpinnerGapIcon size={iconSize} className="animate-spin" />
-                            ) : (
-                                <>
-                                    <span className="dd-loader-default inline-flex">
-                                        <SpinnerGapIcon size={iconSize} className="animate-spin" />
-                                    </span>
-                                    {/* ⚠️ Full width, not `max-w-[60%]`. The
-                                        loader box is `inset-0`, so it already
-                                        spans the button's padding — capping the
-                                        strip at 60% only moved the hard clip
-                                        inwards. It goes edge to edge and the
-                                        mask (see `dd-loader-cj` in
-                                        utilities.css) softens both ends. */}
-                                    <CJLightsInline className="dd-loader-cj hidden w-full justify-center" style={{height: iconSize}} />
-                                </>
-                            )}
-                        </span>
-                    </>
-                ) : (
-                    content
-                )}
+                {inner}
             </BaseButton>
         )
     }

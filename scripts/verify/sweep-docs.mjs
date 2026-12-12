@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const S = fileURLToPath(new URL("./out", import.meta.url));
 const index = JSON.parse(readFileSync(`storybook-static/index.json`, "utf8"));
 const docs = Object.values(index.entries).filter((e) => e.type === "docs");
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const report = []; let current = null;
 page.on("pageerror", (e) => report.push([current, "pageerror", e.message.slice(0, 160)]));

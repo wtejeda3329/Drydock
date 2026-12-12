@@ -1,7 +1,8 @@
+import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {ArrowRightIcon, PlusIcon, TrashIcon} from '@phosphor-icons/react';
-import {expect} from 'storybook/test';
-import {Button} from './Button';
+import {expect, fn, userEvent, waitFor} from 'storybook/test';
+import {Button, type ButtonHierarchy} from './Button';
 
 const row = {display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap"} as const;
 
@@ -212,6 +213,93 @@ export const Loading: Story = {
             <Button {...args} hierarchy="tertiary">Saving</Button>
         </div>
     ),
+};
+
+/**
+ * A link styled as a button, disabled or loading: it looks disabled, it goes nowhere and its `onClick` doesn't run, as
+ * a disabled button doesn't (it used to stay a live link at full strength, and Enter ran its `onClick` and followed
+ * it). `focusableWhenDisabled` keeps one in the tab order, and a loading one stays there too and says it's busy.
+ */
+export const DisabledLink: Story = {
+    args: {onClick: fn()},
+    render: (args) => (
+        <div style={row}>
+            <Button {...args} render={<a href="#read-the-docs" />} disabled>Read the Docs</Button>
+            <Button {...args} render={<a href="#download" />} loading>Download</Button>
+            <Button {...args} render={<a href="#pricing" />} disabled focusableWhenDisabled>Pricing</Button>
+        </div>
+    ),
+    play: async ({canvas, args}) => {
+        const hash = window.location.hash;
+        for (const name of ["Read the Docs", "Download", "Pricing"]) {
+            const link = canvas.getByRole("link", {name});
+            await expect(link, `${name}: announced as disabled`).toHaveAttribute("aria-disabled", "true");
+            await expect(link.hasAttribute("data-disabled"), `${name}: styled as disabled`).toBe(true);
+            await expect(getComputedStyle(link).opacity, `${name}: looks disabled`).toBe("0.4");
+            await expect(link.hasAttribute("href"), `${name}: goes nowhere`).toBe(false);
+            await expect([...link.attributes].map((attr) => attr.name), `${name}: no stray attribute`).not.toContain("focusablewhendisabled");
+            link.click();
+        }
+        // The two that stay in the tab order: Enter does nothing either.
+        for (const name of ["Download", "Pricing"]) {
+            const link = canvas.getByRole("link", {name});
+            link.focus();
+            await expect(document.activeElement, `${name}: focusable`).toBe(link);
+            await userEvent.keyboard("{Enter}");
+        }
+        await expect(canvas.getByRole("link", {name: "Read the Docs"}).tabIndex, "a disabled link is out of the tab order").toBe(-1);
+        await expect(args.onClick).not.toHaveBeenCalled();
+        await expect(window.location.hash).toBe(hash);
+        const loading = canvas.getByRole("link", {name: "Download"});
+        await expect(loading).toHaveAttribute("aria-busy", "true");
+        await expect(loading.querySelector(".animate-spin"), "the spinner shows").not.toBeNull();
+    },
+};
+
+/** A Save button that starts saving when it's pressed. */
+function SaveButton({hierarchy}: {hierarchy: ButtonHierarchy}) {
+    const [saving, setSaving] = useState(false);
+    return <Button hierarchy={hierarchy} loading={saving} onClick={() => setSaving(true)}>{`Save ${hierarchy}`}</Button>;
+}
+
+/** What a button's own box looks like, property by property. */
+const LOOK = ["opacity", "pointer-events", "cursor", "background-color", "background-image", "color", "border-top-color", "border-top-width", "border-top-left-radius", "box-shadow", "outline-style", "scale", "height"];
+const lookOf = (el: Element) => Object.fromEntries(LOOK.map((p) => [p, getComputedStyle(el).getPropertyValue(p)]));
+
+/**
+ * Pressed from the keyboard, a button that starts loading keeps the focus and says it's busy, so the next Tab goes on
+ * from where it was. Loading used to set the native `disabled`, which drops the focus to the page. It looks exactly
+ * as it did: the test compares each loading button with a disabled one, property by property.
+ */
+export const LoadingKeepsFocus: Story = {
+    render: () => (
+        <div style={{display: "grid", gap: 12}}>
+            {(["primary", "secondary", "tertiary"] as const).map((hierarchy) => (
+                <div key={hierarchy} style={row} data-hierarchy={hierarchy}>
+                    <SaveButton hierarchy={hierarchy} />
+                    <Button hierarchy={hierarchy} disabled>{`Disabled ${hierarchy}`}</Button>
+                </div>
+            ))}
+        </div>
+    ),
+    play: async ({canvas}) => {
+        for (const hierarchy of ["primary", "secondary", "tertiary"] as const) {
+            await userEvent.tab();
+            const save = canvas.getByRole("button", {name: `Save ${hierarchy}`});
+            await expect(document.activeElement).toBe(save);
+            await userEvent.keyboard("{Enter}");
+            await waitFor(() => expect(save).toHaveAttribute("aria-busy", "true"));
+            await expect(document.activeElement, `${hierarchy}: the focus stays`).toBe(save);
+            await expect(save, `${hierarchy}: announced as disabled`).toHaveAttribute("aria-disabled", "true");
+            // Pressed again while it's busy, nothing happens.
+            await userEvent.keyboard("{Enter}");
+            // The same look as a disabled button, once it has faded to it (the focus ring aside: compare it at rest).
+            save.blur();
+            await Promise.all(save.getAnimations().map((animation) => animation.finished));
+            await expect(lookOf(save), `${hierarchy}: looks as it did`).toEqual(lookOf(canvas.getByRole("button", {name: `Disabled ${hierarchy}`})));
+            save.focus();
+        }
+    },
 };
 
 export const Disabled: Story = {

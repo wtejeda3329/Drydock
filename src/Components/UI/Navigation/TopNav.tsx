@@ -28,7 +28,7 @@ export type TopNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 
 export const TopNavItem = forwardRef<HTMLAnchorElement, TopNavItemProps>(({active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
     // A pick shows at once, and a long hold opens the link (src/lib/navPress.tsx). Held = the chosen ink, no underline.
-    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu}, render)
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": shown || undefined,

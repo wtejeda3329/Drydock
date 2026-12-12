@@ -50,6 +50,11 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   transitions and name `--dd-overlay` among them (`transition-[background-color,--dd-overlay]`); with `transition-all`
   it still snaps (Chromium leaves the property out of `all`; Safari jumps the background image). Any element whose class
   contains `overlay-` now carries a transparent background image in the base layer, which the app's own styles override.
+- **Error red is one step darker in light** (Beacon Red 700, `#B02034`; was 600), as success and warning went on
+  2026-12-10 (Tej's pick "Red One Step Darker in Light", 2026-12-11). Red text on a red wash read under 4.5:1: a
+  destructive menu row held (3.8:1), and on hover a destructive Button or row (4.1). Now 5.2 and 5.7. Every
+  `status-error` in light mode deepens a little: destructive labels, a TextField's error and asterisk, invalid controls,
+  a banner's red. Dark mode is unchanged. Nothing to do when updating.
 
 - **PillTabBar, Toolbar: the chosen tab shows on any card.** The active fill was a solid
   `surface-primary-elevation-4`, nearly the colour of an elevation-3 or -4 card, so on drydock.design's own Tabs page
@@ -70,6 +75,31 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   the figure is `text-primary`; "No change" stays a dash in `text-secondary`. Dark mode looks the same apart from the
   figure's colour. Nothing to do when updating. Story: Stat Tile → On a Tint in Light (fails before this).
 
+- **⚠️ Phone sizes start below 768, where the layouts switch** (Tej's pick "Tokens Switch Below 768", 2026-12-11).
+  The tokens' mobile overrides were `max-width: 768px`, while Tailwind's `md:` (and every component's layout) starts at
+  768, so a window exactly 768 wide got phone type and spacing in a desktop layout. The overrides are `width < 48rem`
+  now. Only a window exactly 768 wide changes. If an app wrote its own `max-width: 768px` to match Drydock's sizes,
+  change it to `width < 48rem`.
+- **A disabled Dropdown or DatePicker dims once, to 40 %, as a TextField does** (his pick "Match Text Field, 40 %").
+  Its trigger dimmed and the field around it dimmed again, so it read at about 16 %, fainter than any other disabled
+  control.
+- **A Toggle in a disabled Field dims its label too, and no longer hovers** (his pick "Dim the Label"). The switch went
+  grey while its label stayed at full strength and still lit on hover.
+- **ScrollFade shows its focus** (his pick "Inset Ring, Like DialogBody"). A ScrollFade that scrolls is a tab stop, so a
+  keyboard can scroll it, but it drew nothing when focused. It draws the brand ring just inside its edge now.
+- **DrydockKit: wrapped text has the web's line height** (his pick "Match the Web"). SwiftUI adds `lineSpacing` on top of
+  a face's own height (ascent + descent), which in some faces is more than their size, so their wrapped lines ran apart
+  further than the CSS: IBM Plex Sans `body-md` lines were 28.8 pt apart where the web's are 24. DrydockKit pads from
+  the face's own height now (`DrydockFontAlias.naturalLineHeight`). Faces whose height is their size (DeadByte's
+  Oxanium, IBM 3270 and Snowbell) already matched and don't move, and single lines never do. Where a face's own height
+  is past the density's line height (Plex at tight), iOS stays as close as it can: SwiftUI has no negative spacing.
+- **The peer floors are what the components need:** Tailwind 4.1 (the `pointer-coarse:` variant) and
+  `@phosphor-icons/react` 2.1.10 (the `*Icon` names). A project on Tailwind 4.0 or Phosphor 2.1.0–2.1.9 should update.
+- **The ESLint rules catch what they used to miss:** class names written as object keys in `cn` / `clsx`; `gap-y-*`,
+  `space-y-*`, `gap-x-density-*` and `space-x-density-*`; a raw colour next to another arbitrary value, or written as
+  `bg-[#f00]/50`, `text-[#f00]!` or `[color:#f00]`; and a class list built from a template outside a `className`, such
+  as a shared constant or a style map. A project may see new errors where these were hiding.
+
 ### Fixed
 
 - **Toolbar items no longer look "on" while their tooltip shows.** The "on" look keyed on Base UI's `data-popup-open`,
@@ -77,11 +107,98 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   keys on `trigger-open` now: a real menu, popover or dialog open.
 - **Accordion: a tap no longer leaves the row lit.** A finger's tap sent a mouse-enter, and the hover stayed until the
   next tap elsewhere. Hover is a pointer's that hovers now.
+- **`cn` knows Drydock's text styles and shadows**, so a `className` override wins. `<CardBody className="body-md">` kept
+  the card's own `body-sm` too, and the stylesheet's order picked `body-sm`; a later text style now replaces an earlier
+  one (and any font size, weight, line height or family before it), and a later shadow, or `shadow-none`, replaces an
+  earlier shadow.
+- **Nav items rendered through `render` keep the router link's own handlers**, and a pick on them still shows at once:
+  the item's handlers used to replace the link's when it was cloned. An item keeps a plain `group` class beside its
+  named one (BottomNav, Checkbox), so an app's `group-hover:` inside it works again.
+- **Drawers clear the home indicator** in an app that runs edge to edge (`viewport-fit=cover`): a bottom sheet's and a
+  side panel's last buttons, and the nav drawer's last link, sat under the iPhone's home bar. And a bottom sheet is never
+  taller than the screen Safari actually shows (`svh`, as Modal's), so its header and × can't be pushed off the top. An
+  app that isn't edge to edge sees no change.
+- **Types resolve under `moduleResolution` node16 and nodenext.** The .d.ts files name their files (`./Button.js`), so a
+  Node-style TypeScript project no longer sees "has no exported member" for every component. The install proof now
+  type-checks a NodeNext project too.
+- **`IconButton` takes `focusableWhenDisabled`** in TypeScript; it always passed it on to Button.
+- Accordion: selecting an open answer's text, or pressing a link or button an app put in it, no longer folds the
+  accordion shut; the pill, the circle and the title still open and close it.
+- Accordion: one that steps down to the small size while open fits its title at once. It kept the large size's height,
+  a 16px title in a band about 100px tall, until it was closed and reopened.
+- Snackbar: `useSnackbar().update(id, …)` changes only what it's given. Updating a title wiped the toast's reason,
+  caption, icon and action, and put a toast meant to stay on a 5-second timer.
+- Snackbar: with `stacked={false}`, toasts past `limit` are hidden until one in front of them leaves. The oldest stayed
+  on screen with buttons that didn't respond.
+- Drawer: letting go of a swiped sheet carries on from where the finger left it, springing back after a short drag or
+  sliding out after a flick. It jumped back to rest first.
+- SideNav: folding or unfolding the rail keeps each item, so the labels slide over 300 ms as described and keyboard focus
+  stays on the item. The labels snapped and focus fell to the page.
+- DailyLine: a two-day chart labels each day once (the first was drawn twice), and small counts topping out at 5, 7 or 9
+  get a whole-number middle tick instead of 2.5, 3.5 or 4.5.
+- Tooltip: a `TooltipProvider`'s `delay` applies to the tooltips inside it; each one overrode it with its own 300 ms. A
+  tooltip with no provider still opens after 300 ms.
+- DatePicker: clicking a greyed day from the month before or after picks that day (Nov 30 in December's first row
+  picked Oct 26).
+- DatePicker: a required one blocks its form and moves focus to the picker, a disabled one sends nothing, and the
+  trigger no longer carries an `aria-required` that axe flags. A required DatePicker let its form submit with no date,
+  and a disabled one still sent its date.
+- DatePicker: after a key that couldn't move (Home on a Monday, an arrow at `min` / `max`), the next month-arrow click
+  no longer pulls focus into the grid.
+- DatePicker: turning the month up to `min` or `max` keeps focus on the arrow, now announced as disabled and looking
+  the same; focus used to fall out of the open popup to the page.
+- SearchBar: Escape clears a search inside a Modal, Drawer or Popover without closing it. On an empty bar Escape still
+  goes through and closes the dialog.
+- Menu: plain rows with a check mark (`selected`) tell screen readers which is current: they are radio menu items with
+  a checked state, and picking still closes the menu.
+- MenuItem: in a `MenuItemGroup`, a row's `onSelect` fires when it's picked (after the group's `onValueChange`). The
+  group's value decides which row is on; development builds warn when a grouped row is given `selected` or
+  `defaultSelected`, which were ignored without a word.
+- Toggle: `aria-describedby`, `aria-label`, `id`, `title`, `onFocus` and `onBlur` go to the switch, where screen
+  readers find them; `className` and layout stay on the row.
+- Tabs: a tab bar inside another bar's panel, or one given its own value, no longer takes over the page's tabs; it is
+  its own value picker.
+- Tabs: a vertical Pill Tab Bar inside `<Tabs>` reports its orientation, and ↑ / ↓ move between tabs.
+- ClassicTabBar: a centred bar wider than its box starts at its first tab and scrolls (the first tabs couldn't be
+  reached); a bar that fits stays centred.
+- ClassicTabBar and Stepper: a tab's or step's focus ring is no longer cut off at the bar's start, or at either end
+  of a bar that scrolls, and the room it takes never widens the page: a bar edge to edge on a phone doesn't make the
+  page slide sideways. A bar its tabs fill exactly never scrolls for the room, so its last tab's ring is cut at the
+  end, by design. A horizontal Stepper laid out right to left now scrolls to its current step too.
+- ClassicTabBar: `aria-label`, `aria-labelledby`, `aria-describedby` and `id` name the tab list itself.
+- PillTabBar: in a scaled box (a Modal or Popover opening from 95 %), the pill lands exactly on the active tab.
+- Button: as a link, it honours `disabled` and `loading`: it goes nowhere, is announced and styled as disabled, and
+  `focusableWhenDisabled` no longer leaks onto the page.
+- Button: a loading Button keeps keyboard focus and says it's busy, instead of dropping focus to the page. The same for
+  IconButton and Toolbar items.
+- Toolbar: an icon-only `ToolbarToggle` requires `aria-label` in TypeScript, as `PillTab` does.
+- Tokens: a duplicate name in a Figma export stops `normalize.mjs` (the second silently replaced the first), a missing
+  collection stops it instead of pruning that collection's files, and `build.mjs` and the Swift generator stop on a
+  theme or density set they don't expect, or on nothing to check. `max-w-sm`, `max-w-md` and the rest of Tailwind's
+  container widths are those widths again; they resolved to the spacing tokens of the same name (16px for `md`).
+- `npm run release` finishes a release that stopped after publishing: a failed deploy or push used to leave a rerun
+  stuck at the changelog check and say to run `npm publish` again. A failed push now says how to resume.
 
 ### Site
 
 - **Tooltips: the "?" glyph opens on a tap.** It does nothing else, like the info glyph beside it, so it takes
   `openOnClick` too; on a phone a tap on it used to open nothing. The intro now says to tap either icon. Site only.
+- **A missing file answers 404, not the home page.** A tab left open across a deploy asked for a chunk the deploy
+  removed, got index.html, and went blank. The Worker now runs first for `/assets/`, `/storybook/` and `/package/`, and
+  a missing file there is a 404; routes still fall back to the app. A missing tarball is a 404 too, and isn't counted as
+  a download.
+- **A page whose code fails to load reloads once, then says "This page didn't load." with Reload**, docked under the
+  header; the header and a hub's tabs stay. It went blank.
+- **With Do Not Track or Global Privacy Control on, the site never starts PostHog or loads Cloudflare's beacon**, so
+  nothing is sent or fetched (Tej's pick "Skip It Under DNT/GPC" for the beacon); and it no longer asks PostHog for
+  feature flags. A missing page opened directly is recorded now, the /anchors and
+  /components redirects no longer count as page views, and the Playground's view carries its own title.
+- **The install guide no longer offers the site's tarball "for a pinned copy"**: it is always the latest release. To
+  pin, install a version from npm.
+- Builder: a custom brand's outlines follow its primary on every start (CombJelly, Lyfeboat and Swaytide starts kept
+  their own); DeadByte and Mono Sharp start on Abyssal Grey as their brand files have it; the Figma export's stroke
+  variables point at the new primary; the README's import path and Next.js paths are right; changes are still recorded
+  after leaving the Playground and coming back; and Reset opens its confirmation from the button itself.
 
 ## 0.7.3 — 2026-12-10
 

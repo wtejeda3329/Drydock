@@ -1,5 +1,7 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, waitFor, within} from 'storybook/test';
+import {Modal} from '../Modal/Modal';
 import {SearchBar} from './SearchBar';
 
 const col = {display: "grid", gap: 24, width: 400} as const;
@@ -102,6 +104,36 @@ function ControlledExample() {
 /** `value` / `onValueChange` control the query; `onSubmit` fires on Enter. ⌘K focuses the bar. */
 export const Controlled: Story = {
     render: () => <ControlledExample />,
+};
+
+/**
+ * Inside a dialog, Escape on a filled bar clears the query and stops there: the dialog stays open. On an empty bar
+ * Escape goes on as usual, and closes it.
+ */
+export const InADialog: Story = {
+    name: "In a Dialog",
+    render: () => (
+        <Modal defaultOpen title="Find a Market" cancel={false}>
+            <SearchBar defaultValue="Chiefs" shortcut={false} placeholder="Search markets..." />
+        </Modal>
+    ),
+    play: async ({canvasElement}) => {
+        const body = within(canvasElement.ownerDocument.body);
+        const dialog = await body.findByRole("dialog");
+        const input = within(dialog).getByRole("searchbox");
+        await userEvent.click(input);
+        await userEvent.keyboard("{Escape}");
+        await expect(input).toHaveValue("");
+        // The first Escape only cleared the bar.
+        await new Promise((done) => setTimeout(done, 400));
+        await expect(body.queryByRole("dialog")).not.toBeNull();
+        await expect(canvasElement.ownerDocument.activeElement).toBe(input);
+        // Empty, the bar lets Escape through to the dialog.
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(body.queryByRole("dialog")).toBeNull());
+        // Gone, exit motion and all, before axe runs (Base UI's focus guards stay while it closes).
+        await waitFor(() => expect(canvasElement.ownerDocument.querySelector("[data-base-ui-focus-guard]")).toBeNull());
+    },
 };
 
 export const Disabled: Story = {

@@ -19,13 +19,17 @@ export function useWidth<T extends HTMLElement>() {
 
 /**
  * A round top for the y axis, ticked at 0, half and the top. Small counts get a top of 4. The middle tick is half the
- * top, and "32.5 visits" reads wrong, so when half of it isn't whole the top goes up a step instead.
+ * top, and "32.5 visits" reads wrong, so when half of it isn't whole the top goes up a step instead, and on to the
+ * next even number when that top is odd: under 10 a step is 1, and a top of 5, 7 or 9 put 2.5, 3.5 or 4.5 visits on
+ * the middle tick.
  */
 export function niceMax(max: number): number {
     if (max <= 4) return 4
     const step = 10 ** Math.floor(Math.log10(max))
     const half = Math.ceil(max / (step / 2)) * (step / 2)
-    return Number.isInteger(half / 2) ? half : Math.ceil(max / step) * step
+    if (Number.isInteger(half / 2)) return half
+    const top = Math.ceil(max / step) * step
+    return top % 2 ? top + step : top
 }
 
 const SHORT_DAY = new Intl.DateTimeFormat(undefined, {month: 'short', day: 'numeric', timeZone: 'UTC'})

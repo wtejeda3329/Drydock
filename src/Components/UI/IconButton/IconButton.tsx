@@ -21,6 +21,9 @@ export type IconButtonProps = Omit<ComponentProps<"button">, "children" | "aria-
         icon: Icon
         iconWeight?: IconWeight
         loading?: boolean
+        /** Keep it focusable while disabled (`aria-disabled` + `data-disabled`, the same look): for a control that turns
+         *  disabled while it may have focus, as the DatePicker's month arrows at `min` / `max`. Button's own prop. */
+        focusableWhenDisabled?: boolean
         circle?: boolean
         'aria-label': string
         /** Tooltip content. Defaults to `aria-label`; `false` disables the tooltip. */

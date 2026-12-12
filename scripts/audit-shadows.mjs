@@ -5,7 +5,7 @@
 
 import {chromium} from 'playwright'
 const PAGES = ['/', '/anchors/tokens', '/anchors/colors', '/anchors/typography', '/anchors/spacing', '/anchors/elevation', '/anchors/icons', '/components/buttons', '/components/navigation', '/components/tabs-toolbars', '/components/cards', '/components/text-fields', '/components/modals', '/components/accordions', '/components/menus', '/components/chips', '/components/notifications', '/components/loading', '/components/tooltips', '/playground']
-const browser = await chromium.launch({channel: 'chrome', headless: true})
+const browser = await chromium.launch({ headless: true })
 const page = await browser.newPage({viewport: {width: 1440, height: 900}})
 let total = 0
 for (const path of PAGES) {

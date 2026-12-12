@@ -1,4 +1,5 @@
 import {useSyncExternalStore} from 'react'
+import {CATEGORY_LABEL, brandPalettes} from './derive'
 
 /** The Builder's state — what a user picked. Persisted in localStorage; never touches the real brands. */
 export type Role = 'primary' | 'secondary' | 'tertiary'
@@ -41,13 +42,17 @@ const KEY = 'drydock-builder'
 /** A stored draft (any age, any shape) filled out to a complete state — missing or unknown fields fall back to the default. */
 export function normalizeState(p: Partial<BuilderState> | null | undefined): BuilderState {
     const q = p && typeof p === 'object' ? p : {}
-    return {
+    const s: BuilderState = {
         ...DEFAULT_STATE,
         ...q,
         colors: {...DEFAULT_STATE.colors, ...(q.colors ?? {})},
         type: {...DEFAULT_STATE.type, ...(q.type ?? {})},
         styles: {...DEFAULT_STATE.styles, ...(q.styles ?? {})},
     }
+    // An untouched draft's primary is its starting brand's. Before 2026-12-11 a DeadByte or Mono Sharp start was stored
+    // with Arctic Cyan there (their black / white primary was misread), which would now re-point the whole primary to cyan.
+    if (!s.custom && s.category in CATEGORY_LABEL) s.colors.primary = brandPalettes(s.category).primary
+    return s
 }
 
 function load(): BuilderState {

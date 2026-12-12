@@ -44,7 +44,25 @@ const densityKeys = [
   ...Object.keys(densities).filter((k) => !DENSITY_ORDER.includes(k)),
 ];
 
+// An empty or partial set would still "build": CSS with no brand × theme blocks, or no density blocks, and
+// Tailwind maps read from a theme or density that isn't there. Stop instead.
+{
+  const sameSet = (keys, want) => keys.length === want.length && want.every((k) => keys.includes(k));
+  const problems = [];
+  if (!sameSet(themeKeys, ["light", "dark"])) problems.push(`tokens/themes holds [${themeKeys.join(", ")}]; the build needs exactly light and dark`);
+  if (!sameSet(densityKeys, DENSITY_ORDER)) problems.push(`tokens/density holds [${densityKeys.join(", ")}]; the build needs exactly ${DENSITY_ORDER.join(", ")}`);
+  if (problems.length) {
+    console.error("\n  ✗ Token set problems:");
+    for (const p of problems) console.error(`    - ${p}`);
+    console.error("\n❌ Build aborted — re-run node normalize.mjs on a complete Figma export.\n");
+    process.exit(1);
+  }
+}
+
 const cssKey = (k) => k.replace(/\s+/g, "-").toLowerCase();
+
+// Tailwind v4's default container scale (--container-3xs … --container-7xl in tailwindcss/theme.css).
+const TAILWIND_CONTAINER_KEYS = ["3xs", "2xs", "xs", "sm", "md", "lg", "xl", "2xl", "3xl", "4xl", "5xl", "6xl", "7xl"];
 
 // The type ladder (type-scale.mjs): one variable per size name, and each brand's display / accent factor.
 const typeFactors = factorsFor(brandKeys);
@@ -197,6 +215,13 @@ function buildTailwindThemeCSS() {
   section("Colors — Tailwind's default palette is disabled; only Drydock tokens exist", "color", m.colors, true);
   section("Spacing (x-axis / fixed)", "spacing", m.spacing);
   section("Density spacing (y-axis, follows data-density)", "spacing", m.densitySpacing);
+  // v4 resolves max-w-* through --max-width-*, then --spacing-*, then --container-*, so the named spacing above
+  // would turn max-w-md into the 16px spacing token. Keep Tailwind's container widths (max-w-md = 28rem), as v3
+  // does for xs … 7xl (v3 has no 3xs / 2xs containers, so those two read spacing there). min-w-* and w-* stay on
+  // spacing: that is what they are in v3.
+  const maxWidth = {};
+  for (const k of Object.keys(m.spacing)) if (TAILWIND_CONTAINER_KEYS.includes(k)) maxWidth[k] = `var(--container-${k})`;
+  section("Max widths — Tailwind's container sizes, not the spacing tokens of the same name", "max-width", maxWidth);
   section("Border radius", "radius", m.radius);
   section("Font families", "font", m.fontFamily);
   section("Line heights (unitless; `leading-density` follows data-density)", "leading", m.lineHeight);

@@ -1,6 +1,7 @@
 import {cva, type VariantProps} from 'class-variance-authority'
 import {type ReactNode, useEffect, useRef} from 'react'
 import {cn} from '../../../lib/cn'
+import {keepRingInView, useScrollsSideways} from '../../../lib/ringRoom'
 import {StepperPill, type StepperPillSize, type StepperStatus} from './StepperPill'
 
 /**
@@ -114,6 +115,28 @@ function statusOf(steps: Step[], current: number, index: number): StepperStatus 
     return "upcoming"
 }
 
+/** The 4px past the last step that keeps a focused step's ring in the row (see the row's classes). */
+const RING_ROOM = 4
+const ringInView = keepRingInView(RING_ROOM)
+/** Whether the row runs right to left, where its start is its right edge. */
+const rtl = (row: HTMLElement) => getComputedStyle(row).direction === "rtl"
+/**
+ * How far an edge of a step is from the row's start, in either direction: `offsetLeft` ignores the row's own scroll,
+ * so this holds however far it has scrolled. The steps share the row's offset parent (the row isn't positioned).
+ */
+const fromStart = (row: HTMLElement, step: HTMLElement, edge: "start" | "end") => {
+    const left = step.offsetLeft - row.offsetLeft
+    const right = left + step.offsetWidth
+    if (rtl(row)) return row.clientWidth - (edge === "start" ? right : left)
+    return edge === "start" ? left : right
+}
+/** Where the steps end, from the row's start: past its width, they don't fit and the row scrolls. */
+const stepsEnd = (row: HTMLElement) => {
+    const last = row.lastElementChild as HTMLElement | null
+    return last ? fromStart(row, last, "end") : 0
+}
+const stepsOverflow = (row: HTMLElement) => stepsEnd(row) > row.clientWidth + 0.5
+
 export function Stepper({
     steps,
     current,
@@ -131,15 +154,47 @@ export function Stepper({
     // start, so three steps in, the step you were on was off the screen. The
     // row scrolls, not the page, so it never jumps the page under someone.
     const list = useRef<HTMLOListElement>(null)
+    // Re-watched when the steps change, or the orientation does: a flip renders a new row.
+    const scrolls = useScrollsSideways(list, stepsOverflow, `${orientation} ${steps.length}`)
     useEffect(() => {
         const row = list.current
         const item = row?.children[current] as HTMLElement | undefined
-        if (!horizontal || !row || !item || row.scrollWidth <= row.clientWidth) return
-        const left = item.offsetLeft - row.offsetLeft - (row.clientWidth - item.offsetWidth) / 2
-        row.scrollTo({left: Math.max(0, left), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})
+        // How far the steps reach past the row: measured off the steps, never the end's ring room, which a row only
+        // gets once it scrolls.
+        const end = row ? stepsEnd(row) - row.clientWidth : 0
+        if (!horizontal || !row || !item || end <= 0) return
+        // Centred in the stepper's box, which the row overhangs at its start only, and never into the end's room: that
+        // is for a focused last step's ring, so a current last step sits at the box's edge, where it always did.
+        // Right to left, the row scrolls the other way: its scrollLeft runs from 0 down to minus its overflow.
+        const box = row.clientWidth + RING_ROOM
+        const left = Math.min(end, Math.max(0, fromStart(row, item, "start") - (box - item.offsetWidth) / 2))
+        row.scrollTo({left: rtl(row) ? -left : left, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})
     }, [current, horizontal])
-    return (
-        <ol ref={list} aria-label={label} className={cn(stepperStyles({orientation}), "list-none", className)}>
+    const stepList = (
+        <ol
+            ref={list}
+            aria-label={label}
+            onFocus={horizontal ? ringInView : undefined}
+            className={cn(
+                stepperStyles({orientation}),
+                "list-none",
+                // ★ Room for a focused step's ring (2026-12-11). A scroller clips at its padding box, and the pills
+                // touched this one's edges, so the ring (2px, 2px out) was cut off above, below and at the ends. The row
+                // reaches 4px past the stepper's box above, below and at its START and pads it back, so the pills sit
+                // where they did (it stretches to the box's width plus the room, where it was `w-full`). Never past its
+                // END: a box past the end widens the page (or panel) it touches, and a phone's page wobbles sideways
+                // (found in review the same day). The end's room is a 4px spacer after the last step, there only when
+                // the row scrolls, and `scroll-padding` and `ringInView` keep a focused step clear of both edges. The room takes no
+                // pointer, so it can't catch clicks meant for whatever is within 4px of the stepper; the steps take
+                // theirs back.
+                // eslint-disable-next-line drydock/no-raw-values -- the focus ring's reach (outline 2 + offset 2 on StepperPill), not spacing
+                horizontal ? "w-auto -my-[4px] -ms-[4px] py-[4px] ps-[4px] scroll-px-[4px] pointer-events-none *:pointer-events-auto" : className,
+                // The end's room, only while the row scrolls (Tej's pick "Room at the Start", 2026-12-11). A pixel past
+                // the ring's 4: a scroll ends on a whole pixel, so steps that end on a fraction of one kept that much
+                // of the last ring hidden (0.3px, measured 2026-12-12).
+                horizontal && scrolls && "after:w-[5px] after:shrink-0 after:content-['']",
+            )}
+        >
             {steps.map((step, index) => {
                 const status = statusOf(steps, current, index)
                 const reachable = Boolean(onStepChange) && (canNavigateTo?.(index) ?? defaultReachable(steps, current, index))
@@ -182,4 +237,7 @@ export function Stepper({
             })}
         </ol>
     )
+    if (!horizontal) return stepList
+    // The stepper's box, which `className` sizes and places as it did the row: the row's room spills past it.
+    return <div className={cn("flex w-full min-w-0 flex-col", className)}>{stepList}</div>
 }

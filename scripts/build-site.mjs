@@ -4,6 +4,9 @@
  *   dist/                the site (tsc -b && vite build)
  *   dist/storybook/      the component reference (storybook build)
  *   dist/package/        the installable package: <name>-<version>.tgz, <name>.tgz (latest) and index.json
+ * The site holds only the version being built: dist/ is rebuilt from scratch, so each deploy replaces the tarball and
+ * the alias, and the previous version's file is gone. The site's tarball is therefore always the LATEST release, never a
+ * pinned one; a project that pins a version installs it from npm (docs/DRYDOCK-INSTALL.md says so).
  */
 import {cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
@@ -26,7 +29,7 @@ const tgz = readdirSync(path.join(root, 'dist-package')).find((f) => f.endsWith(
 if (!tgz) throw new Error('no package tarball in dist-package/')
 mkdirSync(path.join(dist, 'package'), {recursive: true})
 cpSync(path.join(root, 'dist-package', tgz), path.join(dist, 'package', tgz))
-cpSync(path.join(root, 'dist-package', tgz), path.join(dist, 'package', `${pkg.name}.tgz`))
+cpSync(path.join(root, 'dist-package', tgz), path.join(dist, 'package', `${pkg.name}.tgz`)) // the latest alias, unpinned
 const built = JSON.parse(readFileSync(path.join(root, 'dist-package/package.json'), 'utf8'))
 writeFileSync(path.join(dist, 'package/index.json'), JSON.stringify({name: pkg.name, version: pkg.version, latest: `${pkg.name}.tgz`, file: tgz, drydock: built.drydock}, null, 2) + '\n')
 console.log(`\nsite → dist/ (storybook at /storybook/, package at /package/${tgz})`)

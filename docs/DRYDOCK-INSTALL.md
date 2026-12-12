@@ -5,8 +5,8 @@ Drydock is a nautical design system: one token pipeline, six brands, light and d
 ## Requirements
 
 - React 19 and React DOM 19.
-- Tailwind v4, recommended. A compiled stylesheet is included for projects without Tailwind (step 2).
-- `@base-ui/react` and `@phosphor-icons/react`, installed next to the package (peer dependencies).
+- Tailwind v4.1 or later, recommended. A compiled stylesheet is included for projects without Tailwind (step 2).
+- `@base-ui/react` 1.8 or later and `@phosphor-icons/react` 2.1.10 or later, installed next to the package (peer dependencies).
 
 ## 1. Install the Package
 
@@ -16,7 +16,9 @@ npm install react@19 react-dom@19 @base-ui/react @phosphor-icons/react
 npm install -D tailwindcss @tailwindcss/vite
 ```
 
-The package is on npm as `drydock-design-system`. The same build is also served by the site, for a pinned copy or an environment without registry access: `npm install https://drydock.design/package/drydock-design-system.tgz` (versioned: `drydock-design-system-<version>.tgz`). From a checkout of the Drydock repo, `npm run build:package` writes that tarball to `dist-package/`.
+The package is on npm as `drydock-design-system`. To pin a version, pin it there: `npm install drydock-design-system@0.7.3`, or an exact version in `package.json`. Every version stays on npm for good.
+
+The site also serves the latest build, for an environment without registry access: `npm install https://drydock.design/package/drydock-design-system.tgz`. That address is not pinned: it always holds the newest release, and each release replaces it. The site keeps only that one version (`https://drydock.design/package/index.json` names it), so the versioned file next to it, `drydock-design-system-<version>.tgz`, is gone after the next release; don't put either address in a `package.json` you mean to keep. From a checkout of the Drydock repo, `npm run build:package` writes the tarball to `dist-package/`.
 
 ## 2. Load the Stylesheet
 

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {expect, fireEvent, userEvent, waitFor} from 'storybook/test';
+import {expect, fireEvent, userEvent, waitFor, within} from 'storybook/test';
 import {CaretDownIcon, DotsThreeIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
@@ -419,7 +419,9 @@ export const LongMenuEveryRowByKeys: Story = {
     play: async ({canvasElement}) => {
         const list = await openMenu(canvasElement);
         await waitFor(() => expect(checkedOffCentre(list)).toBeLessThan(2));
-        const rows = [...list.querySelectorAll<HTMLElement>('[role="menuitem"]')];
+        // The hour rows carry `selected`, so they are `menuitemradio`s.
+        const rows = [...list.querySelectorAll<HTMLElement>('[role="menuitemradio"]')];
+        await expect(rows).toHaveLength(HOURS.length);
         await userEvent.keyboard("{End}");
         await waitFor(() => expect(document.activeElement).toBe(rows.at(-1)));
         await waitFor(() => expect(inView(list, rows.at(-1)!)).toBe(true));
@@ -429,5 +431,114 @@ export const LongMenuEveryRowByKeys: Story = {
         await userEvent.keyboard("{ArrowDown}{ArrowDown}");
         await waitFor(() => expect(document.activeElement).toBe(rows[2]));
         await expect(inView(list, rows[2])).toBe(true);
+    },
+};
+
+/* ── Which row is current ──────────────────────────────────────────────── */
+
+const VIEWS = [
+    {value: "board", label: "Board"},
+    {value: "list", label: "List"},
+    {value: "calendar", label: "Calendar"},
+];
+
+function SelectedRowsExample() {
+    const [view, setView] = useState("board");
+    return (
+        <div style={{display: "grid", gap: 12, justifyItems: "start", padding: 24}}>
+            <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>View</Button>}>
+                {VIEWS.map((option) => (
+                    <MenuItem key={option.value} value={option.value} selected={view === option.value} onSelect={() => setView(option.value)}>
+                        {option.label}
+                    </MenuItem>
+                ))}
+            </Menu>
+            <span className="body-sm text-text-secondary">view: {view}</span>
+        </div>
+    );
+}
+
+/**
+ * Plain rows given `selected` (the trailing check) are one of a set, and say so: each is a `menuitemradio` with
+ * `aria-checked`, so a screen reader hears which one is current. They still close the menu when picked, by a click or
+ * by the keys. The story ends with the menu open, for axe to check the rows.
+ */
+export const SelectedRows: Story = {
+    name: "Selected Rows Say Which Is Current",
+    parameters: menuFrame,
+    render: () => <SelectedRowsExample />,
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const trigger = canvas.getByRole("button", {name: "View"});
+        await userEvent.click(trigger);
+        await body.findByRole("menu");
+        await expect(body.getAllByRole("menuitemradio")).toHaveLength(3);
+        await expect(body.getByRole("menuitemradio", {name: "Board"})).toHaveAttribute("aria-checked", "true");
+        await expect(body.getByRole("menuitemradio", {name: "List"})).toHaveAttribute("aria-checked", "false");
+        // A click picks and closes.
+        await userEvent.click(body.getByRole("menuitemradio", {name: "List"}));
+        await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+        await expect(canvas.getByText("view: list")).toBeVisible();
+        // So do the keys: the first row has focus, ↓ ↓ reaches Calendar, Enter picks it.
+        trigger.focus();
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() => expect(body.getByRole("menuitemradio", {name: "Board"})).toHaveFocus());
+        await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+        await waitFor(() => expect(body.getByRole("menuitemradio", {name: "Calendar"})).toHaveFocus());
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+        await expect(canvas.getByText("view: calendar")).toBeVisible();
+        await userEvent.click(trigger);
+        await waitFor(() => expect(body.getByRole("menuitemradio", {name: "Calendar"})).toHaveAttribute("aria-checked", "true"));
+        await expect(body.getByRole("menuitemradio", {name: "Board"})).toHaveAttribute("aria-checked", "false");
+    },
+};
+
+const SORTS = [
+    {value: "volume", label: "Volume"},
+    {value: "newest", label: "Newest"},
+    {value: "closing", label: "Closing soon"},
+];
+
+function GroupedOnSelectExample() {
+    const [sort, setSort] = useState("volume");
+    const [picked, setPicked] = useState("none");
+    return (
+        <div style={{display: "grid", gap: 12, justifyItems: "start"}}>
+            <Menu trigger={<Button hierarchy="secondary" trailingIcon={CaretDownIcon}>Sort</Button>}>
+                <MenuItemGroup type="radio" value={sort} onValueChange={setSort} aria-label="Sort">
+                    {SORTS.map((option) => (
+                        <MenuItem key={option.value} value={option.value} onSelect={() => setPicked(option.value)}>
+                            {option.label}
+                        </MenuItem>
+                    ))}
+                </MenuItemGroup>
+            </Menu>
+            <span className="body-sm text-text-secondary">sort: {sort} · last onSelect: {picked}</span>
+        </div>
+    );
+}
+
+/** In a `MenuItemGroup`, a row's own `onSelect` fires when the group's value becomes the row's, as well as the group's `onValueChange`. */
+export const GroupedRowOnSelect: Story = {
+    name: "Grouped Row's onSelect",
+    render: () => <GroupedOnSelectExample />,
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const body = within(canvasElement.ownerDocument.body);
+        const trigger = canvas.getByRole("button", {name: "Sort"});
+        await userEvent.click(trigger);
+        await userEvent.click(await body.findByRole("menuitemradio", {name: "Newest"}));
+        await waitFor(() => expect(canvas.getByText("sort: newest · last onSelect: newest")).toBeVisible());
+        // By the keys too: ↓ to Closing soon, Space picks it.
+        await userEvent.keyboard("{ArrowDown}");
+        await waitFor(() => expect(body.getByRole("menuitemradio", {name: "Closing soon"})).toHaveFocus());
+        await userEvent.keyboard(" ");
+        await waitFor(() => expect(canvas.getByText("sort: closing · last onSelect: closing")).toBeVisible());
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+        // Gone, exit motion and all, before axe runs (Base UI's focus guards stay while it closes).
+        await waitFor(() => expect(canvasElement.ownerDocument.querySelector("[data-base-ui-focus-guard]")).toBeNull());
     },
 };

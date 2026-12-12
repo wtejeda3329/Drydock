@@ -3,6 +3,7 @@ import {Checkbox as BaseCheckbox} from '@base-ui/react/checkbox'
 import {Radio as BaseRadio} from '@base-ui/react/radio'
 import {CheckSquareIcon, CircleIcon, MinusSquareIcon, RadioButtonIcon, SquareIcon} from '@phosphor-icons/react'
 import {cn} from '../../../lib/cn'
+import {invalidProps} from '../../../lib/invalidProps'
 import {menuItemGlyphSize, type MenuItemSize} from './MenuItem'
 
 /**
@@ -41,7 +42,7 @@ const labelStyles: Record<CheckboxSize, string> = {
 }
 
 const shared = [
-    "group/check inline-flex w-fit max-w-full cursor-pointer select-none items-center text-left pointer-coarse:min-h-11",
+    "group group/check inline-flex w-fit max-w-full cursor-pointer select-none items-center text-left pointer-coarse:min-h-11",
     "text-text-secondary transition-colors duration-300 hover:text-text-primary",
     "data-checked:text-text-primary",
     // Pressed (src/styles/base.css): the label's ink to the top, and the glyph (below) takes the marked ink and presses in.
@@ -74,11 +75,6 @@ const ink = (generic: boolean) => cn(generic ? "text-text-primary" : "text-prima
 const heldInk = (generic: boolean) =>
     cn(generic ? "group-pressed/check:text-text-primary" : "group-pressed/check:text-primary-ink", "group-data-invalid/check:group-pressed/check:text-status-error")
 
-/**
- * The control's own `invalid`, only when set: an `aria-invalid` / `data-invalid` of `undefined` would erase the ones
- * Base UI's Field sets from its own validity.
- */
-export const invalidProps = (invalid: boolean | undefined) => (invalid ? {"aria-invalid": true, "data-invalid": ""} : {})
 
 /** Glyph and label, the glyph on the label's first line; centred in the control, which is 44 tall under a finger. */
 const content = "flex min-w-0 items-start gap-2xs"

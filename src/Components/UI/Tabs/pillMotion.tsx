@@ -27,6 +27,10 @@ import {type TabValue, useActiveTabValue} from './Tabs'
  * Where the move starts is read BEFORE the change reaches the page (`getSnapshotBeforeUpdate`, which is why this is a
  * class) and from what is on screen, transforms included, so a second click mid-move carries on from where things
  * are. With reduced motion everything goes straight to its new place.
+ *
+ * ⚠️ What is on screen is SCALED when a box around the bar is (a Modal or Popover opening from 95 %), and the pill is
+ * placed in the list's own, unscaled pixels: so every distance read on screen is divided by the list's scale (`local`).
+ * Applied as it was read, the pill came out about 5 % short and off its tab until the tab changed (2026-12-11).
  */
 
 /** What a move covers on the list itself (its look goes to the tray copies), put back at rest. */
@@ -92,7 +96,14 @@ const labelOf = (tab: HTMLElement) => tab.querySelector<HTMLElement>("[data-pill
 const activeOf = (list: HTMLElement) => list.querySelector<HTMLElement>(":scope > [role=tab][data-active], :scope > * > [role=tab][data-active]")
 
 type Run = (el: Element, keyframes: Keyframe[], options?: KeyframeAnimationOptions) => Animation
-type Local = {x: (x: number) => number; y: (y: number) => number}
+/** Screen → the list's own pixels: points (`x`, `y`) and lengths across (`w`) and down (`h`). */
+type Local = {x: (x: number) => number; y: (y: number) => number; w: (w: number) => number; h: (h: number) => number}
+
+/** How much a box is scaled on screen (a transform on it or around it): drawn size over laid-out size. 1 when it isn't. */
+function scaleOf(drawn: number, laidOut: number): number {
+    // Within half a pixel is no scale at all (layout rounds), so a bar that isn't scaled is placed exactly as it was.
+    return laidOut > 0 && Math.abs(drawn - laidOut) >= 0.5 ? drawn / laidOut : 1
+}
 
 type Props = {
     active: TabValue | null
@@ -136,9 +147,12 @@ class PillMotion extends Component<Props> {
     /** Screen coordinates → coordinates inside the list, where its absolutely placed children are measured from. */
     private local(list: HTMLElement): Local {
         const r = list.getBoundingClientRect()
-        const dx = r.left + list.clientLeft - list.scrollLeft
-        const dy = r.top + list.clientTop - list.scrollTop
-        return {x: (x) => x - dx, y: (y) => y - dy}
+        const style = getComputedStyle(list)
+        const sx = scaleOf(r.width, parseFloat(style.width))
+        const sy = scaleOf(r.height, parseFloat(style.height))
+        const dx = list.clientLeft - list.scrollLeft
+        const dy = list.clientTop - list.scrollTop
+        return {x: (x) => (x - r.left) / sx - dx, y: (y) => (y - r.top) / sy - dy, w: (w) => w / sx, h: (h) => h / sy}
     }
 
     componentDidMount() {
@@ -201,7 +215,7 @@ class PillMotion extends Component<Props> {
         }
         const at = this.local(list)
         const r = tab.getBoundingClientRect()
-        const box = {left: at.x(r.left), top: at.y(r.top), width: r.width, height: r.height}
+        const box = {left: at.x(r.left), top: at.y(r.top), width: at.w(r.width), height: at.h(r.height)}
         rest.style.width = `${box.width}px`
         rest.style.height = `${box.height}px`
         rest.style.transform = `translate(${box.left}px, ${box.top}px)`
@@ -278,15 +292,15 @@ class PillMotion extends Component<Props> {
         for (const tab of tabs) {
             const was = before(tab.el)
             if (!was) continue
-            const dx = was.span.left - tab.span.left
+            const dx = at.w(was.span.left - tab.span.left)
             if (Math.abs(dx) > 0.5) run(tab.el, [{transform: `translateX(${dx}px)`}, {transform: "none"}])
             if (tab.icon && tab.iconSpan && was.icon) {
-                const inside = was.icon.left - was.span.left - (tab.iconSpan.left - tab.span.left)
+                const inside = at.w(was.icon.left - was.span.left - (tab.iconSpan.left - tab.span.left))
                 if (Math.abs(inside) > 0.5) run(tab.icon, [{transform: `translateX(${inside}px)`}, {transform: "none"}])
             }
         }
 
-        if (this.props.labelsActive) this.playLabels(snap, tabs, now, direction, run)
+        if (this.props.labelsActive) this.playLabels(snap, tabs, now, direction, run, at)
 
         // The tray, in two halves, when its width changed (not for a bar that scrolls: its tray is its viewport).
         const trayMoved = Math.abs(snap.tray.left - trayNow.left) > 0.5 || Math.abs(snap.tray.right - trayNow.right) > 0.5
@@ -339,7 +353,7 @@ class PillMotion extends Component<Props> {
     }
 
     /** The new label fades in as the pill reaches it; a copy of the old one fades out where it was. */
-    private playLabels(snap: Snapshot, tabs: {el: HTMLElement; span: Span; iconSpan: Span | null}[], now: {el: HTMLElement} | null, direction: number, run: Run) {
+    private playLabels(snap: Snapshot, tabs: {el: HTMLElement; span: Span; iconSpan: Span | null}[], now: {el: HTMLElement} | null, direction: number, run: Run, at: Local) {
         // Sliding in the way the pill came.
         const label = now ? labelOf(now.el) : null
         if (label) run(label, [{opacity: 0, transform: `translateX(${-direction * LABEL_SLIDE}px)`}, {opacity: 1, transform: "none"}], {...LABEL_IN, easing: EASE_OUT, fill: "backwards"})
@@ -354,17 +368,17 @@ class PillMotion extends Component<Props> {
         // Placed inside the tab, which starts its move where it was: so, relative to where it was.
         Object.assign(ghost.style, {
             position: "absolute",
-            left: `${old.label.left - was.span.left}px`,
-            top: `${old.label.top - old.top}px`,
-            width: `${old.label.width}px`,
-            height: `${old.label.height}px`,
+            left: `${at.w(old.label.left - was.span.left)}px`,
+            top: `${at.h(old.label.top - old.top)}px`,
+            width: `${at.w(old.label.width)}px`,
+            height: `${at.h(old.label.height)}px`,
             color: old.color,
             pointerEvents: "none",
             overflow: "hidden",
         })
         old.el.appendChild(ghost)
         this.ghosts.push(ghost)
-        const travel = oldTab.iconSpan && was.icon ? oldTab.iconSpan.left - oldTab.span.left - (was.icon.left - was.span.left) : 0
+        const travel = oldTab.iconSpan && was.icon ? at.w(oldTab.iconSpan.left - oldTab.span.left - (was.icon.left - was.span.left)) : 0
         const fade = run(ghost, [{opacity: 1, transform: "none"}, {opacity: 0, transform: `translateX(${travel}px)`}], {duration: LABEL_OUT, easing: EASE_OUT, fill: "forwards"})
         fade.onfinish = () => ghost.remove()
     }
@@ -384,7 +398,7 @@ class PillMotion extends Component<Props> {
         if (!trayL || !trayR || !innerL || !innerR) return
         const look = getComputedStyle(list)
         const r = list.getBoundingClientRect()
-        const height = r.height
+        const height = at.h(r.height)
         const top = at.y(r.top)
         // In the list's coordinates: the old and new ends, and a seam in the straight middle of both.
         const oldL = at.x(was.left)

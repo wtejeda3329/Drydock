@@ -1,3 +1,4 @@
+import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
 import {expect, fn, userEvent, waitFor, within} from 'storybook/test';
 import {
@@ -106,6 +107,56 @@ export const Actions: Story = {
 const zoomIn = fn();
 const zoomOut = fn();
 
+/** Zoom tools whose Zoom In and Fit go busy while they work. */
+function BusyZoom() {
+    const [zooming, setZooming] = useState(false);
+    const [fitting, setFitting] = useState(false);
+    return (
+        <Toolbar aria-label="Map Zoom">
+            <ToolbarIconButton icon={PlusIcon} aria-label="Zoom In" loading={zooming} onClick={() => setZooming(true)} />
+            <ToolbarButton loading={fitting} onClick={() => setFitting(true)}>Fit</ToolbarButton>
+            <ToolbarIconButton icon={MinusIcon} aria-label="Zoom Out" />
+        </Toolbar>
+    );
+}
+
+/**
+ * A tool pressed from the keyboard that goes busy keeps the focus, so the arrow keys carry on along the toolbar.
+ * (Loading set the native `disabled`, which dropped the focus to the page.)
+ */
+export const LoadingKeepsFocus: Story = {
+    render: () => <BusyZoom />,
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        await userEvent.tab();
+        const zoomIn = canvas.getByRole("button", {name: "Zoom In"});
+        await expect(document.activeElement).toBe(zoomIn);
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() => expect(zoomIn).toHaveAttribute("aria-busy", "true"));
+        await expect(document.activeElement, "the focus stays on Zoom In").toBe(zoomIn);
+        await userEvent.keyboard("{ArrowRight}");
+        const fit = canvas.getByRole("button", {name: "Fit"});
+        await expect(document.activeElement).toBe(fit);
+        await userEvent.keyboard("{Enter}");
+        await waitFor(() => expect(fit).toHaveAttribute("aria-busy", "true"));
+        await expect(document.activeElement, "the focus stays on Fit").toBe(fit);
+        await userEvent.keyboard("{ArrowRight}");
+        await expect(document.activeElement, "and moves on along the toolbar").toBe(canvas.getByRole("button", {name: "Zoom Out"}));
+    },
+};
+
+/**
+ * Checked by the type checker (`tsc -b`), never rendered: an icon-only toggle must be named, because its name is all
+ * it says and its tooltip shows it. Without one it was an unnamed button with an empty tooltip.
+ */
+void [
+    // @ts-expect-error -- an icon-only toggle needs `aria-label`
+    <ToolbarToggle key="unnamed" icon={TextBIcon} />,
+    <ToolbarToggle key="named" icon={TextBIcon} aria-label="Bold" />,
+    <ToolbarToggle key="labelled" icon={TextBIcon}>Bold</ToolbarToggle>,
+    <ToolbarToggle key="label only">Bold</ToolbarToggle>,
+];
+
 /** Toggles stay on until pressed again, and say so to screen readers; a single-selection group keeps exactly one on. */
 export const Toggles: Story = {
     play: async ({canvasElement}) => {
@@ -131,6 +182,9 @@ export const MenuTool: Story = {
         await expect(trigger).toHaveAttribute("data-popup-open");
         await userEvent.keyboard("{Escape}");
         await waitFor(() => expect(trigger).toHaveAttribute("aria-expanded", "false"));
+        // And gone: the menu's focus guards stay until its exit has played, and the page's accessibility check
+        // read them as focusable-but-hidden when it ran first (on a busy machine, 2026-12-11).
+        await waitFor(() => expect(document.querySelector("[role=menu], [data-base-ui-focus-guard]")).toBeNull());
     },
 };
 

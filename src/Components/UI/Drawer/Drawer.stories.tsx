@@ -252,3 +252,53 @@ export const SwipeToDismiss: Story = {
         </Drawer>
     ),
 };
+
+/**
+ * The SwipeToDismiss sheet, dragged by a test's finger: let go, and the sheet goes on from where the finger left it,
+ * back to rest after a short drag or out of the screen after a flick. It used to jump back to rest the moment the
+ * finger lifted, and only then spring or slide out: the drag moved it with `transform`, and the sheet animates
+ * `translate`. Not in the sidebar.
+ */
+export const SwipeLetsGoWhereTheFingerIs: Story = {
+    ...SwipeToDismiss,
+    tags: ["!dev", "!autodocs"],
+    play: async ({canvas}) => {
+        await userEvent.click(canvas.getByRole("button", {name: "Open a tall sheet"}));
+        const panel = await waitFor(() => {
+            const el = document.querySelector<HTMLElement>("[data-slot='drawer']");
+            if (el === null) throw new Error("the drawer has not opened");
+            return el;
+        });
+        await waitFor(() => expect(panel.hasAttribute("data-starting-style") || panel.getAnimations().length > 0).toBe(false));
+        const handle = panel.querySelector<HTMLElement>("[data-drawer-handle]")!;
+        const rest = panel.getBoundingClientRect().top;
+        const startY = rest + 8;
+        const finger = (type: string, y: number) =>
+            handle.dispatchEvent(new PointerEvent(type, {pointerId: 7, pointerType: "touch", isPrimary: true, clientX: 100, clientY: y, bubbles: true, cancelable: true, composed: true}));
+        const nextFrame = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const offset = () => panel.getBoundingClientRect().top - rest;
+
+        // A short, slow drag: let go, and it springs back from where it was.
+        const short = Math.min(100, panel.getBoundingClientRect().height / 5);
+        finger("pointerdown", startY);
+        finger("pointermove", startY + 10);
+        finger("pointermove", startY + short);
+        await waitFor(() => expect(Math.round(offset())).toBe(Math.round(short)));
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        finger("pointerup", startY + short);
+        await nextFrame();
+        await expect(offset(), "a frame after letting go, it is still near the finger").toBeGreaterThan(short / 2);
+        await waitFor(() => expect(Math.abs(offset()), "…and springs back to rest").toBeLessThan(1));
+        await expect(document.querySelector("[data-slot='drawer']"), "a short drag doesn't dismiss").toBe(panel);
+
+        // A flick: let go, and it carries on out from where the finger left it, never back toward rest first.
+        const flick = 120;
+        finger("pointerdown", startY);
+        finger("pointermove", startY + 10);
+        finger("pointermove", startY + flick);
+        finger("pointerup", startY + flick);
+        await nextFrame();
+        await expect(offset(), "a frame after the flick, it has gone on from the finger").toBeGreaterThanOrEqual(flick - 1);
+        await waitFor(() => expect(document.querySelector("[data-slot='drawer']"), "the flick dismisses it").toBeNull());
+    },
+};

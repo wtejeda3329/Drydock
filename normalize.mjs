@@ -24,6 +24,10 @@
  * Output files that no longer correspond to an exported mode (e.g. a deleted
  * brand) are removed, so tokens/ always mirrors the export exactly.
  *
+ * It stops (exit 1) without touching tokens/ when two files hold the same
+ * collection mode (e.g. a fresh Brand/ folder beside stale flat files: remove
+ * the stale one), or when a collection is missing from the export entirely.
+ *
  * Figma "composed colors" (color alias × opacity alias) are preserved as
  * `{ composed: { color: Ref, opacity: OpacityRef } }` and resolved per brand at
  * build time — never baked to the single brand Figma happened to resolve
@@ -422,8 +426,27 @@ function classify(raw, modeName) {
 
 const slug = (name) => name.toLowerCase().replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "");
 
+/** Where each kind of export lands in tokens/, and how it is normalized. */
+const KINDS = {
+  "primitive-colors": { label: "Primitive colors ", dir: "primitives", file: () => "colors.json", normalize: (raw) => normalizePrimitiveColors(raw), showFile: true },
+  "primitive-numbers": { label: "Primitive numbers", dir: "primitives", file: () => "numbers.json", normalize: (raw) => normalizePrimitiveNumbers(raw), showFile: true },
+  brand: { label: "Brand            ", dir: "brands", file: (mode) => `${slug(mode)}.json`, normalize: normalizeBrand },
+  breakpoint: { label: "Breakpoint       ", dir: "breakpoints", file: (mode) => `${slug(mode)}.json`, normalize: normalizeBreakpoint },
+  density: { label: "Density          ", dir: "density", file: (mode) => `${slug(mode)}.json`, normalize: normalizeDensity },
+  theme: { label: "Theme            ", dir: "themes", file: (mode) => `${slug(mode)}.json`, normalize: normalizeTheme },
+};
+
+/** A path as the user would type it: relative to where they ran the command, if it's below it. */
+function shown(file) {
+  const r = relative(process.cwd(), file);
+  return r && !r.startsWith("..") ? r : file;
+}
+
 function pruneStale(dir, keep) {
   if (!existsSync(dir)) return;
+  // An empty keep-set means the collection wasn't exported at all, never that every mode was deleted:
+  // pruning would wipe the live tokens. main() stops before this for a missing collection; this guard holds anyway.
+  if (!keep.size) return;
   for (const f of readdirSync(dir)) {
     if (!f.endsWith(".json") || keep.has(f)) continue;
     unlinkSync(join(dir, f));
@@ -443,66 +466,65 @@ function main() {
     console.error(`❌ Input directory not found: ${INPUT_DIR}`);
     process.exit(1);
   }
-  mkdirSync(OUTPUT_DIR, { recursive: true });
-
-  const written = { brands: new Set(), breakpoints: new Set(), density: new Set(), themes: new Set() };
-  let primitives = 0;
-
+  // Pass 1: classify every export and decide its output, writing nothing yet, so a bad export leaves tokens/ as it was.
+  const plan = []; // { file, raw, modeName, kind, out }
+  const sourceOf = new Map(); // output path (relative to tokens/) → the export file it comes from
+  const duplicates = [];
   for (const file of findTokenFiles(INPUT_DIR)) {
     const raw = readJSON(file);
     const modeName = raw.$extensions?.["com.figma.modeName"] || basename(file, ".tokens.json");
     const kind = classify(raw, modeName);
-    const rel = relative(INPUT_DIR, file);
-    switch (kind) {
-      case "primitive-colors":
-        console.log(`  → Primitive colors   ${rel}`);
-        writeJSON(join(OUTPUT_DIR, "primitives/colors.json"), normalizePrimitiveColors(raw));
-        primitives++;
-        break;
-      case "primitive-numbers":
-        console.log(`  → Primitive numbers  ${rel}`);
-        writeJSON(join(OUTPUT_DIR, "primitives/numbers.json"), normalizePrimitiveNumbers(raw));
-        primitives++;
-        break;
-      case "brand": {
-        console.log(`  → Brand              ${modeName}`);
-        const out = `${slug(modeName)}.json`;
-        writeJSON(join(OUTPUT_DIR, "brands", out), normalizeBrand(raw, modeName));
-        written.brands.add(out);
-        break;
-      }
-      case "breakpoint": {
-        console.log(`  → Breakpoint         ${modeName}`);
-        const out = `${slug(modeName)}.json`;
-        writeJSON(join(OUTPUT_DIR, "breakpoints", out), normalizeBreakpoint(raw, modeName));
-        written.breakpoints.add(out);
-        break;
-      }
-      case "density": {
-        console.log(`  → Density            ${modeName}`);
-        const out = `${slug(modeName)}.json`;
-        writeJSON(join(OUTPUT_DIR, "density", out), normalizeDensity(raw, modeName));
-        written.density.add(out);
-        break;
-      }
-      case "theme": {
-        console.log(`  → Theme              ${modeName}`);
-        const out = `${slug(modeName)}.json`;
-        writeJSON(join(OUTPUT_DIR, "themes", out), normalizeTheme(raw, modeName));
-        written.themes.add(out);
-        break;
-      }
-      default:
-        console.warn(`  ⚠  Skipping unrecognised export: ${rel}`);
+    if (!kind) {
+      console.warn(`  ⚠  Skipping unrecognised export: ${relative(INPUT_DIR, file)}`);
+      continue;
     }
+    const out = join(KINDS[kind].dir, KINDS[kind].file(modeName));
+    // Two exports of one collection mode (a freshly unzipped folder beside last time's flat files): whichever sorts
+    // last would win, silently, and that can be the stale one. Never guess; name both.
+    if (sourceOf.has(out)) duplicates.push({ out, mode: modeName, files: [sourceOf.get(out), file] });
+    else sourceOf.set(out, file);
+    plan.push({ file, raw, modeName, kind, out });
+  }
+
+  if (duplicates.length) {
+    console.error("❌ The export holds the same collection mode twice:\n");
+    for (const d of duplicates) {
+      console.error(`  ${d.out} ("${d.mode}") comes from both`);
+      for (const f of d.files) console.error(`    ${shown(f)}`);
+      console.error("");
+    }
+    console.error(`Remove the stale file(s) from ${shown(INPUT_DIR)} and re-run. ${shown(OUTPUT_DIR)} was not changed.\n`);
+    process.exit(1);
+  }
+
+  // Every collection must be in the export. A missing one is an incomplete export, never a collection whose
+  // modes were all deleted: carrying on would prune every live file of it.
+  const outputs = [...sourceOf.keys()];
+  const has = (dir) => outputs.some((o) => o.startsWith(`${dir}/`));
+  const missing = [];
+  if (!sourceOf.has(join("primitives", "colors.json"))) missing.push("primitive colors (NautyPrimColors)");
+  if (!sourceOf.has(join("primitives", "numbers.json"))) missing.push("primitive numbers (NautyPrimNumbers)");
+  if (!has("brands")) missing.push("brands (Brand)");
+  if (!has("breakpoints")) missing.push("breakpoints (Breakpoint)");
+  if (!has("density")) missing.push("density (Density)");
+  if (!has("themes")) missing.push("themes (Theme)");
+  if (missing.length) {
+    console.error(`❌ Nothing exported for: ${missing.join(", ")}.`);
+    console.error(`   Export every collection from Figma into ${shown(INPUT_DIR)} and re-run. ${shown(OUTPUT_DIR)} was not changed.\n`);
+    process.exit(1);
+  }
+
+  // Pass 2: write.
+  mkdirSync(OUTPUT_DIR, { recursive: true });
+  const written = { brands: new Set(), breakpoints: new Set(), density: new Set(), themes: new Set() };
+  for (const { file, raw, modeName, kind, out } of plan) {
+    const k = KINDS[kind];
+    console.log(`  → ${k.label}  ${k.showFile ? relative(INPUT_DIR, file) : modeName}`);
+    writeJSON(join(OUTPUT_DIR, out), k.normalize(raw, modeName));
+    written[k.dir]?.add(basename(out));
   }
 
   for (const [dir, keep] of Object.entries(written)) pruneStale(join(OUTPUT_DIR, dir), keep);
-
-  const missing = [];
-  if (primitives < 2) missing.push("primitives (colors + numbers)");
-  for (const [dir, keep] of Object.entries(written)) if (!keep.size) missing.push(dir);
-  if (missing.length) console.warn(`\n  ⚠  Nothing exported for: ${missing.join(", ")}`);
 
   console.log(
     `\n✅ Done. ${written.brands.size} brands · ${written.themes.size} themes · ${written.breakpoints.size} breakpoints · ${written.density.size} density modes → ${OUTPUT_DIR}\n`

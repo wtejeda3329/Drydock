@@ -175,6 +175,7 @@ export function Accordion({
     const [pressedBy, setPressed] = useState<'pointer' | 'key' | null>(null)
     const pressed = forcePressed || pressedBy !== null
     const triggerRef = useRef<HTMLButtonElement>(null)
+    const panelRef = useRef<HTMLDivElement>(null)
     const itemRef = useRef<HTMLDivElement>(null)
     const rowRef = useRef<HTMLDivElement>(null)
     // The requested size is a ceiling, not a promise: an accordion in a narrow column steps down to the size that
@@ -192,7 +193,10 @@ export function Accordion({
     // The pill's closed height: it sizes the circle and gives the pill's rendered
     // corner radius (see note above). Derived from the title row + padding rather
     // than the card's live height, so it stays put while the card animates and
-    // the close transition has one target.
+    // the close transition has one target. Measured while open too: the title and
+    // the padding are the same open or closed, and an accordion that stepped down a
+    // size while open kept the old size's height (a 16px title in a ~100px band)
+    // until it was closed and opened again.
     const [closedHeight, setClosedHeight] = useState<number>(s.buttonSize)
 
     useLayoutEffect(() => {
@@ -206,7 +210,6 @@ export function Accordion({
         // laying out at zero width — left every row a giant oval on a phone
         // (Fleet's Help, 2026-10-31).
         const measure = () => {
-            if (isOpen) return
             const cs = getComputedStyle(item)
             setClosedHeight(Math.max(s.buttonSize, trigger.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom)))
         }
@@ -215,8 +218,7 @@ export function Accordion({
         observer.observe(item)
         observer.observe(trigger)
         return () => observer.disconnect()
-    }, [isOpen, s.buttonSize])
-    const showConnector = hovered && !isOpen
+    }, [s.buttonSize])
 
     // Hover steps up one elevation (Figma). Elevation 5 has nowhere to go, so it
     // takes the same overlay the transparent-primary-action-10 token would lay over it: a 10% tint of primary-action.
@@ -236,6 +238,8 @@ export function Accordion({
             ? `var(--dd-${ramp}-${elevation + 2})`
             : `color-mix(in srgb, var(--dd-primary-action) ${elevation < 5 ? 10 : 25}%, var(--dd-${ramp}-5))`
     const lit = (hovered || pressed) && !isOpen
+    // The connector joins the pill and the circle whenever they are lit: hovered, or held by a key or a touch.
+    const showConnector = lit
     const litBg = pressed ? pressBg : hoverBg
     const litOverlay = pressed ? PRESS_OVERLAY : HOVER_OVERLAY
     // ⚠️ A translucent `fill` and the connector. The connector sits BEHIND the pill and the circle, overlapping both:
@@ -269,8 +273,14 @@ export function Accordion({
 
     // The whole row toggles, as it always has. Clicks that land on the trigger
     // are already handled by Base UI, so skip them to avoid a double toggle.
+    // A click in the open answer is the reader's, never a toggle: selecting its
+    // text, or pressing a link or a button an app put in it, used to fold it
+    // shut. So is the click that ends a drag which selected text, wherever it
+    // lets go.
     const handleRowClick = (event: MouseEvent<HTMLDivElement>) => {
-        if (triggerRef.current?.contains(event.target as Node)) return
+        const target = event.target as Node
+        if (triggerRef.current?.contains(target) || panelRef.current?.contains(target)) return
+        if (getSelection()?.isCollapsed === false) return
         onToggle()
     }
 
@@ -355,6 +365,7 @@ export function Accordion({
                 {/* Base UI measures the panel into --accordion-panel-height; the
                     starting/ending styles animate it from and to 0. */}
                 <BaseAccordion.Panel
+                    ref={panelRef}
                     keepMounted
                     className="overflow-hidden relative h-(--accordion-panel-height) transition-[height,opacity] duration-500 ease-in-out data-starting-style:h-0 data-starting-style:opacity-0 data-ending-style:h-0 data-ending-style:opacity-0"
                 >

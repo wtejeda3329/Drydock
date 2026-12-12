@@ -118,7 +118,7 @@ now, the size the site's hub tabs use. A vertical bar has no tray: its tiles tak
 
 ## With Panels, Controlled and Disabled
 
-Inside `<Tabs>` the bar drives `TabPanel`s. On its own it is a value picker with `value` / `onValueChange`.
+Inside `<Tabs>` the bar drives `TabPanel`s, and a vertical bar sets their orientation (↑ / ↓ move between tabs). On its own it is a value picker with `value` / `onValueChange`, and so is a bar inside a `TabPanel`, or one given its own `value`, `defaultValue` or `onValueChange` inside `<Tabs>`: it never takes over the page's tabs.
 A disabled tab stays focusable, so keyboard users can discover it, but it can't be activated.
 
 <Canvas of={PillTabBarStories.WithPanels} />

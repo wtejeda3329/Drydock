@@ -1,4 +1,5 @@
 import {lazy, type ComponentType} from 'react'
+import {speculate} from '../chunkReload'
 
 /** `${hub}/${tab}` → the code for the page's sections, loaded on demand. */
 const LOADERS: Record<string, () => Promise<{default: ComponentType}>> = {
@@ -43,5 +44,5 @@ export const CONTENT: Record<string, ComponentType> = Object.fromEntries(Object.
  * waits on the network (Tej, 2026-12-10, the tab bar's performance pass). Unknown keys do nothing.
  */
 export function preloadContent(key: string) {
-    if (LOADERS[key]) void load(key).catch(() => {})
+    if (LOADERS[key]) speculate(() => load(key))
 }

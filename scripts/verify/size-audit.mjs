@@ -13,7 +13,7 @@ const base = process.argv[2] ?? 'http://localhost:6006'
 const out = process.argv[3]
 const BRANDS = ['combjelly', 'drydock', 'lyfeboat', 'swaytide']
 
-const browser = await chromium.launch({channel: 'chrome'})
+const browser = await chromium.launch()
 const page = await browser.newPage({viewport: {width: 2200, height: 900}, deviceScaleFactor: 1})
 const results = {}
 for (const brand of BRANDS) {

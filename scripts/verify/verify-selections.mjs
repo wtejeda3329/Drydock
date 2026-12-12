@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 const S = fileURLToPath(new URL("./out", import.meta.url));
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const P = "components-universal-selections-dropdown-menu-";
 const url = (id, brand = "combjelly", theme = "dark") => `http://localhost:8123/iframe.html?id=${P}${id}&viewMode=story&globals=brand:${brand};theme:${theme};density:normal`;
 const errors = [];

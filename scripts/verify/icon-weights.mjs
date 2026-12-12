@@ -10,7 +10,7 @@ const targets = JSON.parse(readFileSync(new URL("./icon-targets.json", import.me
 const WEIGHTS = ["thin", "light", "regular", "bold", "fill"];
 const SIZE = 160;
 
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 400, height: 400 } });
 await page.setContent(`<canvas id="c" width="${SIZE}" height="${SIZE}"></canvas>`);
 

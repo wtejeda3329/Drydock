@@ -1,5 +1,5 @@
 import { chromium } from "playwright";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });
 await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-pilltab--matrix&viewMode=story&globals=brand:combjelly;theme:dark", { waitUntil: "networkidle" });
 await page.waitForSelector("#storybook-root [role=tab]"); await page.waitForTimeout(300);

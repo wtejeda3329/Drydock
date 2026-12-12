@@ -19,8 +19,9 @@ import {Tooltip} from '../Tooltip/Tooltip'
  * a clear control: a bare Light × in a small pill hit area (4px padding, 8px
  * at Large) that takes the tertiary IconButton hover fill and a tooltip.
  *
- * Built on Base UI Input. Enter calls `onSubmit`, Escape clears (or blurs an
- * empty bar), and ⌘K / Ctrl+K focuses the bar while a shortcut is shown.
+ * Built on Base UI Input. Enter calls `onSubmit`, Escape clears (and goes no
+ * further, so a dialog around the bar stays open) or blurs an empty bar (and
+ * goes on), and ⌘K / Ctrl+K focuses the bar while a shortcut is shown.
  * Sizes set the body text style (md / xl / 3xl) and icon size (14 / 16 / 18).
  *
  * `generic` (Tej, 2026-10-31) takes the brand out, for internal tools and
@@ -158,8 +159,13 @@ export const SearchBar = forwardRef<HTMLInputElement, SearchBarProps>(
             if (event.defaultPrevented) return
             if (event.key === "Enter") onSubmit?.(current)
             if (event.key === "Escape") {
-                if (hasValue) clear()
-                else inputRef.current?.blur()
+                if (hasValue) {
+                    // Clearing is all this Escape does: it stops here, or a bar in a Modal, Drawer or Popover closed
+                    // it too. An empty bar blurs and lets Escape go on.
+                    event.preventDefault()
+                    event.stopPropagation()
+                    clear()
+                } else inputRef.current?.blur()
             }
         }
 

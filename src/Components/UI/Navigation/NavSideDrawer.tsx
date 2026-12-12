@@ -30,7 +30,8 @@ export type NavSideDrawerItemProps = Omit<ComponentProps<"a">, "children"> & {
 
 export const NavSideDrawerItem = forwardRef<HTMLAnchorElement, NavSideDrawerItemProps>(({active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
     // A pick shows at once, and a long hold opens the link (src/lib/navPress.tsx). Held = the chosen ink, no underline.
-    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
+    // No `render` passed in: Base UI's Dialog.Close chains the render element's handlers with ours itself.
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu})
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": shown || undefined,
@@ -75,7 +76,7 @@ export function NavSideDrawer({trigger, open, defaultOpen, onOpenChange, brand, 
                     data-slot="nav-side-drawer"
                     aria-label="Navigation"
                     className={cn(
-                        "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-[calc(var(--spacing-density-xl)+env(safe-area-inset-top,0px))] pb-density-sm text-text-primary paper-shadow-lg outline-none",
+                        "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-var(--spacing-3xl))] flex-col items-start gap-xs bg-surface-elevation-0 px-md pt-[calc(var(--spacing-density-xl)+env(safe-area-inset-top,0px))] pb-[calc(var(--spacing-density-sm)+env(safe-area-inset-bottom,0px))] text-text-primary paper-shadow-lg outline-none",
                         "transition-[translate] duration-300 ease-out data-starting-style:-translate-x-full data-ending-style:-translate-x-full",
                         className,
                     )}

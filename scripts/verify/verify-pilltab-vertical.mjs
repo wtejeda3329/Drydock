@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 const S = fileURLToPath(new URL("./out", import.meta.url));
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 1100 }, deviceScaleFactor: 1.5 });
 const errors = []; page.on("pageerror", (e) => errors.push(e.message)); page.on("console", (m) => { if (m.type() === "error" && !/404/.test(m.text())) errors.push(m.text().slice(0, 200)); });
 await page.goto("http://localhost:8123/iframe.html?id=components-universal-tabs-pilltab--vertical&viewMode=story&globals=brand:drydock;theme:dark", { waitUntil: "networkidle" });

@@ -1,5 +1,6 @@
-import {useState} from 'react';
+import {useEffect, useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, waitFor} from 'storybook/test';
 import {AnchorIcon, DiamondsFourIcon, GearIcon, HouseIcon, SlidersHorizontalIcon} from '@phosphor-icons/react';
 import {SideNav, SideNavItem} from './SideNav';
 
@@ -76,6 +77,54 @@ function ControlledExample() {
 /** `expanded` / `onExpandedChange` and `active` are yours to control. */
 export const Controlled: Story = {
     render: () => <ControlledExample />,
+};
+
+/** A rail an app folds from the keyboard (here `[`), as a sidebar shortcut does. */
+function ShortcutExample() {
+    const [expanded, setExpanded] = useState(true);
+    useEffect(() => {
+        const onKey = (event: KeyboardEvent) => event.key === "[" && setExpanded((was) => !was);
+        window.addEventListener("keydown", onKey);
+        return () => window.removeEventListener("keydown", onKey);
+    }, []);
+    return (
+        <div style={frame}>
+            <SideNav expanded={expanded} onExpandedChange={setExpanded}>
+                {ITEMS.map((item, i) => (
+                    <SideNavItem key={item.label} icon={item.icon} href={`#${item.label.toLowerCase()}`} active={i === 1}>
+                        {item.label}
+                    </SideNavItem>
+                ))}
+            </SideNav>
+        </div>
+    );
+}
+
+/**
+ * Folding the rail keeps every item: the same link, keyboard focus still on it, and the label sliding in and out over
+ * 300 ms. Each item used to be rebuilt when the rail folded (wrapped in its tooltip collapsed, bare expanded), so the
+ * label snapped instead of sliding and focus on an item fell to the page. Not in the sidebar.
+ */
+export const FoldingKeepsTheItems: Story = {
+    tags: ["!dev", "!autodocs"],
+    render: () => <ShortcutExample />,
+    play: async ({canvas}) => {
+        const nav = canvas.getByRole("navigation", {name: "Primary"});
+        const link = canvas.getByRole("link", {name: "Anchors"});
+        const label = link.querySelector(":scope > span") as HTMLElement;
+        link.focus();
+        await userEvent.keyboard("[[");
+        await waitFor(() => expect(nav).not.toHaveAttribute("data-expanded"));
+        await expect(canvas.getByRole("link", {name: "Anchors"}), "the same link, folded").toBe(link);
+        await expect(document.activeElement, "focus stays on it").toBe(link);
+        await userEvent.keyboard("[[");
+        await waitFor(() => expect(nav).toHaveAttribute("data-expanded"));
+        await expect(canvas.getByRole("link", {name: "Anchors"}), "the same link, unfolded").toBe(link);
+        await expect(document.activeElement, "focus stays on it").toBe(link);
+        // The label is the same node too, its class changed in place: what lets its 300 ms reveal play. (Whether the
+        // transition is running isn't asked: a test page that isn't on screen runs none.)
+        await expect(link.querySelector(":scope > span"), "the same label, so it can slide").toBe(label);
+    },
 };
 
 /** Both Figma variants side by side. */

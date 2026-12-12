@@ -1,7 +1,12 @@
 import {useMemo} from 'react'
-import {buildBrandCss, deriveBrand} from './derive'
+import {buildBrandCss, checkDerivedBrands, deriveBrand} from './derive'
 import {useSavedBrands} from './siteBrands'
 import {useBuilder, type BuilderState} from './store'
+
+// Dev only: every starting brand × every primary palette, checked once per load (≈60 ms, after the first render) — a
+// derived stroke that leaves its primary, or a black-and-white start that drifts from its brand file, is a console
+// error, which the Playwright sweeps fail on.
+if (import.meta.env.DEV) setTimeout(() => { for (const problem of checkDerivedBrands()) console.error(`[Builder] ${problem}`) }, 0)
 
 // A brand that fails to derive (a palette renamed since it was saved, say) is skipped rather than taking the site down.
 const cssFor = (state: BuilderState, key: string) => {

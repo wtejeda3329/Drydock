@@ -19,8 +19,8 @@ function BreakpointsPage() {
         <div>
             <h1 className="display-7xl-bold" style={{marginBottom: 8}}>Breakpoints</h1>
             <p className="body-sm" style={{color: 'var(--dd-text-secondary)', marginBottom: 8, maxWidth: 720}}>
-                Two modes: <strong>Desktop</strong> is the default; <strong>Mobile</strong> applies at
-                <code> max-width: 768px</code>. Brand size tokens alias these, so a brand's own steps follow the
+                Two modes: <strong>Desktop</strong> is the default; <strong>Mobile</strong> applies below
+                768px (<code>width &lt; 48rem</code>, Tailwind's <code>md</code>, where the components switch too). Brand size tokens alias these, so a brand's own steps follow the
                 breakpoint automatically. The text styles read the type ladder, which takes its pixels from these font sizes.
             </p>
             <p className="body-sm" style={{color: 'var(--dd-text-tertiary)', marginBottom: 48}}>

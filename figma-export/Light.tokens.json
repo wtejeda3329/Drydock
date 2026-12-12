@@ -6623,12 +6623,12 @@
         "$value": {
           "colorSpace": "srgb",
           "components": [
-            0.8392156958580017,
-            0.1568627506494522,
-            0.24705882370471954
+            0.6901960968971252,
+            0.125490203499794,
+            0.20392157137393951
           ],
           "alpha": 1,
-          "hex": "#D6283F"
+          "hex": "#B02034"
         },
         "$extensions": {
           "com.figma.variableId": "VariableID:3031:2468",
@@ -6636,8 +6636,8 @@
             "ALL_SCOPES"
           ],
           "com.figma.aliasData": {
-            "targetVariableId": "VariableID:a8fb83f678efda54ae28cb0d20d5a5c373a6954d/-1:-1",
-            "targetVariableName": "Beacon Red/600",
+            "targetVariableId": "VariableID:ae7db662ba098b45197cd386ff51f440a9997211/-1:-1",
+            "targetVariableName": "Beacon Red/700",
             "targetVariableSetId": "VariableCollectionId:89f0a506290de21c16ab140bf6882e0dbb599641/-1:-1",
             "targetVariableSetName": "NautyPrimColors"
           }

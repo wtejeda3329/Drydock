@@ -536,7 +536,7 @@
   --dd-shadow-colors-mist-shadow-color-darker: rgba(5, 17, 22, 0.03);
   --dd-shadow-colors-mist-shadow-color-darkest: rgba(5, 17, 22, 0.04);
   --dd-status-success: #027A48;
-  --dd-status-error: #D6283F;
+  --dd-status-error: #B02034;
   --dd-status-warning: #B54708;
   --dd-status-success-inverted: #32D583;
   --dd-status-error-inverted: #F76674;
@@ -1194,7 +1194,7 @@
   --dd-shadow-colors-mist-shadow-color-darker: rgba(5, 17, 22, 0.03);
   --dd-shadow-colors-mist-shadow-color-darkest: rgba(5, 17, 22, 0.04);
   --dd-status-success: #027A48;
-  --dd-status-error: #D6283F;
+  --dd-status-error: #B02034;
   --dd-status-warning: #B54708;
   --dd-status-success-inverted: #32D583;
   --dd-status-error-inverted: #F76674;
@@ -1852,7 +1852,7 @@
   --dd-shadow-colors-mist-shadow-color-darker: rgba(5, 17, 22, 0.03);
   --dd-shadow-colors-mist-shadow-color-darkest: rgba(5, 17, 22, 0.04);
   --dd-status-success: #027A48;
-  --dd-status-error: #D6283F;
+  --dd-status-error: #B02034;
   --dd-status-warning: #B54708;
   --dd-status-success-inverted: #32D583;
   --dd-status-error-inverted: #F76674;
@@ -2510,7 +2510,7 @@
   --dd-shadow-colors-mist-shadow-color-darker: rgba(5, 17, 22, 0.03);
   --dd-shadow-colors-mist-shadow-color-darkest: rgba(5, 17, 22, 0.04);
   --dd-status-success: #027A48;
-  --dd-status-error: #D6283F;
+  --dd-status-error: #B02034;
   --dd-status-warning: #B54708;
   --dd-status-success-inverted: #32D583;
   --dd-status-error-inverted: #F76674;
@@ -3168,7 +3168,7 @@
   --dd-shadow-colors-mist-shadow-color-darker: rgba(5, 17, 22, 0.03);
   --dd-shadow-colors-mist-shadow-color-darkest: rgba(5, 17, 22, 0.04);
   --dd-status-success: #027A48;
-  --dd-status-error: #D6283F;
+  --dd-status-error: #B02034;
   --dd-status-warning: #B54708;
   --dd-status-success-inverted: #32D583;
   --dd-status-error-inverted: #F76674;
@@ -3826,7 +3826,7 @@
   --dd-shadow-colors-mist-shadow-color-darker: rgba(5, 17, 22, 0.03);
   --dd-shadow-colors-mist-shadow-color-darkest: rgba(5, 17, 22, 0.04);
   --dd-status-success: #027A48;
-  --dd-status-error: #D6283F;
+  --dd-status-error: #B02034;
   --dd-status-warning: #B54708;
   --dd-status-success-inverted: #32D583;
   --dd-status-error-inverted: #F76674;
@@ -4078,7 +4078,7 @@
   --dd-type-11xl: 100px;
 }
 
-@media (max-width: 768px) {
+@media (width < 48rem) {
   :root {
     --dd-corner-sharp: 0px;
     --dd-corner-3xs: 2px;

@@ -47,6 +47,8 @@ export default function BuilderPage() {
     }, [])
     // Reset = back to the Drydock default draft. Saved brands and the switcher list live in their own stores and stay.
     const reset = () => set({...DEFAULT_STATE, welcomed: true})
+    // The Reset button opens its confirmation itself, so a disabled Reset can't (a trigger wrapper used to, and was a tab stop).
+    const [resetOpen, setResetOpen] = useState(false)
     const [previewOpen, setPreviewOpen] = useState(false)
     const [exportOpen, setExportOpen] = useState(false)
     const exportBrand = () => {
@@ -180,12 +182,12 @@ export default function BuilderPage() {
                     <IconButton hierarchy="tertiary" size="sm" circle icon={QuestionIcon} aria-label="About the builder" tooltip="What is this? Reopen the welcome" onClick={() => setWelcomeOpen(true)} />
                 </div>
                 <div className="flex flex-wrap items-center gap-md">
+                    <Tooltip content={dirty ? 'Back to the Drydock default. Brands you saved to this site stay.' : NEEDS_CHANGE}>
+                        <span className="inline-flex"><Button hierarchy="tertiary" size="md" pill leadingIcon={ArrowCounterClockwiseIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')} onClick={() => setResetOpen(true)}>Reset</Button></span>
+                    </Tooltip>
                     <AlertDialogue
-                        trigger={
-                            <Tooltip content={dirty ? 'Back to the Drydock default. Brands you saved to this site stay.' : NEEDS_CHANGE}>
-                                <span className="inline-flex"><Button hierarchy="tertiary" size="md" pill leadingIcon={ArrowCounterClockwiseIcon} disabled={!dirty} className={cn(!dirty && 'pointer-events-none')}>Reset</Button></span>
-                            </Tooltip>
-                        }
+                        open={resetOpen}
+                        onOpenChange={setResetOpen}
                         reason="error"
                         icon={WarningIcon}
                         title="Reset to the Drydock default?"

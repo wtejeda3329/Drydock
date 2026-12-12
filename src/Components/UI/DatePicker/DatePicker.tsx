@@ -85,6 +85,12 @@ const clearSlot: Record<DropdownSize, {right: string; spacer: string}> = {
     display: {right: "right-[calc(var(--dd-space-xl)+28px+var(--dd-space-xs))]", spacer: "w-[28px]"},
 }
 
+/**
+ * The month arrows stay focusable when disabled (Button's `focusableWhenDisabled`: `aria-disabled` + `data-disabled`
+ * instead of the native attribute, the same 40 % look). An arrow turns disabled at `min` / `max` while it has focus, and
+ * a natively disabled button drops it: focus fell out of the open popup to the page.
+ */
+
 export const datePickerDayStyles = cva(
     [
         "flex items-center justify-center rounded-pill cursor-pointer select-none outline-none transition-[background-color,color,border-color] duration-300",
@@ -135,7 +141,9 @@ export type DatePickerProps = {
     error?: ReactNode
     /** Error state without a message. */
     invalid?: boolean
+    /** Marks the label, and a form won't submit without a date (focus goes to the trigger). */
     required?: boolean
+    /** Can't be opened, and posts nothing with a form. */
     disabled?: boolean
     /** Show a × that clears the date once there is one. Default true. */
     clearable?: boolean
@@ -262,8 +270,12 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
             gridRef.current?.querySelector<HTMLButtonElement>(`[data-key="${focusedKey}"]`)?.focus()
         }, [focusedKey])
         const moveTo = (next: Date) => {
+            const target = clamp(next)
+            // A key that can't move (Home on the week's first day, an arrow at `min`) changes nothing, so no render
+            // would clear the flag: left set, it pulled focus into the grid on the next month-arrow click.
+            if (toDateKey(target) === focusedKey) return
             focusAfterRender.current = true
-            setFocused(clamp(next))
+            setFocused(target)
         }
         const onGridKeyDown = (event: KeyboardEvent) => {
             const dayOfWeek = (focused.getDay() - weekStartsOn + 7) % 7
@@ -330,7 +342,6 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                             aria-labelledby={label != null ? `${labelId} ${valueId}` : undefined}
                             aria-describedby={error != null || helper != null ? helperId : undefined}
                             aria-invalid={isInvalid || undefined}
-                            aria-required={required || undefined}
                             className={cn(dropdownTriggerStyles({size, generic}), className)}
                         >
                             {LeadingIcon && <LeadingIcon size={icons.leading} weight={iconWeight} className="shrink-0 text-text-secondary" aria-hidden />}
@@ -341,6 +352,23 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                             {filled && clearable && !disabled && <span aria-hidden className={cn("shrink-0", clearSlot[size].spacer)} />}
                             <CaretDownIcon size={icons.caret} weight="light" aria-hidden className="shrink-0 text-text-secondary transition-transform duration-300 group-data-popup-open:rotate-180" />
                         </Popover.Trigger>
+                        {(name != null || required) && (
+                            // What the form posts and validates. Not `type="hidden"`, which constraint validation skips (a
+                            // required picker submitted empty) and `disabled` didn't reach (a disabled one still posted):
+                            // a visually hidden text input, out of the tab order and the accessibility tree, that hands
+                            // focus to the trigger when the form points at it (Base UI Select's own hidden input).
+                            <input
+                                name={name}
+                                value={current ?? ""}
+                                onChange={() => {}}
+                                required={required}
+                                disabled={disabled}
+                                tabIndex={-1}
+                                aria-hidden
+                                onFocus={() => triggerEl.current?.focus()}
+                                className="sr-only"
+                            />
+                        )}
                         {filled && clearable && !disabled && (
                             <span className={cn("pointer-events-none absolute inset-y-0 flex items-center", clearSlot[size].right)}>
                                 <Tooltip content="Clear Date" side="bottom">
@@ -382,6 +410,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                                         icon={CaretLeftIcon}
                                         aria-label="Previous Month"
                                         disabled={prevDisabled}
+                                        focusableWhenDisabled
                                         onClick={() => setFocused(clamp(prevMonth))}
                                     />
                                     <div id={headingId} aria-live="polite" className={cn(scale.head, "text-text-primary")}>
@@ -395,6 +424,7 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                                         icon={CaretRightIcon}
                                         aria-label="Next Month"
                                         disabled={nextDisabled}
+                                        focusableWhenDisabled
                                         onClick={() => setFocused(clamp(nextMonth))}
                                     />
                                 </div>
@@ -415,20 +445,24 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                                                     const key = toDateKey(day)
                                                     const isSelected = key === current
                                                     const isFocused = key === focusedKey
+                                                    const outside = !sameMonth(day, focused)
                                                     return (
                                                         <td key={column} role="gridcell" aria-selected={isSelected} className="p-0">
                                                             <button
                                                                 type="button"
                                                                 data-key={key}
-                                                                data-outside={!sameMonth(day, focused) || undefined}
+                                                                data-outside={outside || undefined}
                                                                 tabIndex={isFocused ? 0 : -1}
                                                                 disabled={outOfRange(day)}
                                                                 aria-label={day.toLocaleDateString(locale, {dateStyle: "full"})}
                                                                 aria-current={key === todayKey ? "date" : undefined}
                                                                 onClick={() => pick(day)}
-                                                                onFocus={() => !isFocused && setFocused(day)}
+                                                                // A press focuses the day before its click lands. On a neighbouring month's day that
+                                                                // focus must not turn the grid: cells are keyed by position, so the click then fell
+                                                                // on another date. Keys reach those days only after turning the month themselves.
+                                                                onFocus={() => !isFocused && !outside && setFocused(day)}
                                                                 className={cn(
-                                                                    datePickerDayStyles({selected: isSelected, outside: !sameMonth(day, focused), today: key === todayKey, generic}),
+                                                                    datePickerDayStyles({selected: isSelected, outside, today: key === todayKey, generic}),
                                                                     controlHeight[scale.cell],
                                                                     controlWidth[scale.cell],
                                                                     scale.text,
@@ -447,7 +481,6 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                         </Popover.Positioner>
                     </Popover.Portal>
                 </Popover.Root>
-                {name != null && <input type="hidden" name={name} value={current ?? ""} />}
                 {error != null ? (
                     <span id={helperId} className="body-sm-medium text-status-error">
                         {error}

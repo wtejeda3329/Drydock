@@ -1,4 +1,4 @@
-import {type ComponentProps, createContext, forwardRef, useCallback, useContext, useState} from 'react'
+import {type ComponentProps, createContext, forwardRef, useCallback, useContext, useLayoutEffect, useState} from 'react'
 import {Tabs as BaseTabs} from '@base-ui/react/tabs'
 import {cn} from '../../../lib/cn'
 
@@ -10,6 +10,10 @@ import {cn} from '../../../lib/cn'
  * bar renders a Base UI `Tabs.List`; when a bar is used on its own (a value
  * picker with no panels) it wraps itself in its own root, so
  * `<SegmentedControl value onValueChange>` works without `<Tabs>`.
+ *
+ * ⚠️ Base UI's root keeps ONE list of tabs, so a second bar that joined it replaced the page's tabs and the page went
+ * blank (a Segmented Control in a panel, 2026-12-11). Only the root's own bar joins it: a bar inside a `TabPanel`, or
+ * one given a `value`, `defaultValue` or `onValueChange` of its own, is its own value picker with its own root.
  */
 export type TabValue = string | number
 /** The three sizes every tab family has had since Figma. Kept for products that import it. */
@@ -29,8 +33,15 @@ export type PillTabBarSize = "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl"
  */
 export type ClassicTabSize = "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "display"
 
-/** True when a Base UI Tabs root is already above us. */
+/** True when a Base UI Tabs root is already above us, for its own bar (a panel's content is outside it again). */
 const TabsScopeContext = createContext(false)
+
+type Orientation = "horizontal" | "vertical"
+/**
+ * A bar inside `<Tabs>` hands the root its keyboard axis (a vertical Pill Tab Bar), since Base UI reads ↑ / ↓ and
+ * `aria-orientation` from the root. `<Tabs orientation>` wins when it's set.
+ */
+const TabsOrientationContext = createContext<((orientation: Orientation | undefined) => void) | null>(null)
 
 /** The active value, mirrored from the root so a tab can tell whether it is active (e.g. to mute its tooltip). */
 const TabsValueContext = createContext<TabValue | null>(null)
@@ -81,26 +92,30 @@ export type TabsProps = Omit<ComponentProps<"div">, "defaultValue" | "onChange">
     /** Initial active tab (uncontrolled). Defaults to the first tab. */
     defaultValue?: TabValue | null
     onValueChange?: (value: TabValue) => void
-    orientation?: "horizontal" | "vertical"
+    /** The keyboard axis. Unset, the bar's own (a vertical Pill Tab Bar is vertical), else horizontal. */
+    orientation?: Orientation
 }
 
 export const Tabs = forwardRef<HTMLDivElement, TabsProps>(
     ({value, defaultValue, onValueChange, orientation, children, ...props}, ref) => {
         const [current, handleChange] = useTrackedValue(value, defaultValue, onValueChange)
+        const [barOrientation, setBarOrientation] = useState<Orientation>()
         return (
             <TabsScopeContext.Provider value={true}>
-                <TabsValueContext.Provider value={current}>
-                    <BaseTabs.Root
-                        ref={ref}
-                        value={value}
-                        defaultValue={defaultValue}
-                        onValueChange={(next) => handleChange(next as TabValue)}
-                        orientation={orientation}
-                        {...props}
-                    >
-                        {children}
-                    </BaseTabs.Root>
-                </TabsValueContext.Provider>
+                <TabsOrientationContext.Provider value={setBarOrientation}>
+                    <TabsValueContext.Provider value={current}>
+                        <BaseTabs.Root
+                            ref={ref}
+                            value={value}
+                            defaultValue={defaultValue}
+                            onValueChange={(next) => handleChange(next as TabValue)}
+                            orientation={orientation ?? barOrientation}
+                            {...props}
+                        >
+                            {children}
+                        </BaseTabs.Root>
+                    </TabsValueContext.Provider>
+                </TabsOrientationContext.Provider>
             </TabsScopeContext.Provider>
         )
     },
@@ -113,14 +128,17 @@ export type TabPanelProps = ComponentProps<"div"> & {
     keepMounted?: boolean
 }
 
-export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(({value, keepMounted, className, ...props}, ref) => (
+export const TabPanel = forwardRef<HTMLDivElement, TabPanelProps>(({value, keepMounted, className, children, ...props}, ref) => (
     <BaseTabs.Panel
         ref={ref}
         value={value}
         keepMounted={keepMounted}
         className={cn("focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink", className)}
         {...props}
-    />
+    >
+        {/* What a panel holds is outside the root's bar: a bar in it is a value picker of its own. */}
+        <TabsScopeContext.Provider value={false}>{children}</TabsScopeContext.Provider>
+    </BaseTabs.Panel>
 ))
 TabPanel.displayName = "TabPanel"
 
@@ -132,17 +150,28 @@ export type TabListProps = Omit<ComponentProps<"div">, "defaultValue" | "onChang
         /** Arrow keys activate tabs as they move focus (otherwise Enter / Space). */
         activateOnFocus?: boolean
         loopFocus?: boolean
-        /** Keyboard axis when the list makes its own root (inside `<Tabs>`, set it there). */
-        orientation?: "horizontal" | "vertical"
+        /** Keyboard axis. Inside `<Tabs>` it becomes the root's, unless `<Tabs orientation>` is set. */
+        orientation?: Orientation
     }
 
-/** A Base UI `Tabs.List` that provides its own root when used outside `<Tabs>`. */
+/**
+ * A Base UI `Tabs.List`. It joins the `<Tabs>` above it, or provides its own root: outside `<Tabs>`, inside a
+ * `TabPanel`, or given a `value`, `defaultValue` or `onValueChange` of its own.
+ */
 export const TabList = forwardRef<HTMLDivElement, TabListProps>(
     ({value, defaultValue, onValueChange, activateOnFocus, loopFocus, orientation, ...listProps}, ref) => {
         const inScope = useContext(TabsScopeContext)
+        const setRootOrientation = useContext(TabsOrientationContext)
+        const joinsRoot = inScope && value === undefined && defaultValue === undefined && onValueChange === undefined
         const [current, handleChange] = useTrackedValue(value, defaultValue, onValueChange)
+        // Before paint, so ↑ / ↓ and `aria-orientation` are right from the first frame.
+        useLayoutEffect(() => {
+            if (!joinsRoot || !orientation || !setRootOrientation) return
+            setRootOrientation(orientation)
+            return () => setRootOrientation(undefined)
+        }, [joinsRoot, orientation, setRootOrientation])
         const list = <BaseTabs.List ref={ref} activateOnFocus={activateOnFocus} loopFocus={loopFocus} {...listProps} />
-        if (inScope) return list
+        if (joinsRoot) return list
         return (
             <TabsScopeContext.Provider value={true}>
                 <TabsValueContext.Provider value={current}>

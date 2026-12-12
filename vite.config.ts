@@ -23,7 +23,11 @@ try {
 
 const drydockVersion = (JSON.parse(readFileSync(path.join(dirname, 'package.json'), 'utf8')) as {version: string}).version
 
-/** Cloudflare Web Analytics: the cookieless beacon, only when its site token is set (VITE_CF_BEACON_TOKEN in .env or the environment). */
+/**
+ * Cloudflare Web Analytics: the cookieless beacon, only when its site token is set (VITE_CF_BEACON_TOKEN in .env or the
+ * environment), and only for a visitor with neither Do Not Track nor Global Privacy Control on (Tej's pick "Skip It
+ * Under DNT/GPC", 2026-12-11), the same test as PostHog's in src/site/analytics.ts: a small inline script adds it.
+ */
 const cloudflareBeacon = () => {
     let token: string | undefined
     return {
@@ -34,7 +38,13 @@ const cloudflareBeacon = () => {
         transformIndexHtml(html: string, ctx: {filename: string}) {
             // the site's index.html only — Storybook's iframe goes through this Vite config too, and its page views are PostHog's
             if (!token || path.resolve(ctx.filename) !== path.join(dirname, 'index.html')) return html
-            return html.replace('</head>', `    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}"}'></script>\n  </head>`)
+            const add = [
+                `var n=navigator,d=n.doNotTrack||n.msDoNotTrack||window.doNotTrack;`,
+                `if(!(d==='1'||d==='yes'||n.globalPrivacyControl===true)){`,
+                `var s=document.createElement('script');s.defer=true;s.src='https://static.cloudflareinsights.com/beacon.min.js';`,
+                `s.setAttribute('data-cf-beacon',${JSON.stringify(JSON.stringify({token}))});document.head.appendChild(s)}`,
+            ].join('')
+            return html.replace('</head>', `    <script>(function(){${add}})()</script>\n  </head>`)
         },
     }
 }

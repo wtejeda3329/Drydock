@@ -1,4 +1,4 @@
-import {type ComponentProps, type ComponentType, createContext, forwardRef, type ReactNode, type Ref, useContext} from 'react'
+import {type ComponentProps, type ComponentType, createContext, forwardRef, type ReactNode, type Ref, useContext, useEffect, useMemo, useState} from 'react'
 import {Checkbox} from '@base-ui/react/checkbox'
 import {Radio} from '@base-ui/react/radio'
 import {RadioGroup} from '@base-ui/react/radio-group'
@@ -156,8 +156,14 @@ export type MenuItemHost = {
 
 export const MenuItemHostContext = createContext<MenuItemHost | null>(null)
 
-/** Set by `MenuItemGroup`: the items inside are one-of-many. */
-export const MenuItemGroupContext = createContext<{type: "radio" | "single"} | null>(null)
+/**
+ * Set by `MenuItemGroup`: the items inside are one-of-many. `onSelects` holds each row's `onSelect` by its value, for the
+ * group to fire when its value becomes that row's (Base UI's radio parts have no change callback of their own).
+ */
+export const MenuItemGroupContext = createContext<{type: "radio" | "single"; onSelects?: Map<string, () => void>} | null>(null)
+
+/** For the development warning below: bundlers replace `process.env.NODE_ENV` at build time (Vite here, an app's bundler for the package). */
+declare const process: {env: {NODE_ENV?: string}}
 
 /** Set by `MenuSurface search`: items whose label fails the predicate render nothing. */
 export const MenuItemFilterContext = createContext<((label: string) => boolean) | null>(null)
@@ -173,13 +179,21 @@ export type MenuItemProps = Omit<ComponentProps<"span">, "value" | "type" | "onS
     destructive?: boolean
     /** Neutral row instead of brand-tinted. Defaults to the host's (a generic Menu or Dropdown). */
     generic?: boolean
-    /** Figma Selected (controlled). */
+    /**
+     * Figma Selected (controlled). Not inside a `MenuItemGroup`: there the group's `value` / `defaultValue` says which
+     * row is on, and this does nothing (a warning in development).
+     */
     selected?: boolean
+    /** Selected at first (uncontrolled). Not inside a `MenuItemGroup`, as `selected`. */
     defaultSelected?: boolean
+    /** The row turned on or off. Not inside a `MenuItemGroup`: there the group's `onValueChange` (or the row's `onSelect`) says what is picked. */
     onSelectedChange?: (selected: boolean) => void
     /** Identity inside a group / host. Falls back to the label when it is a plain string. */
     value?: string
-    /** Fires when the item is picked (plain `Menu` items, or any item becoming selected). */
+    /**
+     * Fires when the item is picked: a plain `Menu` item, any item becoming selected, and in a `MenuItemGroup` when the
+     * group's value becomes this row's (after the group's `onValueChange`).
+     */
     onSelect?: () => void
     /** Plain-text label for filtering when `children` isn't a string. */
     label?: string
@@ -196,6 +210,25 @@ export const MenuItem = forwardRef<HTMLElement, MenuItemProps>(
         const isPill = pill ?? host == null
         const text = label ?? (typeof children === "string" ? children : "")
         const identity = value ?? text
+
+        // In a group, the group fires this row's `onSelect` when its value becomes the row's.
+        const onSelects = group?.onSelects
+        useEffect(() => {
+            if (!onSelects || !onSelect) return
+            onSelects.set(identity, onSelect)
+            return () => {
+                if (onSelects.get(identity) === onSelect) onSelects.delete(identity)
+            }
+        }, [onSelects, identity, onSelect])
+        // …and its value alone says which row is on: a row's own selection there used to vanish without a word.
+        const groupedSelection = group != null && (selected !== undefined || defaultSelected !== undefined)
+        useEffect(() => {
+            if (process.env.NODE_ENV !== "production" && groupedSelection) {
+                console.warn(
+                    `Drydock MenuItem "${identity}": \`selected\` and \`defaultSelected\` do nothing inside a MenuItemGroup. The group's \`value\` / \`defaultValue\` says which row is on.`,
+                )
+            }
+        }, [groupedSelection, identity])
 
         if (filter && !filter(text)) return null
 
@@ -319,17 +352,28 @@ export type MenuItemGroupProps = Omit<ComponentProps<"div">, "defaultValue" | "o
  * (roving focus, arrow keys, a hidden input for forms); inside a `Menu` it
  * becomes the menu's `RadioGroup` part. Give it an `aria-label` (or
  * `aria-labelledby`) when there is no visible heading.
+ *
+ * Its `value` / `defaultValue` says which row is on (a row's own `selected` /
+ * `defaultSelected` do nothing here); `onValueChange` fires on a pick, then the
+ * picked row's own `onSelect`.
  */
 export const MenuItemGroup = forwardRef<HTMLDivElement, MenuItemGroupProps>(
     ({type = "radio", value, defaultValue, onValueChange, disabled, className, children, ...props}, ref) => {
         const host = useContext(MenuItemHostContext)
-        const inner = <MenuItemGroupContext.Provider value={{type}}>{children}</MenuItemGroupContext.Provider>
+        // Each row's `onSelect`, by value: fired when the group's value becomes that row's (rows register them).
+        const [onSelects] = useState(() => new Map<string, () => void>())
+        const context = useMemo(() => ({type, onSelects}), [type, onSelects])
+        const changeValue = (next: string) => {
+            onValueChange?.(next)
+            onSelects.get(next)?.()
+        }
+        const inner = <MenuItemGroupContext.Provider value={context}>{children}</MenuItemGroupContext.Provider>
         if (host?.Group) {
             const Group = host.Group
             // The host's group (Menu.RadioGroup, …) still needs its accessible name when there is no visible heading.
             const {"aria-label": ariaLabel, "aria-labelledby": ariaLabelledby} = props
             return (
-                <Group value={value} defaultValue={defaultValue} onValueChange={onValueChange} disabled={disabled} className={cn("contents", className)} aria-label={ariaLabel} aria-labelledby={ariaLabelledby}>
+                <Group value={value} defaultValue={defaultValue} onValueChange={changeValue} disabled={disabled} className={cn("contents", className)} aria-label={ariaLabel} aria-labelledby={ariaLabelledby}>
                     {inner}
                 </Group>
             )
@@ -339,7 +383,7 @@ export const MenuItemGroup = forwardRef<HTMLDivElement, MenuItemGroupProps>(
                 ref={ref}
                 value={value}
                 defaultValue={defaultValue}
-                onValueChange={onValueChange ? (next) => onValueChange(String(next)) : undefined}
+                onValueChange={(next) => changeValue(String(next))}
                 disabled={disabled}
                 className={cn("flex flex-col gap-density-3xs", className)}
                 {...props}

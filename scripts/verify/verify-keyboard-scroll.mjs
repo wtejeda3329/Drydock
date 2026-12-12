@@ -3,7 +3,7 @@
 //   npm run verify -- --no-build verify-keyboard-scroll.mjs        (VERIFY_BASE=http://localhost:6006 for a dev Storybook)
 import { chromium } from "playwright";
 const base = process.env.VERIFY_BASE ?? "http://localhost:8123";
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1200, height: 700 } });
 await page.goto(`${base}/iframe.html?id=components-universal-modal-drawer-drawer--scrolling&viewMode=story`, { waitUntil: "networkidle" });
 await page.getByRole("button", { name: "Open terms" }).click();

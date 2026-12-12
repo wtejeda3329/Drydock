@@ -39,14 +39,14 @@ export type BottomNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 export const BottomNavItem = forwardRef<HTMLAnchorElement, BottomNavItemProps>(({icon: ItemIcon, active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
     const {generic} = useContext(BottomNavContext)
     // A pick shows at once, and a long hold opens the item (src/lib/navPress.tsx).
-    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu}, render)
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": shown || undefined,
         className: cn(
             // `flex-1`: the bar divides evenly between its items, whatever the
             // count, and `items-center` centres each one in its share.
-            "group/bottom-nav-item flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-xs-semibold text-text-disabled no-underline cursor-pointer select-none no-touch-callout outline-none transition-colors duration-300",
+            "group group/bottom-nav-item flex flex-1 min-w-0 flex-col items-center gap-density-3xs body-xs-semibold text-text-disabled no-underline cursor-pointer select-none no-touch-callout outline-none transition-colors duration-300",
             "hover:text-text-primary",
             generic ? "data-active:text-text-primary" : "data-active:text-primary-ink",
             // Pressed (src/styles/base.css): a nav item held shows the chosen item a moment early, its ink and its filled

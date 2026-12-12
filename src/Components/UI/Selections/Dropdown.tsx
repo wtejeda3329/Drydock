@@ -54,7 +54,9 @@ export const dropdownTriggerStyles = cva(
         // group rather than carrying its own state — that is what keeps one
         // `error` prop colouring the label, the icon and the border together.
         "group-data-invalid:border-status-error",
-        "data-disabled:opacity-40 data-disabled:pointer-events-none disabled:opacity-40 disabled:pointer-events-none",
+        // Disabled: no dimming of its own. The Field around it (Dropdown, DatePicker) already dims the whole field to 40 %,
+        // and dimming the trigger again showed it at 16 % beside a disabled TextField (Tej, 2026-12-11: "Match Text Field, 40 %").
+        "data-disabled:pointer-events-none disabled:pointer-events-none",
     ],
     {
         variants: {

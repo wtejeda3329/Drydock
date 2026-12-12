@@ -18,7 +18,8 @@ import {brandBlocksCss} from '../../../drydock-css.mjs'
 import type {BuilderState, Category, CornerPreset} from './store'
 
 /* ── token file shapes (the parts the Builder rewrites) ─────────────── */
-type ColorEntry = {value: string; primitiveRef?: string; brandRef?: string; composed?: {color?: {primitiveRef?: string; value?: string}; opacity?: unknown}}
+type ColorRef = {primitiveRef?: string; brandRef?: string; value?: string}
+type ColorEntry = {value: string; primitiveRef?: string; brandRef?: string; composed?: {color?: ColorRef; opacity?: unknown}}
 type Scale = Record<string, {value: number; breakpointRef?: string} | number>
 export type BrandFile = {
     name: string
@@ -50,18 +51,36 @@ export const CATEGORY_LABEL: Record<Category, string> = {
 }
 
 
+type ColorRole = keyof BuilderState['colors']
+/** Each role's own ink in a brand file. */
+const ROLE_INK: Record<ColorRole, string> = {primary: 'primary', secondary: 'secondary', tertiary: 'tertiary', accent1: 'splash-1', accent2: 'splash-2', accent3: 'splash-3', accent4: 'splash-4'}
+
+/**
+ * The palette a starting brand gives a role: its ink's primitive, or the first of the role's other colours that names
+ * one. DeadByte's and Mono Sharp's primary ink is an alias of black / white (`brandRef`, no primitive), and their
+ * primary-hover, -accent and -contrast are Abyssal Grey, so their primary reads as Abyssal Grey (it used to fall back
+ * to Arctic Cyan, and an untouched DeadByte start came out with cyan hovers and accents).
+ */
+function startPalette(category: Category, role: ColorRole, fallback: string) {
+    const c = BASES[category].colors
+    const ink = ROLE_INK[role]
+    for (const key of [ink, `${ink}-inverted`, ...Object.keys(c).filter((k) => roleOf(k) === role)]) {
+        const palette = c[key]?.primitiveRef?.split('.')[0]
+        if (palette && palette !== 'bw') return palette
+    }
+    return fallback
+}
+
 /** The palettes a starting brand's roles point at, read from its token file. */
 export function brandPalettes(category: Category): BuilderState['colors'] {
-    const c = BASES[category].colors
-    const pal = (key: string, fallback: string) => c[key]?.primitiveRef?.split('.')[0] ?? fallback
     return {
-        primary: pal('primary', 'arctic cyan'),
-        secondary: pal('secondary', 'phthalo green'),
-        tertiary: pal('tertiary', 'rescue orange'),
-        accent1: pal('splash-1', 'mermaid magenta'),
-        accent2: pal('splash-2', 'kraken purple'),
-        accent3: pal('splash-3', 'horizon yellow'),
-        accent4: pal('splash-4', 'oasis yellow'),
+        primary: startPalette(category, 'primary', 'arctic cyan'),
+        secondary: startPalette(category, 'secondary', 'phthalo green'),
+        tertiary: startPalette(category, 'tertiary', 'rescue orange'),
+        accent1: startPalette(category, 'accent1', 'mermaid magenta'),
+        accent2: startPalette(category, 'accent2', 'kraken purple'),
+        accent3: startPalette(category, 'accent3', 'horizon yellow'),
+        accent4: startPalette(category, 'accent4', 'oasis yellow'),
     }
 }
 
@@ -85,15 +104,15 @@ export function startingTheme(category: Category): Pick<BuilderState, 'category'
 }
 
 export const humanize = (palette: string) => palette.replace(/\b\w/g, (c) => c.toUpperCase())
-/** "arctic cyan.600" → "Arctic Cyan/600" (the Figma variable name). */
+/** "arctic cyan.600" → "Arctic Cyan/600", "bw.white" → "B&W/White" (the Figma variable name). */
 const figmaName = (ref: string) => {
     const [pal, step] = ref.split('.')
-    return `${pal === 'bw' ? 'B&W' : humanize(pal!)}/${step}`
+    return pal === 'bw' ? `B&W/${humanize(step!)}` : `${humanize(pal!)}/${step}`
 }
 
 /** Which color role a brand color key belongs to, by its name. Splash checks run first ("splash-1" before "primary"). */
-function roleOf(key: string): keyof BuilderState['colors'] | null {
-    for (const n of [1, 2, 3, 4]) if (key.includes(`splash-${n}`)) return `accent${n}` as keyof BuilderState['colors']
+function roleOf(key: string): ColorRole | null {
+    for (const n of [1, 2, 3, 4]) if (key.includes(`splash-${n}`)) return `accent${n}` as ColorRole
     if (key.includes('primary')) return 'primary'
     if (key.includes('secondary')) return 'secondary'
     if (key.includes('tertiary')) return 'tertiary'
@@ -175,9 +194,20 @@ export function deriveBrand(state: BuilderState): BrandFile {
         const value = PRIMITIVES[palette]?.[step]
         if (!value) return
         entry.primitiveRef = `${palette}.${step}`
+        delete entry.brandRef
         entry.value = value
     }
     const stepOf = (key: string) => brand.colors[key]?.primitiveRef?.split('.')[1]
+    // DeadByte's and Mono Sharp's primary ink is black / white (an alias, no primitive). While that role keeps the start's
+    // palette, every one of its colours stays exactly as the brand file has it; once it moves to another palette, its
+    // inks start from Drydock's steps (they have none of their own) and step to a legible one like every other ink.
+    const start = brandPalettes(state.category)
+    const aliased = (role: ColorRole) => !base.colors[ROLE_INK[role]]?.primitiveRef
+    const keep = (role: ColorRole) => aliased(role) && state.colors[role] === start[role]
+    const startStep = (key: string) => {
+        const role = roleOf(key)
+        return (role && aliased(role) ? BASES.drydock : base).colors[key]?.primitiveRef?.split('.')[1]
+    }
     // A re-pointed ink may land far lighter or darker than the starting brand's, so its label colour (text-on-*, black-sea
     // or white-foam) is re-chosen by contrast instead of inherited — a button label must still read.
     const relabel = (inkKey: string, ink: string) => {
@@ -190,12 +220,12 @@ export function deriveBrand(state: BuilderState): BrandFile {
         label.brandRef = useWhite ? 'white-foam' : 'black-sea'
     }
     // Inks first (hovers need the ink's new step), then everything else at the same step.
-    const inks = Object.entries(brand.colors).filter(([key, entry]) => entry.primitiveRef && INK_KEY.test(key)).sort(([a], [b]) => Number(HOVER_KEY.test(a)) - Number(HOVER_KEY.test(b)))
-    const baseSteps = Object.fromEntries(inks.map(([key]) => [key, stepOf(key)!]))
+    const inks = Object.entries(brand.colors).filter(([key]) => INK_KEY.test(key) && !keep(roleOf(key)!) && startStep(key)).sort(([a], [b]) => Number(HOVER_KEY.test(a)) - Number(HOVER_KEY.test(b)))
+    const baseSteps = Object.fromEntries(inks.map(([key]) => [key, startStep(key)!]))
     for (const [key, entry] of inks) {
         const role = roleOf(key)!
         const palette = state.colors[role]
-        const step = entry.primitiveRef!.split('.')[1] as string
+        const step = baseSteps[key]!
         if (HOVER_KEY.test(key)) {
             const inkKey = key.replace('-hover', '')
             const inkStep = stepOf(inkKey)
@@ -214,28 +244,35 @@ export function deriveBrand(state: BuilderState): BrandFile {
     for (const [key, entry] of Object.entries(brand.colors)) {
         if (!entry.primitiveRef || INK_KEY.test(key)) continue
         const role = roleOf(key)
-        if (!role) continue
+        if (!role || keep(role)) continue
         repoint(entry, state.colors[role], entry.primitiveRef.split('.')[1]!)
     }
-    // The stroke and themed shadow follow the primary (as in every real brand file). ★ `stroke` is a COMPOSED colour
-    // (a primitive × 100 % opacity), and the resolver reads `composed.color.primitiveRef` before it ever looks at
-    // `value` — so re-pointing that ref is what actually moves the stroke; setting the value alone left every custom
-    // brand's inputs, dropdowns and cards outlined in the STARTING brand's colour (Tej spotted it 2026-09-10).
+    // The stroke and themed shadow follow the primary (as in every real brand file). ★ The resolver reads a colour's
+    // REFERENCE before its value (`primitiveRef` on a plain colour, `composed.color.*Ref` on a composed one), so the
+    // stroke takes the primary's reference, not just its value: setting the value alone left every custom brand's
+    // inputs, dropdowns and cards outlined in the STARTING brand's colour (Tej spotted it 2026-09-10 on a Drydock start,
+    // whose stroke is composed; CombJelly's, Lyfeboat's and Swaytide's are plain, and kept it until 2026-12-11).
     const followPrimary = (strokeKey: string, primaryKey: string) => {
         const stroke = brand.colors[strokeKey], primary = brand.colors[primaryKey]
         if (!stroke || !primary) return
+        const ref: ColorRef = primary.primitiveRef ? {primitiveRef: primary.primitiveRef} : primary.brandRef ? {brandRef: primary.brandRef} : {value: primary.value}
         stroke.value = primary.value
-        if (stroke.composed?.color) {
-            if (primary.primitiveRef) stroke.composed.color.primitiveRef = primary.primitiveRef
-            else delete stroke.composed.color.primitiveRef
-            stroke.composed.color.value = primary.value
+        if (stroke.composed) {
+            stroke.composed.color = ref
+        } else {
+            delete stroke.primitiveRef
+            delete stroke.brandRef
+            if (ref.primitiveRef) stroke.primitiveRef = ref.primitiveRef
+            if (ref.brandRef) stroke.brandRef = ref.brandRef
         }
     }
-    followPrimary('stroke', 'primary')
-    followPrimary('stroke-inverted', 'primary-inverted')
-    if (brand.colors['shadow-color'] && brand.colors['primary-hover']) {
-        const {r, g, b} = parseColor(brand.colors['primary-hover']!.value)
-        brand.colors['shadow-color']!.value = `rgba(${r}, ${g}, ${b}, 0.06)`
+    if (!keep('primary')) {
+        followPrimary('stroke', 'primary')
+        followPrimary('stroke-inverted', 'primary-inverted')
+        if (brand.colors['shadow-color'] && brand.colors['primary-hover']) {
+            const {r, g, b} = parseColor(brand.colors['primary-hover']!.value)
+            brand.colors['shadow-color']!.value = `rgba(${r}, ${g}, ${b}, 0.06)`
+        }
     }
     brand.typography = {display: state.type.display, header: state.type.header, body: state.type.body, accent: state.type.accent}
     if (state.styles.corners !== 'normal') {
@@ -264,6 +301,48 @@ export function buildBrandCss(brand: BrandFile, key: string, caps: {display: boo
     let css = brandBlocksCss(tokens, R, [key], ['dark', 'light'])
     css += `[data-brand="${key}"] {\n  --dd-transform-display: ${caps.display ? 'uppercase' : 'none'};\n  --dd-transform-header: ${caps.header ? 'uppercase' : 'none'};\n}\n`
     return {css, warnings: R.warnings}
+}
+
+/**
+ * ★ The stroke trap (see `followPrimary`), checked: for every starting brand, untouched and with its primary moved to
+ * every other palette, the derived `stroke-primary`, `stroke-subtle` and `invisistroke` must be the colour of
+ * `primary-action` in both themes; and a start whose primary ink is black / white (DeadByte, Mono Sharp) must, left
+ * untouched, keep every primary colour as its brand file has it. Returns what is wrong, as sentences; the site's dev
+ * build logs them to the console (CustomBrandStyle), where the Playwright sweeps fail on them.
+ */
+export function checkDerivedBrands(): string[] {
+    const problems: string[] = []
+    const themes = {light: themeLight, dark: themeDark} as unknown as Record<'light' | 'dark', Record<string, Record<string, unknown>>>
+    const rgb = (css: string | null) => {
+        if (!css) return 'none'
+        const {r, g, b} = parseColor(css)
+        return `${r},${g},${b}`
+    }
+    for (const category of Object.keys(BASES) as Category[]) {
+        const start = startingTheme(category)
+        if (start.colors.primary === 'arctic cyan' && category !== 'drydock') problems.push(`${CATEGORY_LABEL[category]} starts on Arctic Cyan: its primary palette was not read from its brand file`)
+        for (const primary of PALETTES) {
+            const state: BuilderState = {name: 'Check', logo: null, addedToSite: false, welcomed: true, ...start, custom: primary !== start.colors.primary, colors: {...start.colors, primary}}
+            const brand = deriveBrand(state)
+            const tokens = {primitiveColors: PRIMITIVES, primitiveNumbers: primitiveNumbers as Record<string, Record<string, number>>, brands: {check: brand}, breakpoints: {desktop: bpDesktop, mobile: bpMobile}, densities: {tight: densityTight, normal: densityNormal, loose: densityLoose}, themes}
+            const R = createResolver(tokens)
+            for (const [themeName, theme] of Object.entries(themes)) {
+                const token = (section: string, key: string) => R.resolveSemanticToken(theme[section]![key], section, key, brand, theme)
+                const action = rgb(token('themed', 'primary-action'))
+                for (const key of ['stroke-primary', 'stroke-subtle', 'invisistroke']) {
+                    const stroke = rgb(token('stroke', key))
+                    if (stroke !== action) problems.push(`${CATEGORY_LABEL[category]} + ${humanize(primary)}, ${themeName}: ${key} is rgb(${stroke}), primary-action is rgb(${action})`)
+                }
+            }
+            if (!state.custom && !BASES[category].colors.primary?.primitiveRef) {
+                for (const [key, entry] of Object.entries(BASES[category].colors)) {
+                    if (roleOf(key) !== 'primary' && !key.startsWith('stroke') && !key.startsWith('shadow-color')) continue
+                    if (JSON.stringify(brand.colors[key]) !== JSON.stringify(entry)) problems.push(`${CATEGORY_LABEL[category]} untouched: ${key} is ${JSON.stringify(brand.colors[key])}, its brand file says ${JSON.stringify(entry)}`)
+                }
+            }
+        }
+    }
+    return problems
 }
 
 /** The palette a role currently points at, for the example page's ramps. */

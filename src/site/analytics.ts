@@ -4,8 +4,10 @@ import posthog from 'posthog-js'
  * Site analytics — the one place drydock.design talks to PostHog (docs: the analytics plan, 2026-09-09).
  *
  * Cookieless and anonymous by design: `persistence: 'memory'` (identity lives for one visit in the tab, nothing is
- * written to cookies or storage), Do Not Track honored, no autocapture, no session replay, no surveys, and the events
- * below are the only ones that exist. Every event carries the common properties (brand, theme, density, viewport,
+ * written to cookies or storage), no autocapture, no session replay, no surveys, no feature flags, and the events
+ * below are the only ones that exist. ★ With Do Not Track or Global Privacy Control on, PostHog is never started, so
+ * not one request leaves (its own `respect_dnt` still fetched its config, the web-vitals script and /flags, with a
+ * generated id and the timezone; /privacy promises "If your browser sends it, the site sends nothing"). Every event carries the common properties (brand, theme, density, viewport,
  * versions, `internal`) through `register`. Without `VITE_POSTHOG_KEY` in the environment the whole module is a no-op,
  * so local development sends nothing. The npm package and the Builder exports never include any of this.
  *
@@ -56,6 +58,25 @@ const HOST = (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || 'https
 const INTERNAL_KEY = 'dd-internal'
 
 let ready = false
+/** Events sent before PostHog started (a page's mount effect runs before Layout's, which starts it), sent once it has. */
+let queue: (() => void)[] = []
+
+/** Do Not Track (any of the places browsers have put it) or Global Privacy Control. */
+function optedOut() {
+    if (typeof navigator === 'undefined') return false
+    const n = navigator as Navigator & {msDoNotTrack?: string; globalPrivacyControl?: boolean}
+    const dnt = n.doNotTrack ?? n.msDoNotTrack ?? (window as Window & {doNotTrack?: string}).doNotTrack
+    return dnt === '1' || dnt === 'yes' || n.globalPrivacyControl === true
+}
+
+/** Whether anything can ever be sent from this page: a key, a browser, and no opt-out. Read once. */
+const enabled = Boolean(KEY) && typeof window !== 'undefined' && !optedOut()
+
+/** Send now if PostHog is up, or keep it until it is (and never, when nothing can be sent). */
+function send(fn: () => void) {
+    if (ready) fn()
+    else if (enabled && queue.length < 100) queue.push(fn)
+}
 
 /** Phone / tablet / desktop from the width, not the user agent. */
 export const viewportClass = () => (typeof window === 'undefined' ? 'desktop' : window.innerWidth < 768 ? 'phone' : window.innerWidth < 1024 ? 'tablet' : 'desktop')
@@ -73,11 +94,17 @@ function readInternalFlag(): boolean {
 
 /** Starts PostHog, once. `pageviews: 'manual'` (the site's router sends them) or `'history_change'` (Storybook). */
 export function initAnalytics(opts: {pageviews: 'manual' | 'history_change'; app: 'site' | 'storybook'} = {pageviews: 'manual', app: 'site'}) {
-    if (ready || !KEY || typeof window === 'undefined') return
-    posthog.init(KEY, {
+    if (ready) return
+    if (!enabled) {
+        queue = []
+        return
+    }
+    posthog.init(KEY!, {
         api_host: HOST,
         persistence: 'memory',
         respect_dnt: true,
+        // The site has no feature flags: no /flags call (which also carries no remote config; web vitals are asked for below).
+        advanced_disable_flags: true,
         autocapture: false,
         capture_pageview: opts.pageviews === 'history_change' ? 'history_change' : false,
         capture_pageleave: true,
@@ -100,24 +127,30 @@ export function initAnalytics(opts: {pageviews: 'manual' | 'history_change'; app
     window.addEventListener('error', (e) => track('client_error', {message: String(e.message).slice(0, 200), page: location.pathname, stack_head: String(e.error?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
     window.addEventListener('unhandledrejection', (e) => track('client_error', {message: String((e.reason && e.reason.message) || e.reason).slice(0, 200), page: location.pathname, stack_head: String(e.reason?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
     ready = true
+    // What came before the start goes out now, in order — after the effects that run with this one (Layout's own
+    // setCommon), so those events carry the brand, theme and density too.
+    const early = queue
+    queue = []
+    queueMicrotask(() => early.forEach((fn) => fn()))
 }
 
 /** The properties every event carries; call on every switcher change. */
 export function setCommon(props: {brand?: string; theme?: string; density?: string}) {
     mirror('$set_common', props)
-    if (ready) posthog.register(props)
+    send(() => posthog.register(props))
 }
 
 /** A route change: the site sends its own page views so single-page navigation counts. */
 export function pageview(props: {path: string; hub?: string; tab?: string; title: string}) {
     mirror('$pageview', props)
-    if (ready) posthog.capture('$pageview', {$current_url: location.href, ...props})
+    const url = location.href
+    send(() => posthog.capture('$pageview', {$current_url: url, ...props}))
 }
 
 /** The one call site for events. */
 export function track<E extends AnalyticsEvent>(event: E, props: AnalyticsEvents[E]) {
     mirror(event, props)
-    if (ready) posthog.capture(event, props)
+    send(() => posthog.capture(event, props))
 }
 
 /** Whether this device is marked internal (for the site to show the state, never to change behavior). */

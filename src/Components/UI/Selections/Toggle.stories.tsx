@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, within} from 'storybook/test';
 import {Toggle, ToggleBase} from './Toggle';
 
 const row = {display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap"} as const;
@@ -76,6 +77,50 @@ function ControlledExample() {
 
 export const Controlled: Story = {
     render: () => <ControlledExample />,
+};
+
+function DescribedExample() {
+    const [focused, setFocused] = useState("none");
+    return (
+        <div style={{display: "grid", gap: 8}}>
+            <Toggle
+                label="Live odds"
+                id="live-odds"
+                title="Live odds"
+                aria-describedby="live-odds-hint"
+                onFocus={(event) => setFocused(event.currentTarget.getAttribute("role") ?? "none")}
+                onBlur={() => setFocused("none")}
+                className="self-start"
+            />
+            <span id="live-odds-hint" className="body-sm text-text-tertiary">Prices move as the game is played.</span>
+            <span className="body-sm text-text-secondary">focused: {focused}</span>
+        </div>
+    );
+}
+
+/**
+ * `aria-*`, `id`, `title`, `onFocus` and `onBlur` go to the switch, where assistive tech and focus are: a description
+ * from `aria-describedby` is read with the switch. `className` and layout stay on the row.
+ */
+export const Described: Story = {
+    render: () => <DescribedExample />,
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const toggle = canvas.getByRole("switch", {name: "Live odds"});
+        await expect(toggle).toHaveAttribute("aria-describedby", "live-odds-hint");
+        await expect(toggle).toHaveAccessibleDescription("Prices move as the game is played.");
+        await expect(toggle).toHaveAttribute("title", "Live odds");
+        const row = canvasElement.querySelector("label")!;
+        await expect(row).not.toHaveAttribute("aria-describedby");
+        // The row's id, if any, is Base UI's own (the switch's `aria-labelledby` points at it), never the caller's.
+        await expect(row).not.toHaveAttribute("id", "live-odds");
+        await expect(row).toHaveClass("self-start");
+        // `id` goes where Base UI's Switch puts it: on its form input, so `<label htmlFor>` and `getElementById` find the switch.
+        await expect(canvasElement.ownerDocument.getElementById("live-odds")?.closest("label")).toBe(row);
+        await userEvent.tab();
+        await expect(toggle).toHaveFocus();
+        await expect(canvas.getByText("focused: switch")).toBeVisible();
+    },
 };
 
 export const Disabled: Story = {

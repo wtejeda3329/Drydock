@@ -1279,7 +1279,7 @@
       "primitiveRef": "phthalo green.700"
     },
     "error": {
-      "primitiveRef": "beacon red.600"
+      "primitiveRef": "beacon red.700"
     },
     "warning": {
       "primitiveRef": "horizon yellow.700"

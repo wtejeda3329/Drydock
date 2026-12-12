@@ -2,7 +2,7 @@ import {type ComponentProps, forwardRef, type ReactNode} from 'react'
 import {Switch} from '@base-ui/react/switch'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
-import {invalidProps} from './Checkbox'
+import {invalidProps} from '../../../lib/invalidProps'
 
 /**
  * ToggleBase — the switch on its own, Figma `_ToggleBase`.
@@ -131,7 +131,23 @@ const labelType: Record<ToggleSize, string> = {
     lg: "body-lg-medium",
 }
 
-export type ToggleProps = Omit<ComponentProps<"label">, "onChange"> &
+/** What a `Toggle` hands its switch, not its row: what assistive tech reads and what focus reaches. */
+type ToggleSwitchElementProps = Pick<
+    ComponentProps<"span">,
+    "id" | "title" | "onFocus" | "onBlur" | Extract<keyof ComponentProps<"span">, `aria-${string}`>
+>
+const SWITCH_KEYS = new Set(["id", "title", "onFocus", "onBlur"])
+
+/** A Toggle's own HTML props, split: `aria-*`, `id`, `title`, `onFocus` and `onBlur` for the switch, the rest for the row. */
+function splitToggleProps(props: Record<string, unknown>) {
+    const forSwitch: Record<string, unknown> = {}
+    const forRow: Record<string, unknown> = {}
+    for (const [key, value] of Object.entries(props)) (key.startsWith("aria-") || SWITCH_KEYS.has(key) ? forSwitch : forRow)[key] = value
+    return {forSwitch: forSwitch as ToggleSwitchElementProps, forRow: forRow as ComponentProps<"label">}
+}
+
+export type ToggleProps = Omit<ComponentProps<"label">, "onChange" | keyof ToggleSwitchElementProps> &
+    ToggleSwitchElementProps &
     SwitchProps & {
         /** The visible label. It names the switch, and the whole row is the hit target. */
         label: ReactNode
@@ -146,44 +162,56 @@ export type ToggleProps = Omit<ComponentProps<"label">, "onChange"> &
  * The label is part of the control: clicking it flips the switch, and
  * hovering anywhere on the row hovers both. Its ink follows the state —
  * `text-primary` on, `text-tertiary` off, both easing to `text-secondary`
- * on hover. The ref goes to the switch, so it can be focused.
+ * on hover. The ref goes to the switch, so it can be focused, and so do
+ * `aria-*` (an `aria-describedby` is read with the switch), `id` (Base UI
+ * puts it on the switch's form input, for a `<label htmlFor>`), `title`,
+ * `onFocus` and `onBlur`. `className`, `style`, `data-*` and the other
+ * handlers stay on the row (the `<label>`), which owns the layout.
  */
 export const Toggle = forwardRef<HTMLSpanElement, ToggleProps>(
-    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, invalid, name, value, label, labelSide = "end", className, ...props}, ref) => (
-        <label
-            className={cn(
-                "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-start gap-xs transition-colors duration-300",
-                labelType[size],
-                "text-text-tertiary hover:text-text-secondary",
-                "has-[[data-checked]]:text-text-primary has-[[data-checked]]:hover:text-text-secondary",
-                // Held: the ink one step past hover. Invalid: `status-error`, as a TextField's label.
-                "pressable pressed:duration-100 pressed:text-text-primary has-[[data-checked]]:pressed:text-text-primary",
-                "has-[[data-invalid]]:text-status-error has-[[data-invalid]]:hover:text-status-error has-[[data-invalid]]:pressed:text-status-error",
-                disabled && "pointer-events-none",
-                labelSide === "start" && "flex-row-reverse",
-                className,
-            )}
-            {...props}
-        >
-            {/* ⚠️ One line of the label's type tall (`h-lh`), so a label that
-                wraps keeps the switch on its FIRST line instead of between the
-                lines — the same rule as Checkbox's glyph. */}
-            <span className="flex h-lh shrink-0 items-center">
-                <ToggleBase
-                    ref={ref}
-                    size={size}
-                    generic={generic}
-                    checked={checked}
-                    defaultChecked={defaultChecked}
-                    onCheckedChange={onCheckedChange}
-                    disabled={disabled}
-                    invalid={invalid}
-                    name={name}
-                    value={value}
-                />
-            </span>
-            <span className={cn("min-w-0", disabled && "opacity-40")}>{label}</span>
-        </label>
-    ),
+    ({size = "md", generic = false, checked, defaultChecked, onCheckedChange, disabled, invalid, name, value, label, labelSide = "end", className, ...props}, ref) => {
+        const {forSwitch, forRow} = splitToggleProps(props)
+        return (
+            <label
+                className={cn(
+                    "group/toggle inline-flex w-fit max-w-full cursor-pointer select-none items-start gap-xs transition-colors duration-300",
+                    labelType[size],
+                    "text-text-tertiary hover:text-text-secondary",
+                    "has-[[data-checked]]:text-text-primary has-[[data-checked]]:hover:text-text-secondary",
+                    // Held: the ink one step past hover. Invalid: `status-error`, as a TextField's label.
+                    "pressable pressed:duration-100 pressed:text-text-primary has-[[data-checked]]:pressed:text-text-primary",
+                    "has-[[data-invalid]]:text-status-error has-[[data-invalid]]:hover:text-status-error has-[[data-invalid]]:pressed:text-status-error",
+                    // Disabled by its own prop or by a Base UI Field / Fieldset (the switch carries `data-disabled`).
+                    disabled && "pointer-events-none",
+                    "has-[[data-disabled]]:pointer-events-none",
+                    labelSide === "start" && "flex-row-reverse",
+                    className,
+                )}
+                {...forRow}
+                // `title` stays on the row as well, so its tooltip still shows over the whole row; on the switch it's read.
+                title={forSwitch.title}
+            >
+                {/* ⚠️ One line of the label's type tall (`h-lh`), so a label that
+                    wraps keeps the switch on its FIRST line instead of between the
+                    lines — the same rule as Checkbox's glyph. */}
+                <span className="flex h-lh shrink-0 items-center">
+                    <ToggleBase
+                        ref={ref}
+                        size={size}
+                        generic={generic}
+                        checked={checked}
+                        defaultChecked={defaultChecked}
+                        onCheckedChange={onCheckedChange}
+                        disabled={disabled}
+                        invalid={invalid}
+                        name={name}
+                        value={value}
+                        {...forSwitch}
+                    />
+                </span>
+                <span className={cn("min-w-0 group-has-[[data-disabled]]/toggle:opacity-40", disabled && "opacity-40")}>{label}</span>
+            </label>
+        )
+    },
 )
 Toggle.displayName = "Toggle"

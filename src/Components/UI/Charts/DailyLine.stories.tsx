@@ -88,6 +88,55 @@ export const Keyboard: Story = {
     },
 };
 
+/** The day labels under the line: direct children of the axis group (the tick labels are inside their own groups). */
+const dayLabels = (root: HTMLElement) => [...root.querySelectorAll("svg > g > text")].map((t) => t.textContent);
+/** The y axis's tick labels, bottom to top. */
+const tickLabels = (root: HTMLElement) => [...root.querySelectorAll("svg > g > g > text")].map((t) => t.textContent ?? "");
+
+/**
+ * Two days: each labelled once. The first, middle and last of two are the first day twice and the last, and the
+ * first was drawn twice (and React warned of two children with one key). Not in the sidebar.
+ */
+export const TwoDays: Story = {
+    tags: ["!dev", "!autodocs"],
+    args: {
+        points: [
+            {day: "2026-12-01", value: 12},
+            {day: "2026-12-02", value: 18},
+        ],
+        label: "Visits, last 2 days",
+    },
+    play: async ({canvasElement}) => {
+        await waitFor(() => expect(canvasElement.querySelector("svg")).not.toBeNull());
+        const labels = dayLabels(canvasElement);
+        await expect(labels, "one label per day").toHaveLength(2);
+        await expect(new Set(labels).size, "no day twice").toBe(2);
+    },
+};
+
+/**
+ * Small counts read in whole numbers on every tick. A top of 5, 7 or 9 put "2.5 visits" on the middle tick; the top
+ * now goes up to the next even number instead. Not in the sidebar.
+ */
+export const SmallCounts: Story = {
+    tags: ["!dev", "!autodocs"],
+    render: (args) => (
+        <div style={{display: "grid", gap: 24, width: 640}}>
+            {[5, 7, 9].map((most) => (
+                <DailyLine key={most} {...args} label={`At most ${most} visits`} points={[{day: "2026-12-01", value: 1}, {day: "2026-12-02", value: most}, {day: "2026-12-03", value: 2}]} />
+            ))}
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        await waitFor(() => expect(canvasElement.querySelectorAll("svg")).toHaveLength(3));
+        for (const chart of canvasElement.querySelectorAll<HTMLElement>('[role="group"]')) {
+            const ticks = tickLabels(chart);
+            await expect(ticks, `${chart.getAttribute("aria-label")}: three ticks`).toHaveLength(3);
+            for (const tick of ticks) await expect(Number.isInteger(Number(tick)), `${chart.getAttribute("aria-label")}: "${tick}" is whole`).toBe(true);
+        }
+    },
+};
+
 /** On a dashboard: a neutral panel with its title over the days. */
 export const InACard: Story = {
     render: (args) => (

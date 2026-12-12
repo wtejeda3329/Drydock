@@ -11,7 +11,8 @@
  *   export default [drydock.configs.recommended]
  *
  * Plain ESM with no dependencies, so it runs from the package as shipped. Rules read class names only where class
- * names live — a `className` attribute, or an argument to cva / cn / clsx / twMerge — never from prose in a string.
+ * names live — a `className` attribute, an argument to cva / cn / clsx / twMerge (an object's keys included, which is
+ * how clsx spells a conditional class), or a string that reads as a class list — never from prose in a string.
  */
 
 const NAME = 'drydock'
@@ -56,21 +57,55 @@ function classNames(value) {
     return out
 }
 
-/** `hover:md:bg-[#fff]` → {prop: 'bg', arbitrary: '#fff', base: 'bg-[#fff]'}; `py-density-md` → {prop: 'py', value: 'density-md'}. */
+/** Props whose own name has a hyphen. Matched before the first-hyphen cut, which would read `gap-y-md` as `gap` + `y-md`. */
+const TWO_PART_PROP = /^(-?(?:gap-[xy]|space-[xy]|border-[xytrbl]|divide-[xy]|ring-offset))-(.+)$/s
+
+/** The class without its variants: the last `:` outside brackets, so `hover:[color:#f00]` keeps `[color:#f00]`. */
+function withoutVariants(name) {
+    let depth = 0
+    let cut = -1
+    for (let i = 0; i < name.length; i++) {
+        const ch = name[i]
+        if (ch === '[' || ch === '(') depth++
+        else if (ch === ']' || ch === ')') depth--
+        else if (ch === ':' && depth === 0) cut = i
+    }
+    return name.slice(cut + 1)
+}
+
+/**
+ * `hover:md:bg-[#fff]` → {prop: 'bg', arbitrary: '#fff', base: 'bg-[#fff]'}; `py-density-md` → {prop: 'py', value: 'density-md'};
+ * `gap-y-md` → {prop: 'gap-y', value: 'md'}; `[color:#f00]` → {prop: 'color', arbitrary: '#f00', property: true}.
+ * The important mark (`!` before or after) and an opacity or line-height modifier after the brackets (`/50`, `/[20px]`)
+ * are not part of the value.
+ */
 function parseClass(name) {
-    const base = name.slice(name.lastIndexOf(':') + 1).replace(/^!/, '')
-    const arb = base.match(/^(.*?)-\[(.*)\]$/s)
-    if (arb) return {base, prop: arb[1], arbitrary: arb[2]}
-    const cut = base.lastIndexOf('-')
-    if (cut < 1) return {base, prop: base, value: ''}
-    // The property is the longest prefix that is a known shape; for `py-density-md` that is `py`, for `bg-primary-action` `bg`.
-    const first = base.indexOf('-')
+    const base = withoutVariants(name).replace(/^!/, '').replace(/!$/, '')
+    const property = base.match(/^\[(-*[a-zA-Z][\w-]*):(.+)\]$/s)
+    if (property) return {base, prop: property[1], arbitrary: property[2], property: true}
+    const open = base.indexOf('-[')
+    if (open > 0) {
+        let depth = 0
+        for (let i = open + 1; i < base.length; i++) {
+            if (base[i] === '[') depth++
+            else if (base[i] === ']' && --depth === 0) {
+                const rest = base.slice(i + 1)
+                if (rest === '' || /^\/(?:[\w.]+|\[[^\]]*\]|\([^)]*\))$/.test(rest)) return {base, prop: base.slice(0, open), arbitrary: base.slice(open + 2, i)}
+                break
+            }
+        }
+    }
+    const two = base.match(TWO_PART_PROP)
+    if (two) return {base, prop: two[1], value: two[2]}
+    // Otherwise the prop ends at the first hyphen after a negative's own: `py-density-md` → `py`, `-mt-md` → `-mt`.
+    const first = base.indexOf('-', 1)
+    if (first < 1) return {base, prop: base, value: ''}
     return {base, prop: base.slice(0, first), value: base.slice(first + 1)}
 }
 
 /**
  * Every string a class name could be hiding in, under `node`: the attribute's literal, the arms of a conditional,
- * the arguments of cn() and the arrays and variant objects inside cva().
+ * the arguments of cn() (and the keys of an object among them) and the arrays and variant objects inside cva().
  */
 function* strings(node, seen = new Set()) {
     if (!node || typeof node.type !== 'string' || seen.has(node)) return
@@ -101,13 +136,35 @@ function* strings(node, seen = new Set()) {
         case 'ObjectExpression':
             for (const p of node.properties) if (p.type === 'Property') yield* strings(p.value, seen)
             return
-        case 'CallExpression': {
-            const callee = node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : ''
-            if (CLASS_FNS.has(callee)) for (const a of node.arguments) yield* strings(a, seen)
+        case 'CallExpression':
+            yield* callStrings(node, seen)
             return
-        }
         default:
             return
+    }
+}
+
+const calleeName = (node) => (node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : '')
+
+/**
+ * The keys of an object passed straight to cn / clsx: `clsx({'font-bold py-md': active})` is a class list in the key,
+ * and the value only says when. Not cva's: its keys are variant names (`size`, `md`), and its classes are the values.
+ */
+function* objectKeys(call, arg, seen) {
+    if (arg.type !== 'ObjectExpression' || calleeName(call) === 'cva') return
+    for (const p of arg.properties) {
+        if (p.type !== 'Property') continue
+        if (p.computed) yield* strings(p.key, seen)
+        else if (p.key.type === 'Literal' && typeof p.key.value === 'string') yield {node: p.key, value: p.key.value}
+    }
+}
+
+/** Every class string in a call to a class function: its arguments, and the keys of an object among them. */
+function* callStrings(node, seen = new Set()) {
+    if (!CLASS_FNS.has(calleeName(node))) return
+    for (const a of node.arguments) {
+        yield* objectKeys(node, a, seen)
+        yield* strings(a, seen)
     }
 }
 
@@ -141,9 +198,7 @@ function classVisitor(rawVisit) {
         rawVisit(value, node)
     }
     const fromCall = (node) => {
-        const callee = node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : ''
-        if (!CLASS_FNS.has(callee)) return
-        for (const arg of node.arguments) for (const s of strings(arg)) visit(s.value, s.node)
+        for (const s of callStrings(node)) visit(s.value, s.node)
     }
     return {
         JSXAttribute(node) {
@@ -179,17 +234,17 @@ const noRawValues = rule(
         const checkClass = (value, node) => {
             for (const name of classNames(value)) {
                 if (allow.has(name)) continue
-                const {prop, arbitrary} = parseClass(name)
-                if (arbitrary === undefined) continue
-                if (/var\(|env\(|theme\(/.test(arbitrary)) continue // a token by another spelling
-                if (COLOR_PROP.test(prop) && HAS_COLOR.test(arbitrary)) report(node, 'color', {name})
-                else if (SPACE_PROP.test(prop) && BARE_LENGTH.test(arbitrary)) report(node, 'space', {name, prop})
-                else if (RADIUS_PROP.test(prop) && BARE_LENGTH.test(arbitrary)) report(node, 'radius', {name})
-            }
-            if (HAS_COLOR.test(value) && !/var\(--/.test(value) && !/^#\w+$/.test(value.trim())) {
-                // a colour written straight into a class string (`shadow-[0_0_4px_#000]` is caught above; this is the rest)
-                if (classNames(value).some((n) => parseClass(n).arbitrary !== undefined)) return
-                report(node, 'rawColor', {})
+                const {prop, arbitrary, property} = parseClass(name)
+                if (arbitrary !== undefined) {
+                    if (/var\(|env\(|theme\(/.test(arbitrary)) continue // a token by another spelling
+                    if (property && prop.startsWith('--')) continue // setting a custom property IS the token mechanism
+                    if ((property || COLOR_PROP.test(prop)) && HAS_COLOR.test(arbitrary)) { report(node, 'color', {name}); continue }
+                    if (SPACE_PROP.test(prop) && BARE_LENGTH.test(arbitrary)) { report(node, 'space', {name, prop}); continue }
+                    if (RADIUS_PROP.test(prop) && BARE_LENGTH.test(arbitrary)) { report(node, 'radius', {name}); continue }
+                }
+                // A colour written into the class some other way (`drop-shadow-[0_0_4px_#000]`): the rest, class by
+                // class, so a legitimate arbitrary value beside it in the same string no longer hides it.
+                if (HAS_COLOR.test(name) && !/var\(--/.test(name) && !/^#\w+$/.test(name)) report(node, 'rawColor', {name})
             }
         }
 
@@ -277,6 +332,10 @@ const literalClassNames = rule('Tailwind only generates the class names it can r
             walk(node.right)
             return
         }
+        // `cn({[\`bg-${tone}-action\`]: on})`: a computed key of an object passed to cn / clsx is a class name (not cva's)
+        if (node.type === 'CallExpression' && CLASS_FNS.has(calleeName(node)) && calleeName(node) !== 'cva') {
+            for (const a of node.arguments) if (a.type === 'ObjectExpression') for (const p of a.properties) if (p.type === 'Property' && p.computed) walk(p.key)
+        }
         for (const key of ['expression', 'consequent', 'alternate', 'left', 'right']) if (node[key]) walk(node[key])
         for (const key of ['elements', 'arguments']) if (Array.isArray(node[key])) for (const el of node[key]) walk(el)
         if (node.type === 'ObjectExpression') for (const p of node.properties) if (p.type === 'Property') walk(p.value)
@@ -287,16 +346,53 @@ const literalClassNames = rule('Tailwind only generates the class names it can r
             if (CLASS_ATTRS.has(name) && node.value) walk(node.value)
         },
         CallExpression(node) {
-            const callee = node.callee.type === 'Identifier' ? node.callee.name : node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : ''
-            if (CLASS_FNS.has(callee)) for (const a of node.arguments) walk(a)
+            if (CLASS_FNS.has(calleeName(node))) walk(node)
+        },
+        // A class list built from a template anywhere else — a shared constant, a style map — is as unreadable to
+        // Tailwind as one in a className: `const pill = \`rounded-pill bg-${tone}-action\``. It counts when its text
+        // reads as a class list, or when an expression is glued to a utility's prefix (`text-${tone}`) where a class
+        // list would be kept; a URL, a CSS value or a sentence does neither. One inside a className or a class
+        // function was walked from there.
+        TemplateLiteral(node) {
+            if (!seen.has(node) && readsAsClasses(node)) walk(node)
         },
     }
 })
 
+/** A utility's prefix, just before an interpolation: `bg-`, `hover:text-`, `py-density-`. Prefixes that take a token. */
+const GLUED_PREFIX = /(?:^|\s)(?:[\w-]+:)*-?(?:bg|text|border(?:-[xytrbl])?|divide|outline|ring(?:-offset)?|fill|stroke|from|via|to|decoration|caret|accent|placeholder|shadow|p[xytrbl]?|m[xytrbl]?|gap(?:-[xy])?|space-[xy]|rounded(?:-[a-z]+)?|font|leading|tracking|opacity|z)-(?:[a-z0-9]+-)*$/
+
+/**
+ * Whether a template is a lookup key or a function's argument: `colors[\`text-on-${role}\`]` and `v(\`text-on-${role}\`)`
+ * name a token, and a token's name is spelled like a class. Seen through `a ? b : c`, `a ?? b` and TypeScript's casts.
+ */
+function isKeyOrArgument(node) {
+    let child = node
+    let parent = node.parent
+    while (parent && /^(?:ConditionalExpression|LogicalExpression|TSAsExpression|TSSatisfiesExpression|TSNonNullExpression)$/.test(parent.type)) {
+        child = parent
+        parent = parent.parent
+    }
+    if (!parent) return false
+    if (parent.type === 'MemberExpression' || parent.type === 'Property' || parent.type === 'PropertyDefinition') return parent.computed && (parent.property ?? parent.key) === child
+    if (parent.type === 'CallExpression' || parent.type === 'NewExpression') return parent.arguments.includes(child)
+    return parent.type === 'TaggedTemplateExpression'
+}
+
+/**
+ * Whether a template literal's static text is a class list (see `looksLikeClasses`), or, where a class list would be
+ * kept (a constant, a map's value, an array, a return), glues a utility's prefix to an expression.
+ */
+function readsAsClasses(node) {
+    const quasis = node.quasis.map((q) => q.value.cooked ?? '')
+    if (looksLikeClasses(quasis.join(' '))) return true
+    return !isKeyOrArgument(node) && quasis.slice(0, -1).some((q) => GLUED_PREFIX.test(q))
+}
+
 // One place for the wording, because the message is the whole value of a lint rule: it has to say what to write instead.
 const MESSAGES = {
     color: ({name}) => `\`${name}\` paints a raw colour. Every colour is a token: use a semantic name (bg-primary-action, text-text-secondary, border-stroke-subtle) or var(--dd-…) inside the brackets. The names are in generated/tailwind.theme.css, or drydock.json.`,
-    rawColor: () => `A raw colour in a class string. Use a token name, or var(--dd-…) if the utility needs a value.`,
+    rawColor: ({name}) => `\`${name}\` holds a raw colour. Use a token name, or var(--dd-…) if the utility needs a value.`,
     space: ({name, prop}) => `\`${name}\` is a raw space. Use the scale: ${prop}-xs … ${prop}-md … ${prop}-3xl, or ${prop}-density-md on the vertical axis.`,
     radius: ({name}) => `\`${name}\` is a raw radius. Use rounded-sm / rounded-md / rounded-lg / rounded-pill, or a rounded-button-* token on a control.`,
     styleColor: ({key}) => `\`${key}\` is a raw colour. Inline styles may reference tokens — style={{${key}: 'var(--dd-primary-action)'}} — but never a literal.`,

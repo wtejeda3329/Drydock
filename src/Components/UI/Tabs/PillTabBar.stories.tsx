@@ -117,6 +117,54 @@ export const PillMoves: Story = {
     },
 };
 
+/** The pill at rest, once it has been placed on the chosen tab. */
+const restingPill = (list: HTMLElement) => [...list.querySelectorAll<HTMLElement>("[data-pill-indicator] span.rounded-pill")].find((el) => el.dataset.placed);
+
+/**
+ * In a box that's scaled, as a Modal or a Popover is while it opens from 95 %: the pill still sits exactly on its tab,
+ * when it's placed, when the box reaches full size, and after a move. It used to measure the tab on screen (scaled)
+ * and apply that size unscaled, so it came out about 5 % short and off its tab until the tab changed.
+ */
+export const InAScaledBox: Story = {
+    args: {size: "lg", defaultValue: "tabs"},
+    render: (args) => (
+        <div data-scaled style={{transform: "scale(0.95)", transformOrigin: "top left"}}>
+            <PillTabBar {...args} aria-label="Scaled">
+                {TOOLS.slice(0, 4).map(([value, label, Icon]) => <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>)}
+            </PillTabBar>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        const list = canvas.getByRole("tablist", {name: "Scaled"});
+        const box = canvasElement.querySelector<HTMLElement>("[data-scaled]")!;
+        /** How far the pill's edges are from the chosen tab's, on screen. */
+        const offBy = () => {
+            const pill = restingPill(list)!.getBoundingClientRect();
+            const tab = list.querySelector("[role=tab][data-active]")!.getBoundingClientRect();
+            return Math.max(Math.abs(pill.left - tab.left), Math.abs(pill.right - tab.right), Math.abs(pill.top - tab.top), Math.abs(pill.bottom - tab.bottom));
+        };
+        await waitFor(() => expect(restingPill(list)).toBeDefined());
+        await expect(offBy(), "placed while scaled").toBeLessThan(0.5);
+        // The box reaches full size (a transform: nothing is laid out again).
+        box.style.transform = "none";
+        await expect(offBy(), "at full size").toBeLessThan(0.5);
+        box.style.transform = "scale(0.95)";
+        // A move, scaled: it starts where the old tab is and comes to rest on the new one.
+        const start = list.querySelector("[role=tab][data-active]")!.getBoundingClientRect();
+        await userEvent.click(canvas.getByRole("tab", {name: "Buttons"}));
+        await waitFor(() => expect(document.getAnimations().length).toBeGreaterThan(0), {interval: 5, timeout: 1000});
+        document.getAnimations().forEach((a) => { a.pause(); a.currentTime = 0; });
+        const first = pillSpan(list);
+        await expect(first.moving).toBe(true);
+        await expect(Math.abs(first.left - start.left), "the move starts on the old tab").toBeLessThan(1.5);
+        await expect(Math.abs(first.right - start.right), "the move starts as wide as the old tab").toBeLessThan(1.5);
+        resumeAll();
+        await waitFor(() => expect(pillSpan(list).moving).toBe(false), {timeout: 2000});
+        await expect(offBy(), "at rest after the move").toBeLessThan(0.5);
+    },
+};
+
 /**
  * A bar with its own `fill` keeps it: at rest, after a move and after a click mid-move. The moving pill hands the
  * tray's look to two copies while it runs and puts the list's own paint back after; in 0.7.2 it CLEARED that paint
@@ -347,6 +395,42 @@ export const WithPanels: Story = {
             ))}
         </Tabs>
     ),
+};
+
+/**
+ * A vertical bar inside `<Tabs>`: a column of tabs with panels. ↑ / ↓ move along it and it says it's vertical, as it
+ * does on its own (inside `<Tabs>` it used to keep the root's horizontal axis, so ↑ / ↓ did nothing).
+ */
+export const VerticalWithPanels: Story = {
+    name: "Vertical with Panels",
+    parameters: {
+        // A tab at rest paints its icon and label in surface-transparent-primary-action-50 (Figma). Over the bar's
+        // own tinted tray that measures 3.82:1, under the 4.5:1 axe wants — a design decision flagged to Tej
+        // 2026-09-14, not a bug to patch in a story. Hover lifts the ink to primary-contrast, and active to text-primary.
+        a11y: {config: {rules: [{id: "color-contrast", enabled: false}]}},
+    },
+    render: () => (
+        <Tabs defaultValue="buttons" style={{display: "flex", gap: 24, alignItems: "flex-start"}}>
+            <PillTabBar orientation="vertical" layout="inline" size="sm" aria-label="Sections">
+                {TOOLS.slice(0, 4).map(([value, label, Icon]) => <PillTab key={value} value={value} icon={Icon}>{label}</PillTab>)}
+            </PillTabBar>
+            {TOOLS.slice(0, 4).map(([value, label]) => (
+                <TabPanel key={value} value={value} className="body-md text-text-secondary">{label} panel</TabPanel>
+            ))}
+        </Tabs>
+    ),
+    play: async ({canvas}) => {
+        const list = canvas.getByRole("tablist", {name: "Sections"});
+        await expect(list).toHaveAttribute("aria-orientation", "vertical");
+        await userEvent.tab();
+        await expect(document.activeElement).toBe(canvas.getByRole("tab", {name: "Buttons"}));
+        await userEvent.keyboard("{ArrowDown}");
+        await expect(document.activeElement, "↓ moves down the column").toBe(canvas.getByRole("tab", {name: "Navigation"}));
+        await userEvent.keyboard("{ArrowUp}");
+        await expect(document.activeElement, "↑ moves back up").toBe(canvas.getByRole("tab", {name: "Buttons"}));
+        await userEvent.keyboard("{ArrowDown}{Enter}");
+        await expect(canvas.getByRole("tabpanel")).toHaveTextContent("Navigation panel");
+    },
 };
 
 function ControlledExample() {

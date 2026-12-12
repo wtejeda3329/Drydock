@@ -263,7 +263,7 @@ The complete Figma set: 3 families × 2 shapes × 3 hierarchies × 4 states × 4
 
 ## Accessibility
 
-Base UI `Button` renders a native `<button type="button">` by default, so Enter and Space, the tab stop and the disabled semantics are the browser's. With `render` it swaps the element, adds `role="button"` where the element isn't one, and keeps it focusable; a link stays a link (Enter follows it). `disabled` removes the button from the tab order; `focusableWhenDisabled` keeps it focusable and announced as disabled (`aria-disabled`, `data-disabled`) instead. `loading` sets `aria-busy` and disables the button. Keyboard focus draws the `primary-ink` outline through `focus-visible`; pointer clicks don't.
+Base UI `Button` renders a native `<button type="button">` by default, so Enter and Space, the tab stop and the disabled semantics are the browser's. With `render` it swaps the element, adds `role="button"` where the element isn't one, and keeps it focusable; a link stays a link (Enter follows it). `disabled` removes the button from the tab order; `focusableWhenDisabled` keeps it focusable and announced as disabled (`aria-disabled`, `data-disabled`) instead. `loading` sets `aria-busy` and disables the button the way `focusableWhenDisabled` does, so a button that had focus keeps it. A link (`render={<a />}`) given `disabled` or `loading` loses its `href`, takes `role="link"` and `aria-disabled`, and goes nowhere. Keyboard focus draws the `primary-ink` outline through `focus-visible`; pointer clicks don't.
 
 What the consumer does:
 
@@ -277,7 +277,7 @@ What the consumer does:
 | Tab / Shift+Tab | Move focus to and from the button |
 | Enter, Space | Activate the button |
 
-State for styling: the native `:disabled` pseudo-class (and `data-disabled` when `focusableWhenDisabled`), `aria-busy` while loading, `:hover` and `:focus-visible`, plus `data-hover` to render the hover state statically in an exhibit.
+State for styling: the native `:disabled` pseudo-class (and `data-disabled` when `focusableWhenDisabled`, while loading, and on a disabled link), `aria-busy` while loading, `:hover` and `:focus-visible`, plus `data-hover` to render the hover state statically in an exhibit.
 
 ---
 

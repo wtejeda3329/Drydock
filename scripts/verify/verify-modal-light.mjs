@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 const S = fileURLToPath(new URL("./out", import.meta.url));
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1000, height: 640 }, deviceScaleFactor: 1.5 });
 for (const [brand, theme] of [["swaytide", "light"], ["swaytide", "dark"], ["drydock", "light"]]) {
   await page.goto(`http://localhost:8123/iframe.html?id=components-universal-modal-drawer-modal--playground&viewMode=story&globals=brand:${brand};theme:${theme};density:normal`, { waitUntil: "networkidle" });

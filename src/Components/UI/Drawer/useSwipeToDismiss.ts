@@ -12,9 +12,13 @@ import {useCallback, useRef} from 'react'
  * 1. **Drag from the handle ALWAYS; from the body only while the body is
  *    scrolled to the top.** Otherwise the sheet fights its own scroll and a
  *    long drawer becomes impossible to read.
- * 2. **Follow the finger with a transform**, rather than animating on
+ * 2. **Follow the finger with `translate`**, rather than animating on
  *    release. A sheet that only moves after you let go does not feel
  *    attached to the finger, which is the entire point of the gesture.
+ *    ⚠️ `translate`, the property the sheet's class animates, never
+ *    `transform`: dragged by a transform, the sheet jumped back to rest the
+ *    moment the finger lifted (nothing animates a transform being cleared),
+ *    and only then sprang back or slid out from there.
  * 3. **Dismiss past roughly a third of the height, OR on a fast flick.**
  *    Distance alone punishes a quick confident throw; velocity alone fires
  *    on a slow deliberate nudge.
@@ -34,26 +38,28 @@ export function useSwipeToDismiss(enabled: boolean, onDismiss: () => void) {
     const panelRef = useRef<HTMLDivElement>(null)
     const drag = useRef<Drag | null>(null)
 
-    /** Writes straight to the node: a transform per frame through React state
+    /** Writes straight to the node: a translate per frame through React state
         would re-render the whole sheet on every pointermove. */
     const move = useCallback((dy: number | null) => {
         const node = panelRef.current
         if (!node) return
         if (dy === null) {
-            node.style.transform = ""
+            node.style.translate = ""
             node.style.transition = ""
             return
         }
         // No transition WHILE dragging — the finger is the animation.
         node.style.transition = "none"
-        node.style.transform = `translateY(${dy}px)`
+        node.style.translate = `0 ${dy}px`
     }, [])
 
+    /** Hands the sheet back to its class, which animates `translate` from where the finger left it: back to rest, or
+        out with the exit style. */
     const settle = useCallback(() => {
         const node = panelRef.current
         if (!node) return
         node.style.transition = ""
-        node.style.transform = ""
+        node.style.translate = ""
     }, [])
 
     const onPointerDown = useCallback(
@@ -133,8 +139,8 @@ export function useSwipeToDismiss(enabled: boolean, onDismiss: () => void) {
             // under somebody who was only trying to read it.
             if (!cancelled && (far || flicked)) {
                 // Let the exit animation own the sheet from here: clearing
-                // the inline transform hands it back to the class that plays
-                // the slide-out.
+                // the inline translate hands it back to the class that plays
+                // the slide-out, from where the finger left it.
                 settle()
                 onDismiss()
                 return

@@ -2,6 +2,7 @@ import {Suspense} from 'react'
 import {usePageTitle} from '../components/usePageTitle'
 import {Navigate, useParams} from 'react-router-dom'
 import {AnimatedEllipsis} from '../components/AnimatedEllipsis'
+import {PageErrorBoundary} from '../components/PageErrorBoundary'
 import {PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
@@ -27,16 +28,18 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     const Content = CONTENT[`${hub}/${page.value}`]
     const Graphic = GRAPHICS[`${hub}/${page.value}`]
     // The hero's boundary is keyed by page, so a hero still loading shows its placeholder instead of holding the whole
-    // change of page (a router transition waits on a boundary it already shows); the sections are fetched ahead.
+    // change of page (a router transition waits on a boundary it already shows); the sections are fetched ahead. A hero
+    // or a page's sections that fail to load leave the tabs in place, with the site's error banner (PageErrorBoundary).
+    const placeholder = <div className="min-h-[420px] w-full rounded-lg bg-surface-primary-elevation-2" aria-hidden />
     return (
         <SitePage
             base={hub}
             tabs={pages}
             current={page.value}
             tabsLabel={label}
-            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <Suspense key={page.value} fallback={<div className="min-h-[420px] w-full rounded-lg bg-surface-primary-elevation-2" aria-hidden />}><Graphic /></Suspense> : undefined}}
+            hero={{...page.hero, title: page.ellipsis ? <>{page.title}<AnimatedEllipsis /></> : page.title, description: page.description, graphic: Graphic ? <PageErrorBoundary key={page.value} fallback={placeholder}><Suspense fallback={placeholder}><Graphic /></Suspense></PageErrorBoundary> : undefined}}
         >
-            {Content ? <Suspense fallback={null}><Content /></Suspense> : (
+            {Content ? <PageErrorBoundary resetKey={page.value}><Suspense fallback={null}><Content /></Suspense></PageErrorBoundary> : (
             <>
             <PageSection title={`${page.title} overview`}>
                 <p>

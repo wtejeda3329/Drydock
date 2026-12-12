@@ -51,7 +51,7 @@ export type SideNavItemProps = Omit<ComponentProps<"a">, "children"> & {
 export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({icon: ItemIcon, active = false, render, className, children, onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, ...props}, ref) => {
     const {expanded, generic} = useContext(SideNavContext)
     // A pick shows at once, and a long hold opens the item (src/lib/navPress.tsx).
-    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu, target: props.target})
+    const {shown, handlers} = useNavItem<HTMLAnchorElement>(active, {onClick, onPointerDown, onPointerUp, onPointerCancel, onContextMenu}, render)
     const shared = {
         "aria-current": active ? ("page" as const) : undefined,
         "data-active": shown || undefined,
@@ -87,11 +87,12 @@ export const SideNavItem = forwardRef<HTMLAnchorElement, SideNavItemProps>(({ico
             </span>
         </>
     )
-    const element = <RenderAs render={render} as="a" ref={ref} {...shared}>{content}</RenderAs>
-    if (expanded) return element
+    // ⚠️ Always in its Tooltip, which is off while the label shows. Returning the bare link when expanded changed the
+    // element type on every fold, so React rebuilt each item's <a>: the label's 300ms reveal never played, and focus on
+    // an item fell to the page.
     return (
-        <Tooltip content={children} side="right">
-            {element}
+        <Tooltip content={children} side="right" disabled={expanded}>
+            <RenderAs render={render} as="a" ref={ref} {...shared}>{content}</RenderAs>
         </Tooltip>
     )
 })

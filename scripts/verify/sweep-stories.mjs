@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 const S = fileURLToPath(new URL("./out", import.meta.url));
 const index = JSON.parse(readFileSync(`storybook-static/index.json`, "utf8"));
 const stories = Object.values(index.entries).filter((e) => e.type === "story");
-const browser = await chromium.launch({ channel: "chrome", headless: true });
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 const report = [];
 let current = null;

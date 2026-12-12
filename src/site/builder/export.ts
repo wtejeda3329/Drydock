@@ -110,9 +110,9 @@ function frameworkSnippets(slug: string, hasFonts: boolean) {
 
 The order is always: Drydock's stylesheet → (\`tailwind.theme.css\` only if the project has no Tailwind v4 theme map)${hasFonts ? ' → `fonts.css`' : ''} → \`drydock-${slug}.css\`. Then the root element carries \`data-brand="${slug}"\`, \`data-theme\` and \`data-density\`.
 
-**Vite + React** (\`src/main.tsx\`):
+**Vite + React** (\`src/main.tsx\`, with this bundle's CSS in \`src/styles/\`):
 \`\`\`ts
-import 'drydock/src/drydock.css'${fonts}
+import 'drydock-design-system/drydock.css'${fonts}
 import './styles/drydock-${slug}.css'
 \`\`\`
 \`\`\`html
@@ -120,10 +120,10 @@ import './styles/drydock-${slug}.css'
 <html data-brand="${slug}" data-theme="dark" data-density="normal">
 \`\`\`
 
-**Next.js (app router)** (\`app/layout.tsx\`):
+**Next.js (app router)** (\`app/layout.tsx\`, with this bundle's CSS in \`app/styles/\`):
 \`\`\`tsx
-import 'drydock/src/drydock.css'${fonts}
-import './drydock-${slug}.css'
+import 'drydock-design-system/drydock.css'${fonts}
+import './styles/drydock-${slug}.css'
 export default function RootLayout({children}) {
   return <html lang="en" data-brand="${slug}" data-theme="dark" data-density="normal"><body>{children}</body></html>
 }
@@ -136,7 +136,7 @@ export default function RootLayout({children}) {
 <html data-brand="${slug}" data-theme="light" data-density="normal">
 \`\`\`
 
-**Tailwind v4:** Drydock's \`src/drydock.css\` already carries \`@import "tailwindcss"\` and the \`@theme inline\` map, so utilities like \`bg-primary-action\` and \`px-md\` work as soon as it is imported. \`tailwind.theme.css\` in this bundle is that map on its own — a fallback for a project that consumes \`generated/drydock.css\` without \`src/drydock.css\`; skip it otherwise.
+**Tailwind v4:** Drydock's stylesheet (\`drydock-design-system/drydock.css\`; \`src/drydock.css\` in a checkout) already carries \`@import "tailwindcss"\` and the \`@theme inline\` map, so utilities like \`bg-primary-action\` and \`px-md\` work as soon as it is imported. \`tailwind.theme.css\` in this bundle is that map on its own — a fallback for a project that consumes \`generated/drydock.css\` without \`src/drydock.css\`; skip it otherwise.
 `
 }
 
@@ -151,6 +151,9 @@ function hexToComponents(hex: string) {
     const h = hex.replace('#', '')
     return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255)
 }
+
+/** Brand colours a composed colour may alias, by their Figma path in the brand collection (DD-Mono-Sharp.tokens.json). */
+const BRAND_VARIABLE: Record<string, string> = {'black-sea': 'Colors/B&W/BlackSea', 'white-foam': 'Colors/B&W/WhiteFoam'}
 
 /**
  * The brand as a Figma variables file: the Drydock export with every value
@@ -173,7 +176,31 @@ function figmaVariables(brand: BrandFile, state: BuilderState) {
                         v.hex = entry.value
                         v.components = hexToComponents(entry.value)
                     }
-                    if (entry.primitiveRef && alias) alias.targetVariableName = figmaName(entry.primitiveRef)
+                    // Every alias names the brand's own primitive, and an id Drydock's export gave the old target goes with
+                    // it. An alias of black / white (a DeadByte or Mono Sharp primary left as designed) has no primitive:
+                    // it imports as a plain value, as in their own Figma exports.
+                    const ref = entry.composed?.color?.primitiveRef ?? entry.primitiveRef
+                    const retarget = (a: Record<string, unknown>, target: string) => {
+                        if (a.targetVariableName === target) return
+                        a.targetVariableName = target
+                        delete a.targetVariableId
+                    }
+                    if (alias) {
+                        if (ref) retarget(alias, figmaName(ref))
+                        else delete ext['com.figma.aliasData']
+                    }
+                    // A composed colour (Stroke, Stroke-Inverted) carries its alias in its colour argument: without this,
+                    // every brand's stroke aliased Drydock's Arctic Cyan in Figma.
+                    const composed = (ext['com.figma.composedColor'] as {colorArg?: {alias?: Record<string, unknown>}} | undefined)?.colorArg?.alias
+                    if (composed) {
+                        const brandRef = entry.composed?.color?.brandRef ?? entry.brandRef
+                        if (ref) retarget(composed, figmaName(ref))
+                        else if (brandRef && BRAND_VARIABLE[brandRef]) {
+                            // As Figma itself exports Mono Sharp's stroke: the brand collection's own variable, by name.
+                            for (const k of Object.keys(composed)) delete composed[k]
+                            composed.targetVariableName = BRAND_VARIABLE[brandRef]
+                        } else delete ext['com.figma.composedColor']
+                    }
                 }
             } else if (path[0] === 'Size' && path[1] === 'Typography' && path[2] === 'Typefaces') {
                 node.$value = brand.typography[name.toLowerCase()] ?? node.$value
@@ -328,7 +355,7 @@ export async function buildExport(state: BuilderState) {
         generatedAt: new Date().toISOString(),
         generator: {name: 'Drydock Design System Builder', drydockCommit: __DRYDOCK_COMMIT__, url: typeof location === 'undefined' ? undefined : location.origin},
         brand: {name: brand.name, slug, startingTheme: state.category, customized: state.custom, defaultDensity: state.styles.density, corners: state.styles.corners, shadowStyle: state.styles.shadow},
-        importOrder: ['<Drydock> src/drydock.css (or generated/drydock.css + tailwind.theme.css)', ...(bundled.length ? ['fonts.css'] : []), `drydock-${slug}.css`],
+        importOrder: ['<Drydock> drydock-design-system/drydock.css (a checkout: src/drydock.css, or generated/drydock.css + tailwind.theme.css)', ...(bundled.length ? ['fonts.css'] : []), `drydock-${slug}.css`],
         rootAttributes: {'data-brand': slug, 'data-theme': 'dark | light', 'data-density': state.styles.density},
         fonts: fonts.map((name) => {
             const t = typefaceOf(name)

@@ -208,7 +208,12 @@ const MenuHostItem = forwardRef<HTMLElement, MenuItemHostItemProps>(
                 onClick={onSelect}
                 disabled={disabled}
                 className={className}
-                render={(rowProps) => <div {...rowProps} data-on={selected || undefined} />}
+                // A row given `selected` (the trailing check) is one of a set, so it says which is current: a
+                // `menuitemradio` with `aria-checked`. Base UI's RadioItem needs a RadioGroup, so the plain item, which
+                // still closes on a pick, takes the role. Without `selected` it stays a `menuitem` (an action).
+                render={(rowProps) => (
+                    <div {...rowProps} {...(selected === undefined ? {} : {role: "menuitemradio", "aria-checked": selected})} data-on={selected || undefined} />
+                )}
                 {...rest}
             >
                 {children}

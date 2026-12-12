@@ -18,7 +18,7 @@ await new Promise((r) => setTimeout(r, 2500))
 const B = 'http://localhost:4181'
 const failures = []
 const seenErrors = []
-const b = await chromium.launch({channel: 'chrome', headless: true})
+const b = await chromium.launch({ headless: true })
 try {
     const ctx = await b.newContext({viewport: {width: 1440, height: 1000}})
     // PostHog fetches a remote config script and posts events; answer scripts with empty JS and everything else with JSON

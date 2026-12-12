@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {expect, fireEvent, userEvent, waitFor} from 'storybook/test'
 import type {Meta, StoryObj} from '@storybook/react-vite'
 import {Accordion} from './Accordion'
 import {WavesIcon, SparkleIcon, SlidersHorizontalIcon, BrowserIcon} from '@phosphor-icons/react'
@@ -243,5 +244,113 @@ export const WrappedTitle: Story = {
             )
         }
         return <Demo />
+    },
+}
+
+/**
+ * **A click in the open answer is the reader's.** Selecting its text, or pressing a link or a button an app put in
+ * it, leaves the accordion open: any click in the panel used to fold it shut, because the whole row toggles. The pill,
+ * the circle and the title still toggle. Not in the sidebar: it opens itself and checks.
+ */
+export const ClicksInTheAnswer: Story = {
+    tags: ['!dev', '!autodocs'],
+    render: () => {
+        const Demo = () => {
+            const [open, setOpen] = useState(false)
+            const [saved, setSaved] = useState(0)
+            return (
+                <div style={{maxWidth: 760}}>
+                    <Accordion icon={WavesIcon} title="Can I move cities later?" size="md" isOpen={open} onToggle={() => setOpen((was) => !was)}>
+                        <p>Yes. Your router follows you, and its server stays where it is.</p>
+                        <button type="button" className="body-sm underline" onClick={() => setSaved((n) => n + 1)}>
+                            Save this answer ({saved})
+                        </button>
+                    </Accordion>
+                </div>
+            )
+        }
+        return <Demo />
+    },
+    play: async ({canvas}) => {
+        const trigger = canvas.getByRole('button', {name: 'Can I move cities later?'})
+        const expanded = () => trigger.getAttribute('aria-expanded')
+        await userEvent.click(trigger)
+        await waitFor(() => expect(expanded()).toBe('true'))
+
+        const answer = canvas.getByText(/Your router follows you/)
+        await userEvent.click(answer)
+        await expect(expanded(), 'a click on the answer leaves it open').toBe('true')
+
+        await userEvent.click(canvas.getByRole('button', {name: /Save this answer/}))
+        await expect(canvas.getByRole('button', {name: 'Save this answer (1)'}), 'the app’s button still works').toBeInTheDocument()
+        await expect(expanded(), 'a press on the app’s button leaves it open').toBe('true')
+
+        // A drag that selects the answer and lets go in the card's padding: the click lands on the card, with text
+        // selected.
+        const card = trigger.closest('h3')!.parentElement!
+        const range = document.createRange()
+        range.selectNodeContents(answer)
+        getSelection()!.removeAllRanges()
+        getSelection()!.addRange(range)
+        fireEvent.click(card)
+        await expect(expanded(), 'a drag that selected text leaves it open').toBe('true')
+        getSelection()!.removeAllRanges()
+
+        // The circle, the pill and the title still toggle.
+        const circle = card.nextElementSibling!.nextElementSibling as HTMLElement
+        await userEvent.click(circle)
+        await waitFor(() => expect(expanded(), 'the circle closes it').toBe('false'))
+        await userEvent.click(card)
+        await waitFor(() => expect(expanded(), 'the pill opens it').toBe('true'))
+        await userEvent.click(trigger)
+        await waitFor(() => expect(expanded(), 'the title closes it').toBe('false'))
+    },
+}
+
+/**
+ * **Open while narrow, the title sits in its own small band.** An accordion that was open when it stepped down to the
+ * small size (open from the start in a narrow column, or a window narrowed while it was open) kept the large size's
+ * closed height until it was closed and opened again: a 16px title alone in a ~100px band. Not in the sidebar.
+ */
+export const OpenWhileNarrow: Story = {
+    tags: ['!dev', '!autodocs'],
+    render: () => {
+        const Demo = () => {
+            const [open, setOpen] = useState(true)
+            const [width, setWidth] = useState(360)
+            return (
+                <div className="flex flex-col gap-density-md">
+                    <button type="button" className="body-sm self-start underline" onClick={() => setWidth((w) => (w === 360 ? 900 : 360))}>
+                        Width {width}
+                    </button>
+                    <div style={{width}}>
+                        <Accordion icon={WavesIcon} title="Can I move cities later?" size="lg" isOpen={open} onToggle={() => setOpen((was) => !was)}>
+                            <p>Yes. Your router follows you, and its server stays where it is.</p>
+                        </Accordion>
+                    </div>
+                </div>
+            )
+        }
+        return <Demo />
+    },
+    play: async ({canvas}) => {
+        const trigger = canvas.getByRole('button', {name: 'Can I move cities later?'})
+        const header = trigger.closest('h3')!
+        const circle = header.parentElement!.nextElementSibling!.nextElementSibling as HTMLElement
+        const snug = () => header.getBoundingClientRect().height - trigger.getBoundingClientRect().height
+        const frames = () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+        await expect(trigger.getAttribute('aria-expanded')).toBe('true')
+        // Stepped down to the small size (its 48 circle), the band around the title is the title, give or take a
+        // pixel: no room left over from the large size.
+        await waitFor(() => expect(circle.getBoundingClientRect().width).toBe(48))
+        await frames()
+        await expect(snug(), 'open from the start in a narrow column').toBeLessThan(2)
+        // Wide again (the large size), then narrowed while still open.
+        await userEvent.click(canvas.getByRole('button', {name: 'Width 360'}))
+        await waitFor(() => expect(circle.getBoundingClientRect().width).toBe(124))
+        await userEvent.click(canvas.getByRole('button', {name: 'Width 900'}))
+        await waitFor(() => expect(circle.getBoundingClientRect().width).toBe(48))
+        await frames()
+        await expect(snug(), 'narrowed while open').toBeLessThan(2)
     },
 }

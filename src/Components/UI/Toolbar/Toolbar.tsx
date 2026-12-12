@@ -238,12 +238,17 @@ export const ToolbarButton = forwardRef<HTMLButtonElement, ToolbarButtonProps>(
 )
 ToolbarButton.displayName = "ToolbarButton"
 
+/**
+ * What names a toggle, as PillTab's: an icon-only one by its `aria-label`, which is also its tooltip (required: without
+ * it the toggle was an unnamed button with an empty tooltip), a labelled one by its `children`.
+ */
+type ToggleName =
+    | {icon: Icon; children?: undefined; "aria-label": string}
+    | {icon?: Icon; children: ReactNode; "aria-label"?: string}
+
 export type ToolbarToggleProps = Omit<ButtonBehaviour, "value" | "defaultValue" | "onChange"> &
-    Look & {
-        /** An icon-only toggle (with `aria-label`), or pass `children` for a labelled one. */
-        icon?: Icon
-        "aria-label"?: string
-        children?: ReactNode
+    Look &
+    ToggleName & {
         /** Controlled pressed state. */
         pressed?: boolean
         defaultPressed?: boolean

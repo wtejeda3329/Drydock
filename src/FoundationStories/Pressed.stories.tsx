@@ -70,6 +70,7 @@ const ROWS: Row[] = [
     },
     {name: 'StatTile', render: (g) => <div style={{width: 200}}><StatTile generic={g} label="Online" value="12" onClick={() => {}} /></div>, target: 'button'},
     {name: 'MenuItem', render: (g) => <div style={{width: 200}}><MenuItem generic={g} size="sm" value="live">Live Fleet</MenuItem></div>, target: ':scope > div > *'},
+    {name: 'MenuItem, destructive', render: (g) => <div style={{width: 200}}><MenuItem generic={g} size="sm" value="delete" destructive>Delete</MenuItem></div>, target: ':scope > div > *'},
     {
         name: 'PillTab',
         target: '[role=tab]:not([data-active])',
@@ -340,7 +341,7 @@ export const Pressed: StoryObj = {
             config: {
                 rules: [
                     // An exhibit of every control six times: landmarks repeat by design, each with its own name, and
-                    // the TopNav row's six bars are six banners.
+                    // the TopNav row's six bars are six banners (an artefact of the exhibit, flagged to Tej 2026-12-11).
                     {id: 'landmark-unique', enabled: false},
                     {id: 'landmark-no-duplicate-banner', enabled: false},
                     // BottomNav's resting items (`text-disabled`) and SegmentedControl's resting segments
@@ -574,6 +575,24 @@ function NavPick({kind, delay = 0, never = false, id}: {kind: 'side' | 'top' | '
     );
 }
 
+/** Items rendered onto the app's own links (`render`, as a router's NavLink), which carry handlers of their own. */
+function RenderPick() {
+    const [active, setActive] = useState('a');
+    const [ran, setRan] = useState(0);
+    const go = (value: string) => (event: {preventDefault: () => void}) => {
+        event.preventDefault();
+        setRan((n) => n + 1);
+        setActive(value);
+    };
+    return (
+        <SideNav defaultExpanded={false} collapsible={false} footer={false} aria-label="Side render" className="h-auto!" data-ran={ran}>
+            <SideNavItem icon={TabsIcon} active={active === 'a'} render={<a href="#" onClick={go('a')} />}>Tabs</SideNavItem>
+            <SideNavItem icon={CompassRoseIcon} active={active === 'b'} render={<a href="#" onClick={go('b')} />}>Map</SideNavItem>
+            <SideNavItem icon={HouseIcon} active={false} render={<a href="#new-tab" target="_blank" onClick={(event) => event.preventDefault()} />}>Docs</SideNavItem>
+        </SideNav>
+    );
+}
+
 function AccordionPick() {
     const [open, setOpen] = useState(false);
     return (
@@ -643,6 +662,7 @@ const PICKS: Pick[] = [
     {name: 'SideNav', target: 'a:not([data-active])', render: (id) => <NavPick kind="side" id={id} />},
     {name: 'SideNav, the page takes 150 ms', target: 'a:not([data-active])', render: (id) => <NavPick kind="side" delay={150} id={id} />},
     {name: 'SideNav, the app says no', target: 'a:not([data-active])', render: (id) => <NavPick kind="side" never id={id} />},
+    {name: 'SideNav, on the app\'s own links', target: 'a:not([data-active])', render: () => <RenderPick />},
     {name: 'TopNav', target: 'a:not([data-active])', render: (id) => <NavPick kind="top" id={id} />},
     {name: 'BottomNav', target: 'a:not([data-active])', render: (id) => <NavPick kind="bottom" id={id} />},
     {
@@ -693,7 +713,8 @@ export const PressToPick: StoryObj = {
         a11y: {
             config: {
                 rules: [
-                    // Exhibit artefact: two TopNavs (each a `header` banner landmark) and several navs share the page.
+                    // Exhibit artefact: two TopNavs (each a `header` banner landmark) and several navs share the page
+                    // (flagged to Tej 2026-12-11).
                     {id: 'landmark-unique', enabled: false},
                     {id: 'landmark-no-duplicate-banner', enabled: false},
                     // Resting ink under 4.5:1 by design: BottomNav's items and an upcoming step's number are
@@ -767,6 +788,22 @@ export const PressToPick: StoryObj = {
             map.removeEventListener('click', count);
             await expect(clicks).toBe(0);
             await expect(home).toHaveAttribute('aria-current', 'page');
+        });
+        await step('an item rendered onto the app\'s own link keeps the link\'s handlers, and a link to another tab never lights', async () => {
+            const nav = cell('SideNav, on the app\'s own links').querySelector('nav')!;
+            const [tabs, map, docs] = links('SideNav, on the app\'s own links');
+            map.click();
+            await wait(16);
+            await expect(nav).toHaveAttribute('data-ran', '1');
+            await expect(map).toHaveAttribute('data-active');
+            await expect(map).toHaveAttribute('aria-current', 'page');
+            docs.click();
+            await wait(16);
+            await expect(docs).not.toHaveAttribute('data-active');
+            await expect(map).toHaveAttribute('data-active');
+            tabs.click();
+            await wait(16);
+            await expect(nav).toHaveAttribute('data-ran', '2');
         });
         await step('an Accordion held by a pointer stays held while focus moves inside it', async () => {
             const row = cell('Accordion').querySelector(':scope > div > div') as HTMLElement;

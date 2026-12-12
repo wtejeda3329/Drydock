@@ -34,7 +34,9 @@ export const ScrollFade = forwardRef<HTMLDivElement, ScrollFadeProps>(({watch, c
             ref={inner}
             tabIndex={tabIndex}
             className={cn(
-                "min-h-0 overflow-y-auto scroll-fade outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-ink",
+                // The ring sits INSIDE its edge, as DialogBody's does: the fade mask hides anything drawn outside the box, and
+                // `outline-none` alone zeroes the style, so `outline-solid` brings it back (Tej, 2026-12-11: "Inset Ring").
+                "min-h-0 overflow-y-auto scroll-fade outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-ink",
                 className,
             )}
             {...props}

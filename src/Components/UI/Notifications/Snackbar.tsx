@@ -121,10 +121,14 @@ const columnViewport = {
     top: "flex flex-col gap-xs",
 }
 
-/** Motion in the plain column: toasts rise in from the bottom edge, drop in from the top. */
+/**
+ * Motion in the plain column: toasts rise in from the bottom edge, drop in from the top. Past the `limit` a toast is
+ * gone (`data-limited`, which Base UI also makes inert) until one in front of it leaves, as in the stack: only the
+ * stack's `.dd-toast[data-limited]` rule hid it, so the column kept the oldest on screen with dead buttons.
+ */
 const columnToast = {
-    bottom: "transition-[opacity,translate] duration-300 ease-out data-starting-style:translate-y-[24px] data-starting-style:opacity-0 data-ending-style:translate-y-[24px] data-ending-style:opacity-0",
-    top: "transition-[opacity,translate] duration-300 ease-out data-starting-style:-translate-y-[24px] data-starting-style:opacity-0 data-ending-style:-translate-y-[24px] data-ending-style:opacity-0",
+    bottom: "transition-[opacity,translate] duration-300 ease-out data-starting-style:translate-y-[24px] data-starting-style:opacity-0 data-ending-style:translate-y-[24px] data-ending-style:opacity-0 data-limited:hidden",
+    top: "transition-[opacity,translate] duration-300 ease-out data-starting-style:-translate-y-[24px] data-starting-style:opacity-0 data-ending-style:-translate-y-[24px] data-ending-style:opacity-0 data-limited:hidden",
 }
 
 /** A toast is thrown away toward its edge, or off to the side. */
@@ -257,16 +261,27 @@ export function useSnackbar() {
                     actionProps: action ? {children: action.label, onClick: action.onClick} : undefined,
                 }),
             close: (id: string) => manager.close(id),
+            // Only what it's given: Base UI merges an update over the toast, so a key sent as `undefined` erased that
+            // option (the reason, caption, icon, action), and `timeout: undefined` re-armed the provider's timer on a
+            // toast that was meant to stay.
             update: (id: string, options: Partial<SnackbarOptions>) =>
-                manager.update<SnackbarToastData>(id, {
-                    type: options.reason,
-                    title: options.title,
-                    description: options.description,
-                    timeout: options.timeout,
-                    priority: options.priority,
-                    data: options.icon || options.generic != null ? {icon: options.icon, generic: options.generic} : undefined,
-                    actionProps: options.action ? {children: options.action.label, onClick: options.action.onClick} : undefined,
-                }),
+                manager.update<SnackbarToastData>(id, (prev) => ({
+                    ...("reason" in options && {type: options.reason}),
+                    ...("title" in options && {title: options.title}),
+                    ...("description" in options && {description: options.description}),
+                    ...("timeout" in options && {timeout: options.timeout}),
+                    ...("priority" in options && {priority: options.priority}),
+                    ...(("icon" in options || "generic" in options) && {
+                        data: {
+                            ...prev.data,
+                            ...("icon" in options && {icon: options.icon}),
+                            ...("generic" in options && {generic: options.generic}),
+                        },
+                    }),
+                    ...("action" in options && {
+                        actionProps: options.action ? {children: options.action.label, onClick: options.action.onClick} : undefined,
+                    }),
+                })),
             toasts: manager.toasts,
         }),
         [manager],

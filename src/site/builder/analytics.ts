@@ -10,10 +10,11 @@ import {DEFAULT_STATE, subscribeBuilder, getBuilderState, type BuilderState} fro
 let first = true
 let unsubscribe: (() => void) | null = null
 
+/** Subscribe once; the cleanup it returns unsubscribes and forgets, so the next mount (StrictMode's second, or a later visit) listens again. */
 export function subscribeBuilderAnalytics() {
     if (unsubscribe) return unsubscribe
     let prev = getBuilderState()
-    unsubscribe = subscribeBuilder(() => {
+    const off = subscribeBuilder(() => {
         const next = getBuilderState()
         const changed = diff(prev, next)
         for (const c of changed) {
@@ -31,6 +32,10 @@ export function subscribeBuilderAnalytics() {
         if (changed.length > 1 && isDefault(next) && !isDefault(prev)) track('builder_reset', {had_changes: true})
         prev = next
     })
+    unsubscribe = () => {
+        off()
+        unsubscribe = null
+    }
     return unsubscribe
 }
 

@@ -1,4 +1,5 @@
 import {lazy, type ComponentType} from 'react'
+import {speculate} from '../chunkReload'
 import {ComponentsHero} from './ComponentsHero'
 
 /** Every Components page shares the template base (card + offset drydock + grain); each page's own layer lands on top of it. */
@@ -47,5 +48,5 @@ export const GRAPHICS: Record<string, Graphic> = {
 
 /** Fetch a page's hero before the page is opened (see `preloadContent`). */
 export function preloadGraphic(key: string) {
-    if (LOADERS[key]) void load(key).catch(() => {})
+    if (LOADERS[key]) speculate(() => load(key))
 }

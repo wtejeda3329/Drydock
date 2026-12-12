@@ -6,7 +6,7 @@ function executed, and **axe run against it — an accessibility violation fails
 in its own `parameters`, with a comment saying which decision and when it was flagged. First run on a machine needs
 `npx playwright install chromium`.
 
-Playwright (system Chrome) checks against the static Storybook build. `npm run verify` builds Storybook,
+Playwright (its bundled Chromium, never `channel: "chrome"`, which drives the Chrome on this Mac) checks against the static Storybook build. `npm run verify` builds Storybook,
 serves it on :8123, and runs the two sweeps; pass script names to add the per-page checks:
 
     npm run verify                                                        # build + sweep every story + every docs page

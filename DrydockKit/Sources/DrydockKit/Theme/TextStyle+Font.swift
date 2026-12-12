@@ -74,10 +74,16 @@ private struct DrydockTextModifier: ViewModifier {
     func body(content: Content) -> some View {
         let size = style.points(for: theme.brand)
         let lineHeight = theme.brand.lineHeight(style, density: density)
-        // SwiftUI lineSpacing is the gap *between* lines; CSS line-height is the
-        // total line box. Approximate the box by adding the leading (lh - size).
+        // CSS line-height is the whole line box. SwiftUI's lineSpacing is ADDED to the
+        // face's own line height (ascent + descent), which can be more than the font size
+        // (IBM Plex Sans 16 draws 20.8), so spacing of (lh - size) set Plex's wrapped lines
+        // 28.8 pt apart where the web's are 24 (Tej, 2026-12-11: "Match the Web"). Pad from
+        // the face's own height instead; faces whose height is their size (DeadByte's) don't
+        // move. A face whose own height is already past the line height (Plex at tight) can't
+        // be pulled closer: SwiftUI's spacing has no negative.
+        let natural = DrydockFontAlias.naturalLineHeight(theme.brand.familyName(for: style.family), size: size)
         return content
             .font(theme.brand.font(style))
-            .lineSpacing(max(0, lineHeight - size))
+            .lineSpacing(max(0, lineHeight - natural))
     }
 }

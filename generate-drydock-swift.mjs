@@ -77,6 +77,12 @@ const DENSITY_LEVELS = ["tight", "normal", "loose"];
     );
     process.exit(1);
   }
+  // DrydockAppearance is light / dark: any other set (an empty one included) would emit Swift that can't compile.
+  const themeSet = Object.keys(themes).sort().join(",");
+  if (themeSet !== "dark,light") {
+    console.error(`\n✗ Theme set mismatch.\n  tokens/themes: ${themeSet || "(none)"}\n  generator expects: dark,light (DrydockAppearance)\n`);
+    process.exit(1);
+  }
   for (const lvl of DENSITY_LEVELS) {
     if (!densities[lvl]) throw new Error(`Missing density file: tokens/density/${lvl}.json`);
   }
@@ -428,9 +434,10 @@ function emitTextStyles() {
 // ---------------------------------------------------------------------------
 function verify() {
   const cssPath = join(TOKENS_DIR, "..", "generated", "drydock.css");
+  // --verify is asked for proof; with nothing to compare against, there is none.
   if (!existsSync(cssPath)) {
-    console.warn(`  ⚠ --verify: ${cssPath} not found; skipping parity check.`);
-    return true;
+    console.error(`    ✗ ${cssPath} not found — run node build.mjs first.`);
+    return false;
   }
   const css = readFileSync(cssPath, "utf-8");
   let mismatches = 0;
@@ -462,6 +469,10 @@ function verify() {
     }
   }
   console.log(`  Parity: ${checked - mismatches}/${checked} color values match.`);
+  if (checked === 0) {
+    console.error("    ✗ No color values were checked (no brand × theme pair resolved any token), so nothing was proved.");
+    return false;
+  }
   return mismatches === 0;
 }
 

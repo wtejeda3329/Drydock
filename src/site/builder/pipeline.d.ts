@@ -12,6 +12,8 @@ declare module '*/drydock-tokens-core.mjs' {
         warnings: string[]
         colorVars: (brandKey: string, themeKey: string) => Record<string, string>
         brandScale: (brandKey: string, group: string, bpKey?: string | null) => Record<string, number>
+        /** One theme token (`def` = its entry in the theme file) resolved for a brand: a CSS colour, or null. */
+        resolveSemanticToken: (def: unknown, section: string, key: string, brandData: unknown, themeData: unknown) => string | null
     }
     export function createResolver(tokens: TokenSet): Resolver
     export function parseColor(css: string): {r: number; g: number; b: number; a: number}

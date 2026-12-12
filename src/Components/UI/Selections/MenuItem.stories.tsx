@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
-import {expect} from 'storybook/test';
+import {expect, spyOn, userEvent, waitFor, within} from 'storybook/test';
 import {MenuItem, MenuItemGroup, type MenuItemSize, type MenuItemType} from './MenuItem';
 
 const col = {display: "grid", gap: 8, width: 245} as const;
@@ -172,6 +172,62 @@ function GroupExample() {
 /** One-of-many rows: a Base UI RadioGroup with roving focus. `type="single"` swaps the radio glyph for a trailing check. */
 export const Group: Story = {
     render: () => <GroupExample />,
+};
+
+function GroupOnSelectExample() {
+    const [picked, setPicked] = useState("none");
+    return (
+        <div style={{display: "grid", gap: 12, width: 245}}>
+            <MenuItemGroup type="radio" defaultValue="nfl" aria-label="League">
+                {["nfl", "nba", "mlb"].map((league) => (
+                    <MenuItem key={league} value={league} onSelect={() => setPicked(league)}>
+                        {league.toUpperCase()}
+                    </MenuItem>
+                ))}
+            </MenuItemGroup>
+            <span className="body-sm text-text-secondary">last onSelect: {picked}</span>
+        </div>
+    );
+}
+
+/** In a `MenuItemGroup` a row's own `onSelect` fires when the group's value becomes the row's: by a click or the arrow keys. */
+export const GroupRowOnSelect: Story = {
+    name: "Group Row's onSelect",
+    render: () => <GroupOnSelectExample />,
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        await userEvent.click(canvas.getByRole("radio", {name: "NBA"}));
+        await waitFor(() => expect(canvas.getByText("last onSelect: nba")).toBeVisible());
+        await userEvent.keyboard("{ArrowDown}");
+        await waitFor(() => expect(canvas.getByRole("radio", {name: "MLB"})).toBeChecked());
+        await waitFor(() => expect(canvas.getByText("last onSelect: mlb")).toBeVisible());
+    },
+};
+
+/**
+ * In a group, the group's `value` / `defaultValue` says which row is on: a row's own `selected` / `defaultSelected` do
+ * nothing there, and in development Drydock warns about them.
+ */
+export const GroupValueRules: Story = {
+    name: "Group's Value Rules",
+    beforeEach: () => {
+        const warn = spyOn(console, "warn").mockImplementation(() => {});
+        return () => warn.mockRestore();
+    },
+    render: () => (
+        <div style={{width: 245}}>
+            <MenuItemGroup type="radio" defaultValue="nfl" aria-label="League">
+                <MenuItem value="nfl">NFL</MenuItem>
+                <MenuItem value="nba" defaultSelected>NBA</MenuItem>
+            </MenuItemGroup>
+        </div>
+    ),
+    play: async ({canvasElement}) => {
+        const canvas = within(canvasElement);
+        await expect(canvas.getByRole("radio", {name: "NFL"})).toBeChecked();
+        await expect(canvas.getByRole("radio", {name: "NBA"})).not.toBeChecked();
+        await waitFor(() => expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("MenuItemGroup")));
+    },
 };
 
 export const Disabled: Story = {

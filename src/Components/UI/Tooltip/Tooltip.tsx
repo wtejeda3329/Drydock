@@ -1,4 +1,4 @@
-import {useEffect, useRef, type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
+import {createContext, useContext, useEffect, useRef, type ComponentProps, type ReactElement, type ReactNode, useState, type HTMLAttributes, type Ref} from 'react'
 import {Tooltip as BaseTooltip} from '@base-ui/react/tooltip'
 import {cn} from '../../../lib/cn'
 import {useTokenScope} from '../../../lib/tokenScope'
@@ -48,7 +48,7 @@ export type TooltipProps = Omit<HTMLAttributes<HTMLElement>, 'children' | 'conte
     align?: TooltipAlign
     /** Show the 16 × 6 arrow pointing at the target. */
     arrow?: boolean
-    /** Hover delay in ms before opening. Drydock default 300. A `TooltipProvider` that sets `delay` wins. */
+    /** Hover delay in ms before opening. Drydock default 300; inside a `TooltipProvider`, the provider's `delay`. */
     delay?: number
     open?: boolean
     defaultOpen?: boolean
@@ -69,6 +69,12 @@ const SIDE_OFFSET = 8
 
 /** Hover delay. Drydock doesn't make its users wait or guess (Tej, 2026-09-06). */
 export const TOOLTIP_DELAY = 300
+
+/**
+ * Set by `TooltipProvider`. A tooltip under one leaves its delay to the provider: Base UI lets a trigger's own `delay`
+ * win over its provider's, so a Tooltip that always passed its 300 ms default made a provider's `delay` do nothing.
+ */
+const InTooltipProvider = createContext(false)
 
 /**
  * What a tap already means something on: a control. A tooltip on one of these never opens on a tap (unless it is
@@ -100,7 +106,7 @@ export function Tooltip({
     side = "top",
     align = "center",
     arrow = true,
-    delay = TOOLTIP_DELAY,
+    delay,
     open,
     defaultOpen,
     onOpenChange,
@@ -111,6 +117,7 @@ export function Tooltip({
     ...rest
 }: TooltipProps) {
     const [container, triggerRef] = useTokenScope()
+    const inProvider = useContext(InTooltipProvider)
     // The trigger's element, to ask what it is when it's tapped.
     const target = useRef<HTMLElement | null>(null)
     // A parent that renders this tooltip as its own trigger (AlertDialogue, Menu) hands us its ref and handlers; keep both.
@@ -209,7 +216,7 @@ export function Tooltip({
             <BaseTooltip.Trigger
                 ref={mergedRef}
                 render={children}
-                delay={delay}
+                delay={delay ?? (inProvider ? undefined : TOOLTIP_DELAY)}
                 {...rest}
                 onClick={onClick}
                 onPointerDown={onPointerDown}
@@ -258,5 +265,9 @@ export function Tooltip({
 
 /** Shares the hover delay across a group so the second tooltip opens instantly once the first has. */
 export function TooltipProvider({delay = TOOLTIP_DELAY, ...props}: ComponentProps<typeof BaseTooltip.Provider>) {
-    return <BaseTooltip.Provider delay={delay} {...props} />
+    return (
+        <InTooltipProvider.Provider value={true}>
+            <BaseTooltip.Provider delay={delay} {...props} />
+        </InTooltipProvider.Provider>
+    )
 }
