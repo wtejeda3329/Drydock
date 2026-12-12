@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.4 — 2026-12-12
+
 ### Added
 
 - **Every control has a pressed look: held down, it goes one step past its hover.** Tej, 2026-12-11: "we're missing
