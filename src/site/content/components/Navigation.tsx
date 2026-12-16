@@ -1,10 +1,11 @@
 import {useState, type CSSProperties, type ReactNode} from 'react'
 import {Link} from 'react-router-dom'
-import {AnchorIcon, BatteryFullIcon, CellSignalFullIcon, ChartLineUpIcon, DiamondsFourIcon, GearIcon, HouseIcon, MagnifyingGlassIcon, UserCircleIcon, WifiHighIcon} from '@phosphor-icons/react'
+import {AnchorIcon, BatteryFullIcon, CellSignalFullIcon, ChartLineUpIcon, DiamondsFourIcon, GearIcon, HouseIcon, MagnifyingGlassIcon, RocketLaunchIcon, UserCircleIcon, WifiHighIcon} from '@phosphor-icons/react'
 import {DrydockLogo} from '../../../Components/Brand/DrydockLogo'
 import {Button} from '../../../Components/UI/Button/Button'
 import {BottomNav, BottomNavItem} from '../../../Components/UI/Navigation/BottomNav'
 import {NavSideDrawer, NavSideDrawerItem} from '../../../Components/UI/Navigation/NavSideDrawer'
+import {SectionNav, SectionNavGroup, SectionNavItem} from '../../../Components/UI/Navigation/SectionNav'
 import {SideNav, SideNavItem} from '../../../Components/UI/Navigation/SideNav'
 import {TopNav, TopNavItem} from '../../../Components/UI/Navigation/TopNav'
 import {ClassicTab, classicTabStyles} from '../../../Components/UI/Tabs/ClassicTab'
@@ -16,7 +17,32 @@ import {cn} from '../../../lib/cn'
 const NAV_ITEMS = ['Nav Item 1', 'Selected Item', 'Nav Item 3', 'Nav Item 4', 'Nav Item 5']
 const SIDE_ITEMS = [['Home', HouseIcon], ['Anchors', AnchorIcon], ['Components', DiamondsFourIcon], ['Settings', GearIcon]] as const
 const BOTTOM_ITEMS = [['Home', HouseIcon], ['Chart', ChartLineUpIcon], ['Search', MagnifyingGlassIcon], ['Account', UserCircleIcon]] as const
+const CHAPTERS = [
+    {title: 'Getting Started', icon: RocketLaunchIcon, pages: ['Install the Package', 'Brands and Themes']},
+    {title: 'Anchors', icon: AnchorIcon, pages: ['Colors', 'Typography', 'Spacing and Sizing']},
+    {title: 'Components', icon: DiamondsFourIcon, pages: ['Buttons', 'Navigation', 'Tabs and Toolbars']},
+] as const
+const SECTIONS = ['Overview', 'When to Use', 'Recommendations', 'Accessibility'] as const
 const stop = (e: React.MouseEvent) => e.preventDefault()
+
+/** The page between the two section navs: its sections' headings over placeholder lines, dimmed like the phones' apps. */
+function PageSkeleton({current}: {current: string}) {
+    return (
+        <div aria-hidden className="hidden min-w-0 flex-1 flex-col gap-density-xl md:flex">
+            <p className="header-3xl-semibold text-text-primary">{current}</p>
+            {SECTIONS.map((section) => (
+                <div key={section} className="flex flex-col gap-density-xs">
+                    <p className="header-lg-semibold text-text-secondary">{section}</p>
+                    <div className="flex flex-col gap-density-xs opacity-20">
+                        <div className="h-[10px] w-full rounded-pill bg-text-primary" />
+                        <div className="h-[10px] w-full rounded-pill bg-text-primary" />
+                        <div className="h-[10px] w-1/2 rounded-pill bg-text-primary" />
+                    </div>
+                </div>
+            ))}
+        </div>
+    )
+}
 
 /** Figma Frame 56541 (full width): corner-lg elevation-2 card — display title, body copy (900 max), then the demo 32 below. */
 function SectionCard({title, children, demo}: {title: string; children: ReactNode; demo: ReactNode}) {
@@ -82,6 +108,8 @@ export default function NavigationContent() {
     const [active, setActive] = useState('Selected Item')
     const [sideActive, setSideActive] = useState<string>('Anchors')
     const [bottomActive, setBottomActive] = useState<string>('Home')
+    const [page, setPage] = useState<string>('Navigation')
+    const [section, setSection] = useState<string>('Overview')
     const brand = <DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />
     const drawerItems = NAV_ITEMS.map((l) => (
         <NavSideDrawerItem key={l} href="#" active={active === l} onClick={(e) => { stop(e); setActive(l) }}>{l}</NavSideDrawerItem>
@@ -91,13 +119,15 @@ export default function NavigationContent() {
         <section className="flex w-full flex-col gap-density-22xl">
             <div className="mx-auto w-full max-w-[968px] header-2xl text-text-secondary">
                 <p>There are three types of navigation bars in Drydock. Top nav, side nav, and bottom nav. Each of these have specific purposes detailed in their respective sections.</p>
+                <p className="mt-density-md">A fourth, the section nav, lives inside a page instead of around it, guiding readers through the chapters and sections of longer content like a handbook or a set of docs.</p>
             </div>
 
             <Tabs defaultValue="top" className="flex w-full flex-col gap-density-10xl">
-                <ClassicTabBar size="2xl" align="start" listClassName="w-full" aria-label="Navigation bars">
+                <ClassicTabBar size="2xl" align="start" listClassName="w-full" aria-label="Navigation types">
                     <ClassicTab value="top" className="flex-1">Top Nav</ClassicTab>
                     <ClassicTab value="side" className="flex-1">Side Nav</ClassicTab>
                     <ClassicTab value="bottom" className="flex-1">Bottom Nav</ClassicTab>
+                    <ClassicTab value="section" className="flex-1">Section Nav</ClassicTab>
                 </ClassicTabBar>
 
                 <TabPanel value="top" className="flex w-full flex-col gap-density-5xl">
@@ -211,6 +241,35 @@ export default function NavigationContent() {
                     >
                         <p>The bottom nav is the mobile counterpart to the top nav — for native apps and for sites and web apps on a phone, where the primary destinations belong under the thumb. It features a maximum of 5 navigation items. If more are needed, the fifth item becomes a hamburger icon that opens the navigation drawer with the remaining items.</p>
                         <p>On a device the bar pads itself for the home-indicator safe area; the phone below simulates that inset.</p>
+                    </SectionCard>
+                </TabPanel>
+
+                <TabPanel value="section" className="flex w-full flex-col gap-density-5xl">
+                    <SectionCard
+                        title="Section Navigation"
+                        demo={
+                            <div className="flex w-full flex-wrap items-start gap-5xl rounded-md bg-surface-elevation-0 px-xl py-density-5xl md:flex-nowrap md:px-5xl">
+                                <SectionNav label="Docs Contents" className="w-[15rem] shrink-0">
+                                    {CHAPTERS.map((chapter) => (
+                                        <SectionNavGroup key={chapter.title} title={chapter.title} icon={chapter.icon}>
+                                            {chapter.pages.map((name) => (
+                                                <SectionNavItem key={name} href="#" active={page === name} onClick={(e) => { stop(e); setPage(name); setSection('Overview') }}>{name}</SectionNavItem>
+                                            ))}
+                                        </SectionNavGroup>
+                                    ))}
+                                </SectionNav>
+                                <PageSkeleton current={page} />
+                                <SectionNav variant="outline" className="w-[11rem] shrink-0">
+                                    {SECTIONS.map((name) => (
+                                        <SectionNavItem key={name} href="#" active={section === name} onClick={(e) => { stop(e); setSection(name) }}>{name}</SectionNavItem>
+                                    ))}
+                                </SectionNav>
+                            </div>
+                        }
+                    >
+                        <p>The section nav is the navigation inside a body of content, like a handbook, a help center, or a set of docs. It sits under the app’s own navigation, never in place of it: the top or side nav picks where you are in the app, and the section nav picks the chapter and page within it.</p>
+                        <p>It comes in two variants built on the same base. <strong className="header-2xl-bold">Contents</strong> groups pages into chapters that open and close, with the chapter you’re reading open from the start. <strong className="header-2xl-bold">On This Page</strong> lists the sections of the current page and marks the one you’re reading as you scroll.</p>
+                        <p>It may look like a column of vertical <TextLink render={<Link to="/components/tabs-toolbars" />}>tabs</TextLink>, but it works differently. Every item is a link to a real page or a place on the page, so it can be shared, bookmarked, or opened in a new tab, while tabs swap the content beside them without going anywhere. If the content has its own address, use a section nav. If it swaps in place, use tabs.</p>
                     </SectionCard>
                 </TabPanel>
             </Tabs>

@@ -1,0 +1,231 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SectionNavStories from './SectionNav.stories';
+import {SectionNav, SectionNavGroup, SectionNavItem} from './SectionNav';
+
+<Meta of={SectionNavStories} />
+
+# SectionNav
+
+The navigation **inside** a body of content: a handbook's, a doc site's or a help center's chapters and their pages,
+or one long page's sections. One component with two variants for the two places it sits, built from the CombJelly
+Handbook's two side lists (Tej, 2026-12-16):
+
+- **`contents`**: chapters (`SectionNavGroup`: an icon, a title, a caret) that open to their pages. The chapter
+  holding the current page starts open.
+- **`outline`**: one list of this page's sections, under its label "On This Page", marked by the app's scroll-spy.
+
+Both draw the same rail: a 1px line down the links' left, and a 2px bar in `primary-ink` on the current one.
+
+```tsx
+import {SectionNav, SectionNavGroup, SectionNavItem} from 'drydock-design-system'
+
+<SectionNav>
+  <SectionNavGroup title="Getting Started" icon={RocketLaunchIcon}>
+    <SectionNavItem render={<NavLink to="/install" />} active={path === "/install"}>Install the Package</SectionNavItem>
+    <SectionNavItem render={<NavLink to="/brands" />} active={path === "/brands"}>Brands and Themes</SectionNavItem>
+  </SectionNavGroup>
+</SectionNav>
+
+<SectionNav variant="outline">
+  {sections.map((s) => (
+    <SectionNavItem key={s.id} href={`#${s.id}`} active={spy === s.id}>{s.title}</SectionNavItem>
+  ))}
+</SectionNav>
+```
+
+## Playground
+
+<Canvas of={SectionNavStories.Playground} />
+<Controls of={SectionNavStories.Playground} />
+
+---
+
+## In a Page
+
+The two together, as the Handbook lays them out: the chapters on the left, the reading column, this page's sections
+on the right.
+
+<Canvas of={SectionNavStories.InAPage} />
+
+---
+
+## Contents
+
+The chapter holding the current page starts open and its title reads `text-primary`; the others read `text-secondary`.
+When the current page moves into a closed chapter ("Next Page", or a link in the article), that chapter opens on its
+own. Chapters a reader opened stay open. A page link shows as picked the moment it's clicked, before the page arrives,
+as in every Drydock nav, and the current page turns semibold.
+
+<Canvas of={SectionNavStories.Contents} />
+
+A chapter opens from its title (Base UI `Collapsible`). Pass `open` / `onOpenChange` to control it; controlled,
+opening it when the current page moves in is yours. The group reads which of its items is `active` from its own
+children; when you wrap items in components of your own, pass `current` to the group.
+
+---
+
+## On This Page
+
+The label shows above the list and names the landmark. The current section keeps its weight, so the list never
+re-wraps while the reader scrolls.
+
+<Canvas of={SectionNavStories.OnThisPage} />
+
+### Scroll-Spy
+
+The outline doesn't watch the page: the app tells it which section is current through `active`, usually from a
+scroll-spy (an `IntersectionObserver` on the section headings, or a scroll listener). Two rules make it feel right:
+
+- **Mark the click at once.** On a click, set the clicked section `active` and hold the spy until the scroll stops.
+  Otherwise the mark walks through every section the scroll passes on its way. (An outline has no pick-at-once of its
+  own for this reason: a pick would show the target, then fall back to each section in between.)
+- **The last section counts at the bottom.** A short last section never reaches the reading line; when the page is
+  scrolled to the end, mark it.
+
+The On This Page story's source does both. Hide the outline when the page has fewer than two sections.
+
+---
+
+## Generic
+
+`generic` paints the bar `text-primary`, the chapter icons in the title's ink and the title fills in neutral, for
+internal tools and text-heavy pages (Drydock's rule: consumer pages tinted, internal ones generic). Focus rings stay brand.
+
+<Canvas of={SectionNavStories.Generic} />
+
+---
+
+## States
+
+Links rest at `text-tertiary` and turn `text-primary` on hover: ink only, as the Handbook's. Held, the bar shows
+faintly (`-50`), as a held ClassicTab shows a faint underline. A chapter title takes a see-through fill on hover
+(`-10`), one rung deeper held (`-25`), and its brand icon steps up to `text-primary` there so it stays readable.
+Nothing moves. Focus draws the `primary-ink` ring, inside the link (a chapter's panel clips what overhangs it while it
+folds) and outside a chapter's title. Under a finger, links and titles are never under 44 tall; a mouse keeps the
+compact rows.
+
+<Canvas of={SectionNavStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Chapters and their pages in a body of content: a handbook, documentation, a help center, a long guide split into
+  pages. Use `contents`.
+- One long page with several headed sections the reader may want to jump between. Use `outline`, beside the reading
+  column.
+- Both at once on a reading page, contents on the left and the outline on the right.
+
+### When Not to Use
+
+- For the app's own destinations, use a [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) (a
+  desktop rail), a [TopNav](?path=/docs/components-universal-navigation-topnav--docs) (a few links in the header),
+  or on a phone a [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) or the
+  [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs). SectionNav sits inside one of
+  those destinations, under it.
+- For views of one thing that swap in place, use tabs: a vertical
+  [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs), a
+  [ClassicTabBar](?path=/docs/components-universal-tabs-classictabbar--docs) or a
+  [SegmentedControl](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+- For content to show and hide on the page, use an [Accordion](?path=/docs/components-universal-accordion--docs).
+- For the ordered steps of one task, use a [Stepper](?path=/docs/components-universal-stepper-stepper--docs).
+
+### SectionNav or …?
+
+| If you have | Use | Why |
+|---|---|---|
+| A handbook's or docs' chapters and pages | **SectionNav** `contents` | Many pages in a few groups, each a link with its own URL. |
+| This page's headed sections | **SectionNav** `outline` | Jumps within the page; the scroll-spy marks where you are. |
+| The app's top-level destinations | **SideNav** / **TopNav** | The app's own level, a handful of places, always in view. |
+| The same destinations on a phone | **BottomNav** / **NavSideDrawer** | Under the thumb, or folded into a sheet. |
+| A few views of one thing, in a column | **PillTabBar** `orientation="vertical"` | Tabs swap a panel in place, with no new page. |
+| Views of one thing, in a row | **ClassicTabBar** / **SegmentedControl** | The same, across the top of the content. |
+| Content to reveal on the page | **Accordion** | A disclosure of content, not a list of places. |
+| Steps of one task, in order | **Stepper** | Progress through a task, not places to visit. |
+
+**SectionNav and vertical tabs** look alike (a column of labels, one marked) and differ in what a click does:
+
+- **A SectionNav item is a link.** It goes to a page, or to a place on this page, with its own URL: it can be opened in
+  a new tab, shared, bookmarked, and the browser's Back returns. Tab moves through the links one by one. A
+  `PillTabBar` tab is a `role="tab"`: it swaps the panel beside it and changes no page. The bar is one Tab stop,
+  arrows move between its tabs, and Tab goes on into the panel.
+- **A SectionNav holds a lot, quietly.** Dozens of pages in groups, as text on a rail. A vertical PillTabBar holds a
+  handful of views as filled pills, all always visible.
+- **A SectionNav sits under the app's navigation.** A SideNav (or TopNav) picks the app's place, such as Help; the
+  SectionNav inside it picks the chapter and page. A page can have both, and often does.
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use `contents` for pages and `outline` for this page's sections; both on one reading page when it has both. | Don't use a SectionNav for the app's top level; that's the SideNav's job. |
+| Give every chapter an icon that names its subject, or none on any. | Don't mix chapters with and without icons in one nav. |
+| Keep `active` in sync with the route (contents) or the scroll-spy (outline). | Don't leave two items current at once, or none while a page of it is shown. |
+| Mark a clicked section at once and hold the spy until the scroll stops (see Scroll-Spy). | Don't let the mark walk through the sections between. |
+| Match the outline's entries to the page's headings, word for word and in order. | Don't list sections the page doesn't head, or rename them in the outline. |
+| Let titles and names wrap. | Don't truncate a chapter title or a page name with an ellipsis. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Don't mix tinted and generic navs on one page. |
+| Put the outline beside the reading column on wide screens. | Don't keep the outline on a phone; there the page's own headings are enough. |
+
+## Content
+
+- Chapter titles and page names are titles: Title Case, short nouns ("Getting Started", "Install the Package").
+- An outline's entries are the page's own headings, as written.
+- The labels are "Contents" and "On This Page" by default; change `label` only to say what the list is ("Handbook",
+  "Chapters"). Two SectionNavs on one page need different labels, so a screen reader can tell them apart.
+
+## Accessibility
+
+A `nav` landmark: named by `label` (a contents' is said, not shown, unless `showLabel`), or by its shown label for an
+outline (`aria-labelledby`). Each chapter is a Base UI `Collapsible`: its title is a `button` with `aria-expanded` and
+`aria-controls`, and its pages sit in a `ul`, so a screen reader says how many there are. A closed chapter's pages are
+`hidden="until-found"`: out of the tab order and the accessibility tree, but the browser's Find still matches them and
+opens the chapter. The current item carries `aria-current`: `page` in contents, `location` in an outline. `aria-current`
+is always the app's `active`; a pick only shows. Icons and the caret are `aria-hidden`.
+
+You must:
+
+- Keep `active` in sync with the route or the scroll-spy.
+- Pass a `render` element that forwards its ref and spreads props (a router `NavLink`).
+- Name two SectionNavs on one page differently.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move through the chapter titles and the open chapters' links |
+| Enter / Space | Open or close the focused chapter |
+| Enter | Follow the focused link |
+
+State for styling: the `nav` carries `data-variant`; a chapter's root `data-current` when it holds the current page,
+its title `data-panel-open` while open, its panel `data-open` / `data-closed` and `data-starting-style` /
+`data-ending-style` (the fold); each link `data-active` (the shown current, beside `aria-current`).
+
+Held and picked (Tej, 2026-12-11, "Native Tab-Bar Feel"): in `contents`, a page shows as current the moment you let go
+of it, and the app's `active` takes over as soon as any item's changes (or after a second, if none does). Only a link
+(`href`) to this tab picks; a ⌘-click doesn't. On a phone a finger held on a link shows no link menu, and letting go on
+it opens it. An outline doesn't pick (see Scroll-Spy).
+
+## Related
+
+- [SideNav](?path=/docs/components-universal-navigation-sidenav--docs): the app's rail, a level above.
+- [TopNav](?path=/docs/components-universal-navigation-topnav--docs), [BottomNav](?path=/docs/components-universal-navigation-bottomnav--docs) and [NavSideDrawer](?path=/docs/components-universal-navigation-navsidedrawer--docs): the app's other navs.
+- [PillTabBar](?path=/docs/components-universal-tabs-pilltabbar--docs): vertical tabs, for views that swap in place.
+- [Accordion](?path=/docs/components-universal-accordion--docs): content that opens on the page.
+- [Stepper](?path=/docs/components-universal-stepper-stepper--docs): the steps of one task.
+
+---
+
+## API Reference
+
+### SectionNav
+
+<ArgTypes of={SectionNav} />
+
+### SectionNavGroup
+
+<ArgTypes of={SectionNavGroup} />
+
+### SectionNavItem
+
+<ArgTypes of={SectionNavItem} />

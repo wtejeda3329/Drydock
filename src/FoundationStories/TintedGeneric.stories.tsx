@@ -35,6 +35,7 @@ import {LightLoader} from '../Components/UI/Loader/LightLoader';
 import {Loader} from '../Components/UI/Loader/Loader';
 import {Skeleton, SkeletonText} from '../Components/UI/Skeleton/Skeleton';
 import {BottomNav, BottomNavItem} from '../Components/UI/Navigation/BottomNav';
+import {SectionNav, SectionNavGroup, SectionNavItem} from '../Components/UI/Navigation/SectionNav';
 import {SideNav, SideNavItem} from '../Components/UI/Navigation/SideNav';
 import {AlertBanner} from '../Components/UI/Notifications/AlertBanner';
 import {AlertDialogueCard} from '../Components/UI/Notifications/AlertDialogue';
@@ -252,6 +253,19 @@ function Board() {
                                 <SideNavItem icon={CompassRoseIcon} href="#">Map</SideNavItem>
                             </SideNav>
                         </div>
+                    )}
+                </Pair>
+                <Pair name="SectionNav">
+                    {(g) => (
+                        <SectionNav generic={g} label={g ? 'Generic contents' : 'Brand contents'} style={{width: 220}}>
+                            <SectionNavGroup title="Setup" icon={TabsIcon}>
+                                <SectionNavItem href="#" active>Plug It In</SectionNavItem>
+                                <SectionNavItem href="#">Join the Wi-Fi</SectionNavItem>
+                            </SectionNavGroup>
+                            <SectionNavGroup title="Travel" icon={CompassRoseIcon}>
+                                <SectionNavItem href="#">Hotels</SectionNavItem>
+                            </SectionNavGroup>
+                        </SectionNav>
                     )}
                 </Pair>
             </div>

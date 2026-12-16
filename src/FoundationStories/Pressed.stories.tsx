@@ -12,6 +12,7 @@ import {Chip} from '../Components/UI/Chip/Chip';
 import {DatePicker} from '../Components/UI/DatePicker/DatePicker';
 import {IconButton} from '../Components/UI/IconButton/IconButton';
 import {BottomNav, BottomNavItem} from '../Components/UI/Navigation/BottomNav';
+import {SectionNav, SectionNavGroup, SectionNavItem} from '../Components/UI/Navigation/SectionNav';
 import {SideNav, SideNavItem} from '../Components/UI/Navigation/SideNav';
 import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav';
 import {SearchBar} from '../Components/UI/SearchBar/SearchBar';
@@ -136,6 +137,29 @@ const ROWS: Row[] = [
         ),
     },
     {
+        name: 'SectionNavItem',
+        target: 'a:not([data-active])',
+        render: (g, _s, id) => (
+            <SectionNav generic={g} label={`Section ${id}`} style={{width: 180}}>
+                <SectionNavGroup title="Setup" icon={TabsIcon}>
+                    <SectionNavItem href="#" active>Plug It In</SectionNavItem>
+                    <SectionNavItem href="#">Join the Wi-Fi</SectionNavItem>
+                </SectionNavGroup>
+            </SectionNav>
+        ),
+    },
+    {
+        name: 'SectionNavGroup',
+        target: 'button',
+        render: (g, _s, id) => (
+            <SectionNav generic={g} label={`Group ${id}`} style={{width: 180}}>
+                <SectionNavGroup title="Travel" icon={CompassRoseIcon}>
+                    <SectionNavItem href="#">Hotels</SectionNavItem>
+                </SectionNavGroup>
+            </SectionNav>
+        ),
+    },
+    {
         name: 'Toolbar button',
         target: 'button',
         render: (g, _s, id) => (
@@ -240,7 +264,7 @@ function Board() {
 function painted(el: Element): string {
     const read = (node: Element, pseudo?: string) => {
         const s = getComputedStyle(node, pseudo);
-        return [s.display, s.backgroundColor, s.backgroundImage, s.color, s.borderTopColor, s.borderBottomColor, s.scale, s.textDecorationThickness, s.textDecorationStyle].join(' ');
+        return [s.display, s.backgroundColor, s.backgroundImage, s.color, s.borderTopColor, s.borderBottomColor, s.borderLeftColor, s.scale, s.textDecorationThickness, s.textDecorationStyle].join(' ');
     };
     return [read(el), read(el, '::after'), ...[...el.querySelectorAll('*')].slice(0, 40).map((node) => read(node))].join('|');
 }
@@ -541,7 +565,7 @@ export const OtherStates: StoryObj = {
 type Pick = {name: string; target: string; render: (id: string) => ReactNode};
 
 /** A nav that holds its own `active`, as an app does. `delay`: the page loads first; `never`: the app says no. */
-function NavPick({kind, delay = 0, never = false, id}: {kind: 'side' | 'top' | 'bottom'; delay?: number; never?: boolean; id: string}) {
+function NavPick({kind, delay = 0, never = false, id}: {kind: 'side' | 'top' | 'bottom' | 'section'; delay?: number; never?: boolean; id: string}) {
     const [active, setActive] = useState('a');
     const pick = (value: string) => (event: {preventDefault: () => void}) => {
         event.preventDefault();
@@ -555,6 +579,16 @@ function NavPick({kind, delay = 0, never = false, id}: {kind: 'side' | 'top' | '
                 <SideNavItem icon={TabsIcon} href="#" active={active === 'a'} onClick={pick('a')}>Tabs</SideNavItem>
                 <SideNavItem icon={CompassRoseIcon} href="#" active={active === 'b'} onClick={pick('b')}>Map</SideNavItem>
             </SideNav>
+        );
+    }
+    if (kind === 'section') {
+        return (
+            <SectionNav label={`Section ${id}`} style={{width: 180}}>
+                <SectionNavGroup title="Setup" icon={TabsIcon}>
+                    <SectionNavItem href="#" active={active === 'a'} onClick={pick('a')}>Plug It In</SectionNavItem>
+                    <SectionNavItem href="#" active={active === 'b'} onClick={pick('b')}>Join the Wi-Fi</SectionNavItem>
+                </SectionNavGroup>
+            </SectionNav>
         );
     }
     if (kind === 'top') {
@@ -665,6 +699,7 @@ const PICKS: Pick[] = [
     {name: 'SideNav, on the app\'s own links', target: 'a:not([data-active])', render: () => <RenderPick />},
     {name: 'TopNav', target: 'a:not([data-active])', render: (id) => <NavPick kind="top" id={id} />},
     {name: 'BottomNav', target: 'a:not([data-active])', render: (id) => <NavPick kind="bottom" id={id} />},
+    {name: 'SectionNav', target: 'a:not([data-active])', render: (id) => <NavPick kind="section" id={id} />},
     {
         name: 'Toolbar toggle',
         target: 'button',

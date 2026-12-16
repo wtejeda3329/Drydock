@@ -4,7 +4,22 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **SectionNav, the navigation inside a body of content** (Tej, 2026-12-16, from the CombJelly Handbook's two side
+  lists: "these two components should be the same base and name, just different variants"). `SectionNav` with
+  `SectionNavGroup` and `SectionNavItem`, in two variants. `contents` (default): chapters with an icon, a title and a
+  caret (Base UI `Collapsible`) that open to their pages; the chapter holding the current page starts open and opens on
+  its own when the current page moves into it; the current page is `aria-current="page"`, semibold, and shows as
+  picked at once, as in every Drydock nav. `outline`: a page's sections under its shown label "On This Page", the
+  current one `aria-current="location"` at its own weight (a scroll-spy moves it), marked by the app's `active` alone.
+  Both draw a 1px rail with the current link's 2px `primary-ink` bar; links hover by ink, a held link shows the bar
+  faintly, a chapter title hovers with the 10 % fill and holds with 25 %; under a finger every row is at least 44 tall.
+  `generic` for internal and text-heavy pages.
+  A closed chapter's links are `hidden="until-found"`, so the browser's Find opens it. Its guide says when to use it
+  instead of a SideNav, a vertical PillTabBar, an Accordion or a Stepper, and how to pair the outline with a scroll-spy;
+  the SideNav, PillTabBar and Accordion guides point to it. Storybook: Navigation → SectionNav, and a row in Anchors →
+  Pressed and Other States and Tinted and Generic. drydock.design: Components → Navigation → Section Nav.
 
 ## 0.7.5 — 2026-12-16
 
