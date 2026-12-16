@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.6 — 2026-12-16
+
 ### Added
 
 - **SectionNav, the navigation inside a body of content** (Tej, 2026-12-16, from the CombJelly Handbook's two side
