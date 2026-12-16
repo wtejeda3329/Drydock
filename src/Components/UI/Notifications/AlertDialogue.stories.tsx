@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, waitFor, within} from 'storybook/test';
 import {Button} from '../Button/Button';
 import {AlertDialogue, AlertDialogueCard} from './AlertDialogue';
 import {NOTIFICATION_REASONS} from './Notification';
@@ -84,6 +85,44 @@ export const Card: StoryObj<typeof AlertDialogueCard> = {
             <AlertDialogueCard reason="warning" title="This Is an Alert Dialogue" description="This is example copy for subtext." cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
         </div>
     ),
+};
+
+/** The title's words all sit inside its own box, and that box inside the panel. */
+async function fitsIn(title: HTMLElement, panel: HTMLElement) {
+    const t = title.getBoundingClientRect();
+    const p = panel.getBoundingClientRect();
+    await expect(`${title.scrollWidth} ≤ ${title.clientWidth}`).toBe(`${Math.min(title.scrollWidth, title.clientWidth)} ≤ ${title.clientWidth}`);
+    await expect(t.left).toBeGreaterThanOrEqual(p.left);
+    await expect(t.right).toBeLessThanOrEqual(p.right);
+    await expect(t.height).toBeGreaterThan(parseFloat(getComputedStyle(title).lineHeight) * 1.5);
+}
+
+/** A title with no spaces to wrap at breaks onto the next line, inside the
+ * panel (Tej, 2026-12-15: a file name in Dock ran off a dialog's edge). */
+export const LongTitle: StoryObj<typeof AlertDialogueCard> = {
+    render: () => (
+        <div style={{width: 360}}>
+            <AlertDialogueCard reason="warning" title="Delete_Itinerary_2027_Lisbon_Porto_Final_Draft.pdf?" description="It goes to the Trash." cancel={{label: "Cancel"}} confirm={{label: "Delete"}} onDismiss={() => {}} />
+        </div>
+    ),
+    tags: ["!autodocs"],
+    play: async ({canvasElement, canvas}) => {
+        const panel = canvasElement.querySelector<HTMLElement>("div[style] > div")!;
+        await fitsIn(canvas.getByText(/^Delete_Itinerary/), panel);
+    },
+};
+
+/** The same in the dialog itself, its title Base UI's `AlertDialog.Title`. */
+export const LongTitleOpen: Story = {
+    args: {title: "Delete_Itinerary_2027_Lisbon_Porto_Final_Draft_Revised_Again.pdf?"},
+    tags: ["!dev", "!autodocs"],
+    play: async ({canvas}) => {
+        await userEvent.click(canvas.getByRole("button", {name: "Open the dialogue"}));
+        const dialog = await waitFor(() => within(document.body).getByRole("alertdialog"));
+        await fitsIn(within(dialog).getByRole("heading", {name: /^Delete_Itinerary/}), dialog);
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(within(document.body).queryByRole("alertdialog")).toBeNull());
+    },
 };
 
 /** The complete Figma set, rendered as cards. */

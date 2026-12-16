@@ -4,7 +4,17 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **A dialog's title breaks a word that has no spaces, instead of running off the panel.** Tej, 2026-12-15, Dock's Get
+  Info for a file named "Resume_2026_…_Branch.pdf": the title ran under the × and past the panel's edge, because a name
+  with underscores has nowhere to wrap (his pick, "Wrap, in Drydock"). The title of every Modal, Drawer and Sheet
+  (`DialogHeader`), and of the Alert Dialogue and its card, is `wrap-anywhere` (`overflow-wrap: anywhere`): a word too
+  long for the line breaks onto the next one, and a title with spaces wraps at its spaces exactly as before. The card's
+  title block is the one AlertBanner and Snackbar share (`NotificationCopy`), so a long word in their titles breaks too. `anywhere`,
+  not `break-word`, because the Alert Dialogue's title sits in a centred column, which `break-word` would still size to
+  the whole word. Proved in Modal → Long Title and Long Title Open, and Alert Dialogue → Long Title and Long Title Open:
+  each fails without the fix (the words run past their box, or past the ×). Nothing to do when updating.
 
 ## 0.7.4 — 2026-12-12
 

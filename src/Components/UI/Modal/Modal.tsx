@@ -106,7 +106,11 @@ export function DialogHeader({
                     <HeaderIcon size={18} weight="light" className={tint === "neutral" ? "text-text-primary" : "text-primary-contrast"} />
                 </span>
             )}
-            <div className="min-w-0 flex-1 header-xl-semibold">{title}</div>
+            {/* ⚠️ `wrap-anywhere`: a title with no spaces to wrap at (a file name,
+                "Resume_2026_…_Branch.pdf Info") breaks onto the next line instead
+                of running under the × and off the panel (Tej, 2026-12-15). Words
+                with spaces still wrap at their spaces. */}
+            <div className="min-w-0 flex-1 header-xl-semibold wrap-anywhere">{title}</div>
             {actions}
             {close}
         </div>

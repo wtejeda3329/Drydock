@@ -130,7 +130,9 @@ export function NotificationCopy({title, description, center = false}: {title: R
                     : "flex min-w-0 flex-1 flex-col"
             }
         >
-            <div className="header-xl-semibold">{title}</div>
+            {/* A word with no spaces (a file name) breaks rather than running out of the panel: `anywhere`, not
+                `break-word`, so a centred column is sized to the panel and not to the word. */}
+            <div className="max-w-full header-xl-semibold wrap-anywhere">{title}</div>
             {description != null && <div className={center ? "body-md" : "body-sm"}>{description}</div>}
         </div>
     )

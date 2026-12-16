@@ -1,5 +1,6 @@
 import {useState} from 'react';
 import type {Meta, StoryObj} from '@storybook/react-vite';
+import {expect, userEvent, waitFor, within} from 'storybook/test';
 import {ArrowClockwiseIcon, EnvelopeSimpleIcon, FishIcon} from '@phosphor-icons/react';
 import {Button} from '../Button/Button';
 import {IconButton} from '../IconButton/IconButton';
@@ -193,6 +194,46 @@ export const Card: StoryObj<typeof ModalCard> = {
             <ModalCard icon={FishIcon} title="Card Title" description="Put whatever content you want in here" cancel={{label: "Action"}} confirm={{label: "Action"}} onDismiss={() => {}} />
         </div>
     ),
+};
+
+/** The title's words all sit inside its own box, and that box ends before the ×. */
+async function fitsBeside(title: HTMLElement, close: HTMLElement) {
+    await expect(`${title.scrollWidth} ≤ ${title.clientWidth}`).toBe(`${Math.min(title.scrollWidth, title.clientWidth)} ≤ ${title.clientWidth}`);
+    await expect(title.getBoundingClientRect().right).toBeLessThanOrEqual(close.getBoundingClientRect().left);
+    // It broke the word: more than one line.
+    await expect(title.getBoundingClientRect().height).toBeGreaterThan(parseFloat(getComputedStyle(title).lineHeight) * 1.5);
+}
+
+/** A file name has no spaces to wrap at (Tej, 2026-12-15: Dock's Get Info for
+ * "Resume_2026_…_Branch.pdf" ran its title under the × and off the panel). A
+ * title breaks a long word onto the next line, as the panel's body would; a
+ * title with spaces wraps at its spaces, as it always did. */
+export const LongTitle: StoryObj<typeof ModalCard> = {
+    render: () => (
+        <div style={{width: 360}}>
+            <ModalCard icon={FishIcon} title="Itinerary_2027_Lisbon_Porto_Final_Draft_Revised.pdf Info" description="Put whatever content you want in here" onDismiss={() => {}} />
+        </div>
+    ),
+    tags: ["!autodocs"],
+    play: async ({canvas}) => {
+        const close = canvas.getByRole("button", {name: "Close"});
+        const title = canvas.getByText(/^Itinerary_2027/);
+        await fitsBeside(title, close);
+    },
+};
+
+/** The same in the dialog itself, its title Base UI's `Dialog.Title`. */
+export const LongTitleOpen: Story = {
+    args: {width: "narrow", title: "Itinerary_2027_Lisbon_Porto_Final_Draft_Revised.pdf Info"},
+    tags: ["!dev", "!autodocs"],
+    play: async ({canvas}) => {
+        await userEvent.click(canvas.getByRole("button", {name: "Open the modal"}));
+        const dialog = await waitFor(() => within(document.body).getByRole("dialog"));
+        const title = within(dialog).getByRole("heading", {name: /^Itinerary_2027/});
+        await fitsBeside(title, within(dialog).getByRole("button", {name: "Close"}));
+        await userEvent.keyboard("{Escape}");
+        await waitFor(() => expect(within(document.body).queryByRole("dialog")).toBeNull());
+    },
 };
 
 /** The complete Figma set, rendered as cards. */
