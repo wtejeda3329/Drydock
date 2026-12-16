@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.7 — 2026-12-16
+
 ### Fixed
 
 - **A CombJelly `Loader` no longer fades its pills while they sit still** (Tej, 2026-12-16: "it should only fade the
