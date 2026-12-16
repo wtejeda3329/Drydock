@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.5 — 2026-12-16
+
 ### Fixed
 
 - **A dialog's title breaks a word that has no spaces, instead of running off the panel.** Tej, 2026-12-15, Dock's Get
