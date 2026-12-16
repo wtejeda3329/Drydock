@@ -1,4 +1,4 @@
-import {type ComponentProps, forwardRef, type ReactNode} from 'react'
+import {type ComponentProps, type CSSProperties, forwardRef, type ReactNode} from 'react'
 import {SpinnerGapIcon} from '@phosphor-icons/react'
 import {cva, type VariantProps} from 'class-variance-authority'
 import {cn} from '../../../lib/cn'
@@ -64,7 +64,8 @@ export const Loader = forwardRef<HTMLSpanElement, LoaderProps>(({size, label, ca
             <span className={cn("inline-flex", !plain && "dd-loader-default")}>
                 <SpinnerGapIcon size={px} className="animate-spin" aria-hidden />
             </span>
-            {!plain && <CJLightsInline className="dd-loader-cj hidden" style={{height: px}} />}
+            {/* The strip fades only beyond its pills, by its own height either side (`.dd-loader-strip`). */}
+            {!plain && <CJLightsInline className="dd-loader-cj dd-loader-strip hidden" style={{height: px, "--dd-loader-fade": `${px}px`} as CSSProperties} />}
         </>
     )
     if (label == null && caption == null) {

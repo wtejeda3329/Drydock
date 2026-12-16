@@ -1089,6 +1089,23 @@
     mask-image: linear-gradient(to right, transparent 0%, black 14%, black 86%, transparent 100%);
 }
 
+/*
+ * ⚠️ The Loader's strip fades only where the pills MOVE, never where they rest.
+ *
+ * A Loader's box is exactly as wide as its six pills at rest, so the fade above fell on the end pills while they
+ * sat still: half see-through at both ends (Tej, 2026-12-16: "It looks like a bug having it on them when they sit
+ * there"). A button's strip is in a box wider than its pills and never had this. Here the box reaches out past the
+ * pills by --dd-loader-fade either side (the Loader sets it to the strip's height: two and a half pills), and the
+ * fade is only in that margin: a pill fades in as it slides into place, sits solid, and fades out as it leaves. The
+ * margins give the room back, so the Loader takes up exactly the space it did.
+ */
+.dd-loader-strip {
+    padding-inline: var(--dd-loader-fade);
+    margin-inline: calc(-1 * var(--dd-loader-fade));
+    -webkit-mask-image: linear-gradient(to right, transparent 0, black var(--dd-loader-fade), black calc(100% - var(--dd-loader-fade)), transparent 100%);
+    mask-image: linear-gradient(to right, transparent 0, black var(--dd-loader-fade), black calc(100% - var(--dd-loader-fade)), transparent 100%);
+}
+
 /* ========== SNACKBAR STACK ==========
  * Toasts sit BEHIND the newest one, each a step smaller and peeking out past it, and open into a column while the
  * stack is hovered or holds focus (Tej, 2026-12-04: "they stack behind each other then hover

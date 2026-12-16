@@ -4,7 +4,14 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Fixed
+
+- **A CombJelly `Loader` no longer fades its pills while they sit still** (Tej, 2026-12-16: "it should only fade the
+  pills as they come in and out. It looks like a bug having it on them when they sit there"). The strip's fade was
+  inside its own box, which is exactly as wide as the six pills, so the first and last pill stayed half see-through.
+  The fade now sits past the pills, by the strip's height either side (`.dd-loader-strip`): a pill fades in as it
+  slides into place, sits solid, and fades out as it leaves. The Loader takes up the same space as before. Buttons'
+  loading strips were never affected and are unchanged. Nothing to do when you update.
 
 ## 0.7.6 — 2026-12-16
 
