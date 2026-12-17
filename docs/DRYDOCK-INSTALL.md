@@ -32,6 +32,8 @@ The site also serves the latest build, for an environment without registry acces
 @import "drydock-design-system/drydock.css";
 ```
 
+In a new Vite app that file is `src/index.css`: replace the template's rules with this line, and delete `App.css` and its import. The template's rules sit outside Tailwind's layers, so they would override Drydock's type and colors.
+
 That is the whole Tailwind setup. The stylesheet imports Tailwind itself, registers the package's component sources so the classes they use are generated, and loads the tokens for every brand and theme, the open-license fonts and the composite text styles. Put your own `@source` and `@theme` rules after it. Tailwind's default color palette is turned off; only Drydock's tokens exist.
 
 **Without Tailwind**, import the compiled stylesheet once from your entry file:

@@ -117,9 +117,15 @@ function main() {
     const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
     console.log(`\n▸ releasing v${version}`)
 
-    // 3. build + prove: the site build runs the package build first, then the site, its prerender and Storybook
-    sh('node scripts/build-site.mjs')
-    sh('node scripts/verify-package.mjs')
+    // 3. build + prove: the site build runs the package build first, then the site, its prerender and Storybook. If
+    // either fails, the bump goes back, so the tree is as it was and running the release again starts over.
+    try {
+        sh('node scripts/build-site.mjs')
+        sh('node scripts/verify-package.mjs')
+    } catch {
+        sh('git checkout -- package.json package-lock.json')
+        die(`the build or the install proof failed (above): nothing was committed or published, and package.json is back at ${JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version}. Fix it, then run the release again.`)
+    }
 
     // 4. changelog
     const today = new Date().toISOString().slice(0, 10)

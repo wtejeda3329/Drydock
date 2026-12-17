@@ -4,7 +4,25 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+<!-- DRAFT (2026-12-18, the SEO pass): Tej to read and edit before `npm run release -- patch`. -->
+
+### Fixed
+
+- **Components work in a Next.js App Router project.** A page (a Server Component by default) that imported `Button`
+  failed `next build` with "createContext is not a function", because no module in the package said `'use client'`.
+  Every module that uses React itself, Base UI or Phosphor now does, as Base UI's own modules do; the barrel, `cn` and
+  the other helpers, and the logo and drawings stay usable from a Server Component. Proved with a Next.js 16 build.
+  Nothing to do when you update; Vite and other bundlers read the line as a plain string.
+
+### Changed
+
+- **The npm page says what Drydock is.** A new description, 29 keywords for npm's search, and a new opening for the
+  README.
+- **The README's install steps name the Vite template's CSS:** in a new Vite app, replace `src/index.css`'s rules
+  with the Drydock import and drop `App.css`, or their unlayered rules override Drydock's type and colors. The agent
+  skill says the same.
+- **The usage guides lose their empty headings** ("Playground", "API Reference", "Matrix" with nothing under them,
+  left where Storybook's blocks were).
 
 ## 0.7.7 — 2026-12-16
 

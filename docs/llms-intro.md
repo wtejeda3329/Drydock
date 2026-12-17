@@ -33,7 +33,8 @@ export default defineConfig({plugins: [react(), tailwindcss()]})
 ```
 
 ```css
-/* your main CSS file (Tailwind v4) */
+/* your main CSS file (Tailwind v4): in a new Vite app, src/index.css with the template's rules replaced by this line
+   (and drop App.css), or they override Drydock's type and colors */
 @import "drydock-design-system/drydock.css";
 ```
 
@@ -47,6 +48,8 @@ import {Button} from 'drydock-design-system'
 ```
 
 Brands (`data-brand`): `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyfeboat`, `swaytide`, or a Builder brand's own value. Without Tailwind, import `drydock-design-system/drydock.compiled.css` once instead.
+
+Fonts: the package ships every open-license face and none of the commercial ones, which fall back to the next family until licensed. `combjelly` ships all but its accent script; `drydock` keeps IBM Plex Sans for body text, uses Helvetica for headers (a system font on Apple platforms), and its display and accent faces are commercial. The README's Fonts table lists each brand.
 
 ## Docs
 
@@ -62,6 +65,12 @@ Brands (`data-brand`): `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyf
 ## Components
 
 {{components}}
+
+## Component Usage Guides
+
+Each component's guide: when to use it, when not to, its Do and Don't table, its states, and its accessibility.
+
+{{guides}}
 
 ## Optional
 

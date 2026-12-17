@@ -21,7 +21,7 @@
  * sitemap and in llms.txt without touching this file. Run alone right after `vite build` (and the package build, for
  * llms-full.txt): node scripts/prerender-site.mjs. It refuses a dist/ it has already prerendered.
  */
-import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
 import http from 'node:http'
 import path from 'node:path'
@@ -47,11 +47,12 @@ await vite.close()
 function summary(text, max = 260) {
     const first = text.split(/\n\s*\n/)[0].trim()
     if (first.length <= max) return first
-    const sentences = first.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [first]
+    // A sentence ends at . ! or ? followed by a space: a dot inside `logoPaths.ts` or a link's "?path=" doesn't end one.
+    const sentences = first.split(/(?<=[.!?])\s+/)
     let out = ''
     for (const s of sentences) {
-        if (out && (out + s).trim().length > max) break
-        out += s
+        if (out && `${out} ${s}`.length > max) break
+        out = out ? `${out} ${s}` : s
     }
     return out.trim()
 }
@@ -146,7 +147,8 @@ function extract(hubs) {
         // A hub's tab bar is its navigation: the page fills it in with real links (they switch pages by script).
         if (node.getAttribute('role') === 'tablist' && hubs.includes(label(node))) return `<!--hub:${label(node)}-->`
         const inPhrase = phrasing || PHRASING.has(tag)
-        let inner = [...node.childNodes].map((c) => walk(c, inPhrase)).join('')
+        // Two links side by side (a nav's items) keep a space between them, or their words run together.
+        let inner = [...node.childNodes].map((c) => walk(c, inPhrase)).reduce((acc, part) => acc + (acc.endsWith('</a>') && part.startsWith('<a ') ? ' ' : '') + part, '')
         // A link with no text of its own is named by its label (the Iso Nav's drawn links). An unlabelled-looking
         // control (the theme and density switches) is page chrome, not content, and drops out.
         if (!inner.replace(/<br>|\s/g, '') && label(node) && (tag === 'a' || node.getAttribute('role') === 'img')) inner = ` ${esc(label(node))} `
@@ -188,6 +190,11 @@ try {
         page.on('pageerror', (e) => errors.push(e.message))
         // A page that throws is caught by its PageErrorBoundary (no pageerror), and React reports it on the console. The
         // requests aborted above report "Failed to load resource" there too: those are expected.
+        // A file of the site's own that isn't there (a font, a picture, a chunk) fails the page too.
+        page.on('response', (r) => {
+            const u = new URL(r.url())
+            if (u.origin === origin && r.status() >= 400) errors.push(`${r.status()} for ${u.pathname}`)
+        })
         page.on('console', (m) => {
             if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) errors.push(m.text().slice(0, 300))
         })
@@ -222,10 +229,23 @@ try {
 // Every link on the site to an address of its own leads to a page, a file, Storybook or the package: a new top-level route
 // the app draws but ROUTES doesn't list would otherwise answer 404 (and noindex) to everyone without scripts.
 const ROUTE_PATHS = new Set(ROUTES.map((r) => r.path))
+// Written further down, after the pages: a page may link them.
+const GENERATED = new Set(['/sitemap.xml', '/llms.txt', '/llms-full.txt', '/install.md', '/drydock.json'])
+const GUIDE_FILES = new Set(existsSync(path.join(root, 'dist-package/docs/components')) ? readdirSync(path.join(root, 'dist-package/docs/components')) : [])
+/** A file in dist/ at exactly this path, letter case included (the Mac's disk ignores case; Cloudflare doesn't). */
+function isFileExact(p) {
+    let at = dist
+    for (const part of p.split('/').filter(Boolean)) {
+        if (!existsSync(at) || !readdirSync(at).includes(part)) return false
+        at = path.join(at, part)
+    }
+    return statSync(at).isFile()
+}
 for (const [from, {html}] of shots) {
     for (const [, href] of html.matchAll(/href="(?:https:\/\/(?:www\.)?drydock\.design)?(\/[^"#?]*)/g)) {
         const target = decodeURIComponent(href).replace(/(.)\/$/, '$1')
-        if (ROUTE_PATHS.has(target) || /^\/(storybook|package)(\/|$)/.test(target) || existsSync(path.join(dist, target))) continue
+        const guide = /^\/docs\/components\/([^/]+\.md)$/.exec(target)?.[1]
+        if (ROUTE_PATHS.has(target) || GENERATED.has(target) || (guide && GUIDE_FILES.has(guide)) || /^\/(storybook|package)(\/|$)/.test(target) || isFileExact(target)) continue
         throw new Error(`${from} links to ${href}, which is neither a route in ROUTES nor a file in dist/: add it to ROUTES in scripts/prerender-site.mjs`)
     }
 }
@@ -318,31 +338,67 @@ ${sitemapUrls.map((u) => `  <url><loc>${u}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(las
 </urlset>
 `)
 
-// ── llms.txt and llms-full.txt (https://llmstxt.org) ─────────────────────────────────────────────────────────────────
+// ── llms.txt and llms-full.txt (https://llmstxt.org), the README, the usage guides and the index ──────────────────────
+const guidesDir = path.join(root, 'dist-package/docs/components')
+if (!existsSync(guidesDir)) throw new Error('dist-package/docs/components is missing: run the package build first (scripts/build-package.mjs)')
+const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
+
+// The working notes in the sources (who ruled and when: "(Tej, 2026-11-03)", "Tej picked …") are for the repo, not for a
+// model reading the docs: a note that only names and dates goes, one that says more keeps what it says, and the name
+// left in a sentence becomes "the maintainer".
+const DATES = String.raw`\d{4}-\d{2}-\d{2}(?:\s+and\s+\d{4}-\d{2}-\d{2})?`
+const public_ = (md) => md
+    .replace(new RegExp(String.raw` ?\(Tej,?\s+${DATES}(?:,\s+"[^"]*")?\)`, 'g'), '')
+    .replace(new RegExp(String.raw`\(Tej,?\s+${DATES}(?:[;,]|\s—)\s+`, 'g'), '(')
+    .replace(new RegExp(String.raw`;\s+Tej,?\s+${DATES}\)`, 'g'), ')')
+    .replace(new RegExp(String.raw` ?Flagged to Tej\s+${DATES}\.`, 'g'), '')
+    .replace(/(^|[.!?:]\s+|\n\s*(?:[-*]\s+)?|\(|\*\*)Tej('s)?\b/g, (_, before, s) => `${before}The maintainer${s ?? ''}`)
+    .replace(/\bTej('s)?\b/g, (_, s) => `the maintainer${s ?? ''}`)
+
+// The guides on drydock.design itself, one file each, so llms.txt and the index can link each one.
+mkdirSync(path.join(dist, 'docs/components'), {recursive: true})
+const guideText = new Map(guides.map((f) => [f, public_(readFileSync(path.join(guidesDir, f), 'utf8')).trim()]))
+for (const [f, text] of guideText) writeFileSync(path.join(dist, 'docs/components', f), text + '\n')
+const guideLines = guides.map((f) => {
+    const text = guideText.get(f)
+    const title = text.match(/^# (.+)$/m)?.[1] ?? f.replace(/\.md$/, '')
+    // Its first paragraph of prose (not a heading, code, a table or a list), as plain text: a link's address would split
+    // it at the "?" in "?path=".
+    const lede = (text.replace(/^# .+\n/, '').split(/\n\s*\n/).find((b) => /^[A-Za-z`*]/.test(b.trim()) && !/^```/.test(b.trim())) ?? '')
+        .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
+    return `- [${title}](${url(`/docs/components/${f}`)})${lede ? `: ${summary(lede, 200)}` : ''}`
+}).join('\n')
+
 const hubLines = (hub, pages) => pages.map((p) => `- [${p.title}](${url(`/${hub}/${p.value}`)}): ${summary(p.description)}`).join('\n')
 const llms = readFileSync(path.join(root, 'docs/llms-intro.md'), 'utf8').trim()
     .replace('{{version}}', () => pkg.version)
     .replace('{{anchors}}', () => hubLines('anchors', ANCHOR_PAGES))
     .replace('{{components}}', () => hubLines('components', COMPONENT_PAGES))
+    .replace('{{guides}}', () => guideLines)
 if (/\{\{\w+\}\}/.test(llms)) throw new Error('docs/llms-intro.md has a placeholder this script does not fill')
 writeFileSync(path.join(dist, 'llms.txt'), llms + '\n')
 
-const guidesDir = path.join(root, 'dist-package/docs/components')
-if (!existsSync(guidesDir)) throw new Error('dist-package/docs/components is missing: run the package build first (scripts/build-package.mjs)')
-const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
-// The working notes in the sources ("(Tej, 2026-11-03)", who ruled and when) are for the repo, not for a model reading
-// the docs: a note that only names and dates goes, one that says more keeps what it says.
-const DATES = String.raw`\d{4}-\d{2}-\d{2}(?: and \d{4}-\d{2}-\d{2})?`
-const public_ = (md) => md
-    .replace(new RegExp(String.raw` ?\(Tej,? ${DATES}(?:, "[^"]*")?\)`, 'g'), '')
-    .replace(new RegExp(String.raw`\(Tej,? ${DATES}(?:[;,]| —) `, 'g'), '(')
 const readme = readFileSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), 'utf8')
 // The README on drydock.design itself: npmjs.com answers fetchers with a 403, so llms.txt links this copy instead.
 writeFileSync(path.join(dist, 'install.md'), public_(readme).trim() + '\n')
-// The package's index, served beside it, for an agent choosing a design system before anything is installed.
-const index = path.join(root, 'dist-package/drydock.json')
-if (!existsSync(index)) throw new Error('dist-package/drydock.json is missing: run the package build first (scripts/build-package.mjs)')
-writeFileSync(path.join(dist, 'drydock.json'), readFileSync(index))
+
+// The package's index, served beside it, for an agent choosing a design system before anything is installed. Its paths
+// are the package's own (node_modules/drydock-design-system/…); here they become links: the usage guides and the README
+// on drydock.design, everything else on jsDelivr at this version.
+const indexFile = path.join(root, 'dist-package/drydock.json')
+if (!existsSync(indexFile)) throw new Error('dist-package/drydock.json is missing: run the package build first (scripts/build-package.mjs)')
+const publicDeep = (v) => (typeof v === 'string' ? public_(v) : Array.isArray(v) ? v.map(publicDeep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, publicDeep(x)])) : v)
+const index = publicDeep(JSON.parse(readFileSync(indexFile, 'utf8')))
+const CDN = `https://cdn.jsdelivr.net/npm/drydock-design-system@${index.version}/`
+const linkFor = (p) => (p.startsWith('docs/components/') ? url(`/${p}`) : p === 'README.md' ? url('/install.md') : CDN + p)
+for (const c of Object.values(index.components ?? {})) {
+    if (c.usage) c.usage = linkFor(c.usage)
+    if (c.types) c.types = linkFor(c.types)
+}
+for (const k of Object.keys(index.where ?? {})) index.where[k] = linkFor(index.where[k])
+index.paths = 'In an installed package these files sit under node_modules/drydock-design-system/; this copy on drydock.design links them instead.'
+writeFileSync(path.join(dist, 'drydock.json'), JSON.stringify(index, null, 2) + '\n')
+
 const full = public_([
     llms,
     '---',
@@ -353,9 +409,11 @@ const full = public_([
     readFileSync(path.join(root, 'skills/drydock-design-system/SKILL.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim(),
     '---',
     '# Component Usage Guides (docs/components/*.md, shipped in the package)',
-    ...guides.map((f) => readFileSync(path.join(guidesDir, f), 'utf8').trim()),
+    ...guideText.values(),
 ].join('\n\n'))
-if (/\(Tej,? \d{4}/.test(full)) throw new Error('llms-full.txt still carries a "(Tej, date)" note: widen public_() in scripts/prerender-site.mjs')
+for (const [name, text] of [['llms-full.txt', full], ['drydock.json', JSON.stringify(index)], ['install.md', public_(readme)]]) {
+    if (/\bTej\b/.test(text)) throw new Error(`${name} still names Tej in a working note: widen public_() in scripts/prerender-site.mjs`)
+}
 writeFileSync(path.join(dist, 'llms-full.txt'), full + '\n')
 
-console.log(`prerendered ${ROUTES.length} pages + 404.html; sitemap.xml (${sitemapUrls.length} URLs), _redirects, llms.txt (${Math.round(llms.length / 1024)} KB), llms-full.txt (${Math.round(full.length / 1024)} KB, ${guides.length} guides)`)
+console.log(`prerendered ${ROUTES.length} pages + 404.html; sitemap.xml (${sitemapUrls.length} URLs), _redirects, llms.txt (${Math.round(llms.length / 1024)} KB), llms-full.txt (${Math.round(full.length / 1024)} KB), ${guides.length} guides in /docs/components/, install.md, drydock.json`)
