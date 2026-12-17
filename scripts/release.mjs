@@ -3,11 +3,12 @@
  * Cuts a release from Tej's own Terminal (npm asks for the 2FA code):  npm run release -- patch | minor | major | 0.2.0
  *   1. preflight: on main, clean tree, logged in to npm, CHANGELOG.md has notes under "## Unreleased"
  *   2. bump package.json (npm version, no git tag yet)
- *   3. build the package and run the install proof (scripts/verify-package.mjs)
+ *   3. build the package and the site (with its prerender, Storybook and the tarball channel) and run the install proof
+ *      (scripts/verify-package.mjs): anything that can fail in the site build fails here, before npm has the version
  *   4. move the changelog notes under the new version with today's date
  *   5. commit "Release vX.Y.Z" and tag it
  *   6. npm publish (public)
- *   7. build + deploy the site (Storybook and the tarball channel follow the package)
+ *   7. deploy the site built in step 3
  *   8. push main and the tag
  * If a step fails after the commit, the message says how to resume by hand (only the steps still to do), and running
  * it again finishes that release rather than cutting a new one: from the publish if it never reached npm, or from the
@@ -26,9 +27,13 @@ const die = (msg) => { console.error(`\n✗ ${msg}`); process.exit(1) }
 const tarball = (version) => `./dist-package/drydock-design-system-${version}.tgz`
 const COMMAND = {
     publish: (version) => `npm publish ${tarball(version)} --access public`,
+    // By hand, or a resumed release in a new run: build the site again, then deploy it.
     deploy: () => 'npm run deploy',
     push: () => 'git push origin main --tags',
 }
+// The deploy in the run that built the site in step 3 (2026-12-17: the site build used to run only here, after the
+// publish, so a prerender failure left a version on npm with the site behind it).
+const DEPLOY_BUILT = 'npx wrangler deploy'
 
 /**
  * What is left of the release the last commit cut, or null when there is none to finish and a new one starts from
@@ -52,8 +57,9 @@ export function resumeText(version, left) {
     return `\n  resume by hand:\n${left.map((s) => `    ${COMMAND[s](version)}`).join('\n')}\n  (or run the release again: it ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]} v${version})\n`
 }
 
-/** Steps 6–8, or the ones a stopped release has left. `run` and `fail` are the shell and die, swapped out in a dry run. */
-export function finish(version, steps, {run = sh, fail = die, log = console.log} = {}) {
+/** Steps 6–8, or the ones a stopped release has left. `run` and `fail` are the shell and die, swapped out in a dry run.
+    `built`: dist/ was built for this version in this run, so the deploy only uploads it. */
+export function finish(version, steps, {run = sh, fail = die, log = console.log, built = false} = {}) {
     const stopped = {
         publish: `npm publish failed — v${version} is committed and tagged locally.`,
         deploy: `the site deploy failed — v${version} is on npm.`,
@@ -61,7 +67,7 @@ export function finish(version, steps, {run = sh, fail = die, log = console.log}
     }
     for (const [i, step] of steps.entries()) {
         // 6. publish (npm prompts for the one-time code here), 7. site, 8. push
-        try { run(COMMAND[step](version)) } catch { return fail(stopped[step] + resumeText(version, steps.slice(i))) }
+        try { run(step === 'deploy' && built ? DEPLOY_BUILT : COMMAND[step](version)) } catch { return fail(stopped[step] + resumeText(version, steps.slice(i))) }
     }
     log(`\n✓ v${version} released: npm, site and Storybook updated, main and tag pushed`)
 }
@@ -90,8 +96,12 @@ function main() {
         console.log(left.includes('publish')
             ? `\n▸ v${pending} is committed and tagged but isn't on npm yet: finishing it`
             : `\n▸ v${pending} is on npm but the release stopped before the end: deploying and pushing it`)
-        if (left.includes('publish') && !existsSync(path.join(root, tarball(pending)))) sh('node scripts/build-package.mjs')
-        finish(pending, left)
+        // Not on npm yet: build the site (and the package with it) before publishing, as a new release does.
+        if (left.includes('publish')) {
+            sh('node scripts/build-site.mjs')
+            if (!existsSync(path.join(root, tarball(pending)))) die(`the build made no ${tarball(pending)}`)
+        }
+        finish(pending, left, {built: left.includes('publish')})
         process.exit(0)
     }
     const changelogPath = path.join(root, 'CHANGELOG.md')
@@ -107,8 +117,8 @@ function main() {
     const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
     console.log(`\n▸ releasing v${version}`)
 
-    // 3. build + prove
-    sh('node scripts/build-package.mjs')
+    // 3. build + prove: the site build runs the package build first, then the site, its prerender and Storybook
+    sh('node scripts/build-site.mjs')
     sh('node scripts/verify-package.mjs')
 
     // 4. changelog
@@ -120,7 +130,7 @@ function main() {
     sh(`git -c user.email=171380556+wtejeda3329@users.noreply.github.com commit -q -m "Release v${version}"`)
     sh(`git tag v${version}`)
 
-    finish(version, ['publish', 'deploy', 'push'])
+    finish(version, ['publish', 'deploy', 'push'], {built: true})
 }
 
 // Run as a script (`npm run release`); imported, it only lends its functions (a dry run of the resume paths).

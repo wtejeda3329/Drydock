@@ -14,11 +14,12 @@
  * pixel; the copy is only for readers that don't run scripts.
  *
  * It also writes the files that tell crawlers and models what is here: sitemap.xml, llms.txt, llms-full.txt, and
- * _redirects (the hubs' bare addresses, /anchors and /components, are real 301s to their first tab). Unknown addresses
+ * _redirects (the hubs' bare addresses, /anchors and /components, are real 302s to their first tab). Unknown addresses
  * now get 404.html with a 404 (wrangler.jsonc: not_found_handling "404-page"), where the SPA fallback answered 200.
  *
  * Every route comes from the app's own lists (src/site/pages/hubs.ts), so a new hub page is prerendered, listed in the
- * sitemap and in llms.txt without touching this file. Run alone (after a build): node scripts/prerender-site.mjs
+ * sitemap and in llms.txt without touching this file. Run alone right after `vite build` (and the package build, for
+ * llms-full.txt): node scripts/prerender-site.mjs. It refuses a dist/ it has already prerendered.
  */
 import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
 import {execFileSync} from 'node:child_process'
@@ -41,33 +42,45 @@ const vite = await createServer({root, configFile: false, logLevel: 'error', ser
 const {ANCHOR_PAGES, COMPONENT_PAGES} = await vite.ssrLoadModule('/src/site/pages/hubs.ts')
 await vite.close()
 
-/** The hero copy's first paragraph, kept to whole sentences under ~260 characters (a description, not the page). */
-function summary(text) {
+/** The hero copy's first paragraph, kept to whole sentences under `max` characters (a description, not the page); at
+    least its first sentence, however long. */
+function summary(text, max = 260) {
     const first = text.split(/\n\s*\n/)[0].trim()
-    if (first.length <= 260) return first
+    if (first.length <= max) return first
     const sentences = first.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [first]
     let out = ''
     for (const s of sentences) {
-        if (out && (out + s).length > 260) break
+        if (out && (out + s).trim().length > max) break
         out += s
     }
     return out.trim()
 }
 
+// A search result shows about 155 characters of a description: a hub page's is its hero copy, cut to whole sentences,
+// with the line that says what the page belongs to when both fit (the title already names the hub and Drydock).
+const DESCRIPTION_MAX = 160
+function hubDescription(text, context) {
+    const lede = summary(text, DESCRIPTION_MAX - context.length - 1)
+    return lede.length + 1 + context.length <= DESCRIPTION_MAX ? `${lede} ${context}` : summary(text, DESCRIPTION_MAX)
+}
+
 // DRAFT (Tej to confirm): the line added after a hub page's own hero copy, so a search result or a model quoting the
 // page knows what "Buttons" belongs to.
 const HUB_CONTEXT = {
-    anchors: 'Part of Drydock, a multi-brand design system: one set of tokens from Figma variables to React and Tailwind v4.',
-    components: 'A Drydock component for React 19, built on Base UI and Tailwind v4, in six brands, light and dark.',
+    anchors: 'Part of Drydock, a multi-brand design system.',
+    components: 'A Drydock component for React 19, on Base UI and Tailwind v4.',
 }
 const HUB_LABEL = {anchors: 'Anchors', components: 'Components'}
 
-const HOME_DESCRIPTION = 'Drydock is a nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components on Base UI and Tailwind v4. Build a brand of your own in the Builder.'
+// The home page's description is index.html's own (one place to edit it), and its link preview keeps index.html's own
+// og/twitter description; only the other pages get theirs written in.
+const HOME_DESCRIPTION = template.match(/<meta name="description" content="([^"]*)"/)?.[1]?.replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&')
+if (!HOME_DESCRIPTION) throw new Error('index.html has no <meta name="description">: update scripts/prerender-site.mjs')
 const ROUTES = [
     {path: '/', kind: 'home', name: 'Drydock Design System', description: HOME_DESCRIPTION},
     ...[['anchors', ANCHOR_PAGES], ['components', COMPONENT_PAGES]].flatMap(([hub, pages]) => pages.map((p) => ({
         path: `/${hub}/${p.value}`, kind: 'hub', hub, name: p.title, label: p.label,
-        description: `${summary(p.description)} ${HUB_CONTEXT[hub]}`,
+        description: hubDescription(p.description, HUB_CONTEXT[hub]),
         lede: summary(p.description),
     }))),
     // DRAFT (Tej to confirm): put together from the Builder's own welcome dialogue.
@@ -100,6 +113,7 @@ function extract(hubs) {
     const KEEP = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'pre', 'code', 'strong', 'em', 'b', 'i', 'blockquote', 'dl', 'dt', 'dd', 'figure', 'figcaption', 'header', 'nav', 'main', 'footer', 'section', 'article', 'aside', 'kbd', 'small', 'sup', 'sub'])
     // Inside these, a box is part of a line: its text joins the line with a space instead of starting a new block.
     const PHRASING = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a', 'li', 'dt', 'dd', 'th', 'td', 'caption', 'figcaption', 'strong', 'em', 'b', 'i', 'small', 'code', 'kbd'])
+    const INLINE = new Set(['strong', 'em', 'b', 'i', 'code', 'kbd', 'small', 'sup', 'sub'])
     const SKIP = new Set(['script', 'style', 'canvas', 'iframe', 'video', 'audio', 'noscript', 'template', 'input', 'select', 'textarea', 'option', 'object', 'picture', 'source', 'link', 'meta'])
     const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
     const shown = (el) => {
@@ -137,11 +151,14 @@ function extract(hubs) {
         // control (the theme and density switches) is page chrome, not content, and drops out.
         if (!inner.replace(/<br>|\s/g, '') && label(node) && (tag === 'a' || node.getAttribute('role') === 'img')) inner = ` ${esc(label(node))} `
         if (!inner.replace(/<br>|\s/g, '')) return tag === 'td' || tag === 'th' ? `<${tag}></${tag}>` : ''
+        // An inline tag keeps the spaces at its edges, outside it: `<strong>memorable </strong>for` must not become
+        // `<strong>memorable</strong>for`.
+        const lead = /^\s/.test(inner) ? ' ' : '', trail = /\s$/.test(inner) ? ' ' : ''
         if (tag === 'a') {
             const href = node.getAttribute('href')
-            return href && !href.startsWith('javascript:') ? `<a href="${esc(href)}">${inner.trim()}</a>` : inner
+            return href && !href.startsWith('javascript:') ? `${lead}<a href="${esc(href)}">${inner.trim()}</a>${trail}` : inner
         }
-        if (KEEP.has(tag)) return `<${tag}>${inner.trim()}</${tag}>`
+        if (KEEP.has(tag)) return INLINE.has(tag) ? `${lead}<${tag}>${inner.trim()}</${tag}>${trail}` : `<${tag}>${inner.trim()}</${tag}>`
         if (phrasing) return isBlock(node) ? ` ${inner.trim()} ` : inner
         // A div or a span: only a box that holds text of its own keeps a box (a line); one that only holds other boxes
         // is unwrapped, so the copy isn't forty divs deep.
@@ -169,6 +186,11 @@ try {
         const page = await context.newPage()
         const errors = []
         page.on('pageerror', (e) => errors.push(e.message))
+        // A page that throws is caught by its PageErrorBoundary (no pageerror), and React reports it on the console. The
+        // requests aborted above report "Failed to load resource" there too: those are expected.
+        page.on('console', (m) => {
+            if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) errors.push(m.text().slice(0, 300))
+        })
         await page.goto(origin + route.path, {waitUntil: 'networkidle'})
         await page.waitForFunction(() => document.querySelector('#root')?.childElementCount > 0)
         // Scroll the page through once, so anything that loads or reveals itself in view is there, then settle.
@@ -179,11 +201,15 @@ try {
         await page.waitForLoadState('networkidle')
         await page.waitForTimeout(800)
         if (errors.length) throw new Error(`${route.path}: ${errors.join(' | ')}`)
+        const failed = await page.evaluate(() => document.body.innerText.includes('This page didn’t load.'))
+        if (failed) throw new Error(`${route.path}: the page shows its error banner ("This page didn’t load.")`)
         const title = await page.title()
         const html = (await page.evaluate(extract, Object.values(HUB_LABEL)))
             .replace(/<!--hub:(\w+)-->/g, (_, label) => hubNav(Object.keys(HUB_LABEL).find((h) => HUB_LABEL[h] === label)))
             .replace(/href="\/(anchors|components)"/g, (_, hub) => `href="${firstTab(hub)}"`)
         if (html.length < 200) throw new Error(`${route.path}: the page rendered almost nothing (${html.length} characters)`)
+        const h1 = html.match(/<h1>(.*?)<\/h1>/)?.[1]?.replace(/<[^>]+>/g, '').replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim()
+        if (route.kind === 'hub' && h1 !== route.name) throw new Error(`${route.path}: expected <h1>${route.name}</h1>, found <h1>${h1 ?? '(none)'}</h1>`)
         shots.set(route.path, {title, html})
         console.log(`  prerendered ${route.path.padEnd(32)} ${String(Math.round(html.length / 1024)).padStart(3)} KB  "${title}"`)
         await context.close()
@@ -191,6 +217,17 @@ try {
 } finally {
     await browser.close()
     server.close()
+}
+
+// Every link on the site to an address of its own leads to a page, a file, Storybook or the package: a new top-level route
+// the app draws but ROUTES doesn't list would otherwise answer 404 (and noindex) to everyone without scripts.
+const ROUTE_PATHS = new Set(ROUTES.map((r) => r.path))
+for (const [from, {html}] of shots) {
+    for (const [, href] of html.matchAll(/href="(?:https:\/\/(?:www\.)?drydock\.design)?(\/[^"#?]*)/g)) {
+        const target = decodeURIComponent(href).replace(/(.)\/$/, '$1')
+        if (ROUTE_PATHS.has(target) || /^\/(storybook|package)(\/|$)/.test(target) || existsSync(path.join(dist, target))) continue
+        throw new Error(`${from} links to ${href}, which is neither a route in ROUTES nor a file in dist/: add it to ROUTES in scripts/prerender-site.mjs`)
+    }
 }
 
 // ── The files ────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -234,9 +271,11 @@ function pageHtml(route, {title, html}) {
     swap(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
     swap(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
     swap(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b)
-    swap(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
+    if (route.kind !== 'home') swap(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
     swap(/(<meta name="twitter:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b)
-    swap(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
+    if (route.kind !== 'home') swap(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
+    // If the app's script can't load (blocked, offline), the page shows its plain copy rather than nothing.
+    swap(/<script type="module" crossorigin src="[^"]+"/, (m) => `${m} onerror="document.documentElement.classList.add('no-app')"`)
     if (canonical) {
         swap(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + canonical + b)
         swap(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + canonical + b)
@@ -259,12 +298,13 @@ for (const route of ROUTES) {
 }
 writeFileSync(path.join(dist, '404.html'), pageHtml(NOT_FOUND, shots.get(NOT_FOUND.path)))
 
-// The hubs' own addresses only ever redirected to their first tab (App.tsx): now the server says so, permanently.
+// The hubs' own addresses only ever redirected to their first tab (App.tsx): now the server says so. Temporary (302), as
+// the first tab can change, and a browser keeps a permanent redirect for good.
 writeFileSync(path.join(dist, '_redirects'), [
-    `/anchors /anchors/${ANCHOR_PAGES[0].value} 301`,
-    `/anchors/ /anchors/${ANCHOR_PAGES[0].value} 301`,
-    `/components /components/${COMPONENT_PAGES[0].value} 301`,
-    `/components/ /components/${COMPONENT_PAGES[0].value} 301`,
+    `/anchors /anchors/${ANCHOR_PAGES[0].value} 302`,
+    `/anchors/ /anchors/${ANCHOR_PAGES[0].value} 302`,
+    `/components /components/${COMPONENT_PAGES[0].value} 302`,
+    `/components/ /components/${COMPONENT_PAGES[0].value} 302`,
 ].join('\n') + '\n')
 
 // lastmod = the day the site's sources last changed in git, not the build's date: a date that moves on every build,
@@ -281,27 +321,41 @@ ${sitemapUrls.map((u) => `  <url><loc>${u}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(las
 // ── llms.txt and llms-full.txt (https://llmstxt.org) ─────────────────────────────────────────────────────────────────
 const hubLines = (hub, pages) => pages.map((p) => `- [${p.title}](${url(`/${hub}/${p.value}`)}): ${summary(p.description)}`).join('\n')
 const llms = readFileSync(path.join(root, 'docs/llms-intro.md'), 'utf8').trim()
-    .replace('{{version}}', pkg.version)
-    .replace('{{anchors}}', hubLines('anchors', ANCHOR_PAGES))
-    .replace('{{components}}', hubLines('components', COMPONENT_PAGES))
+    .replace('{{version}}', () => pkg.version)
+    .replace('{{anchors}}', () => hubLines('anchors', ANCHOR_PAGES))
+    .replace('{{components}}', () => hubLines('components', COMPONENT_PAGES))
 if (/\{\{\w+\}\}/.test(llms)) throw new Error('docs/llms-intro.md has a placeholder this script does not fill')
 writeFileSync(path.join(dist, 'llms.txt'), llms + '\n')
 
 const guidesDir = path.join(root, 'dist-package/docs/components')
 if (!existsSync(guidesDir)) throw new Error('dist-package/docs/components is missing: run the package build first (scripts/build-package.mjs)')
 const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
-const full = [
+// The working notes in the sources ("(Tej, 2026-11-03)", who ruled and when) are for the repo, not for a model reading
+// the docs: a note that only names and dates goes, one that says more keeps what it says.
+const DATES = String.raw`\d{4}-\d{2}-\d{2}(?: and \d{4}-\d{2}-\d{2})?`
+const public_ = (md) => md
+    .replace(new RegExp(String.raw` ?\(Tej,? ${DATES}(?:, "[^"]*")?\)`, 'g'), '')
+    .replace(new RegExp(String.raw`\(Tej,? ${DATES}(?:[;,]| —) `, 'g'), '(')
+const readme = readFileSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), 'utf8')
+// The README on drydock.design itself: npmjs.com answers fetchers with a 403, so llms.txt links this copy instead.
+writeFileSync(path.join(dist, 'install.md'), public_(readme).trim() + '\n')
+// The package's index, served beside it, for an agent choosing a design system before anything is installed.
+const index = path.join(root, 'dist-package/drydock.json')
+if (!existsSync(index)) throw new Error('dist-package/drydock.json is missing: run the package build first (scripts/build-package.mjs)')
+writeFileSync(path.join(dist, 'drydock.json'), readFileSync(index))
+const full = public_([
     llms,
     '---',
     '# Install and Use (the package README)',
-    readFileSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), 'utf8').replace(/^# .*\n/, '').trim(),
+    readme.replace(/^# .*\n/, '').trim(),
     '---',
     '# The Agent Skill (skills/drydock-design-system/SKILL.md, shipped in the package)',
     readFileSync(path.join(root, 'skills/drydock-design-system/SKILL.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim(),
     '---',
     '# Component Usage Guides (docs/components/*.md, shipped in the package)',
     ...guides.map((f) => readFileSync(path.join(guidesDir, f), 'utf8').trim()),
-].join('\n\n')
+].join('\n\n'))
+if (/\(Tej,? \d{4}/.test(full)) throw new Error('llms-full.txt still carries a "(Tej, date)" note: widen public_() in scripts/prerender-site.mjs')
 writeFileSync(path.join(dist, 'llms-full.txt'), full + '\n')
 
 console.log(`prerendered ${ROUTES.length} pages + 404.html; sitemap.xml (${sitemapUrls.length} URLs), _redirects, llms.txt (${Math.round(llms.length / 1024)} KB), llms-full.txt (${Math.round(full.length / 1024)} KB, ${guides.length} guides)`)

@@ -35,6 +35,12 @@ run('npx storybook build --quiet')
 const dist = path.join(root, 'dist')
 rmSync(path.join(dist, 'storybook'), {recursive: true, force: true})
 cpSync(path.join(root, 'storybook-static'), path.join(dist, 'storybook'), {recursive: true})
+// Storybook's page says "storybook - Storybook" until its script names the story: a link preview and a reader without
+// scripts see that, so the static title says what it is (the manager still retitles each story as it opens).
+const sbIndex = path.join(dist, 'storybook/index.html')
+const sbHtml = readFileSync(sbIndex, 'utf8')
+if (!/<title>[^<]*<\/title>/.test(sbHtml)) throw new Error('storybook-static/index.html has no <title>: update scripts/build-site.mjs')
+writeFileSync(sbIndex, sbHtml.replace(/<title>[^<]*<\/title>/, () => '<title>Component Reference · Drydock</title>'))
 
 const tgz = readdirSync(path.join(root, 'dist-package')).find((f) => f.endsWith('.tgz'))
 if (!tgz) throw new Error('no package tarball in dist-package/')
