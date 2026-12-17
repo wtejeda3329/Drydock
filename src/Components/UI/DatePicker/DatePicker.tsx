@@ -41,7 +41,6 @@ export function toDateKey(date: Date): string {
     return `${date.getFullYear()}-${month}-${day}`
 }
 
-/** A `YYYY-MM-DD` key as a local Date, or null. */
 const noSubscribe = () => () => {}
 /**
  * Today's key, read in the browser only. A server render has none (null) and the browser fills it in as the page
@@ -52,6 +51,7 @@ const useTodayKey = () => useSyncExternalStore(noSubscribe, () => toDateKey(new 
 // The month a server render lays out when nothing is picked: the popup is closed there, so nobody sees it.
 const SERVER_MONTH = new Date(2000, 0, 1)
 
+/** A `YYYY-MM-DD` key as a local Date, or null. */
 export function fromDateKey(key: string | null | undefined): Date | null {
     if (key == null || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null
     const [year, month, day] = key.split("-").map(Number) as [number, number, number]
