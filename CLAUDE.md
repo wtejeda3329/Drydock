@@ -544,3 +544,12 @@ names of icon-only controls, which show as tooltips.
 
 - A dialog that leads to another dialog STEPS FORWARD inside itself (`onBack` + `step` on Modal / Drawer / Sheet): the back arrow takes the icon disc's place, the secondary button closes the whole thing, and × / Escape close from any step. Never close one dialog and open the next, and never stack two (Tej, 2026-10-19; documented in Modal → Steps).
 - Titles are in Title Case, Drydock-wide (modal and dialogue titles, card titles, page and section titles, button labels, nav labels and the accessible names of icon-only controls, which show as tooltips): "Dodge the Shipping Containers", "Download the Package", "Clear Search". Body copy, captions, form labels, helper text and exhibit labels stay in sentence case, and so do notification messages (a snackbar's or banner's title is a message: "Upload failed"). Product data keeps its own casing. A title phrased as a question is sentence case: "Are you sure you want to cancel your subscription?" (Tej, 2026-10-19). (Tej, 2026-09-09; the message and data carve-outs are my reading of his rule.)
+
+## Commercial Fonts (not in git)
+
+The repository is public under MIT, so the commercial faces (Refrigerator Deluxe, Paris Script, Hamilton Script,
+Charlotte, Snowbell, Futura, Excon) are NOT in git: they sit on Tej's machine in `src/Assets/Fonts/` and
+`DrydockKit/Sources/DrydockKit/Resources/Fonts/`, and `.gitignore` names each one. Never `git add -f` them, and add a
+new commercial face to `.gitignore` before its first build. `scripts/commercial-fonts.mjs` lists the ones missing;
+`npm run build:site` and `npm run type:factors` stop without them (`DRYDOCK_ALLOW_MISSING_FONTS=1` builds the site in
+fallback faces, never for a deploy).

@@ -15,9 +15,17 @@ import { join, dirname, extname } from "path";
 import { fileURLToPath } from "url";
 import { chromium } from "playwright";
 import { FACTORS_FILE } from "../type-scale.mjs";
+import { explainMissingFonts, missingCommercialFonts } from "./commercial-fonts.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const write = process.argv.includes("--write");
+
+// Measured without a commercial face, the factors would be its fallback's: stop instead.
+const missingFonts = missingCommercialFonts();
+if (missingFonts.length) {
+  console.error(`${explainMissingFonts(missingFonts, { fallbackHint: false })}\nThe factors can only be measured with every face in place, so this stops.`);
+  process.exit(1);
+}
 const REFERENCE = "combjelly";
 // A mixed-case headline, a pangram and a run of capitals, so no one string decides.
 const CALIBRATION = ["Work from Home, Anywhere in the World", "The quick brown fox jumps over the lazy dog", "SHIP IT IN 2026"];

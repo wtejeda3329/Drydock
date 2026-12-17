@@ -39,6 +39,15 @@ npm run lint
 npm run verify           # builds Storybook and runs the Playwright sweeps (scripts/verify/)
 ```
 
+### Fonts
+
+The open-license faces (IBM Plex Sans, Open Sans, Raleway, Space Grotesk, Oxanium, Alice, and IBM 3270) are in `src/Assets/Fonts/` and ship in the package. The commercial ones (Refrigerator Deluxe, Paris Script, Hamilton Script, Charlotte, Snowbell, Futura, and Excon) are licensed, so they aren't in this repository and never ship in the package. Each brand that uses one falls back to the next face in its stack.
+
+- `npm run dev`, `npm run storybook`, and `npm run build:package` work without them.
+- `npm run build:site` stops and names the missing files. `DRYDOCK_ALLOW_MISSING_FONTS=1 npm run build:site` builds with the fallbacks.
+- With licenses of your own, put the files at the paths `src/styles/fonts-commercial.css` names. `.gitignore` keeps them out of git.
+- DrydockKit bundles only the open faces too. An app registers its own licensed copies, or those brands render in the system font (iOS and macOS include Futura).
+
 ### Tokens
 
 Tokens are exported from Figma and never edited by hand:

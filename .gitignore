@@ -31,9 +31,25 @@ storybook-static
 .swiftpm/
 *.xcuserstate
 
+# Commercial fonts: licensed, so they stay on disk for builds and out of git (scripts/commercial-fonts.mjs)
+src/Assets/Fonts/Refrigerator Deluxe*.otf
+src/Assets/Fonts/ParisScript-Regular.otf
+src/Assets/Fonts/HamiltonScript.otf
+src/Assets/Fonts/Charlotte.otf
+src/Assets/Fonts/Snowbell.ttf
+src/Assets/Fonts/Futura.ttc
+src/Assets/Fonts/Excon-Variable.woff2
+DrydockKit/Sources/DrydockKit/Resources/Fonts/Refrigerator Deluxe*.otf
+DrydockKit/Sources/DrydockKit/Resources/Fonts/ParisScript-Regular.otf
+DrydockKit/Sources/DrydockKit/Resources/Fonts/HamiltonScript.otf
+DrydockKit/Sources/DrydockKit/Resources/Fonts/Charlotte.otf
+DrydockKit/Sources/DrydockKit/Resources/Fonts/Snowbell.ttf
+DrydockKit/Sources/DrydockKit/Resources/Fonts/Futura.ttc
+
 # Secrets / local env
 .env
 .env.*
+.npmrc
 scripts/verify/out
 
 # Package build

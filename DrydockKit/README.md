@@ -24,7 +24,7 @@ import DrydockKit
 
 @main
 struct MyApp: App {
-    init() { DrydockKit.registerFonts() }   // load 36 bundled brand fonts
+    init() { DrydockKit.registerFonts() }   // load the bundled open-license brand fonts
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -60,6 +60,8 @@ Brands: `combjelly`, `lyfeboat`, `swaytide`, `drydock`, `deadbyte`, `ddMonoSharp
 ### Brand fonts
 
 `DrydockKit.registerFonts()` loads all bundled `.ttf` / `.otf` / `.ttc` files under `Resources/Fonts/`. Brand tokens declare families by **display name** (e.g. `"IBM 3270 Semi-Condensed"`), which `DrydockFontAlias` translates to the actual **PostScript name** iOS needs (`3270SemiCondensed`). When adding a new brand font, drop the file into `Resources/Fonts/` and add the mapping in `Theme/FontAlias.swift`.
+
+The commercial faces (Refrigerator Deluxe, Paris Script, Hamilton Script, Charlotte, Snowbell, Futura) aren't in the repository: they're licensed. `registerFonts()` registers whatever is in `Resources/Fonts/`, so without them the brands that use them render in the system font (Futura comes with iOS and macOS). To use them, add your own licensed copies to `Resources/Fonts/` (`.gitignore` keeps them out of git) or register them from your app's bundle.
 
 ## Regenerating from tokens
 

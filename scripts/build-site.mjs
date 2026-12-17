@@ -12,10 +12,19 @@ import {cpSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} fro
 import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {allowMissingFonts, explainMissingFonts, missingCommercialFonts} from './commercial-fonts.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const run = (cmd) => execSync(cmd, {cwd: root, stdio: 'inherit'})
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
+
+// The commercial fonts aren't in git (scripts/commercial-fonts.mjs). Without them the site still builds, in fallback
+// faces, so stop unless that's asked for: drydock.design never deploys without its brand faces.
+const missingFonts = missingCommercialFonts()
+if (missingFonts.length) {
+    console.error(`\n${explainMissingFonts(missingFonts)}\n`)
+    if (!allowMissingFonts()) process.exit(1)
+}
 
 run('node scripts/build-package.mjs')
 run('npx tsc -b && npx vite build')
