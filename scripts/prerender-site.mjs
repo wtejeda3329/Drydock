@@ -28,9 +28,13 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
+import {allowMissingFonts, missingCommercialFonts} from './commercial-fonts.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
+// A clone without the commercial fonts builds with DRYDOCK_ALLOW_MISSING_FONTS=1 (scripts/build-site.mjs): their 404s
+// are expected then, and only theirs.
+const missingFonts = new Set(allowMissingFonts() ? missingCommercialFonts() : [])
 const SITE = 'https://drydock.design'
 const NPM = 'https://www.npmjs.com/package/drydock-design-system'
 const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
@@ -203,6 +207,7 @@ try {
         // A file of the site's own that isn't there (a font, a picture, a chunk) fails the page too.
         page.on('response', (r) => {
             const u = new URL(r.url())
+            if (r.status() === 404 && missingFonts.has(decodeURIComponent(path.basename(u.pathname)))) return
             if (u.origin === origin && r.status() >= 400) errors.push(`${r.status()} for ${u.pathname}`)
         })
         page.on('console', (m) => {
