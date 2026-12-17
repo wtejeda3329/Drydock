@@ -32,7 +32,8 @@ The install guide covers the compiled stylesheet for projects without Tailwind, 
 ## Working on Drydock
 
 ```sh
-npm ci                   # installs exactly what package-lock.json names
+node scripts/deploy-check.mjs --before-install   # the lockfile, npm's own scripts and config, checked before npm runs
+npm ci --ignore-scripts  # installs exactly what package-lock.json names, running none of its install scripts
 npm run dev              # the site on :5173
 npm run storybook        # the component reference on :6006
 npm run lint

@@ -12,6 +12,15 @@ export const MOBILE_QUERY = "@media (width < 48rem)";
 export const DENSITY_ORDER = ["tight", "normal", "loose"];
 
 const px = (v) => `${v}px`;
+// A token's name and a typeface's name are written into the stylesheet as they are, so neither may hold what would
+// end the declaration and start another (a quote, ;, }, url(…)): a Figma variable or a pull request could otherwise
+// add rules, or a request to another site, to the CSS every app loads (the security reviews, 2026-12-17). The six
+// brands' faces and all 84 of the Builder's fit.
+const FONT_NAME = /^[A-Za-z0-9][A-Za-z0-9 .&+-]{0,63}$/;
+export function fontName(v) {
+  if (typeof v !== "string" || !FONT_NAME.test(v)) throw new Error(`not a typeface name: ${JSON.stringify(v)}`);
+  return v;
+}
 const cssKey = (k) => k.replace(/\s+/g, "-").toLowerCase();
 export const indent = (lines, n = 2) => lines.map((l) => " ".repeat(n) + l);
 
@@ -30,7 +39,7 @@ export function brandThemeVars(tokens, R, b, t) {
   const brandData = tokens.brands[b];
   const vars = [];
   for (const [vn, val] of Object.entries(R.colorVars(b, t))) vars.push(`--dd-${vn}: ${val};`);
-  for (const [k, v] of Object.entries(brandData.typography || {})) vars.push(`--dd-font-${k}: '${v}', sans-serif;`);
+  for (const [k, v] of Object.entries(brandData.typography || {})) vars.push(`--dd-font-${k}: '${fontName(v)}', sans-serif;`);
   vars.push(...brandScaleVars(R, b, "desktop"));
   for (const [k, v] of Object.entries(R.brandOpacities(b))) vars.push(`--dd-opacity-${k}: ${v};`);
   return vars;

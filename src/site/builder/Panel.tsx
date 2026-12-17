@@ -13,7 +13,7 @@ import {cn} from '../../lib/cn'
 import {AlertDialogue} from '../../Components/UI/Notifications/AlertDialogue'
 import {AnimatedHeight} from './AnimatedHeight'
 import {BrandMark} from './BrandMark'
-import {toBrandMark, toDataUrl} from './logo'
+import {MAX_FILE, toBrandMark, toDataUrl} from './logo'
 import {CATEGORY_LABEL, PALETTES, brandInks, humanize, paletteSteps, startingTheme} from './derive'
 import {COMMERCIAL_NOTE, TAG_INFO, TAG_LABEL, TYPEFACES, typefaceOf, type TypefaceTag} from './typefaces'
 import type {BuilderState, Category} from './store'
@@ -231,6 +231,8 @@ export function Panel({state, set, theme}: {state: BuilderState; set: Set; theme
     const onLogo = (file: File | undefined) => {
         if (!file) return
         if (!/svg/.test(file.type) && !file.name.toLowerCase().endsWith('.svg')) return
+        // Read nothing past the cleaner's cap: a 4 MB file was read whole and walked on the main thread (round 4).
+        if (file.size > MAX_FILE) return
         const reader = new FileReader()
         reader.onload = () => {
             const mark = toBrandMark(String(reader.result ?? ''))

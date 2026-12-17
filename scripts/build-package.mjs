@@ -19,6 +19,8 @@ import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import ts from 'typescript'
+import {hiddenCharacters, hiddenMarkdown} from './hidden-text.mjs'
+import {commercialFontFiles} from './commercial-fonts.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'dist-package')
@@ -159,6 +161,9 @@ for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith
         .replace(/\]\(\?path=/g, '](https://drydock.design/storybook/?path=')
         // MDX comments show nothing in Storybook, so a line in one would reach agents unseen (the security review).
         .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
+    // So would an expression, an export, an HTML comment or element, or a link definition (round 4): a guide is prose.
+    const hides = hiddenMarkdown(md, {mdx: true})
+    if (hides.length) throw new Error(`${path.relative(root, f)} has what Storybook doesn't show but agents would read (${hides.join(', ')}), counted from its first line after the page's imports`)
     const text = dropEmptyHeadings(md).replace(/\n{3,}/g, '\n\n').trim().replace(/(?:\n+\s*(?:-{3,}|\*{3,}|_{3,})\s*)+$/, '')
     writeFileSync(path.join(guides, `${path.basename(f, '.mdx')}.md`), text + '\n')
 }
@@ -179,6 +184,17 @@ for (const f of ['base.css', 'utilities.css']) cpSync(path.join(root, 'src/style
 const fontsCss = readFileSync(path.join(root, 'src/styles/fonts.css'), 'utf8')
 mkdirSync(path.join(out, 'fonts'), {recursive: true})
 const fontFiles = [...fontsCss.matchAll(/url\('\.\.\/Assets\/Fonts\/([^']+)'\)/g)].map((m) => m[1])
+// Only open faces git tracks: a line in fonts.css naming a licensed face on this machine (gitignored, so a pull request
+// adding the line shows no font) would publish it to npm, where nothing can be taken back (round 4). The compiled
+// stylesheet inlines the same files, from the same fonts.css.
+const COMMERCIAL = new Set(commercialFontFiles())
+let trackedFonts = null
+try {
+    trackedFonts = new Set(execSync('git ls-files -z -- src/Assets/Fonts', {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().split('\0').filter(Boolean).map((f) => path.basename(f)))
+} catch { /* not a checkout */ }
+const notOpen = fontFiles.filter((f) => COMMERCIAL.has(path.basename(f)) || (trackedFonts && !trackedFonts.has(path.basename(f))) || f.includes('/') || f.includes('..'))
+if (notOpen.length) throw new Error(`src/styles/fonts.css names fonts the package can't ship (licensed, untracked or outside src/Assets/Fonts): ${[...new Set(notOpen)].join(', ')}`)
+if (/url\(/.test(fontsCss.replace(/url\('\.\.\/Assets\/Fonts\/[^']+'\)/g, ''))) throw new Error('src/styles/fonts.css loads a file from somewhere other than src/Assets/Fonts')
 for (const f of new Set(fontFiles)) cpSync(path.join(root, 'src/Assets/Fonts', f), path.join(out, 'fonts', f))
 // The OFL travels with the faces (its section 2), and each face's copyright line with it.
 for (const f of ['OFL.txt', 'LICENSES.md']) cpSync(path.join(root, 'src/Assets/Fonts', f), path.join(out, 'fonts', f))
@@ -257,15 +273,24 @@ const pkg = {
 }
 writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
 
-// Agents read every Markdown file here: none may hold characters that hide or reorder text (bidi controls, zero-width
-// marks), which a reviewer reading the source would never see (the security review, 2026-12-17).
-const HIDDEN = /[\u202A-\u202E\u2066-\u2069\u200B\u200C\u2060\uFEFF]/
-const hiddenIn = walk(out).filter((f) => /\.(md|json)$/.test(f) && HIDDEN.test(readFileSync(f, 'utf8')))
-if (hiddenIn.length) throw new Error(`hidden or reordering characters in: ${hiddenIn.map((f) => path.relative(out, f)).join(', ')}`)
+// Agents read every text file here: none may hold characters that hide or reorder text (bidi controls, zero-width marks,
+// tag characters), which a reviewer reading the source would never see (the security reviews, 2026-12-17).
+const hiddenIn = walk(out)
+    .filter((f) => /\.(md|json|css|js|cjs|ts|txt)$/.test(f))
+    .map((f) => [f, hiddenCharacters(readFileSync(f, 'utf8'))])
+    .filter(([, found]) => found.length)
+if (hiddenIn.length) throw new Error(`hidden or reordering characters in: ${hiddenIn.map(([f, found]) => `${path.relative(out, f)} (${found.slice(0, 2).join(', ')})`).join('; ')}`)
 
 // 6. pack
 execSync('npm pack --silent', {cwd: out, stdio: 'inherit'})
 const tgz = readdirSync(out).find((f) => f.endsWith('.tgz'))
 if (!existsSync(path.join(out, tgz))) throw new Error('npm pack produced no tarball')
+// What npm would publish, read back from the tarball: no licensed face under any name or folder.
+const packed = execSync(`tar -tzf ${JSON.stringify(tgz)}`, {cwd: out, encoding: 'utf8'}).split('\n').filter(Boolean)
+const licensed = packed.filter((f) => COMMERCIAL.has(path.basename(f)))
+if (licensed.length) {
+    rmSync(path.join(out, tgz))
+    throw new Error(`the tarball held licensed fonts (${licensed.join(', ')}): it was deleted`)
+}
 if (!existsSync(path.join(out, 'dist/index.d.ts'))) throw new Error('no dist/index.d.ts — the types did not build')
 console.log(`\npackage → dist-package/${tgz}`)

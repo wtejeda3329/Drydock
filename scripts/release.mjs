@@ -38,7 +38,9 @@ const COMMAND = {
 // The deploy in the run that built the site in step 3 (2026-12-17: the site build used to run only here, after the
 // publish, so a prerender failure left a version on npm with the site behind it).
 // It checks the checkout as `npm run deploy` does first: a gitignored file in public/ is in dist/ too.
-const DEPLOY_BUILT = 'node scripts/deploy-check.mjs && npx wrangler deploy'
+// wrangler reads this config only (a stray .wrangler/deploy/config.json redirects it elsewhere) and no .env file (it loads
+// .env and .env.local into its own environment, and one could point its API at another host: round 4).
+const DEPLOY_BUILT = 'node scripts/deploy-check.mjs && npx wrangler deploy --config wrangler.jsonc --env-file /dev/null'
 
 /**
  * What is left of the release the last commit cut, or null when there is none to finish and a new one starts from
@@ -59,7 +61,7 @@ export function resumeText(version, left) {
     const again = remainingSteps({pending: version, published: !left.includes('publish'), pushed: false})
     const verbs = {publish: 'publishes', deploy: 'deploys', push: 'pushes'}
     const said = again.map((s) => verbs[s])
-    return `\n  resume by hand:\n${left.map((s) => `    ${COMMAND[s](version)}`).join('\n')}\n  (or run the release again: it ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]} v${version})\n`
+    return `\n  resume by hand:\n${left.map((s) => `    ${COMMAND[s](version)}`).join('\n')}\n  (or run 'npm run release' again: it ${said.length > 1 ? `${said.slice(0, -1).join(', ')} and ${said.at(-1)}` : said[0]} v${version})\n`
 }
 
 /** Steps 6–8, or the ones a stopped release has left. `run` and `fail` are the shell and die, swapped out in a dry run.
@@ -80,7 +82,8 @@ export function finish(version, steps, {run = sh, fail = die, log = console.log,
 function main() {
     const bump = process.argv[2]
     // It goes into a shell command (npm version): one of npm's words or a plain version, nothing else.
-    if (!bump || !/^(patch|minor|major|\d+\.\d+\.\d+)$/.test(bump)) die('usage: npm run release -- patch | minor | major | <version>')
+    const usage = 'usage: npm run release -- patch | minor | major | <version>'
+    if (bump && !/^(patch|minor|major|\d+\.\d+\.\d+)$/.test(bump)) die(usage)
 
     // 1. preflight
     if (out('git rev-parse --abbrev-ref HEAD') !== 'main') die('release from main')
@@ -132,6 +135,7 @@ function main() {
     if (!notes || /^(-\s*)?_?nothing yet\.?_?\.?$/i.test(notes)) die('write the release notes under "## Unreleased" in CHANGELOG.md first')
 
     // 2. bump
+    if (!bump) die(usage)
     sh(`npm version ${bump} --no-git-tag-version`)
     const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
     const undoBump = () => sh('git checkout -- package.json package-lock.json')

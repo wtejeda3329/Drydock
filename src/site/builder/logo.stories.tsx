@@ -122,6 +122,69 @@ export const KeepsTheLogo: Story = {
     },
 }
 
+/** Round 4: files that got past the walk by what it didn't weigh, and real exports the new limits must keep. */
+export const WeighsWhatItDraws: Story = {
+    render: () => <div />,
+    play: async () => {
+        const rep = (n: number, f: (i: number) => string) => Array.from({length: n}, (_, i) => f(i)).join('')
+        const XL = 'xmlns:xlink="http://www.w3.org/1999/xlink"'
+        const zig = (k: number) => 'M0 0' + rep(k, (i) => (i % 2 ? 'L0 40L40 0' : 'L40 40L0 0'))
+        const big = (k: number, extra: string) => `<rect x="${20 - 20 * k}" y="${20 - 20 * k}" width="${40 * k}" height="${40 * k}" ${extra}/>`
+        const refused = [
+            // A path drawn by thousands of <use> (no frame in 20 s), and one path of 8,000 crossing segments filled
+            // even-odd (1.9 s in WebKit).
+            `<svg ${NS} ${XL} viewBox="0 0 40 40"><defs><path id="p" d="${zig(1000)}"/></defs>${rep(200, () => '<use href="#p"/>')}</svg>`,
+            `<svg ${NS} viewBox="0 0 40 40"><path d="${zig(4000)}" fill-rule="evenodd"/></svg>`,
+            // A size in em or inches, and a dash laid out in screen pixels: the walk can't count either.
+            `<svg ${NS} viewBox="0 0 0.0001 0.0001"><circle cx="0.00005" cy="0.00005" r="0.1" fill="none" stroke="#000" stroke-dasharray="1" vector-effect="non-scaling-stroke"/></svg>`,
+            // Nesting past what the page's HTML parser keeps, so it would draw a different tree from the one measured.
+            `<svg ${NS} viewBox="0 0 40 40">${rep(80, () => '<g>')}<rect width="4" height="4"/>${rep(80, () => '</g>')}</svg>`,
+            // A filter's region a million units across, and one in the default units on a shape ten drawings wide
+            // (32 blurs: 15 s in Firefox), also from inside <defs>, where Firefox can't measure it in place.
+            `<svg ${NS} viewBox="0 0 40 40"><filter id="f" filterUnits="userSpaceOnUse" x="-1e6" y="-1e6" width="2e6" height="2e6"><feOffset dx="1"/></filter><rect width="4" height="4" filter="url(#f)"/></svg>`,
+            `<svg ${NS} viewBox="0 0 40 40"><filter id="f">${rep(32, () => '<feGaussianBlur stdDeviation="10"/>')}</filter>${big(10, 'filter="url(#f)"')}</svg>`,
+            `<svg ${NS} ${XL} viewBox="0 0 40 40"><defs><filter id="f"><feGaussianBlur stdDeviation="1"/></filter><g id="g">${big(10, 'filter="url(#f)"')}</g></defs><use href="#g"/></svg>`,
+            // An outline over a whole flooded region (1.5 s in WebKit), and blurs sized in shares of a shape's box.
+            `<svg ${NS} viewBox="0 0 40 40"><filter id="f" filterUnits="userSpaceOnUse" x="-40" y="-40" width="120" height="120"><feFlood/><feMorphology operator="dilate" radius="4"/></filter><rect width="4" height="4" filter="url(#f)"/></svg>`,
+            `<svg ${NS} viewBox="0 0 40 40"><filter id="f" primitiveUnits="objectBoundingBox">${rep(32, () => '<feGaussianBlur stdDeviation="0.2"/>')}</filter>${big(1, 'filter="url(#f)"')}</svg>`,
+            // Masks on shapes far bigger than the drawing (40 of them: 8 s in WebKit), also kept in a hidden group, which
+            // a mask still works from.
+            `<svg ${NS} viewBox="0 0 40 40">${rep(40, (i) => `<mask id="m${i}">${big(100, `fill="#fff"${i ? ` mask="url(#m${i - 1})"` : ''}`)}</mask>`)}${big(1, 'mask="url(#m39)"')}</svg>`,
+            `<svg ${NS} viewBox="0 0 40 40"><g display="none">${rep(40, (i) => `<mask id="m${i}">${big(100, `fill="#fff"${i ? ` mask="url(#m${i - 1})"` : ''}`)}</mask>`)}</g>${big(1, 'mask="url(#m39)"')}</svg>`,
+            // Thousands of translucent, blended layers, and a stylesheet that copies every rule onto every element.
+            `<svg ${NS} viewBox="0 0 40 40">${rep(2100, () => '<rect width="40" height="40" opacity="0.5"/>')}</svg>`,
+            `<svg ${NS} viewBox="0 0 40 40"><style>${rep(4000, () => '*{fill:red}')}</style>${rep(10, () => '<path d="M0 0h1v1z"/>')}</svg>`,
+        ]
+        for (const svg of refused) await expect(toBrandMark(svg)).toBeNull()
+        // A unit the walk can't read is dropped, not drawn: the circle keeps no radius.
+        await expect(toBrandMark(`<svg ${NS} viewBox="0 0 40 40"><circle cx="20" cy="20" r="1em" font-size="200000" stroke="#000" stroke-dasharray="1"/></svg>`)).not.toMatch(/\sr=/)
+        // A transform list of 20,000 steps is dropped, and of a style's repeated declarations only the last is kept.
+        const long = toBrandMark(`<svg ${NS} viewBox="0 0 40 40"><rect width="4" height="4" transform="${'translate(0)'.repeat(20000)}" style="${'opacity:1;'.repeat(400)}opacity:0.5"/></svg>`)
+        await expect(long).toContain('<rect width="4" height="4" style="opacity:0.5"/>')
+
+        const kept = [
+            // Figma's drop shadow with a spread (an outline of the shape), and its masks.
+            `<svg ${NS} width="120" height="48" viewBox="0 0 120 48" fill="none"><g filter="url(#f)"><rect x="8" y="8" width="104" height="28" rx="6" fill="#123"/></g><defs><filter id="f" x="0" y="0" width="120" height="48" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feMorphology radius="4" operator="dilate" in="SourceAlpha" result="effect1_dropShadow"/><feOffset dy="4"/><feGaussianBlur stdDeviation="4"/><feComposite in2="hardAlpha" operator="out"/><feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/><feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/></filter></defs></svg>`,
+            `<svg ${NS} width="200" height="60" viewBox="0 0 200 60" fill="none">${rep(10, (i) => `<mask id="m${i}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="${i * 20}" y="0" width="20" height="60"><rect x="${i * 20}" width="20" height="60" fill="#C4C4C4"/></mask><g mask="url(#m${i})"><circle cx="${i * 20 + 10}" cy="30" r="12" fill="#123"/></g>`)}</svg>`,
+            // A Figma blur on art that runs past the frame, so its region is four drawings wide (CombJelly's tentacles).
+            `<svg ${NS} width="166" height="1721" viewBox="0 0 166 1721" fill="none"><g filter="url(#f)"><path d="M-485.793 28.1858C-459.838 166.185 -348.494 571.455 -118.829 636.085C164.624 715.853 293.578 1292.87 -185.858 1691.21" stroke="#000" stroke-width="30" stroke-dasharray="2 2"/></g><defs><filter id="f" x="-516.535" y="0" width="681.742" height="1720.26" filterUnits="userSpaceOnUse"><feFlood flood-opacity="0" result="BackgroundImageFix"/><feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/><feGaussianBlur stdDeviation="8"/></filter></defs></svg>`,
+            // Inkscape: a size in mm on the outer <svg>, a blur in shares of the shape, `stroke-dasharray:none` under a
+            // dashed group, and a dashed ring around text that isn't outlined.
+            `<svg ${NS} width="100mm" height="40mm" viewBox="0 0 100 40"><defs><filter id="f" x="-0.05" y="-0.2" width="1.1" height="1.4"><feGaussianBlur stdDeviation="0.8"/></filter></defs><path d="M10 10h80v20H10z" style="fill:#123;filter:url(#f)"/></svg>`,
+            `<svg ${NS} viewBox="0 0 40 40"><g style="stroke:#000;stroke-dasharray:2,2;fill:none"><path style="stroke-dasharray:none;stroke-width:2" d="M0 20H40"/></g></svg>`,
+            `<svg ${NS} viewBox="0 0 100 100"><g fill="none" stroke="#000" stroke-width="2" stroke-dasharray="4 3"><circle cx="50" cy="50" r="45"/><text x="50" y="55" font-size="16" fill="#000" stroke="none">ACME</text></g></svg>`,
+            // A wordmark outlined as one path of 4,000 segments, filled by the nonzero rule.
+            `<svg ${NS} viewBox="0 0 40 40"><path d="${zig(2000)}"/></svg>`,
+        ]
+        for (const svg of kept) await expect(toBrandMark(svg)).not.toBeNull()
+        await expect(toBrandMark(kept[0])).toContain('<feMorphology radius="4" operator="dilate" in="SourceAlpha"')
+        await expect(toBrandMark(kept[3])).toContain('width="100mm"')
+        await expect(toBrandMark(kept[4])).toContain('stroke-dasharray:none')
+        // Measuring leaves nothing behind in the page.
+        await expect(document.querySelector('[id^="dd-measure-"]')).toBeNull()
+    },
+}
+
 export const ChecksWhatWasStored: Story = {
     render: () => <div />,
     play: async () => {

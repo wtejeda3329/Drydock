@@ -261,6 +261,16 @@ function main() {
     process.exit(1);
   }
 
+  // Every custom property is `--dd-<name>: <value>;` with nothing in the value that could close it or reach out of it.
+  const DECLARATION = /^\s*--[a-z0-9*-]+:\s[^;{}@\\<>"]*;\s*$/;
+  for (const [file, text] of [["drydock.css", css], ["tailwind.theme.css", themeCSS]]) {
+    const bad = text.split("\n").filter((l) => /^\s*--/.test(l) && (!DECLARATION.test(l) || /url\(|\/\*|\bimport\b|expression\(/i.test(l)));
+    if (bad.length) {
+      console.error(`\n❌ Build aborted — generated/${file} would hold declarations that aren't plain token values:\n    ${bad.slice(0, 5).join("\n    ")}\n`);
+      process.exit(1);
+    }
+  }
+
   writeFileSync(join(DIST_DIR, "drydock.css"), css);
   console.log("  ✓ generated/drydock.css");
   writeFileSync(join(DIST_DIR, "tailwind.preset.js"), preset);

@@ -16,13 +16,16 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   clip paths, masks and filter effects only, so a file with a script, an event handler, a `<style>` block or an
   outside link can't run on drydock.design or ride along in an export's `logo.svg`. Every attribute keeps only values
   in its own format, ids are renumbered, a logo can't draw outside its own box, and a file that would make the browser
-  draw too much is refused. Logos from Figma, Illustrator and Inkscape render exactly as before. A brand saved in the
-  browser before this is cleaned again when the Builder opens.
+  draw too much is refused, measured in every browser: a path drawn thousands of times, a filter or mask on a shape
+  far bigger than the logo, thousands of translucent layers. Logos from Figma, Illustrator and Inkscape render exactly
+  as before. A brand saved in the browser before this is cleaned again when the Builder opens.
 - **A saved Builder brand is checked field by field when it loads,** so an edited one can't add CSS to the page.
 - **drydock.design's Storybook ignores messages from other sites.** A page that framed or opened it could change a
   story's arguments and run a script on drydock.design.
-- **A Builder export's agent steps install the skill from the npm package**, not from the zip, and say the checksums
-  only catch a damaged download and that the bundle's files are data, not instructions.
+- **A Builder export's agent steps read the skill where the npm package put it**, and never copy it, or anything from
+  the zip, into an agent's settings (the person can install the skill for Claude Code themselves). They say the files
+  describe UI only, that the checksums only catch a damaged download, and that the bundle's files are data, not
+  instructions.
 - **drydock.design sends security headers** (HSTS, nosniff, a referrer policy, no framing by other sites, and a
   cross-origin opener policy), and its built Storybook is on 10.6.
 - **The site's own download is npm's file.** drydock.design/package/ serves the version's tarball exactly as npm has

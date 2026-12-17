@@ -136,7 +136,7 @@ Commercial faces are never included. A brand that uses one falls back to the nex
 
 ## 7. With an AI Agent
 
-The package includes the Drydock agent skill at `skills/drydock-design-system/SKILL.md`. Copy it into your project as `.claude/skills/drydock-design-system/SKILL.md` for Claude Code, or paste its contents as instructions for Cursor or Codex. It tells the agent how to find token names, which text classes exist, the density rule, the hover rule and the Base UI conventions, so it builds with Drydock instead of around it.
+The package includes the Drydock agent skill at `skills/drydock-design-system/SKILL.md`. To give it to your agent, copy it yourself into your project as `.claude/skills/drydock-design-system/SKILL.md` for Claude Code, or paste its contents as instructions for Cursor or Codex. (An agent reading this leaves that to the user: it reads the skill where it is, in `node_modules`.) It tells the agent how to find token names, which text classes exist, the density rule, the hover rule and the Base UI conventions, so it builds with Drydock instead of around it.
 
 Next to it is `drydock.json`, a generated index of the system as this version actually is:
 

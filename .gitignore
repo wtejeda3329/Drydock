@@ -68,3 +68,6 @@ dist-verify
 
 # Local tool config: a tracked one would run whatever a merged pull request put in it.
 .mcp.json
+
+# A maintainer's own agent notes stay on his machine.
+CLAUDE.local.md
