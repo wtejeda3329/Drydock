@@ -551,7 +551,10 @@ names of icon-only controls, which show as tooltips.
 
 The repository is public under MIT, so the commercial faces (Refrigerator Deluxe, Paris Script, Hamilton Script,
 Charlotte, Snowbell, Futura, Excon) are NOT in git: they sit on Tej's machine in `src/Assets/Fonts/` and
-`DrydockKit/Sources/DrydockKit/Resources/Fonts/`, and `.gitignore` names each one. Never `git add -f` them, and add a
+`DrydockKit/Sources/DrydockKit/Resources/Fonts/`, and `.gitignore` names each one. ★ Futura's file is never served:
+it is the copy built into macOS, whose licence doesn't allow sharing it, so `fonts-commercial.css` names the device's
+own (`local('Futura-Medium')` at 400, which draws exactly what the file drew in Chrome and Safari; Tej's pick "Use the
+Device's Futura", 2026-12-17). Elsewhere Swaytide's display takes the next face in its stack. Don't bring the file back. Never `git add -f` them, and add a
 new commercial face to `.gitignore` before its first build. The open faces beside them carry `OFL.txt` and
 `LICENSES.md` (each face's copyright, read from the file), and the package ships both in `fonts/`. `scripts/commercial-fonts.mjs` lists the ones missing;
 `npm run build:site` and `npm run type:factors` stop without them (`DRYDOCK_ALLOW_MISSING_FONTS=1` builds the site in

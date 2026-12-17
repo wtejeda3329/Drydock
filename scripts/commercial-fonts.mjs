@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * The commercial faces that src/styles/fonts-commercial.css loads (Refrigerator Deluxe, Paris Script, Hamilton Script,
- * Charlotte, Snowbell, Futura, Excon) are licensed, so they are not in git and never ship in the package. They live
+ * Charlotte, Snowbell, Excon; Futura is the device's own, never a file) are licensed, so they are not in git and never ship in the package. They live
  * only on the machine that builds drydock.design; .gitignore keeps them out. This lists the ones missing from
  * src/Assets/Fonts/.
  *

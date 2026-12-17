@@ -1,5 +1,5 @@
 /* Drydock — commercial typefaces, site only (never shipped in the package): Refrigerator Deluxe (Drydock, DD Mono Sharp
-   display), Snowbell (DeadByte display), Futura (Swaytide display), Hamilton Script (Lyfeboat accent), Paris Script
+   display), Snowbell (DeadByte display), Hamilton Script (Lyfeboat accent), Paris Script
    (accent for Drydock, DD Mono Sharp, CombJelly, DeadByte), Charlotte (Swaytide accent), Excon (Roo). A product using one of
    these brands licenses and self-hosts the face itself, or swaps in an open one. */
 
@@ -47,10 +47,13 @@
     font-display: swap;
 }
 
-/* Futura */
+/* Futura is the device's own: the file served here was the copy built into macOS, whose licence doesn't allow sharing
+   it (Tej's pick, 2026-12-17, "Use the Device's Futura"). Its Medium at the regular weight, as the file was, so Chrome
+   and Safari draw every weight exactly as before (measured); Firefox, which couldn't read the file and drew a fallback,
+   now draws Futura too. Without Futura on the device, the next face in the brand's stack. */
 @font-face {
     font-family: 'Futura';
-    src: url('../Assets/Fonts/Futura.ttc') format('collection');
+    src: local('Futura-Medium'), local('Futura Medium');
     font-weight: 400;
     font-display: swap;
 }
