@@ -39,7 +39,7 @@ rmSync(path.join(dist, 'storybook'), {recursive: true, force: true})
 cpSync(path.join(root, 'storybook-static'), path.join(dist, 'storybook'), {recursive: true})
 // Wrangler uploads everything in dist/ but what .assetsignore names: never an .env or .npmrc (copied from public/), a key
 // or a log, whatever the build left there (the security review, 2026-12-17).
-writeFileSync(path.join(dist, '.assetsignore'), ['.env*', '.dev.vars*', '.npmrc', '.git', '.DS_Store', '*.pem', '*.key', '*.p12', '*.log', ''].join('\n'))
+writeFileSync(path.join(dist, '.assetsignore'), ['.env*', '.dev.vars*', '.npmrc', '.git', '.claude', '.idea', '.vscode', '.DS_Store', '*.local', '*.sw?', 'logs', '*.pem', '*.key', '*.p12', '*.log', ''].join('\n'))
 // Storybook copies public/ into its build: the site's own _headers and robots.txt only mean something at the root, and
 // project.json is Storybook's telemetry summary, which nothing reads.
 for (const file of ['_headers', '_redirects', 'robots.txt', 'project.json']) rmSync(path.join(dist, 'storybook', file), {force: true})
@@ -60,15 +60,25 @@ mkdirSync(path.join(dist, 'package'), {recursive: true})
 const integrityOf = (file) => `sha512-${createHash('sha512').update(readFileSync(file)).digest('base64')}`
 let served = path.join(root, 'dist-package', tgz)
 let source = 'build'
+// npm's own registry, named every time: a .npmrc or npm_config_registry (`npm run` exports a project's) could point
+// npm elsewhere, and the integrity check would then compare that registry's file with itself.
+const NPM = 'https://registry.npmjs.org/'
 let published = null
 try {
-    published = JSON.parse(execSync(`npm view ${pkg.name}@${pkg.version} dist --json`, {cwd: os.tmpdir(), stdio: ['ignore', 'pipe', 'ignore']}).toString() || 'null')
-} catch {
-    console.warn(`\n▸ couldn't ask npm whether ${pkg.name}@${pkg.version} is published: /package/ serves the file just built\n`)
+    published = JSON.parse(execSync(`npm view ${pkg.name}@${pkg.version} dist --json --registry=${NPM}`, {cwd: os.tmpdir(), stdio: ['ignore', 'pipe', 'ignore']}).toString() || 'null')
+} catch (e) {
+    // npm answers a version it doesn't have with E404 (a release builds before it publishes). Anything else is no answer.
+    let code
+    try { code = JSON.parse(e.stdout?.toString() || '{}').error?.code } catch { /* not JSON */ }
+    if (code !== 'E404') {
+        if (process.env.DRYDOCK_OFFLINE_BUILD !== '1') throw new Error(`couldn't ask npm whether ${pkg.name}@${pkg.version} is published (${code ?? 'no answer'}). Build online, or set DRYDOCK_OFFLINE_BUILD=1 for a build to look at locally (a deploy refuses it)`)
+        console.warn(`\n▸ DRYDOCK_OFFLINE_BUILD: /package/ serves the file just built\n`)
+    }
 }
+if (published && !String(published.tarball ?? '').startsWith(`${NPM}${pkg.name}/-/`)) throw new Error(`npm's answer for ${pkg.name}@${pkg.version} points outside npmjs.org: ${published.tarball}`)
 if (published?.integrity) {
     const tmp = mkdtempSync(path.join(os.tmpdir(), 'drydock-npm-'))
-    execSync(`npm pack ${pkg.name}@${pkg.version} --pack-destination . --silent`, {cwd: tmp, stdio: ['ignore', 'ignore', 'inherit']})
+    execSync(`npm pack ${pkg.name}@${pkg.version} --pack-destination . --silent --registry=${NPM}`, {cwd: tmp, stdio: ['ignore', 'ignore', 'inherit']})
     served = path.join(tmp, readdirSync(tmp).find((f) => f.endsWith('.tgz')))
     if (integrityOf(served) !== published.integrity) throw new Error(`npm's ${pkg.name}@${pkg.version} doesn't match its own integrity`)
     source = 'npm'

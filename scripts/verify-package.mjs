@@ -44,17 +44,22 @@ createRoot(document.getElementById('root')!).render(
     </main>
 )
 `)
-// The tools this installs and runs are the newest in each range, not pinned, and a release runs this with the npm login
-// and the Cloudflare login on disk: so no install scripts, and every one of them runs with an empty home folder (no
-// ~/.npmrc, no wrangler or gh config), sharing only the npm cache (the security review, 2026-12-17).
+// A release runs this on the maintainer's machine, where the npm, GitHub and Cloudflare logins are, and it installs and
+// runs other people's code (the security review, 2026-12-17). So: the tools are the exact versions this repository's
+// own lockfile has (their dependencies still resolve fresh), no install scripts run, and the tools get a short list of
+// environment variables (no tokens, no ssh agent) and an empty home folder, from npmjs.org only. A tool that goes
+// looking for the real home folder by other means can still find it: only a separate machine or container stops that.
+const lock = JSON.parse(readFileSync(path.join(root, 'package-lock.json'), 'utf8')).packages
+const pinned = (name, range) => `${name}@${lock[`node_modules/${name}`]?.version ?? range}`
 const sandbox = path.join(os.tmpdir(), `drydock-verify-home-${process.pid}`)
 mkdirSync(sandbox, {recursive: true})
-const env = {...process.env, HOME: sandbox, USERPROFILE: sandbox, XDG_CONFIG_HOME: path.join(sandbox, '.config'), npm_config_userconfig: path.join(sandbox, '.npmrc'), npm_config_cache: process.env.npm_config_cache || path.join(os.homedir(), '.npm')}
+const passed = Object.fromEntries(['PATH', 'TMPDIR', 'LANG', 'LC_ALL', 'TERM', 'SHELL', 'USER', 'LOGNAME'].filter((k) => process.env[k] !== undefined).map((k) => [k, process.env[k]]))
+const env = {...passed, HOME: sandbox, USERPROFILE: sandbox, XDG_CONFIG_HOME: path.join(sandbox, '.config'), npm_config_userconfig: path.join(sandbox, '.npmrc'), npm_config_registry: 'https://registry.npmjs.org/', npm_config_cache: process.env.npm_config_cache || path.join(os.homedir(), '.npm')}
 process.on('exit', () => rmSync(sandbox, {recursive: true, force: true}))
 const run = (cmd) => execSync(cmd, {cwd: dir, stdio: 'inherit', env})
 console.log(`\n▸ installing ${tgz} + peers`)
-// No install scripts: a release runs this with the npm login on disk, and these versions aren't pinned.
-run(`npm install --ignore-scripts --no-audit --no-fund --loglevel=error "${path.join(pkgDir, tgz)}" react@19 react-dom@19 @base-ui/react@1 @phosphor-icons/react@2 tailwindcss@4 @tailwindcss/vite@4 vite@7 @vitejs/plugin-react@5 typescript@5 @types/react@19 @types/react-dom@19`)
+const peers = [['react', '19'], ['react-dom', '19'], ['@base-ui/react', '1'], ['@phosphor-icons/react', '2'], ['tailwindcss', '4'], ['@tailwindcss/vite', '4'], ['vite', '7'], ['@vitejs/plugin-react', '5'], ['typescript', '5'], ['@types/react', '19'], ['@types/react-dom', '19']]
+run(`npm install --ignore-scripts --no-audit --no-fund --loglevel=error "${path.join(pkgDir, tgz)}" ${peers.map(([n, r]) => pinned(n, r)).join(' ')}`)
 if (!existsSync(path.join(dir, 'node_modules/drydock-design-system/dist/index.d.ts'))) throw new Error('the installed package has no dist/index.d.ts')
 // The index: it must name the version it shipped with and describe components the package actually exports.
 console.log('▸ reading drydock.json')
@@ -81,7 +86,7 @@ writeFileSync(path.join(dir, 'lint-fixture.jsx'), [
     "    </div>",
     ")",
 ].join('\n'))
-run('npm install --ignore-scripts --no-audit --no-fund --loglevel=error eslint@9')
+run(`npm install --ignore-scripts --no-audit --no-fund --loglevel=error ${pinned('eslint', '9')}`)
 const lint = JSON.parse(execSync('npx eslint -f json lint-fixture.jsx || true', {cwd: dir, encoding: 'utf8', env}))
 const caught = new Set((lint[0]?.messages ?? []).map((m) => m.ruleId))
 const wanted = ['drydock/no-raw-values', 'drydock/spacing-axis', 'drydock/use-text-styles', 'drydock/literal-class-names']

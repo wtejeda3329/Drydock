@@ -2,6 +2,8 @@ import type {StorybookConfig} from '@storybook/react-vite';
 import remarkGfm from 'remark-gfm';
 
 const config: StorybookConfig = {
+  // Storybook reports usage to its makers by default; Drydock and its contributors send nothing.
+  core: { disableTelemetry: true },
     "stories": [
         "../src/**/*.mdx",
         "../src/**/*.stories.@(js|jsx|mjs|ts|tsx)",

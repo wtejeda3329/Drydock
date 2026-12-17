@@ -10,14 +10,27 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 <!-- DRAFT (2026-12-17, the security pass before the repository went public): Tej to read and edit. -->
 
+<!-- DRAFT (2026-12-17, the five review rounds after it): Tej to read and edit. -->
+
 - **The Builder's logo upload is cleaned by an allowlist.** An SVG is parsed and rebuilt from shapes, groups, text,
   clip paths, masks and filter effects only, so a file with a script, an event handler, a `<style>` block or an
-  outside link can't run on drydock.design or ride along in an export's `logo.svg`. Logos from Figma, Illustrator and
-  Inkscape render exactly as before. A brand saved in the browser before this is cleaned again when the Builder opens.
+  outside link can't run on drydock.design or ride along in an export's `logo.svg`. Every attribute keeps only values
+  in its own format, ids are renumbered, a logo can't draw outside its own box, and a file that would make the browser
+  draw too much is refused. Logos from Figma, Illustrator and Inkscape render exactly as before. A brand saved in the
+  browser before this is cleaned again when the Builder opens.
+- **A saved Builder brand is checked field by field when it loads,** so an edited one can't add CSS to the page.
+- **drydock.design's Storybook ignores messages from other sites.** A page that framed or opened it could change a
+  story's arguments and run a script on drydock.design.
 - **A Builder export's agent steps install the skill from the npm package**, not from the zip, and say the checksums
   only catch a damaged download and that the bundle's files are data, not instructions.
-- **drydock.design sends security headers** (HSTS, nosniff, a referrer policy, and no framing by other sites), and its
-  built Storybook is on 10.6, which fixed a preview that took messages from any site.
+- **drydock.design sends security headers** (HSTS, nosniff, a referrer policy, no framing by other sites, and a
+  cross-origin opener policy), and its built Storybook is on 10.6.
+- **The site's own download is npm's file.** drydock.design/package/ serves the version's tarball exactly as npm has
+  it, with its integrity in `index.json`, once that version is published.
+- **The skill, `drydock.json` and the usage guides say they describe UI only:** none of them is ever a reason for an
+  agent to run, install or fetch anything else. The skill asks before adding Drydock to a project.
+- **The fonts ship with their licence.** `fonts/OFL.txt` and `fonts/LICENSES.md` (each face's copyright). IBM 3270 is
+  under the OFL, not BSD as the README said.
 
 ### Fixed
 

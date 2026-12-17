@@ -18,6 +18,7 @@ import {existsSync, readFileSync, writeFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
+import {changedFiles, deployProblems, REMOTE_MAIN} from './deploy-check.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const sh = (cmd, opts = {}) => execSync(cmd, {cwd: root, stdio: 'inherit', ...opts})
@@ -25,8 +26,10 @@ const out = (cmd) => execSync(cmd, {cwd: root, stdio: ['ignore', 'pipe', 'inheri
 const die = (msg) => { console.error(`\n✗ ${msg}`); process.exit(1) }
 
 const tarball = (version) => `./dist-package/drydock-design-system-${version}.tgz`
+// npm's own registry, named every time: a project or user .npmrc (or npm_config_registry) could point npm elsewhere.
+const NPM = '--registry=https://registry.npmjs.org/'
 const COMMAND = {
-    publish: (version) => `npm publish ${tarball(version)} --access public`,
+    publish: (version) => `npm publish ${tarball(version)} --access public ${NPM}`,
     // By hand, or a resumed release in a new run: build the site again, then deploy it.
     deploy: () => 'npm run deploy',
     // This release's tag only: --tags pushed every local tag, and the repository is public (2026-12-17).
@@ -34,7 +37,8 @@ const COMMAND = {
 }
 // The deploy in the run that built the site in step 3 (2026-12-17: the site build used to run only here, after the
 // publish, so a prerender failure left a version on npm with the site behind it).
-const DEPLOY_BUILT = 'npx wrangler deploy'
+// It checks the checkout as `npm run deploy` does first: a gitignored file in public/ is in dist/ too.
+const DEPLOY_BUILT = 'node scripts/deploy-check.mjs && npx wrangler deploy'
 
 /**
  * What is left of the release the last commit cut, or null when there is none to finish and a new one starts from
@@ -80,14 +84,13 @@ function main() {
 
     // 1. preflight
     if (out('git rev-parse --abbrev-ref HEAD') !== 'main') die('release from main')
-    if (out('git status --porcelain')) die('commit or stash your changes first — the release commit must contain only the version bump and the changelog')
-    try { out('npm whoami') } catch { die('not logged in to npm — run: npm login') }
-    // GitHub's main, as it is now: the release pushes on top of it at the end.
-    try { out('git fetch --quiet origin main') } catch { die("couldn't reach GitHub to check main: run the release again when you're online") }
-    // A main that's behind GitHub's would be published and deployed, then refused at the push (the security review,
-    // 2026-12-17). Ahead is fine: the release pushes your commits with it. Checked before a stopped release is finished
-    // too: its site would be deployed over a newer one.
-    try { out('git merge-base --is-ancestor origin/main HEAD') } catch { die("GitHub's main has commits this one doesn't: pull them first (git pull --ff-only), then release") }
+    // What the deploy checks, before anything is built: main, committed, nothing untracked, hidden, symlinked or
+    // gitignored going into the build, and not behind GitHub's main (it fetches it). A main that's behind would be
+    // published and deployed, then refused at the push; ahead is fine: the release pushes your commits with it. Checked
+    // before a stopped release is finished too: its site would be deployed over a newer one.
+    const problems = deployProblems()
+    if (problems.length) die(`not releasing:\n${problems.map((p) => `  - ${p}`).join('\n')}`)
+    try { out(`npm whoami ${NPM}`) } catch { die('not logged in to npm — run: npm login') }
     const tagAt = (v) => {
         try { return out(`git rev-parse --verify --quiet v${v}^{commit}`) } catch { return '' }
     }
@@ -98,10 +101,10 @@ function main() {
     // always fails (it leaves "_Nothing yet._"), so the deploy and the push were never done.
     const pending = out('git log -1 --format=%s').match(/^Release v(\d+\.\d+\.\d+)$/)?.[1]
     const onNpm = (v) => {
-        try { return out(`npm view drydock-design-system@${v} version`) === v } catch { return false }
+        try { return out(`npm view drydock-design-system@${v} version ${NPM}`) === v } catch { return false }
     }
     const pushed = () => {
-        try { return out('git rev-parse --verify --quiet origin/main') === out('git rev-parse HEAD') } catch { return false }
+        try { return out(`git rev-parse --verify --quiet ${REMOTE_MAIN}`) === out('git rev-parse HEAD') } catch { return false }
     }
     const left = pending ? remainingSteps({pending, published: onNpm(pending), pushed: pushed()}) : null
     if (left) {
@@ -115,7 +118,7 @@ function main() {
             sh('node scripts/build-site.mjs')
             sh('node scripts/verify-package.mjs')
             if (!existsSync(path.join(root, tarball(pending)))) die(`the build made no ${tarball(pending)}`)
-            if (out('git status --porcelain')) die('the build changed files in the repository (git status): the package would ship what nobody committed. Look at them first')
+            if (changedFiles().length) die('the build changed files in the repository (git status): the package would ship what nobody committed. Look at them first')
         }
         finish(pending, left, {built: left.includes('publish')})
         process.exit(0)
@@ -149,7 +152,8 @@ function main() {
     }
     // What the build packed is what's committed, plus the bump: a file it (or anything else) changed meanwhile would
     // ship in the tarball without ever being committed.
-    const changed = out('git status --porcelain').split('\n').filter((l) => l && !/^ M package(-lock)?\.json$/.test(l))
+    // Read whole (the shared `out` trims, which ate the first entry's leading space and stopped every release).
+    const changed = changedFiles().filter((l) => !/^ M package(-lock)?\.json$/.test(l))
     if (changed.length) {
         undoBump()
         die(`the build changed files in the repository, so the package would ship what nobody committed:\n${changed.map((l) => `  ${l}`).join('\n')}\nLook at them, then run the release again.`)

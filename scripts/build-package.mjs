@@ -14,7 +14,7 @@
  *   LICENSE          MIT (Will Tejeda) — the copyright notice must travel with every copy
  * Run: node scripts/build-package.mjs  →  dist-package/drydock-design-system-<version>.tgz
  */
-import {cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs'
+import {cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -33,6 +33,8 @@ try {
 } catch { /* not a checkout */ }
 const skipped = []
 const isTracked = (file) => {
+    // A symlink ships the file it points at (a guide is read through it): never follow one (the security review).
+    if (lstatSync(file).isSymbolicLink()) throw new Error(`${path.relative(root, file)} is a symbolic link: the package never follows one`)
     if (!tracked || tracked.has(file) || statSync(file).isDirectory()) return true
     skipped.push(path.relative(root, file))
     return false
@@ -155,6 +157,8 @@ for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith
         .replace(/^(?:(?:import .*|\s*)\n)+/, '')
         .replace(/^<(Meta|Canvas|Controls|ArgTypes|Story|Stories|Primary)\b[^>]*\/>[ \t]*\n?/gm, '')
         .replace(/\]\(\?path=/g, '](https://drydock.design/storybook/?path=')
+        // MDX comments show nothing in Storybook, so a line in one would reach agents unseen (the security review).
+        .replace(/\{\/\*[\s\S]*?\*\/\}/g, '')
     const text = dropEmptyHeadings(md).replace(/\n{3,}/g, '\n\n').trim().replace(/(?:\n+\s*(?:-{3,}|\*{3,}|_{3,})\s*)+$/, '')
     writeFileSync(path.join(guides, `${path.basename(f, '.mdx')}.md`), text + '\n')
 }
@@ -252,6 +256,12 @@ const pkg = {
     drydock: {commit, builtAt: new Date().toISOString()},
 }
 writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
+
+// Agents read every Markdown file here: none may hold characters that hide or reorder text (bidi controls, zero-width
+// marks), which a reviewer reading the source would never see (the security review, 2026-12-17).
+const HIDDEN = /[\u202A-\u202E\u2066-\u2069\u200B\u200C\u2060\uFEFF]/
+const hiddenIn = walk(out).filter((f) => /\.(md|json)$/.test(f) && HIDDEN.test(readFileSync(f, 'utf8')))
+if (hiddenIn.length) throw new Error(`hidden or reordering characters in: ${hiddenIn.map((f) => path.relative(out, f)).join(', ')}`)
 
 // 6. pack
 execSync('npm pack --silent', {cwd: out, stdio: 'inherit'})

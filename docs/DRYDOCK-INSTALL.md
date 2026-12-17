@@ -183,7 +183,7 @@ None. The package, its stylesheets and the Builder's exports contain no analytic
 
 ## License
 
-Drydock is released under the MIT License, copyright Will Tejeda. Use it freely, in commercial products too; keep the copyright and license notice (the `LICENSE` file) with every copy or substantial portion, which is how the credit travels. The fonts carry their own licenses: the bundled faces are SIL OFL or BSD, and the commercial faces are not included.
+Drydock is released under the MIT License, copyright Will Tejeda. Use it freely, in commercial products too; keep the copyright and license notice (the `LICENSE` file) with every copy or substantial portion, which is how the credit travels. The fonts carry their own licenses: the bundled faces are under the SIL Open Font License (`fonts/OFL.txt`, with each face's copyright in `fonts/LICENSES.md`), and the commercial faces are not included.
 
 ## Versions
 

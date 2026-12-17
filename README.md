@@ -32,7 +32,7 @@ The install guide covers the compiled stylesheet for projects without Tailwind, 
 ## Working on Drydock
 
 ```sh
-npm install
+npm ci                   # installs exactly what package-lock.json names
 npm run dev              # the site on :5173
 npm run storybook        # the component reference on :6006
 npm run lint
