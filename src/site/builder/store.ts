@@ -1,6 +1,7 @@
 import {useSyncExternalStore} from 'react'
-import {CATEGORY_LABEL, brandPalettes} from './derive'
+import {CATEGORY_LABEL, PALETTES, brandPalettes} from './derive'
 import {recheckLogo} from './logo'
+import {typefaceOf} from './typefaces'
 
 /** The Builder's state — what a user picked. Persisted in localStorage; never touches the real brands. */
 export type Role = 'primary' | 'secondary' | 'tertiary'
@@ -40,15 +41,35 @@ export const DEFAULT_STATE: BuilderState = {
 
 const KEY = 'drydock-builder'
 
-/** A stored draft (any age, any shape) filled out to a complete state — missing or unknown fields fall back to the default. */
+const OPTIONS = {
+    density: ['tight', 'normal', 'loose'],
+    corners: ['sharp', 'subtle', 'normal', 'round'],
+    shadow: ['soft', 'paper', 'mist', 'neu'],
+} as const
+
+/** Each stored value kept only if it's one the Builder offers, else the default. */
+function picked<T extends Record<string, unknown>>(stored: unknown, fallback: T, ok: (key: keyof T, value: unknown) => boolean): T {
+    const from = stored && typeof stored === 'object' ? (stored as Record<string, unknown>) : {}
+    return Object.fromEntries(Object.entries(fallback).map(([k, d]) => [k, ok(k, from[k]) ? from[k] : d])) as T
+}
+
+/**
+ * A stored draft (any age, any shape) filled out to a complete state: a missing field, or one that isn't a choice the
+ * Builder offers, falls back to the default. Typefaces and palettes go into the CSS this site injects and the export
+ * ships, so only the names on the Builder's lists get there (the security review, 2026-12-17).
+ */
 export function normalizeState(p: Partial<BuilderState> | null | undefined): BuilderState {
     const q = p && typeof p === 'object' ? p : {}
+    const flag = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d)
     const s: BuilderState = {
-        ...DEFAULT_STATE,
-        ...q,
-        colors: {...DEFAULT_STATE.colors, ...(q.colors ?? {})},
-        type: {...DEFAULT_STATE.type, ...(q.type ?? {})},
-        styles: {...DEFAULT_STATE.styles, ...(q.styles ?? {})},
+        name: typeof q.name === 'string' ? q.name : DEFAULT_STATE.name,
+        category: typeof q.category === 'string' && Object.hasOwn(CATEGORY_LABEL, q.category) ? q.category : DEFAULT_STATE.category,
+        custom: flag(q.custom, DEFAULT_STATE.custom),
+        colors: picked(q.colors, DEFAULT_STATE.colors, (_, v) => typeof v === 'string' && PALETTES.includes(v)),
+        type: picked(q.type, DEFAULT_STATE.type, (k, v) => (k === 'displayCaps' || k === 'headerCaps' ? typeof v === 'boolean' : typeof v === 'string' && !!typefaceOf(v))),
+        styles: picked(q.styles, DEFAULT_STATE.styles, (k, v) => (OPTIONS[k] as readonly unknown[]).includes(v)),
+        addedToSite: flag(q.addedToSite, DEFAULT_STATE.addedToSite),
+        welcomed: flag(q.welcomed, DEFAULT_STATE.welcomed),
         // Stored marks are cleaned again on the way in: one saved before the 2026-12-17 sanitizer (or written into
         // localStorage by hand) would otherwise be rendered as it is.
         logo: recheckLogo(q.logo),

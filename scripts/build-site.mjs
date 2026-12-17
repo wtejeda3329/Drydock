@@ -35,6 +35,9 @@ run('npx storybook build --quiet')
 const dist = path.join(root, 'dist')
 rmSync(path.join(dist, 'storybook'), {recursive: true, force: true})
 cpSync(path.join(root, 'storybook-static'), path.join(dist, 'storybook'), {recursive: true})
+// Storybook copies public/ into its build: the site's own _headers and robots.txt only mean something at the root, and
+// project.json is Storybook's telemetry summary, which nothing reads.
+for (const file of ['_headers', '_redirects', 'robots.txt', 'project.json']) rmSync(path.join(dist, 'storybook', file), {force: true})
 // Storybook's page says "storybook - Storybook" until its script names the story: a link preview and a reader without
 // scripts see that, so the static title says what it is (the manager still retitles each story as it opens).
 const sbIndex = path.join(dist, 'storybook/index.html')

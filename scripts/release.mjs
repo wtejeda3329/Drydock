@@ -82,6 +82,8 @@ function main() {
     if (out('git rev-parse --abbrev-ref HEAD') !== 'main') die('release from main')
     if (out('git status --porcelain')) die('commit or stash your changes first — the release commit must contain only the version bump and the changelog')
     try { out('npm whoami') } catch { die('not logged in to npm — run: npm login') }
+    // GitHub's main, as it is now: the release pushes on top of it at the end.
+    try { out('git fetch --quiet origin main') } catch { die("couldn't reach GitHub to check main: run the release again when you're online") }
 
     // A release that stopped part way is finished, not re-cut: running again used to bump, leaving tagged versions that
     // never reached npm; and one that reached npm used to fall through to the changelog check below, which a release
@@ -106,6 +108,9 @@ function main() {
         finish(pending, left, {built: left.includes('publish')})
         process.exit(0)
     }
+    // A main that's behind GitHub's would be published and deployed, then refused at the push (the security review,
+    // 2026-12-17). Ahead is fine: the release pushes your commits with it.
+    try { out('git merge-base --is-ancestor origin/main HEAD') } catch { die("GitHub's main has commits this one doesn't: pull them first (git pull --ff-only), then release") }
     const changelogPath = path.join(root, 'CHANGELOG.md')
     const changelog = readFileSync(changelogPath, 'utf8')
     const m = changelog.match(/## Unreleased\n([\s\S]*?)(?=\n## |\s*$)/)

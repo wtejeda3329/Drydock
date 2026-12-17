@@ -19,6 +19,12 @@ const config: StorybookConfig = {
         "@storybook/addon-onboarding"
     ],
     "framework": "@storybook/react-vite",
+    // Storybook's built preview takes its channel's messages from any window ("A built preview ... has no validator and
+    // accepts any message", its own source), so a site that opened /storybook/iframe.html could set a story's args, and a
+    // component that passes its props on takes `dangerouslySetInnerHTML` from them (the security review, 2026-12-17).
+    // Only this page and the manager that frames it, on this origin, are heard. First in <head>, before Storybook listens.
+    previewHead: (head) => `<script>addEventListener('message', function (e) { if (e.origin !== location.origin || (e.source !== window && e.source !== parent)) e.stopImmediatePropagation() }, true)</script>
+    ${head}`,
     // What a search result or a link preview says about drydock.design/storybook/ (the SEO pass, 2026-12-17). DRAFT
     // description for Tej. Storybook sets each page's own title as you move through it.
     managerHead: (head) => `${head}

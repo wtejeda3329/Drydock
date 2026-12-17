@@ -4,15 +4,13 @@
 #   Referrer-Policy     other sites see drydock.design, not the page or its query
 #   frame-ancestors     only drydock.design may frame its pages (Storybook frames its own iframe.html)
 #   HSTS                a browser that has been here once goes straight to https for a year (no subdomains, no preload)
+#   COOP                a page another site opens gets no handle back to it: a site that opened /storybook/iframe.html
+#                       could post Storybook's channel messages to it and set a story's props (the security review)
+# No year-long `immutable` cache on /assets: these rules also apply to a 404, so a chunk asked for across a deploy (or a
+# rollback) would be remembered as missing for a year. Hashed files are revalidated instead (the security review).
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Content-Security-Policy: frame-ancestors 'self'
   Strict-Transport-Security: max-age=31536000
-
-# Content-hashed by Vite: a changed file gets a new name, so these can be kept for a year.
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/storybook/assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cross-Origin-Opener-Policy: same-origin

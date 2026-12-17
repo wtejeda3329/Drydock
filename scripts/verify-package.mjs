@@ -45,7 +45,8 @@ createRoot(document.getElementById('root')!).render(
 `)
 const run = (cmd) => execSync(cmd, {cwd: dir, stdio: 'inherit'})
 console.log(`\n▸ installing ${tgz} + peers`)
-run(`npm install --no-audit --no-fund --loglevel=error "${path.join(pkgDir, tgz)}" react@19 react-dom@19 @base-ui/react@1 @phosphor-icons/react@2 tailwindcss@4 @tailwindcss/vite@4 vite@7 @vitejs/plugin-react@5 typescript@5 @types/react@19 @types/react-dom@19`)
+// No install scripts: a release runs this with the npm login on disk, and these versions aren't pinned.
+run(`npm install --ignore-scripts --no-audit --no-fund --loglevel=error "${path.join(pkgDir, tgz)}" react@19 react-dom@19 @base-ui/react@1 @phosphor-icons/react@2 tailwindcss@4 @tailwindcss/vite@4 vite@7 @vitejs/plugin-react@5 typescript@5 @types/react@19 @types/react-dom@19`)
 if (!existsSync(path.join(dir, 'node_modules/drydock-design-system/dist/index.d.ts'))) throw new Error('the installed package has no dist/index.d.ts')
 // The index: it must name the version it shipped with and describe components the package actually exports.
 console.log('▸ reading drydock.json')
