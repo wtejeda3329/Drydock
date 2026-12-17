@@ -12,7 +12,7 @@ export default defineConfig({
     build: {
         outDir: 'dist-package/dist',
         emptyOutDir: true,
-        sourcemap: false, // the repo is private; maps would embed the TypeScript source
+        sourcemap: false, // no source maps: the compiled modules are readable as they are
         minify: false,
         lib: {entry: 'src/index.ts', formats: ['es']},
         rollupOptions: {

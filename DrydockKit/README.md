@@ -12,7 +12,7 @@ It lives **inside the Drydock repo** because it is generated from the same
 Add the package by path (or via this repo's URL) and depend on `DrydockKit`:
 
 ```swift
-.package(path: "../Drydock/1. Drydock Design System/DrydockKit")
+.package(path: "../Drydock/DrydockKit")
 // then, in your target:
 .product(name: "DrydockKit", package: "DrydockKit")
 ```
