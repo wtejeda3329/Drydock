@@ -119,7 +119,7 @@ House rules, the ones the components already follow:
 
 ## 6. Fonts
 
-The package self-hosts the open-license faces the brands use, and the stylesheet declares them: Alice, Space Grotesk, IBM Plex Sans, Raleway, Open Sans and Oxanium (SIL Open Font License) and IBM 3270 (BSD). Nothing to configure.
+The package self-hosts the open-license faces the brands use, and the stylesheet declares them: Alice, Space Grotesk, IBM Plex Sans, Raleway, Open Sans, Oxanium and IBM 3270, all under the SIL Open Font License (its text and each face's copyright are in `fonts/`). Nothing to configure.
 
 Commercial faces are never included. A brand that uses one falls back to the next family in the stack until you license the face and add your own `@font-face` under the same family name.
 

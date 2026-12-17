@@ -12,7 +12,7 @@ import {chromium} from 'playwright'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 const out = path.join(root, 'dist-verify')
 console.log('▸ building the site with a stand-in key')
-execSync(`npx vite build --outDir dist-verify --logLevel error`, {cwd: root, stdio: 'inherit', env: {...process.env, VITE_POSTHOG_KEY: 'phc_verify_only', VITE_POSTHOG_HOST: 'https://posthog.invalid'}})
+execSync(`npx vite build --outDir dist-verify --logLevel error`, {cwd: root, stdio: 'inherit', env: {...process.env, VITE_POSTHOG_KEY: 'phc_verify_only', VITE_POSTHOG_HOST: 'https://posthog.invalid', VITE_ANALYTICS_ANY_HOST: '1'}})
 const srv = spawn('npx', ['vite', 'preview', '--outDir', 'dist-verify', '--port', '4181', '--strictPort'], {cwd: root, stdio: 'ignore'})
 await new Promise((r) => setTimeout(r, 2500))
 const B = 'http://localhost:4181'

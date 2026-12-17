@@ -8,8 +8,8 @@ import posthog from 'posthog-js'
  * below are the only ones that exist. ★ With Do Not Track or Global Privacy Control on, PostHog is never started, so
  * not one request leaves (its own `respect_dnt` still fetched its config, the web-vitals script and /flags, with a
  * generated id and the timezone; /privacy promises "If your browser sends it, the site sends nothing"). Every event carries the common properties (brand, theme, density, viewport,
- * versions, `internal`) through `register`. Without `VITE_POSTHOG_KEY` in the environment the whole module is a no-op,
- * so local development sends nothing. The npm package and the Builder exports never include any of this.
+ * versions, `internal`) through `register`. Without `VITE_POSTHOG_KEY` in the environment, or away from the live site's
+ * addresses (`SITE_HOSTS`), the whole module is a no-op, so local development sends nothing. The npm package and the Builder exports never include any of this.
  *
  * `?internal=1` once on a device marks its traffic `internal: true` (the one flag kept in local storage, holding nothing
  * about the visitor); every dashboard filters it out. `?internal=0` clears it.
@@ -69,8 +69,16 @@ function optedOut() {
     return dnt === '1' || dnt === 'yes' || n.globalPrivacyControl === true
 }
 
-/** Whether anything can ever be sent from this page: a key, a browser, and no opt-out. Read once. */
-const enabled = Boolean(KEY) && typeof window !== 'undefined' && !optedOut()
+/**
+ * The live site's own addresses. Anywhere else (a dev server, a Storybook sweep or a preview build on localhost, all
+ * reading the same .env) sends nothing: they sent real events until the security review (2026-12-17). The analytics
+ * proof, which builds with a stand-in key and blocks the network, opts in with VITE_ANALYTICS_ANY_HOST=1.
+ */
+const SITE_HOSTS = ['drydock.design', 'www.drydock.design']
+const onSite = () => SITE_HOSTS.includes(window.location.hostname) || import.meta.env.VITE_ANALYTICS_ANY_HOST === '1'
+
+/** Whether anything can ever be sent from this page: a key, a browser on the live site, and no opt-out. Read once. */
+const enabled = Boolean(KEY) && typeof window !== 'undefined' && onSite() && !optedOut()
 
 /** Send now if PostHog is up, or keep it until it is (and never, when nothing can be sent). */
 function send(fn: () => void) {

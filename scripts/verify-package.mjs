@@ -8,6 +8,7 @@
  */
 import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {execSync, spawn} from 'node:child_process'
+import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 
@@ -43,7 +44,14 @@ createRoot(document.getElementById('root')!).render(
     </main>
 )
 `)
-const run = (cmd) => execSync(cmd, {cwd: dir, stdio: 'inherit'})
+// The tools this installs and runs are the newest in each range, not pinned, and a release runs this with the npm login
+// and the Cloudflare login on disk: so no install scripts, and every one of them runs with an empty home folder (no
+// ~/.npmrc, no wrangler or gh config), sharing only the npm cache (the security review, 2026-12-17).
+const sandbox = path.join(os.tmpdir(), `drydock-verify-home-${process.pid}`)
+mkdirSync(sandbox, {recursive: true})
+const env = {...process.env, HOME: sandbox, USERPROFILE: sandbox, XDG_CONFIG_HOME: path.join(sandbox, '.config'), npm_config_userconfig: path.join(sandbox, '.npmrc'), npm_config_cache: process.env.npm_config_cache || path.join(os.homedir(), '.npm')}
+process.on('exit', () => rmSync(sandbox, {recursive: true, force: true}))
+const run = (cmd) => execSync(cmd, {cwd: dir, stdio: 'inherit', env})
 console.log(`\n▸ installing ${tgz} + peers`)
 // No install scripts: a release runs this with the npm login on disk, and these versions aren't pinned.
 run(`npm install --ignore-scripts --no-audit --no-fund --loglevel=error "${path.join(pkgDir, tgz)}" react@19 react-dom@19 @base-ui/react@1 @phosphor-icons/react@2 tailwindcss@4 @tailwindcss/vite@4 vite@7 @vitejs/plugin-react@5 typescript@5 @types/react@19 @types/react-dom@19`)
@@ -73,8 +81,8 @@ writeFileSync(path.join(dir, 'lint-fixture.jsx'), [
     "    </div>",
     ")",
 ].join('\n'))
-run('npm install --no-audit --no-fund --loglevel=error eslint@9')
-const lint = JSON.parse(execSync('npx eslint -f json lint-fixture.jsx || true', {cwd: dir, encoding: 'utf8'}))
+run('npm install --ignore-scripts --no-audit --no-fund --loglevel=error eslint@9')
+const lint = JSON.parse(execSync('npx eslint -f json lint-fixture.jsx || true', {cwd: dir, encoding: 'utf8', env}))
 const caught = new Set((lint[0]?.messages ?? []).map((m) => m.ruleId))
 const wanted = ['drydock/no-raw-values', 'drydock/spacing-axis', 'drydock/use-text-styles', 'drydock/literal-class-names']
 const missed = wanted.filter((r) => !caught.has(r))
@@ -94,7 +102,7 @@ const cases = [
     [null, 'export const j = brand.colors[`text-on-${tone}`] ?? <div className="gap-y-density-md gap-x-md bg-primary-action/50" />'],
 ]
 writeFileSync(path.join(dir, 'lint-cases.jsx'), cases.map(([, code]) => code).join('\n'))
-const found = JSON.parse(execSync('npx eslint -f json lint-cases.jsx || true', {cwd: dir, encoding: 'utf8'}))[0]?.messages ?? []
+const found = JSON.parse(execSync('npx eslint -f json lint-cases.jsx || true', {cwd: dir, encoding: 'utf8', env}))[0]?.messages ?? []
 const wrongCases = cases.flatMap(([want, code], i) => {
     const got = found.filter((m) => m.line === i + 1).map((m) => m.ruleId)
     return (want ? got.includes(want) : got.length === 0) ? [] : [`${code}  → wanted ${want ?? 'nothing'}, got ${got.join(', ') || 'nothing'}`]
@@ -128,7 +136,7 @@ console.log('▸ building'); run('npx vite build --logLevel error')
 
 console.log('▸ rendering')
 const {chromium, webkit} = await import('playwright')
-const srv = spawn('npx', ['vite', 'preview', '--port', '4179', '--strictPort'], {cwd: dir, stdio: 'ignore'})
+const srv = spawn('npx', ['vite', 'preview', '--port', '4179', '--strictPort'], {cwd: dir, stdio: 'ignore', env})
 await new Promise((r) => setTimeout(r, 2500))
 let browser
 try {

@@ -84,6 +84,14 @@ function main() {
     try { out('npm whoami') } catch { die('not logged in to npm — run: npm login') }
     // GitHub's main, as it is now: the release pushes on top of it at the end.
     try { out('git fetch --quiet origin main') } catch { die("couldn't reach GitHub to check main: run the release again when you're online") }
+    // A main that's behind GitHub's would be published and deployed, then refused at the push (the security review,
+    // 2026-12-17). Ahead is fine: the release pushes your commits with it. Checked before a stopped release is finished
+    // too: its site would be deployed over a newer one.
+    try { out('git merge-base --is-ancestor origin/main HEAD') } catch { die("GitHub's main has commits this one doesn't: pull them first (git pull --ff-only), then release") }
+    const tagAt = (v) => {
+        try { return out(`git rev-parse --verify --quiet v${v}^{commit}`) } catch { return '' }
+    }
+    const tagOnGitHub = (v) => out(`git ls-remote --tags origin refs/tags/v${v}`) !== ''
 
     // A release that stopped part way is finished, not re-cut: running again used to bump, leaving tagged versions that
     // never reached npm; and one that reached npm used to fall through to the changelog check below, which a release
@@ -97,20 +105,21 @@ function main() {
     }
     const left = pending ? remainingSteps({pending, published: onNpm(pending), pushed: pushed()}) : null
     if (left) {
+        // The tag the push sends must be this commit's: an older v<version> made by hand would go out as the release.
+        if (tagAt(pending) !== out('git rev-parse HEAD')) die(`the tag v${pending} isn't on this release commit: look at it (git show v${pending}) before going on`)
         console.log(left.includes('publish')
             ? `\n▸ v${pending} is committed and tagged but isn't on npm yet: finishing it`
             : `\n▸ v${pending} is on npm but the release stopped before the end: deploying and pushing it`)
         // Not on npm yet: build the site (and the package with it) before publishing, as a new release does.
         if (left.includes('publish')) {
             sh('node scripts/build-site.mjs')
+            sh('node scripts/verify-package.mjs')
             if (!existsSync(path.join(root, tarball(pending)))) die(`the build made no ${tarball(pending)}`)
+            if (out('git status --porcelain')) die('the build changed files in the repository (git status): the package would ship what nobody committed. Look at them first')
         }
         finish(pending, left, {built: left.includes('publish')})
         process.exit(0)
     }
-    // A main that's behind GitHub's would be published and deployed, then refused at the push (the security review,
-    // 2026-12-17). Ahead is fine: the release pushes your commits with it.
-    try { out('git merge-base --is-ancestor origin/main HEAD') } catch { die("GitHub's main has commits this one doesn't: pull them first (git pull --ff-only), then release") }
     const changelogPath = path.join(root, 'CHANGELOG.md')
     const changelog = readFileSync(changelogPath, 'utf8')
     const m = changelog.match(/## Unreleased\n([\s\S]*?)(?=\n## |\s*$)/)
@@ -122,6 +131,11 @@ function main() {
     // 2. bump
     sh(`npm version ${bump} --no-git-tag-version`)
     const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
+    const undoBump = () => sh('git checkout -- package.json package-lock.json')
+    if (tagAt(version) || tagOnGitHub(version)) {
+        undoBump()
+        die(`a tag v${version} already exists (here or on GitHub): pick another version`)
+    }
     console.log(`\n▸ releasing v${version}`)
 
     // 3. build + prove: the site build runs the package build first, then the site, its prerender and Storybook. If
@@ -130,8 +144,15 @@ function main() {
         sh('node scripts/build-site.mjs')
         sh('node scripts/verify-package.mjs')
     } catch {
-        sh('git checkout -- package.json package-lock.json')
+        undoBump()
         die(`the build or the install proof failed (above): nothing was committed or published, and package.json is back at ${JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version}. Fix it, then run the release again.`)
+    }
+    // What the build packed is what's committed, plus the bump: a file it (or anything else) changed meanwhile would
+    // ship in the tarball without ever being committed.
+    const changed = out('git status --porcelain').split('\n').filter((l) => l && !/^ M package(-lock)?\.json$/.test(l))
+    if (changed.length) {
+        undoBump()
+        die(`the build changed files in the repository, so the package would ship what nobody committed:\n${changed.map((l) => `  ${l}`).join('\n')}\nLook at them, then run the release again.`)
     }
 
     // 4. changelog

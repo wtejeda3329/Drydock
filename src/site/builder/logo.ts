@@ -5,15 +5,18 @@
  *
  * The file is untrusted: it's rendered inline on drydock.design and ships in the export as `logo.svg`, which apps
  * inline too. So none of it is kept as it came. It's parsed as XML and a NEW mark is built from it, element by
- * element: only shape, grouping, text, clip, mask and filter-effect elements; only geometry and paint attributes,
- * under their own SVG names; values in a plain character set; links only to `#ids` inside the file, renamed so they
- * can't reach the page's. Scripts, handlers, `<style>`, `class`, `<foreignObject>`, `<image>`, animation, outside URLs,
- * and `<title>` / `<desc>` (text an agent reading `logo.svg` could take for instructions) don't survive. A `<style>`
- * block's rules (how Illustrator exports) are applied to the shapes they match first, so a class-styled outline stays
- * an outline. Then the result is parsed again the way the page will parse it, as HTML, and refused unless every
- * element and attribute there is on the lists.
- * (2026-12-17, the security pass before the repo went public: the regexes this replaced kept unquoted handlers, and
- * the first allowlist, which cleaned attributes in place, let one spelled `Style` through unfiltered.)
+ * element: only shape, grouping, text, clip, mask and filter-effect elements; only geometry and paint attributes, under
+ * their own SVG names, each value in its own format (numbers, path data, a keyword from a list); links only to ids
+ * inside the file, renumbered so they can't meet the page's. The outer `<svg>` keeps only its size and color and clips
+ * what it holds (`overflow:hidden`): its transform, filter and the rest move onto a group inside it, because on the
+ * outer element they act on the page's box and could paint over the whole page. Scripts, handlers, `<style>`, `class`,
+ * `<foreignObject>`, `<image>`, animation, outside URLs and `<title>` / `<desc>` (text an agent reading `logo.svg`
+ * could take for instructions) don't survive; a `<style>` block's rules (how Illustrator exports) are applied to the
+ * shapes they match first, so a class-styled outline stays an outline. A file that would make the browser draw too
+ * much (`<use>` of `<use>` of …, a huge blur) is refused or tamed. Then the result is parsed again the way the page
+ * will parse it, as HTML, and refused unless every element and attribute there is on the lists.
+ * (2026-12-17, the security pass and the reviews before the repo went public: the regexes this replaced kept unquoted
+ * handlers; the first allowlist let an attribute spelled `Style` through; a root `transform` or `filter` covered the page.)
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg'
@@ -30,48 +33,97 @@ const ELEMENTS = new Map(
     ].map((n) => [n.toLowerCase(), n]),
 )
 const TEXT_ELEMENTS = new Set(['text', 'tspan'])
+/** What the outer `<svg>` keeps; everything else it carried goes on a group inside it. */
+const ROOT_ATTRIBUTES = new Set(['viewBox', 'width', 'height', 'preserveAspectRatio', 'fill'])
+/** A mark that would draw more than this many elements, counting each `<use>` as what it copies, is refused. */
+const MAX_DRAWN = 20000
+/** A logo's words: a wordmark fits; a page of text doesn't. */
+const MAX_TEXT = 300
 
-/** Numbers, lengths and lists of them, and transform functions: path data, points, matrices. No quotes, colons or slashes. */
-const GEOMETRY = (v: string) => /^[\w\s.,()%+-]*$/.test(v) && !/url|image|var|attr|env/i.test(v)
-/** Everything else: keywords, numbers, quoted font names, colors (#hex, rgb(), hsl()) and `url(#id)`; nothing else in parentheses. */
-const FUNCTIONS = /(?:rgba?|hsla?)\([\d\s.,%/+-]*\)|url\(\s*['"]?#[\w-]+['"]?\s*\)/gi
-const PLAIN = (v: string) => /^[\w\s.,%#'"+-]*$/.test(v.replace(FUNCTIONS, ''))
+type Check = (v: string) => boolean
+/** Numbers with units, alone or in a list: lengths, points, a viewBox, a matrix's values. Nothing a sentence fits in. */
+const NUMBERS: Check = (v) => /^(?:[\d\s.,eE+-]|px|em|ex|pt|pc|cm|mm|in|%)*$/.test(v)
+/** Path data: numbers and the path commands. */
+const PATH: Check = (v) => /^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]*$/.test(v)
+/** A transform list. */
+const TRANSFORM: Check = (v) => /^(?:[\d\s.,eE+()-]|matrix|translate|scale|rotate|skewX|skewY)*$/.test(v)
+const oneOf = (...words: string[]): Check => {
+    const set = new Set(words)
+    return (v) => set.has(v.trim())
+}
+/** A filter result's name (`in`, `in2`, `result`). */
+const NAME: Check = (v) => /^[A-Za-z][\w-]{0,31}$/.test(v.trim())
+/** A font stack: names, quotes, commas. */
+const FONT: Check = (v) => /^[\w\s,'"-]{1,64}$/.test(v)
+const BLEND = oneOf('normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'color-dodge', 'color-burn', 'hard-light', 'soft-light', 'difference', 'exclusion', 'hue', 'saturation', 'color', 'luminosity', 'plus-lighter')
+const UNITS = oneOf('userSpaceOnUse', 'objectBoundingBox')
 const LOCAL_REF = /^url\(\s*['"]?#([\w-]+)['"]?\s*\)$/i
-
-/** Ids are renamed so a mark can't collide with, or point at, the page's own elements; a mark already renamed keeps its names. */
-const PREFIX = 'dd-mark-'
-const renamed = (id: string) => (id.startsWith(PREFIX) ? id : PREFIX + id)
-const relink = (v: string) => v.replace(/url\(\s*['"]?#([\w-]+)['"]?\s*\)/gi, (_, id: string) => `url(#${renamed(id)})`)
 
 /** Paint: anything but none / transparent becomes currentColor (`none` stays none, so outlines stay outlines). */
 const paint = (v: string) => (/^\s*(none|transparent)\s*$/i.test(v) ? 'none' : 'currentColor')
 
-type Rule = {name: string; ok: (v: string) => boolean; out?: (v: string) => string}
-const rules = (names: string[], ok: Rule['ok']): Rule[] => names.map((name) => ({name, ok}))
-/** The attributes kept, by their SVG names, each with the check its value must pass and what it's written as. */
+type Rule = {name: string; ok: Check; kind?: 'paint' | 'ref' | 'id' | 'href' | 'style' | 'effect'}
+const numbers = (...names: string[]): Rule[] => names.map((name) => ({name, ok: NUMBERS}))
+/** The attributes kept, by their SVG names, each with the format its value must have. */
 const ATTRIBUTES = new Map(
-    ([
-        ...rules(['viewBox', 'width', 'height', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'd', 'points', 'transform', 'dx', 'dy',
-            'stroke-width', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'fill-opacity', 'stroke-opacity', 'flood-opacity',
-            'values', 'stdDeviation', 'k1', 'k2', 'k3', 'k4', 'radius', 'font-size', 'letter-spacing'], GEOMETRY),
-        ...rules(['version', 'preserveAspectRatio', 'stroke-linecap', 'stroke-linejoin', 'fill-rule', 'clip-rule', 'display', 'visibility',
-            'vector-effect', 'clipPathUnits', 'maskUnits', 'maskContentUnits', 'mask-type', 'paint-order', 'shape-rendering', 'filterUnits',
-            'primitiveUnits', 'color-interpolation-filters', 'flood-color', 'result', 'in', 'in2', 'type', 'operator', 'mode', 'mix-blend-mode',
-            'font-family', 'font-weight', 'font-style', 'text-anchor', 'dominant-baseline'], PLAIN),
-        ...rules(['clip-path', 'mask', 'filter'], (v) => v.trim() === 'none' || LOCAL_REF.test(v.trim())).map((r) => ({...r, out: relink})),
-        ...rules(['fill', 'stroke'], () => true).map((r) => ({...r, out: paint})),
-        {name: 'id', ok: (v) => /^[\w-]+$/.test(v), out: renamed},
-        {name: 'href', ok: (v) => /^#[\w-]+$/.test(v.trim()), out: (v) => `#${renamed(v.trim().slice(1))}`},
-        {name: 'style', ok: () => true}, // filtered declaration by declaration
-    ] as Rule[]).map((r) => [r.name.toLowerCase(), r]),
+    (
+        [
+            ...numbers('viewBox', 'width', 'height', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'points', 'dx', 'dy',
+                'stroke-width', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset', 'opacity', 'fill-opacity', 'stroke-opacity',
+                'flood-opacity', 'values', 'k1', 'k2', 'k3', 'k4', 'font-size', 'letter-spacing'),
+            {name: 'd', ok: PATH},
+            {name: 'transform', ok: TRANSFORM},
+            {name: 'stdDeviation', ok: NUMBERS, kind: 'effect'},
+            {name: 'radius', ok: NUMBERS, kind: 'effect'},
+            {name: 'preserveAspectRatio', ok: (v) => /^\s*(none|x(Min|Mid|Max)Y(Min|Mid|Max))(\s+(meet|slice))?\s*$/.test(v)},
+            {name: 'stroke-linecap', ok: oneOf('butt', 'round', 'square')},
+            {name: 'stroke-linejoin', ok: oneOf('miter', 'round', 'bevel', 'miter-clip', 'arcs')},
+            {name: 'fill-rule', ok: oneOf('nonzero', 'evenodd')},
+            {name: 'clip-rule', ok: oneOf('nonzero', 'evenodd')},
+            {name: 'display', ok: oneOf('inline', 'block', 'none', 'inherit')},
+            {name: 'visibility', ok: oneOf('visible', 'hidden', 'collapse', 'inherit')},
+            {name: 'vector-effect', ok: oneOf('none', 'non-scaling-stroke')},
+            {name: 'clipPathUnits', ok: UNITS},
+            {name: 'maskUnits', ok: UNITS},
+            {name: 'maskContentUnits', ok: UNITS},
+            {name: 'filterUnits', ok: UNITS},
+            {name: 'primitiveUnits', ok: UNITS},
+            {name: 'mask-type', ok: oneOf('luminance', 'alpha')},
+            {name: 'paint-order', ok: (v) => /^\s*(normal|(fill|stroke|markers)(\s+(fill|stroke|markers)){0,2})\s*$/.test(v)},
+            {name: 'shape-rendering', ok: oneOf('auto', 'optimizeSpeed', 'crispEdges', 'geometricPrecision')},
+            {name: 'color-interpolation-filters', ok: oneOf('auto', 'sRGB', 'linearRGB')},
+            {name: 'result', ok: NAME},
+            {name: 'in', ok: NAME},
+            {name: 'in2', ok: NAME},
+            {name: 'type', ok: oneOf('matrix', 'saturate', 'hueRotate', 'luminanceToAlpha')},
+            {name: 'operator', ok: oneOf('over', 'in', 'out', 'atop', 'xor', 'lighter', 'arithmetic', 'erode', 'dilate')},
+            {name: 'mode', ok: BLEND},
+            {name: 'mix-blend-mode', ok: BLEND},
+            {name: 'font-family', ok: FONT},
+            {name: 'font-weight', ok: oneOf('normal', 'bold', 'bolder', 'lighter', '100', '200', '300', '400', '500', '600', '700', '800', '900')},
+            {name: 'font-style', ok: oneOf('normal', 'italic', 'oblique')},
+            {name: 'text-anchor', ok: oneOf('start', 'middle', 'end')},
+            {name: 'dominant-baseline', ok: oneOf('auto', 'alphabetic', 'ideographic', 'middle', 'central', 'mathematical', 'hanging', 'text-top', 'text-bottom')},
+            {name: 'clip-path', ok: (v) => LOCAL_REF.test(v.trim()) || v.trim() === 'none', kind: 'ref'},
+            {name: 'mask', ok: (v) => LOCAL_REF.test(v.trim()) || v.trim() === 'none', kind: 'ref'},
+            {name: 'filter', ok: (v) => LOCAL_REF.test(v.trim()) || v.trim() === 'none', kind: 'ref'},
+            {name: 'fill', ok: () => true, kind: 'paint'},
+            {name: 'stroke', ok: () => true, kind: 'paint'},
+            {name: 'flood-color', ok: () => true, kind: 'paint'},
+            {name: 'id', ok: (v) => /^[\w-]{1,64}$/.test(v), kind: 'id'},
+            {name: 'href', ok: (v) => /^#[\w-]{1,64}$/.test(v.trim()), kind: 'href'},
+            {name: 'style', ok: () => true, kind: 'style'},
+        ] as Rule[]
+    ).map((r) => [r.name.toLowerCase(), r]),
 )
 
 /** CSS properties kept from `style` attributes and `<style>` rules: paint, opacity and type only; nothing loads a file. */
-const PROPERTIES = new Set([
+const PROPERTY_NAMES = [
     'fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'stroke-dasharray', 'stroke-dashoffset',
-    'fill-rule', 'clip-rule', 'opacity', 'fill-opacity', 'stroke-opacity', 'display', 'visibility', 'mask-type', 'mix-blend-mode', 'isolation',
+    'fill-rule', 'clip-rule', 'opacity', 'fill-opacity', 'stroke-opacity', 'display', 'visibility', 'mask-type', 'mix-blend-mode',
     'paint-order', 'flood-color', 'flood-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor',
-])
+]
+const PROPERTIES = new Map<string, Check>([...PROPERTY_NAMES.map((p): [string, Check] => [p, ATTRIBUTES.get(p)!.ok]), ['isolation', oneOf('auto', 'isolate')]])
 
 function declarations(css: string): [string, string][] {
     return css.split(';').flatMap((d) => {
@@ -79,8 +131,9 @@ function declarations(css: string): [string, string][] {
         if (i < 0) return []
         const prop = d.slice(0, i).trim().toLowerCase()
         const value = d.slice(i + 1).replace(/!important/gi, '').trim()
-        if (!PROPERTIES.has(prop) || !value || !PLAIN(value)) return []
-        return [[prop, prop === 'fill' || prop === 'stroke' ? paint(value) : relink(value)]]
+        const ok = PROPERTIES.get(prop)
+        if (!ok || !value || !ok(value)) return []
+        return [[prop, ATTRIBUTES.get(prop)?.kind === 'paint' ? paint(value) : value]]
     })
 }
 const styleText = (d: [string, string][]) => d.map(([p, v]) => `${p}:${v}`).join(';')
@@ -91,22 +144,46 @@ function parsesClean(markup: string): boolean {
     t.innerHTML = markup
     const top = Array.from(t.content.childNodes)
     if (top.length !== 1 || !(top[0] instanceof Element)) return false
-    const ok = (el: Element, inText: boolean): boolean => {
+    const ok = (el: Element, inText: boolean, root: boolean): boolean => {
         if (el.namespaceURI !== SVG_NS || ELEMENTS.get(el.localName.toLowerCase()) !== el.localName) return false
         for (const a of Array.from(el.attributes)) {
             const known =
                 a.namespaceURI === XLINK_NS ? a.localName === 'href' :
                 a.namespaceURI === XML_NS ? a.localName === 'space' :
                 a.namespaceURI === 'http://www.w3.org/2000/xmlns/' ? true :
-                !a.namespaceURI && ATTRIBUTES.get(a.name.toLowerCase())?.name === a.name
+                !a.namespaceURI && (root ? ROOT_ATTRIBUTES.has(a.name) || (a.name === 'style' && a.value === 'overflow:hidden') : ATTRIBUTES.get(a.name.toLowerCase())?.name === a.name)
             if (!known) return false
         }
         const text = inText || TEXT_ELEMENTS.has(el.localName)
         return Array.from(el.childNodes).every((n) =>
-            n.nodeType === Node.ELEMENT_NODE ? ok(n as Element, text) : n.nodeType === Node.TEXT_NODE && (text || !n.textContent?.trim()),
+            n.nodeType === Node.ELEMENT_NODE ? ok(n as Element, text, false) : n.nodeType === Node.TEXT_NODE && (text || !n.textContent?.trim()),
         )
     }
-    return top[0].localName === 'svg' && ok(top[0], false)
+    return top[0].localName === 'svg' && ok(top[0], false, true)
+}
+
+/** How many elements the browser would draw, each `<use>` counting as what it copies; Infinity for a `<use>` loop. */
+function drawnCount(root: Element): number {
+    const byId = new Map<string, Element>()
+    for (const el of Array.from(root.querySelectorAll('[id]'))) if (!byId.has(el.id)) byId.set(el.id, el)
+    const memo = new Map<Element, number>()
+    const open = new Set<Element>()
+    const count = (el: Element): number => {
+        const known = memo.get(el)
+        if (known !== undefined) return known
+        if (open.has(el)) return Infinity
+        open.add(el)
+        let n = 1
+        for (const child of Array.from(el.children)) n += count(child)
+        if (el.localName === 'use') {
+            const target = byId.get((el.getAttribute('href') ?? el.getAttributeNS(XLINK_NS, 'href') ?? '').slice(1))
+            if (target) n += count(target)
+        }
+        open.delete(el)
+        memo.set(el, n)
+        return n
+    }
+    return count(root)
 }
 
 export function toBrandMark(svgText: string): string | null {
@@ -118,6 +195,22 @@ export function toBrandMark(svgText: string): string | null {
     // namespace is dropped even when its name is on the list.
     const known = (el: Element) => (el.namespaceURI === SVG_NS || el.namespaceURI === null) && ELEMENTS.has(el.localName.toLowerCase())
     if (root.localName.toLowerCase() !== 'svg' || !known(root)) return null
+
+    // Blurs and outlines stay within a quarter of the drawing's size (a 3000 radius froze Firefox).
+    const box = (root.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
+    const size = box.length === 4 && box.every(Number.isFinite) ? Math.max(box[2], box[3]) : 256
+    const effect = (v: string) => v.trim().split(/[\s,]+/).map((n) => String(Math.min(Math.abs(Number(n)) || 0, Math.max(1, size / 4)))).join(' ')
+
+    // Ids are renumbered in document order (`dd-mark-1`, …): no name of the file's own survives, and none can meet the
+    // page's. A reference to an id the file doesn't keep is dropped.
+    const ids = new Map<string, string>()
+    const number = (el: Element) => {
+        const id = el.getAttribute('id')
+        if (id && /^[\w-]{1,64}$/.test(id) && !ids.has(id)) ids.set(id, `dd-mark-${ids.size + 1}`)
+        for (const child of Array.from(el.children)) if (known(child)) number(child)
+    }
+    number(root)
+    const relink = (v: string) => v.replace(/url\(\s*['"]?#([\w-]+)['"]?\s*\)/gi, (_, id: string) => (ids.has(id) ? `url(#${ids.get(id)})` : ''))
 
     // <style> blocks: each rule's declarations go on what it matches, after one another in order, under the element's own.
     const ruled = new Map<Element, [string, string][]>()
@@ -137,6 +230,7 @@ export function toBrandMark(svgText: string): string | null {
     }
 
     const out = document.implementation.createDocument(SVG_NS, null, null)
+    let textLength = 0
     const build = (src: Element, inText: boolean): Element => {
         const name = ELEMENTS.get(src.localName.toLowerCase())!
         const el = out.createElementNS(SVG_NS, name)
@@ -152,12 +246,21 @@ export function toBrandMark(svgText: string): string | null {
             const xlink = attr.namespaceURI === XLINK_NS && attr.localName === 'href'
             const rule = xlink ? ATTRIBUTES.get('href') : attr.namespaceURI ? undefined : ATTRIBUTES.get(attr.localName.toLowerCase())
             if (!rule || el.hasAttribute(rule.name) || (rule.name === 'href' && el.hasAttributeNS(XLINK_NS, 'href')) || !rule.ok(attr.value)) continue
-            const value = rule.out ? rule.out(attr.value) : attr.value
-            if (rule.name === 'style') {
-                const kept = declarations(value)
+            const v = attr.value
+            if (rule.kind === 'style') {
+                const kept = declarations(v).map(([p, value]): [string, string] => [p, relink(value)]).filter(([, value]) => value)
                 if (kept.length) el.setAttribute('style', styleText(kept))
-            } else if (xlink) el.setAttributeNS(XLINK_NS, 'xlink:href', value)
-            else el.setAttribute(rule.name, value)
+            } else if (rule.kind === 'paint') el.setAttribute(rule.name, paint(v))
+            else if (rule.kind === 'effect') el.setAttribute(rule.name, effect(v))
+            else if (rule.kind === 'id') el.setAttribute('id', ids.get(v)!)
+            else if (rule.kind === 'ref') {
+                const linked = v.trim() === 'none' ? 'none' : relink(v.trim())
+                if (linked) el.setAttribute(rule.name, linked)
+            } else if (rule.kind === 'href') {
+                const target = ids.get(v.trim().slice(1))
+                if (target && xlink) el.setAttributeNS(XLINK_NS, 'xlink:href', `#${target}`)
+                else if (target) el.setAttribute('href', `#${target}`)
+            } else el.setAttribute(rule.name, v)
         }
         const fromRules = ruled.get(src)
         if (fromRules?.length) {
@@ -166,13 +269,32 @@ export function toBrandMark(svgText: string): string | null {
         }
         for (const node of Array.from(src.childNodes)) {
             if (node.nodeType === Node.ELEMENT_NODE && known(node as Element)) el.append(build(node as Element, text))
-            else if (text && (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.CDATA_SECTION_NODE)) el.append(out.createTextNode(node.textContent ?? ''))
+            else if (text && (node.nodeType === Node.TEXT_NODE || node.nodeType === Node.CDATA_SECTION_NODE)) {
+                textLength += node.textContent?.length ?? 0
+                el.append(out.createTextNode(node.textContent ?? ''))
+            }
         }
         return el
     }
-    const mark = build(root, false)
+    const built = build(root, false)
+
+    // The outer <svg> keeps its size and color only; anything else it carried acts on the page's box (a transform or
+    // filter there painted over the whole page), so it moves onto a group that holds the drawing, inside the clip.
+    const mark = out.createElementNS(SVG_NS, 'svg')
+    const inner = out.createElementNS(SVG_NS, 'g')
+    for (const attr of Array.from(built.attributes)) {
+        if (ROOT_ATTRIBUTES.has(attr.localName) && !attr.namespaceURI) mark.setAttribute(attr.localName, attr.value)
+        else if (attr.namespaceURI === XML_NS) inner.setAttributeNS(XML_NS, 'xml:space', attr.value)
+        else if (attr.localName !== 'style' || attr.value !== 'overflow:hidden') inner.setAttribute(attr.localName, attr.value)
+    }
     // The root paints currentColor by default so unattributed shapes pick it up too.
     if (!mark.hasAttribute('fill')) mark.setAttribute('fill', 'currentColor')
+    mark.setAttribute('style', 'overflow:hidden')
+    const holder = inner.attributes.length ? inner : mark
+    holder.append(...Array.from(built.childNodes))
+    if (holder === inner) mark.append(inner)
+
+    if (textLength > MAX_TEXT || drawnCount(mark) > MAX_DRAWN) return null
     const markup = new XMLSerializer().serializeToString(mark)
     return parsesClean(markup) ? markup : null
 }

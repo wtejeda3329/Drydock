@@ -14,7 +14,7 @@
  *   LICENSE          MIT (Will Tejeda) — the copyright notice must travel with every copy
  * Run: node scripts/build-package.mjs  →  dist-package/drydock-design-system-<version>.tgz
  */
-import {cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
+import {cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -24,6 +24,19 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const out = path.join(root, 'dist-package')
 const run = (cmd) => execSync(cmd, {cwd: root, stdio: 'inherit'})
 const rootPkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
+// What the package copies from the source tree (tokens/, skills/, the usage guides) is what git tracks: a stray or
+// gitignored file there (a key, a .env, a draft) never ships (the security review, 2026-12-17). Outside a checkout,
+// everything is copied as before.
+let tracked = null
+try {
+    tracked = new Set(execSync('git ls-files -z -- tokens skills src/Components', {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().split('\0').filter(Boolean).map((f) => path.join(root, f)))
+} catch { /* not a checkout */ }
+const skipped = []
+const isTracked = (file) => {
+    if (!tracked || tracked.has(file) || statSync(file).isDirectory()) return true
+    skipped.push(path.relative(root, file))
+    return false
+}
 let commit = 'unknown'
 try { commit = execSync('git rev-parse --short HEAD', {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().trim() } catch { /* not a checkout */ }
 
@@ -136,7 +149,7 @@ for (const f of readdirSync(out)) if (f.endsWith('.js') && f !== 'dist') rmSync(
 const guides = path.join(out, 'docs/components')
 mkdirSync(guides, {recursive: true})
 const walk = (dir) => readdirSync(dir, {withFileTypes: true}).flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]))
-for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith('.mdx'))) {
+for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith('.mdx') && isTracked(f))) {
     const md = readFileSync(f, 'utf8')
         // Only the page's own imports, at the top: the examples' imports inside code fences stay.
         .replace(/^(?:(?:import .*|\s*)\n)+/, '')
@@ -163,6 +176,8 @@ const fontsCss = readFileSync(path.join(root, 'src/styles/fonts.css'), 'utf8')
 mkdirSync(path.join(out, 'fonts'), {recursive: true})
 const fontFiles = [...fontsCss.matchAll(/url\('\.\.\/Assets\/Fonts\/([^']+)'\)/g)].map((m) => m[1])
 for (const f of new Set(fontFiles)) cpSync(path.join(root, 'src/Assets/Fonts', f), path.join(out, 'fonts', f))
+// The OFL travels with the faces (its section 2), and each face's copyright line with it.
+for (const f of ['OFL.txt', 'LICENSES.md']) cpSync(path.join(root, 'src/Assets/Fonts', f), path.join(out, 'fonts', f))
 writeFileSync(path.join(out, 'styles/fonts.css'), fontsCss.replace(/url\('\.\.\/Assets\/Fonts\//g, "url('../fonts/"))
 writeFileSync(path.join(out, 'drydock.css'), `/* Drydock Design System — the Tailwind v4 stylesheet. Import it once from your main CSS:
      @import "drydock-design-system/drydock.css";
@@ -180,8 +195,9 @@ writeFileSync(path.join(out, 'drydock.css'), `/* Drydock Design System — the T
 mkdirSync(path.join(out, 'generated'), {recursive: true})
 for (const f of ['drydock.css', 'tailwind.theme.css']) cpSync(path.join(root, 'generated', f), path.join(out, 'generated', f))
 cpSync(path.join(root, 'generated/tailwind.preset.js'), path.join(out, 'generated/tailwind.preset.cjs'))
-cpSync(path.join(root, 'tokens'), path.join(out, 'tokens'), {recursive: true, filter: (src) => !src.includes(`${path.sep}snapshots`)})
-cpSync(path.join(root, 'skills'), path.join(out, 'skills'), {recursive: true})
+cpSync(path.join(root, 'tokens'), path.join(out, 'tokens'), {recursive: true, filter: (src) => !src.includes(`${path.sep}snapshots`) && isTracked(src)})
+cpSync(path.join(root, 'skills'), path.join(out, 'skills'), {recursive: true, filter: isTracked})
+if (skipped.length) console.warn(`\n▸ not in the package (not tracked by git; commit them to ship them):\n${skipped.map((f) => `  ${f}`).join('\n')}\n`)
 cpSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), path.join(out, 'README.md'))
 cpSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE'))
 
@@ -197,6 +213,8 @@ const pkg = {
     author: 'Will Tejeda',
     keywords: ['design-system', 'design-tokens', 'tokens', 'multi-brand', 'white-label', 'theming', 'themes', 'dark-mode', 'density', 'react', 'react-19', 'components', 'component-library', 'ui-kit', 'base-ui', 'tailwind', 'tailwindcss', 'tailwind-v4', 'figma', 'figma-variables', 'accessible', 'a11y', 'eslint-plugin', 'ai', 'llm', 'agent-skill', 'claude-code', 'cursor', 'drydock'],
     sideEffects: ['**/*.css'],
+    // Only these ship (with package.json, README.md and LICENSE, which npm always adds), whatever else is in the folder.
+    files: ['dist', 'docs', 'eslint', 'fonts', 'generated', 'styles', 'skills/*/SKILL.md', 'tokens/**/*.json', 'drydock.css', 'drydock.compiled.css', 'drydock.json'],
     main: './dist/index.js',
     module: './dist/index.js',
     types: './dist/index.d.ts',

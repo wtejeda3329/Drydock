@@ -17,11 +17,15 @@ import {fileURLToPath} from 'node:url'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
+/** Every font file fonts-commercial.css names (licensed faces, kept out of git on purpose). */
+export function commercialFontFiles() {
+    const css = readFileSync(path.join(root, 'src/styles/fonts-commercial.css'), 'utf8')
+    return [...new Set([...css.matchAll(/url\('\.\.\/Assets\/Fonts\/([^']+)'\)/g)].map((m) => m[1]))]
+}
+
 /** The font files fonts-commercial.css names that aren't in src/Assets/Fonts/. */
 export function missingCommercialFonts() {
-    const css = readFileSync(path.join(root, 'src/styles/fonts-commercial.css'), 'utf8')
-    const files = [...new Set([...css.matchAll(/url\('\.\.\/Assets\/Fonts\/([^']+)'\)/g)].map((m) => m[1]))]
-    return files.filter((f) => !existsSync(path.join(root, 'src/Assets/Fonts', f)))
+    return commercialFontFiles().filter((f) => !existsSync(path.join(root, 'src/Assets/Fonts', f)))
 }
 
 /** DRYDOCK_ALLOW_MISSING_FONTS=1: build in the fallback faces instead of stopping. */

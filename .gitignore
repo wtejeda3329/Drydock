@@ -64,4 +64,4 @@ dist-verify
 .dev.vars*
 *.pem
 *.key
-.claude/settings.local.json
+.claude/
