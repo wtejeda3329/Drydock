@@ -32,7 +32,7 @@ The site also serves the latest build, for an environment without registry acces
 @import "drydock-design-system/drydock.css";
 ```
 
-In a new Vite app that file is `src/index.css`: replace the template's rules with this line, and delete `App.css` and its import. The template's rules sit outside Tailwind's layers, so they would override Drydock's type and colors.
+In a new app, this line replaces the template's own CSS: Vite's `src/index.css` (delete `App.css` and its import too), Next.js's `app/globals.css`, React Router's `app/app.css`. The template's rules sit outside Tailwind's layers, so they would override Drydock's type and colors, and some of them use Tailwind's default colors (`bg-white`, `dark:bg-gray-950`), which don't exist here. The Tailwind setup create-next-app writes works as is.
 
 That is the whole Tailwind setup. The stylesheet imports Tailwind itself, registers the package's component sources so the classes they use are generated, and loads the tokens for every brand and theme, the open-license fonts and the composite text styles. Put your own `@source` and `@theme` rules after it. Tailwind's default color palette is turned off; only Drydock's tokens exist.
 
@@ -61,7 +61,7 @@ Put the three attributes on the root element (or on any subtree: the tokens are 
 | Lyfeboat | `lyfeboat` |
 | Swaytide | `swaytide` |
 
-`data-theme` is `dark` or `light`. `data-density` is `tight`, `normal` or `loose`, and it goes on the same element as `data-brand` or below it. A brand made in the Builder (step 8) adds its own `data-brand` value.
+`data-theme` is `dark` or `light`. `data-density` is `tight`, `normal` or `loose`, and it goes on the same element as `data-brand` or below it. A brand made in the Builder (step 9) adds its own `data-brand` value. In Next.js, they go on `<html>` in `app/layout.tsx`.
 
 ## 4. Use the Components
 
@@ -71,6 +71,8 @@ import {ArrowRightIcon} from '@phosphor-icons/react'
 
 <Button hierarchy="primary" size="md" trailingIcon={ArrowRightIcon}>Continue</Button>
 ```
+
+**Next.js (App Router):** every component renders from a Server Component (a page, by default). A page that hands a component a function, such as an `onClick` or a Phosphor icon as `trailingIcon` as above, needs `'use client'` at its top, or that part in a file of its own that has it. So do the helpers exported beside the components: the style helpers (`buttonStyles`, `glassSurface`, `textLinkStyles`), DatePicker's `toDateKey` and `fromDateKey`, and their constants.
 
 Every component ships with TypeScript types, so the props show in your editor; the declarations live under `node_modules/drydock-design-system/dist/`. Storybook documents each one with its variants and states.
 

@@ -42,11 +42,20 @@ const vite = await createServer({root, configFile: false, logLevel: 'error', ser
 const {ANCHOR_PAGES, COMPONENT_PAGES} = await vite.ssrLoadModule('/src/site/pages/hubs.ts')
 await vite.close()
 
-/** The hero copy's first paragraph, kept to whole sentences under `max` characters (a description, not the page); at
-    least its first sentence, however long. */
+/** The hero copy's first paragraph, kept to whole sentences under `max` characters (a description, not the page). A
+    first sentence longer than that is cut at a word, with "…"; a sentence that only leads into what follows ("Four
+    pieces:") goes. */
 function summary(text, max = 260) {
     const first = text.split(/\n\s*\n/)[0].trim()
-    if (first.length <= max) return first
+    const done = (out) => {
+        const parts = out.split(/(?<=[.!?:])\s+/)
+        while (parts.length > 1 && parts.at(-1).endsWith(':')) parts.pop()
+        out = parts.join(' ')
+        if (out.length <= max && !out.endsWith(':')) return out
+        const cut = out.slice(0, max - 1).replace(/[\s,;:—-]+\S*$/, '')
+        return `${cut}…`
+    }
+    if (first.length <= max) return done(first)
     // A sentence ends at . ! or ? followed by a space: a dot inside `logoPaths.ts` or a link's "?path=" doesn't end one.
     const sentences = first.split(/(?<=[.!?])\s+/)
     let out = ''
@@ -54,15 +63,16 @@ function summary(text, max = 260) {
         if (out && `${out} ${s}`.length > max) break
         out = out ? `${out} ${s}` : s
     }
-    return out.trim()
+    return done(out.trim())
 }
 
 // A search result shows about 155 characters of a description: a hub page's is its hero copy, cut to whole sentences,
 // with the line that says what the page belongs to when both fit (the title already names the hub and Drydock).
 const DESCRIPTION_MAX = 160
 function hubDescription(text, context) {
+    // Whole sentences and the context line if they fit together; otherwise the hero copy alone, cut to fit.
     const lede = summary(text, DESCRIPTION_MAX - context.length - 1)
-    return lede.length + 1 + context.length <= DESCRIPTION_MAX ? `${lede} ${context}` : summary(text, DESCRIPTION_MAX)
+    return lede.endsWith('…') ? summary(text, DESCRIPTION_MAX) : `${lede} ${context}`
 }
 
 // DRAFT (Tej to confirm): the line added after a hub page's own hero copy, so a search result or a model quoting the
@@ -349,10 +359,10 @@ const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
 const DATES = String.raw`\d{4}-\d{2}-\d{2}(?:\s+and\s+\d{4}-\d{2}-\d{2})?`
 const public_ = (md) => md
     .replace(new RegExp(String.raw` ?\(Tej,?\s+${DATES}(?:,\s+"[^"]*")?\)`, 'g'), '')
-    .replace(new RegExp(String.raw`\(Tej,?\s+${DATES}(?:[;,]|\s—)\s+`, 'g'), '(')
+    .replace(new RegExp(String.raw`\(Tej,?\s+${DATES}(?:[;,:]|\s—)\s+`, 'g'), '(')
     .replace(new RegExp(String.raw`;\s+Tej,?\s+${DATES}\)`, 'g'), ')')
     .replace(new RegExp(String.raw` ?Flagged to Tej\s+${DATES}\.`, 'g'), '')
-    .replace(/(^|[.!?:]\s+|\n\s*(?:[-*]\s+)?|\(|\*\*)Tej('s)?\b/g, (_, before, s) => `${before}The maintainer${s ?? ''}`)
+    .replace(/(^|[.!?:]\s+|\n\s*(?:[-*]\s+)?|\*\*)Tej('s)?\b/g, (_, before, s) => `${before}The maintainer${s ?? ''}`)
     .replace(/\bTej('s)?\b/g, (_, s) => `the maintainer${s ?? ''}`)
 
 // The guides on drydock.design itself, one file each, so llms.txt and the index can link each one.
@@ -368,6 +378,9 @@ const guideLines = guides.map((f) => {
         .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*/g, '').replace(/\s+/g, ' ').trim()
     return `- [${title}](${url(`/docs/components/${f}`)})${lede ? `: ${summary(lede, 200)}` : ''}`
 }).join('\n')
+
+// The folder's own address lists them, so the index's link to it leads somewhere.
+writeFileSync(path.join(dist, 'docs/components/index.md'), `# Drydock Component Usage Guides\n\nOne Markdown file per component: when to use it, when not to, its Do and Don't table, its states, and its accessibility. Everything in one file: ${url('/llms-full.txt')}\n\n${guideLines}\n`)
 
 const hubLines = (hub, pages) => pages.map((p) => `- [${p.title}](${url(`/${hub}/${p.value}`)}): ${summary(p.description)}`).join('\n')
 const llms = readFileSync(path.join(root, 'docs/llms-intro.md'), 'utf8').trim()
@@ -390,7 +403,7 @@ if (!existsSync(indexFile)) throw new Error('dist-package/drydock.json is missin
 const publicDeep = (v) => (typeof v === 'string' ? public_(v) : Array.isArray(v) ? v.map(publicDeep) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, publicDeep(x)])) : v)
 const index = publicDeep(JSON.parse(readFileSync(indexFile, 'utf8')))
 const CDN = `https://cdn.jsdelivr.net/npm/drydock-design-system@${index.version}/`
-const linkFor = (p) => (p.startsWith('docs/components/') ? url(`/${p}`) : p === 'README.md' ? url('/install.md') : CDN + p)
+const linkFor = (p) => (p === 'docs/components/' ? url('/docs/components/index.md') : p.startsWith('docs/components/') ? url(`/${p}`) : p === 'README.md' ? url('/install.md') : CDN + p)
 for (const c of Object.values(index.components ?? {})) {
     if (c.usage) c.usage = linkFor(c.usage)
     if (c.types) c.types = linkFor(c.types)

@@ -1,4 +1,4 @@
-import {forwardRef, type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState} from "react"
+import {forwardRef, type KeyboardEvent, type ReactNode, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore} from "react"
 import {Popover} from '@base-ui/react/popover'
 import type {Icon, IconWeight} from '@phosphor-icons/react/dist/lib/types'
 import {CalendarDotsIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, InfoIcon, WarningCircleIcon, XIcon} from '@phosphor-icons/react'
@@ -42,6 +42,16 @@ export function toDateKey(date: Date): string {
 }
 
 /** A `YYYY-MM-DD` key as a local Date, or null. */
+const noSubscribe = () => () => {}
+/**
+ * Today's key, read in the browser only. A server render has none (null) and the browser fills it in as the page
+ * hydrates: Next.js's prerender refuses a clock read in a component (2026-12-18, create-next-app 16.5's Cache
+ * Components failed `next build` on a page with a DatePicker), and a server's "today" can differ from the visitor's.
+ */
+const useTodayKey = () => useSyncExternalStore(noSubscribe, () => toDateKey(new Date()), () => null)
+// The month a server render lays out when nothing is picked: the popup is closed there, so nobody sees it.
+const SERVER_MONTH = new Date(2000, 0, 1)
+
 export function fromDateKey(key: string | null | undefined): Date | null {
     if (key == null || !/^\d{4}-\d{2}-\d{2}$/.test(key)) return null
     const [year, month, day] = key.split("-").map(Number) as [number, number, number]
@@ -234,8 +244,11 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
         const clamp = (date: Date) => (minDate && date < minDate ? minDate : maxDate && date > maxDate ? maxDate : date)
         const outOfRange = (date: Date) => Boolean((minDate && date < minDate) || (maxDate && date > maxDate))
 
-        // The focused day: where the grid's one tab stop sits, and which month is showing.
-        const [focused, setFocused] = useState<Date>(() => clamp(selected ?? new Date()))
+        // The focused day: where the grid's one tab stop sits, and which month is showing. Until somebody moves it, the
+        // picked day, or else today.
+        const todayKey = useTodayKey()
+        const [focusedState, setFocused] = useState<Date | null>(() => (selected ? clamp(selected) : null))
+        const focused = focusedState ?? clamp(fromDateKey(todayKey) ?? SERVER_MONTH)
         const gridRef = useRef<HTMLTableElement | null>(null)
         const setOpen = (next: boolean) => {
             if (next) setFocused(clamp(selected ?? new Date()))
@@ -252,7 +265,6 @@ export const DatePicker = forwardRef<HTMLButtonElement, DatePickerProps>(
                 })),
             [weeks, locale],
         )
-        const todayKey = toDateKey(new Date())
         const monthLabel = focused.toLocaleDateString(locale, {month: "long", year: "numeric"})
         const shown = selected === null ? placeholder : format ? format(selected) : selected.toLocaleDateString(locale, {month: "short", day: "numeric", year: "numeric"})
         const scale = gridScale[size]

@@ -24,7 +24,7 @@ npm install -D tailwindcss @tailwindcss/vite
 ```
 
 ```ts
-// vite.config.ts: Tailwind v4's Vite plugin (Next.js: @tailwindcss/postcss instead)
+// vite.config.ts: Tailwind v4's Vite plugin (a create-next-app project has Tailwind set up already)
 import {defineConfig} from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -33,8 +33,7 @@ export default defineConfig({plugins: [react(), tailwindcss()]})
 ```
 
 ```css
-/* your main CSS file (Tailwind v4): in a new Vite app, src/index.css with the template's rules replaced by this line
-   (and drop App.css), or they override Drydock's type and colors */
+/* your main CSS file, in place of the template's rules (see below) */
 @import "drydock-design-system/drydock.css";
 ```
 
@@ -46,6 +45,10 @@ export default defineConfig({plugins: [react(), tailwindcss()]})
 import {Button} from 'drydock-design-system'
 <Button hierarchy="primary" size="md">Continue</Button>
 ```
+
+In a new app, this import replaces the template's CSS: Vite's `src/index.css` (and drop `App.css`), Next.js's `app/globals.css`, React Router's `app/app.css`. The template's rules would override Drydock's type and colors, and Tailwind's default palette is off here, so `bg-white`, `text-gray-500` and the rest don't exist: use Drydock's tokens (`bg-surface-elevation-0`, `text-text-primary`).
+
+**Next.js (App Router):** put the `data-*` attributes on `<html>` in `app/layout.tsx`. The components render from a Server Component. A page that hands one a function (an `onClick`, or a Phosphor icon as `trailingIcon`) or calls a style helper such as `buttonStyles` needs `'use client'` at its top.
 
 Brands (`data-brand`): `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyfeboat`, `swaytide`, or a Builder brand's own value. Without Tailwind, import `drydock-design-system/drydock.compiled.css` once instead.
 

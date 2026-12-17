@@ -8,19 +8,28 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Fixed
 
-- **Components work in a Next.js App Router project.** A page (a Server Component by default) that imported `Button`
-  failed `next build` with "createContext is not a function", because no module in the package said `'use client'`.
-  Every module that uses React itself, Base UI or Phosphor now does, as Base UI's own modules do; the barrel, `cn` and
-  the other helpers, and the logo and drawings stay usable from a Server Component. Proved with a Next.js 16 build.
-  Nothing to do when you update; Vite and other bundlers read the line as a plain string.
+- **Components render from a Next.js Server Component.** A page (a Server Component by default) that imported
+  `Button` failed `next build` with "createContext is not a function", because no module in the package said
+  `'use client'`. Every module that uses React itself, Base UI or Phosphor now does, as Base UI's own modules do.
+  Proved with Next.js 16 (Turbopack and webpack), React Router and Astro builds. What those modules export besides
+  components is client-only with them: call the style helpers (`buttonStyles`, `glassSurface`, `textLinkStyles`),
+  DatePicker's `toDateKey` / `fromDateKey` and their constants from a `'use client'` file, and a page that hands a
+  component a function (an `onClick`, a Phosphor icon) needs `'use client'` too, as any Next.js page does. `cn`, the
+  logo and the drawings stay server-safe. Vite and other bundlers read the line as a plain string.
+- **`DatePicker` builds in a new Next.js 16 project.** It read the clock while rendering, which Next.js's prerender
+  refuses (create-next-app turns Cache Components on). "Today" is now read in the browser only, as the page hydrates;
+  nothing changes on screen.
+- **`require('drydock-design-system')` works** (Node 22.12 and later load an ES module that way): the package's
+  `exports` names a `default` beside `import`.
 
 ### Changed
 
 - **The npm page says what Drydock is.** A new description, 29 keywords for npm's search, and a new opening for the
   README.
-- **The README's install steps name the Vite template's CSS:** in a new Vite app, replace `src/index.css`'s rules
-  with the Drydock import and drop `App.css`, or their unlayered rules override Drydock's type and colors. The agent
-  skill says the same.
+- **The README's install steps name each template's CSS:** in a new app, the Drydock import replaces Vite's
+  `src/index.css` (and `App.css`), Next.js's `app/globals.css` or React Router's `app/app.css`, whose unlayered rules
+  would override Drydock's type and colors. It also says where the `data-*` attributes go in Next.js and when a page
+  needs `'use client'`. The agent skill says the same.
 - **The usage guides lose their empty headings** ("Playground", "API Reference", "Matrix" with nothing under them,
   left where Storybook's blocks were).
 

@@ -69,9 +69,12 @@ function fullySpecifyDeclarations(dir) {
  * Next.js's App Router renders a file as a Server Component unless it says 'use client', and a module that calls
  * createContext or a hook fails there: a page that imported Button failed `next build` with "createContext is not a
  * function" (2026-12-18, the SEO pass's review: Next is the scaffold most new projects start from). Every module that
- * imports React itself, Base UI or Phosphor is client code and now says so, as Base UI's own modules do; the rest (the
- * barrel, cn and the other helpers, the logo and the drawings) stay usable from a Server Component. A bundler that isn't
- * Next reads the line as a plain string.
+ * imports React itself, Base UI or Phosphor is client code and now says so, as Base UI's own modules do, so every
+ * component renders from a Server Component. The directive covers a whole module, so what those modules export besides
+ * components is client-only too: the style helpers (buttonStyles, glassSurface, textLinkStyles), DatePicker's date
+ * keys and the constants beside them can't be called from a Server Component (the README says to use them in a
+ * 'use client' file). The modules without React (the barrel, cn, the logo and the drawings) stay server-safe. A
+ * bundler that isn't Next reads the line as a plain string.
  */
 function markClientModules(dir) {
     const CLIENT = /from ?["'](?:react|@base-ui\/react[^"']*|@phosphor-icons\/react[^"']*)["']/
@@ -139,7 +142,8 @@ for (const f of walk(path.join(root, 'src/Components')).filter((f) => f.endsWith
         .replace(/^(?:(?:import .*|\s*)\n)+/, '')
         .replace(/^<(Meta|Canvas|Controls|ArgTypes|Story|Stories|Primary)\b[^>]*\/>[ \t]*\n?/gm, '')
         .replace(/\]\(\?path=/g, '](https://drydock.design/storybook/?path=')
-    writeFileSync(path.join(guides, `${path.basename(f, '.mdx')}.md`), dropEmptyHeadings(md).replace(/\n{3,}/g, '\n\n').trimStart())
+    const text = dropEmptyHeadings(md).replace(/\n{3,}/g, '\n\n').trim().replace(/(?:\n+\s*(?:-{3,}|\*{3,}|_{3,})\s*)+$/, '')
+    writeFileSync(path.join(guides, `${path.basename(f, '.mdx')}.md`), text + '\n')
 }
 
 // The size scale's migration map: which size to write where an app used the sizes from before the control scale.
@@ -197,7 +201,8 @@ const pkg = {
     module: './dist/index.js',
     types: './dist/index.d.ts',
     exports: {
-        '.': {types: './dist/index.d.ts', import: './dist/index.js'},
+        // `default` too, so require() (Node 22.12+ loads ES modules that way) and tools that don't read `import` find it.
+        '.': {types: './dist/index.d.ts', import: './dist/index.js', default: './dist/index.js'},
         './drydock.json': './drydock.json',
         './eslint': './eslint/index.js',
         './drydock.css': './drydock.css',
