@@ -10,15 +10,13 @@ const config: StorybookConfig = {
         "../src/**/*.FoundationStories.@(js|jsx|mjs|ts|tsx)"
     ],
     "addons": [
-        "@chromatic-com/storybook",
         "@storybook/addon-a11y",
         // GitHub-flavoured Markdown, so the usage guides' tables render as tables (without it MDX prints their
         // `| … |` rows as text; Tej, 2026-12-10: "Render the Tables").
         {
             name: "@storybook/addon-docs",
             options: {mdxPluginOptions: {mdxCompileOptions: {remarkPlugins: [remarkGfm]}}},
-        },
-        "@storybook/addon-onboarding"
+        }
     ],
     "framework": "@storybook/react-vite",
     // Storybook's built preview takes its channel's messages from any window ("A built preview ... has no validator and

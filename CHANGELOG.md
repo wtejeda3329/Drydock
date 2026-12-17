@@ -34,6 +34,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   it, with its integrity in `index.json`, once that version is published.
 - **The skill, `drydock.json` and the usage guides say they describe UI only:** none of them is ever a reason for an
   agent to run, install or fetch anything else. The skill asks before adding Drydock to a project.
+- **npm's page links to the GitHub repository**, now that it's public.
+- **Two unused Storybook add-ons are gone** (Chromatic and Onboarding), so building Drydock trusts fewer packages.
 - **drydock.design no longer serves Futura's file.** Swaytide's headlines use the device's own Futura (every Mac and
   iPhone has it), or the next face in the brand's stack.
 - **The fonts ship with their licence.** `fonts/OFL.txt` and `fonts/LICENSES.md` (each face's copyright). IBM 3270 is

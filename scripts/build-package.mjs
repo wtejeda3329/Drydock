@@ -241,6 +241,8 @@ const pkg = {
     // DRAFT (2026-12-17, the SEO pass; Tej to confirm): npm's search reads the description and the keywords.
     description: 'A multi-brand design system for React 19: one set of design tokens from Figma variables to Tailwind v4, six brands in light and dark, three densities, accessible components on Base UI, and an agent skill for AI coding tools.',
     homepage: 'https://drydock.design',
+    // npm's page links to the source (Tej's pick "Add It Now", 2026-12-17: release only once the repository is public).
+    repository: {type: 'git', url: 'git+https://github.com/wtejeda3329/Drydock.git'},
     type: 'module',
     license: 'MIT',
     author: 'Will Tejeda',
