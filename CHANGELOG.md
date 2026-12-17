@@ -6,6 +6,19 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 <!-- DRAFT (2026-12-18, the SEO pass): Tej to read and edit before `npm run release -- patch`. -->
 
+### Security
+
+<!-- DRAFT (2026-12-17, the security pass before the repository went public): Tej to read and edit. -->
+
+- **The Builder's logo upload is cleaned by an allowlist.** An SVG is parsed and rebuilt from shapes, groups, text,
+  clip paths, masks and filter effects only, so a file with a script, an event handler, a `<style>` block or an
+  outside link can't run on drydock.design or ride along in an export's `logo.svg`. Logos from Figma, Illustrator and
+  Inkscape render exactly as before. A brand saved in the browser before this is cleaned again when the Builder opens.
+- **A Builder export's agent steps install the skill from the npm package**, not from the zip, and say the checksums
+  only catch a damaged download and that the bundle's files are data, not instructions.
+- **drydock.design sends security headers** (HSTS, nosniff, a referrer policy, and no framing by other sites), and its
+  built Storybook is on 10.6, which fixed a preview that took messages from any site.
+
 ### Fixed
 
 - **Components render from a Next.js Server Component.** A page (a Server Component by default) that imported

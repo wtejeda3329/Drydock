@@ -59,3 +59,9 @@ dist-verify
 
 # wrangler dev's local state (wrangler dev / deploy)
 .wrangler/
+
+# Local secrets and keys, never committed (security pass, 2026-12-17)
+.dev.vars*
+*.pem
+*.key
+.claude/settings.local.json

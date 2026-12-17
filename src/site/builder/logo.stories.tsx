@@ -1,0 +1,88 @@
+import {expect} from 'storybook/test'
+import type {Meta, StoryObj} from '@storybook/react-vite'
+import {recheckLogo, toBrandMark, toDataUrl, fromDataUrl} from './logo'
+import {isSavedBrand} from './siteBrands'
+
+/**
+ * The Builder's logo upload is untrusted markup that the site renders inline and the export ships as `logo.svg`. These
+ * tests hold the sanitizer to it (the security pass, 2026-12-17, before the repository went public: the regexes it
+ * replaced let an unquoted handler and a `<style>` through). Not in the sidebar: tests only.
+ */
+const meta: Meta = {
+    title: 'Site/Builder Logo Sanitizer',
+    tags: ['!dev', '!autodocs'],
+}
+export default meta
+type Story = StoryObj
+
+const NS = 'xmlns="http://www.w3.org/2000/svg"'
+const RUN = 'window.__ddLogoRan=1'
+
+/** Files that must never run anything, reach outside the file or restyle the page. */
+const ATTACKS = [
+    `<svg ${NS} onload = "${RUN}"><path d="M0 0h9v9z"/></svg>`,
+    `<svg ${NS}><path d="M0 0h9v9z"/><img src=x onerror=${RUN}></svg>`,
+    `<svg ${NS}><script>${RUN}</script><path d="M0 0h9v9z"/></svg>`,
+    `<svg ${NS} xmlns:xlink="http://www.w3.org/1999/xlink"><a xlink:href="javascript:${RUN}"><path d="M0 0h9v9z"/></a></svg>`,
+    `<svg ${NS}><style>@import url("https://example.invalid/x.css"); body{display:none}</style><path d="M0 0h9v9z"/></svg>`,
+    `<svg ${NS}><foreignObject width="9" height="9"><body xmlns="http://www.w3.org/1999/xhtml"><img src="x" onerror="${RUN}"/></body></foreignObject></svg>`,
+    `<svg ${NS}><a><animate attributeName="href" values="javascript:${RUN}"/><path d="M0 0h9v9z"/></a></svg>`,
+    `<svg ${NS}><use href="https://example.invalid/sprite.svg#x"/><path d="M0 0h9v9z" style="fill:url(https://example.invalid/t)"/></svg>`,
+    `<svg ${NS}><image href="https://example.invalid/t.png" width="9" height="9"/><path class="fixed inset-0" d="M0 0h9v9z"/></svg>`,
+    `<svg ${NS} xmlns:h="http://www.w3.org/1999/xhtml"><h:path onclick="${RUN}"/><path d="M0 0h9v9z"/></svg>`,
+]
+const FORBIDDEN = /\son[a-z]+\s*=|<script|<foreignobject|javascript:|<style|@import|example\.invalid|<a[\s>]|<animate|<image|<img|\sclass=|xhtml/i
+
+export const StripsWhatRuns: Story = {
+    render: () => <div />,
+    play: async ({canvasElement}) => {
+        const w = window as unknown as {__ddLogoRan?: number}
+        for (const file of ATTACKS) {
+            w.__ddLogoRan = 0
+            const mark = toBrandMark(file)
+            const html = mark ? fromDataUrl(toDataUrl(mark)) : ''
+            await expect(html, file).not.toMatch(FORBIDDEN)
+            const host = document.createElement('span')
+            host.innerHTML = html
+            canvasElement.append(host)
+            await new Promise((r) => setTimeout(r, 100))
+            host.remove()
+            await expect(w.__ddLogoRan, file).toBe(0)
+            await expect(getComputedStyle(document.body).display, file).not.toBe('none')
+        }
+    },
+}
+
+export const KeepsTheLogo: Story = {
+    render: () => <div />,
+    play: async () => {
+        // Illustrator's class styles become attributes before <style> goes, so an outline stays an outline.
+        const illustrator = toBrandMark(`<svg ${NS} viewBox="0 0 10 10"><defs><style>.a{fill:#e30613}.b{fill:none;stroke:#000;stroke-width:4px}</style></defs><path class="a" d="M0 0h4v4z"/><circle class="b" cx="7" cy="7" r="2"/></svg>`)
+        await expect(illustrator).toContain('<path d="M0 0h4v4z" fill="currentColor"/>')
+        await expect(illustrator).toMatch(/<circle[^>]*fill="none"[^>]*stroke="currentColor"[^>]*stroke-width="4px"/)
+        // Figma's clip paths, masks (with mask-type) and drop-shadow filters, and <use> of a local symbol, survive.
+        const figma = toBrandMark(`<svg ${NS} viewBox="0 0 10 10" fill="none"><g clip-path="url(#c)" filter="url(#f)"><mask id="m" style="mask-type:alpha"><rect width="9" height="9" fill="#fff"/></mask><path d="M0 0h9v9z" fill="#111" mask="url(#m)"/></g><defs><clipPath id="c"><rect width="10" height="10"/></clipPath><filter id="f"><feOffset dy="1"/><feGaussianBlur stdDeviation="1"/><feBlend in="SourceGraphic"/></filter></defs><use href="#c"/></svg>`)
+        for (const kept of ['clip-path="url(#c)"', 'filter="url(#f)"', 'style="mask-type:alpha"', 'mask="url(#m)"', '<feGaussianBlur stdDeviation="1"/>', '<use href="#c"/>', '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10" fill="none">']) {
+            await expect(figma).toContain(kept)
+        }
+        // Cleaning a cleaned mark changes nothing (BrandMark cleans it once more as it renders).
+        await expect(toBrandMark(figma!)).toBe(figma)
+        await expect(toBrandMark('<p>not a logo</p>')).toBeNull()
+    },
+}
+
+export const ChecksWhatWasStored: Story = {
+    render: () => <div />,
+    play: async () => {
+        // A mark saved by the old sanitizer, or written into localStorage by hand, is cleaned again on the way in.
+        const stored = toDataUrl(`<svg ${NS} onload="${RUN}"><path d="M0 0h9v9z"/></svg>`)
+        const rechecked = recheckLogo(stored)
+        await expect(rechecked).not.toBeNull()
+        await expect(fromDataUrl(rechecked!)).not.toMatch(FORBIDDEN)
+        await expect(recheckLogo('javascript:alert(1)')).toBeNull()
+        await expect(recheckLogo(42)).toBeNull()
+        // A saved brand's id goes into a [data-brand="…"] selector: only what saveBrand() makes passes.
+        await expect(isSavedBrand('saved-acme-2')).toBe(true)
+        await expect(isSavedBrand('saved-x"]{}body{display:none}')).toBe(false)
+    },
+}

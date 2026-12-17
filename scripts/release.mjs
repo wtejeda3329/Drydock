@@ -29,7 +29,8 @@ const COMMAND = {
     publish: (version) => `npm publish ${tarball(version)} --access public`,
     // By hand, or a resumed release in a new run: build the site again, then deploy it.
     deploy: () => 'npm run deploy',
-    push: () => 'git push origin main --tags',
+    // This release's tag only: --tags pushed every local tag, and the repository is public (2026-12-17).
+    push: (version) => `git push origin main v${version}`,
 }
 // The deploy in the run that built the site in step 3 (2026-12-17: the site build used to run only here, after the
 // publish, so a prerender failure left a version on npm with the site behind it).
@@ -74,7 +75,8 @@ export function finish(version, steps, {run = sh, fail = die, log = console.log,
 
 function main() {
     const bump = process.argv[2]
-    if (!bump) die('usage: npm run release -- patch | minor | major | <version>')
+    // It goes into a shell command (npm version): one of npm's words or a plain version, nothing else.
+    if (!bump || !/^(patch|minor|major|\d+\.\d+\.\d+)$/.test(bump)) die('usage: npm run release -- patch | minor | major | <version>')
 
     // 1. preflight
     if (out('git rev-parse --abbrev-ref HEAD') !== 'main') die('release from main')

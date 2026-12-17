@@ -15,15 +15,16 @@
   // /components/buttons is components/buttons.html), so an address with no file is a real 404: 404.html, status 404
   // (it was the SPA fallback, index.html with a 200, for any address at all). dist/_redirects sends /anchors and
   // /components to their first tab with a 302 (the first tab can change).
-  // The Worker script runs first for the three folders that hold files rather than routes: it answers a missing
-  // file there with a 404 instead of that index.html (a hashed chunk gone after a deploy must fail as a chunk, not
-  // blank the page), and it counts tarball downloads. It also runs the daily cron (npm downloads). Everything else
-  // (the routes, and /favicon.svg, /og.png, /robots.txt) is served straight from the assets layer.
+  // The Worker runs first only for /package/*, where it counts tarball downloads, and on the daily cron (npm
+  // downloads). Until 2026-12-17 (the security pass) it also ran for /assets/* and /storybook/*, to answer a missing
+  // chunk with a 404 rather than index.html; 404-page above does that now, and every chunk and Storybook file there
+  // was a Worker request against the plan's daily quota, which a loop of requests could use up. Put those paths back
+  // only if the SPA fallback returns. Everything else is served straight from the assets layer, with public/_headers.
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "run_worker_first": ["/assets/*", "/storybook/*", "/package/*"]
+    "run_worker_first": ["/package/*"]
   },
   "triggers": {
     "crons": ["0 6 * * *"]

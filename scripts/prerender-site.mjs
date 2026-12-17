@@ -109,7 +109,8 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const server = http.createServer((req, res) => {
     const url = new URL(req.url, 'http://localhost')
     let file = path.join(dist, decodeURIComponent(url.pathname))
-    if (!file.startsWith(dist)) return res.writeHead(403).end()
+    // dist + separator: a bare prefix check let /..%2fdist-package/… through to the folder beside dist.
+    if (file !== dist && !file.startsWith(dist + path.sep)) return res.writeHead(403).end()
     if (existsSync(file) && !readdirSafe(file)) {
         res.writeHead(200, {'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream'})
         return res.end(readFileSync(file))

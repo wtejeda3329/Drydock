@@ -49,13 +49,15 @@ export const getSiteBrands = get
  */
 export type SavedBrand = {id: `saved-${string}`; name: string; state: BuilderState}
 const SAVED_KEY = 'drydock-site-saved-brands'
+/** What saveBrand() makes (`saved-` + a brandSlug): anything else in storage is dropped, since the id goes into a `[data-brand="…"]` selector. */
+const SAVED_ID = /^saved-[a-z0-9-]+$/
 
 function loadSaved(): SavedBrand[] {
     try {
         const raw = localStorage.getItem(SAVED_KEY)
         const list = raw ? (JSON.parse(raw) as SavedBrand[]) : []
         // Fill each snapshot out against the current defaults so an older or hand-edited entry can never break the site.
-        return Array.isArray(list) ? list.filter((b) => typeof b?.id === 'string' && b.id.startsWith('saved-') && b.state).map((b) => ({...b, name: String(b.name ?? 'Custom brand'), state: normalizeState(b.state)})) : []
+        return Array.isArray(list) ? list.filter((b) => typeof b?.id === 'string' && SAVED_ID.test(b.id) && b.state).map((b) => ({...b, name: String(b.name ?? 'Custom brand'), state: normalizeState(b.state)})) : []
     } catch {
         return []
     }
@@ -79,7 +81,7 @@ export function useSavedBrands() {
     return useSyncExternalStore((l) => (savedListeners.add(l), () => savedListeners.delete(l)), getSaved, getSaved)
 }
 export const getSavedBrands = getSaved
-export const isSavedBrand = (b: string): b is SavedBrand['id'] => b.startsWith('saved-')
+export const isSavedBrand = (b: string): b is SavedBrand['id'] => SAVED_ID.test(b)
 
 /** Snapshot the draft under a unique id; the name falls back to "Custom brand N". */
 export function saveBrand(state: BuilderState): SavedBrand {

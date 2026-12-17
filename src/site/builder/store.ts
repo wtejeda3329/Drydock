@@ -1,5 +1,6 @@
 import {useSyncExternalStore} from 'react'
 import {CATEGORY_LABEL, brandPalettes} from './derive'
+import {recheckLogo} from './logo'
 
 /** The Builder's state — what a user picked. Persisted in localStorage; never touches the real brands. */
 export type Role = 'primary' | 'secondary' | 'tertiary'
@@ -48,6 +49,9 @@ export function normalizeState(p: Partial<BuilderState> | null | undefined): Bui
         colors: {...DEFAULT_STATE.colors, ...(q.colors ?? {})},
         type: {...DEFAULT_STATE.type, ...(q.type ?? {})},
         styles: {...DEFAULT_STATE.styles, ...(q.styles ?? {})},
+        // Stored marks are cleaned again on the way in: one saved before the 2026-12-17 sanitizer (or written into
+        // localStorage by hand) would otherwise be rendered as it is.
+        logo: recheckLogo(q.logo),
     }
     // An untouched draft's primary is its starting brand's. Before 2026-12-11 a DeadByte or Mono Sharp start was stored
     // with Arctic Cyan there (their black / white primary was misread), which would now re-point the whole primary to cyan.

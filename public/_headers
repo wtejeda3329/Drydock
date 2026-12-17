@@ -1,0 +1,18 @@
+# Response headers for every file the site serves (Cloudflare Workers static assets read this file).
+# Security pass, 2026-12-17, before the repository went public:
+#   nosniff             a file is only ever run as the type it's served as
+#   Referrer-Policy     other sites see drydock.design, not the page or its query
+#   frame-ancestors     only drydock.design may frame its pages (Storybook frames its own iframe.html)
+#   HSTS                a browser that has been here once goes straight to https for a year (no subdomains, no preload)
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'
+  Strict-Transport-Security: max-age=31536000
+
+# Content-hashed by Vite: a changed file gets a new name, so these can be kept for a year.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/storybook/assets/*
+  Cache-Control: public, max-age=31536000, immutable
