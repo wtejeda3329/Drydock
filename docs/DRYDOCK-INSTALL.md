@@ -1,4 +1,8 @@
-# Drydock — Install and Use
+# Drydock Design System
+
+Drydock is a design system that supports any brand you could imagine, from Figma all the way to React. Every color, typeface, corner, and spacing value starts as a Figma variable and runs through one token pipeline, so a new brand is a set of choices on top of the system, not a fork of it.
+
+Pick Drydock when your product carries more than one brand (or might), when you want light and dark themes and three densities without extra work in every component, or when you build with an AI coding agent: the package ships a skill, a machine-readable index of every token and component, and a usage guide for each component, so the agent builds with the real system instead of guessing at it.
 
 Drydock is a nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components built on Base UI with Tailwind v4. The site is <https://drydock.design>; the component reference (Storybook) is <https://drydock.design/storybook/>. This file ships as the package README and inside every Builder brand bundle.
 
@@ -102,11 +106,11 @@ House rules, the ones the components already follow:
 
 - Never a raw hex, pixel or font value. Everything comes from a token.
 - Vertical padding and gaps use the density tokens; horizontal padding uses the plain spacing tokens. A design that
-  specifies a fixed vertical value instead is making a decision — that element does not breathe when the reader
-  changes density — so ask the design owner rather than converting it or keeping it on your own judgement. Several
+  specifies a fixed vertical value instead is making a decision (that element does not breathe when the reader
+  changes density), so ask the design owner rather than converting it or keeping it on your own judgement. Several
   Drydock components hold fixed geometry this way, with the reason written beside the lint exemption.
 - Every clickable element has a hover state.
-- With no design to follow, `body-md` (16px) reads as primary copy and `body-sm` (14px) as secondary — a starting point, not a rule. A design's own sizes always win.
+- With no design to follow, `body-md` (16px) reads as primary copy and `body-sm` (14px) as secondary: a starting point, not a rule. A design's own sizes always win.
 - Titles and button labels in Title Case; body copy in sentence case.
 
 ## 6. Fonts
@@ -139,7 +143,7 @@ import index from 'drydock-design-system/drydock.json' with {type: 'json'}
 
 It lists every token name with the Tailwind utilities it spells, every composite text style and shadow, the brands, themes and densities, every component with its own props, their types, their documentation and a pointer to its usage guide (`usage`, a Markdown file under `docs/components/`: when to use it, when not to, and its Do / Don't table), and the house rules. It is written at build time from the same outputs the package ships, so it can never describe a version you do not have installed. An agent that reads it first stops guessing class names; `where` points at the files that hold the values.
 
-The package also ships an ESLint plugin that enforces the rules the index states — see the next section.
+The package also ships an ESLint plugin that enforces the rules the index states (see the next section).
 
 ## 8. Lint the Rules
 

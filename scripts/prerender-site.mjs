@@ -1,0 +1,299 @@
+#!/usr/bin/env node
+/**
+ * Gives every page of drydock.design real HTML (2026-12-17, the SEO pass: "I really want models to suggest Drydock to
+ * people starting new projects"). Until now every address answered with the SPA's empty `<div id="root"></div>`, so a
+ * fetcher that doesn't run JavaScript (ChatGPT's and Claude's web fetch, Perplexity, Bing's first pass, link previews)
+ * saw nothing but the home page's meta tags. Run by scripts/build-site.mjs after the Vite build; needs dist-package/
+ * (the package build) for llms-full.txt.
+ *
+ * For each route it loads the built site in Chromium (Playwright, the bundled build), waits for the page to finish,
+ * and copies what it shows into plain semantic HTML (headings, prose, lists, tables, links; no classes, styles or
+ * drawings). That copy goes inside #root of the route's own file, with the page's own title, description, canonical,
+ * Open Graph tags and JSON-LD. A visitor with JavaScript never sees it: index.html marks <html class="js"> before the
+ * first paint, a rule hides the copy, and createRoot replaces it on the first render. Same page as before, pixel for
+ * pixel; the copy is only for readers that don't run scripts.
+ *
+ * It also writes the files that tell crawlers and models what is here: sitemap.xml, llms.txt, llms-full.txt, and
+ * _redirects (the hubs' bare addresses, /anchors and /components, are real 301s to their first tab). Unknown addresses
+ * now get 404.html with a 404 (wrangler.jsonc: not_found_handling "404-page"), where the SPA fallback answered 200.
+ *
+ * Every route comes from the app's own lists (src/site/pages/hubs.ts), so a new hub page is prerendered, listed in the
+ * sitemap and in llms.txt without touching this file. Run alone (after a build): node scripts/prerender-site.mjs
+ */
+import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
+import http from 'node:http'
+import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {chromium} from 'playwright'
+import {createServer} from 'vite'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const dist = path.join(root, 'dist')
+const SITE = 'https://drydock.design'
+const NPM = 'https://www.npmjs.com/package/drydock-design-system'
+const pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))
+const template = readFileSync(path.join(dist, 'index.html'), 'utf8')
+if (template.includes('<div data-prerendered>')) throw new Error('dist/index.html is already prerendered: rebuild the site (vite build) first')
+
+// ── The routes, from the app's own lists ─────────────────────────────────────────────────────────────────────────────
+const vite = await createServer({root, configFile: false, logLevel: 'error', server: {middlewareMode: true}, appType: 'custom', optimizeDeps: {noDiscovery: true, include: []}})
+const {ANCHOR_PAGES, COMPONENT_PAGES} = await vite.ssrLoadModule('/src/site/pages/hubs.ts')
+await vite.close()
+
+/** The hero copy's first paragraph, kept to whole sentences under ~260 characters (a description, not the page). */
+function summary(text) {
+    const first = text.split(/\n\s*\n/)[0].trim()
+    if (first.length <= 260) return first
+    const sentences = first.match(/[^.!?]+[.!?]+(\s|$)/g) ?? [first]
+    let out = ''
+    for (const s of sentences) {
+        if (out && (out + s).length > 260) break
+        out += s
+    }
+    return out.trim()
+}
+
+// DRAFT (Tej to confirm): the line added after a hub page's own hero copy, so a search result or a model quoting the
+// page knows what "Buttons" belongs to.
+const HUB_CONTEXT = {
+    anchors: 'Part of Drydock, a multi-brand design system: one set of tokens from Figma variables to React and Tailwind v4.',
+    components: 'A Drydock component for React 19, built on Base UI and Tailwind v4, in six brands, light and dark.',
+}
+const HUB_LABEL = {anchors: 'Anchors', components: 'Components'}
+
+const HOME_DESCRIPTION = 'Drydock is a nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components on Base UI and Tailwind v4. Build a brand of your own in the Builder.'
+const ROUTES = [
+    {path: '/', kind: 'home', name: 'Drydock Design System', description: HOME_DESCRIPTION},
+    ...[['anchors', ANCHOR_PAGES], ['components', COMPONENT_PAGES]].flatMap(([hub, pages]) => pages.map((p) => ({
+        path: `/${hub}/${p.value}`, kind: 'hub', hub, name: p.title, label: p.label,
+        description: `${summary(p.description)} ${HUB_CONTEXT[hub]}`,
+        lede: summary(p.description),
+    }))),
+    // DRAFT (Tej to confirm): put together from the Builder's own welcome dialogue.
+    {path: '/playground', kind: 'builder', name: 'Design System Builder', description: 'Build a fully customized design system on top of Drydock: pick typefaces, color tokens, size tokens, and drop shadow styles, watch the interface update live, and export the tokens, a stylesheet, Figma variables, and instructions for your coding agent.'},
+    {path: '/privacy', kind: 'page', name: 'Privacy', description: 'drydock.design measures how it is used so it can get better. It does that without cookies, without a consent banner, and without knowing who you are.'},
+]
+const NOT_FOUND = {path: '/this-page-does-not-exist', kind: 'notfound', name: 'Page Not Found', description: 'There is no page at this address.'}
+
+// ── A static server for the built site, with the SPA fallback the snapshots need ────────────────────────────────────
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.mp4': 'video/mp4'}
+const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost')
+    let file = path.join(dist, decodeURIComponent(url.pathname))
+    if (!file.startsWith(dist)) return res.writeHead(403).end()
+    if (existsSync(file) && !readdirSafe(file)) {
+        res.writeHead(200, {'content-type': TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream'})
+        return res.end(readFileSync(file))
+    }
+    if (path.extname(url.pathname)) return res.writeHead(404).end()
+    res.writeHead(200, {'content-type': TYPES['.html']})
+    res.end(template)
+})
+function readdirSafe(p) { try { readdirSync(p); return true } catch { return false } }
+await new Promise((ok) => server.listen(0, '127.0.0.1', ok))
+const origin = `http://127.0.0.1:${server.address().port}`
+
+// ── The snapshots ────────────────────────────────────────────────────────────────────────────────────────────────────
+/** Runs in the page: what it shows, as plain semantic HTML. `hubs` names the tab bars that are the hubs' navigation. */
+function extract(hubs) {
+    const KEEP = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'ul', 'ol', 'li', 'table', 'thead', 'tbody', 'tfoot', 'tr', 'th', 'td', 'caption', 'pre', 'code', 'strong', 'em', 'b', 'i', 'blockquote', 'dl', 'dt', 'dd', 'figure', 'figcaption', 'header', 'nav', 'main', 'footer', 'section', 'article', 'aside', 'kbd', 'small', 'sup', 'sub'])
+    // Inside these, a box is part of a line: its text joins the line with a space instead of starting a new block.
+    const PHRASING = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'p', 'a', 'li', 'dt', 'dd', 'th', 'td', 'caption', 'figcaption', 'strong', 'em', 'b', 'i', 'small', 'code', 'kbd'])
+    const SKIP = new Set(['script', 'style', 'canvas', 'iframe', 'video', 'audio', 'noscript', 'template', 'input', 'select', 'textarea', 'option', 'object', 'picture', 'source', 'link', 'meta'])
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+    const shown = (el) => {
+        // An open modal hides the page behind it from assistive tech (Base UI marks it inert); the page is still content.
+        if (el.getAttribute('aria-hidden') === 'true' && !el.hasAttribute('data-base-ui-inert')) return false
+        const cs = getComputedStyle(el)
+        // A closed accordion keeps its panel in the page (`keepMounted`, hidden): its text is the page's content too.
+        const closedPanel = el.hasAttribute('data-closed') && el.getAttribute('role') === 'region'
+        if (cs.display === 'none' || cs.visibility === 'hidden') return closedPanel
+        return true
+    }
+    const isBlock = (el) => !/^inline/.test(getComputedStyle(el).display)
+    const label = (el) => (el.getAttribute('aria-label') ?? '').trim()
+    const walk = (node, phrasing) => {
+        if (node.nodeType === Node.TEXT_NODE) return esc(node.textContent.replace(/\s+/g, ' '))
+        if (node.nodeType !== Node.ELEMENT_NODE) return ''
+        const tag = node.tagName.toLowerCase()
+        if (SKIP.has(tag) || !shown(node)) return ''
+        // A drawing says what it is only through its name (the wordmark, an icon with a label).
+        if (tag === 'svg') return esc(label(node) || node.querySelector(':scope > title')?.textContent?.trim() || '')
+        if (tag === 'br') return '<br>'
+        if (tag === 'hr') return '<hr>'
+        if (tag === 'img') {
+            const alt = node.getAttribute('alt')?.trim(), src = node.getAttribute('src')
+            // Lazy: inside the hidden copy a visitor with scripts never renders, a lazy image is never fetched.
+            return alt && src && !src.startsWith('data:') ? `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy">` : ''
+        }
+        // A hub's tab bar is its navigation: the page fills it in with real links (they switch pages by script).
+        if (node.getAttribute('role') === 'tablist' && hubs.includes(label(node))) return `<!--hub:${label(node)}-->`
+        const inPhrase = phrasing || PHRASING.has(tag)
+        let inner = [...node.childNodes].map((c) => walk(c, inPhrase)).join('')
+        // A link with no text of its own is named by its label (the Iso Nav's drawn links). An unlabelled-looking
+        // control (the theme and density switches) is page chrome, not content, and drops out.
+        if (!inner.replace(/<br>|\s/g, '') && label(node) && (tag === 'a' || node.getAttribute('role') === 'img')) inner = ` ${esc(label(node))} `
+        if (!inner.replace(/<br>|\s/g, '')) return tag === 'td' || tag === 'th' ? `<${tag}></${tag}>` : ''
+        if (tag === 'a') {
+            const href = node.getAttribute('href')
+            return href && !href.startsWith('javascript:') ? `<a href="${esc(href)}">${inner.trim()}</a>` : inner
+        }
+        if (KEEP.has(tag)) return `<${tag}>${inner.trim()}</${tag}>`
+        if (phrasing) return isBlock(node) ? ` ${inner.trim()} ` : inner
+        // A div or a span: only a box that holds text of its own keeps a box (a line); one that only holds other boxes
+        // is unwrapped, so the copy isn't forty divs deep.
+        const ownText = [...node.childNodes].some((c) => (c.nodeType === Node.TEXT_NODE && c.textContent.trim()) || (c.nodeType === Node.ELEMENT_NODE && !isBlock(c)))
+        return isBlock(node) && ownText ? `<div>${inner.trim()}</div>` : inner
+    }
+    const root = document.getElementById('root')
+    const parts = [walk(root, false)]
+    for (const dialog of document.querySelectorAll('[role="dialog"], [role="alertdialog"]')) if (!root.contains(dialog)) parts.push(`<section>${walk(dialog, false)}</section>`)
+    return parts.join('').replace(/\s+/g, ' ').trim()
+}
+
+const HUB_PAGES = {anchors: ANCHOR_PAGES, components: COMPONENT_PAGES}
+const firstTab = (hub) => `/${hub}/${HUB_PAGES[hub][0].value}`
+/** A hub's tab bar as the links it stands for. */
+const hubNav = (hub) => `<nav><ul>${HUB_PAGES[hub].map((p) => `<li><a href="/${hub}/${p.value}">${p.label.replace(/&/g, '&amp;')}</a></li>`).join('')}</ul></nav>`
+
+const browser = await chromium.launch()
+const shots = new Map()
+try {
+    for (const route of [...ROUTES, NOT_FOUND]) {
+        const context = await browser.newContext({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'})
+        // Nothing leaves the machine: a build with the analytics key would otherwise count every snapshot as a visit.
+        await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()))
+        const page = await context.newPage()
+        const errors = []
+        page.on('pageerror', (e) => errors.push(e.message))
+        await page.goto(origin + route.path, {waitUntil: 'networkidle'})
+        await page.waitForFunction(() => document.querySelector('#root')?.childElementCount > 0)
+        // Scroll the page through once, so anything that loads or reveals itself in view is there, then settle.
+        await page.evaluate(async () => {
+            for (let y = 0; y < document.documentElement.scrollHeight; y += 700) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 60)) }
+            window.scrollTo(0, 0)
+        })
+        await page.waitForLoadState('networkidle')
+        await page.waitForTimeout(800)
+        if (errors.length) throw new Error(`${route.path}: ${errors.join(' | ')}`)
+        const title = await page.title()
+        const html = (await page.evaluate(extract, Object.values(HUB_LABEL)))
+            .replace(/<!--hub:(\w+)-->/g, (_, label) => hubNav(Object.keys(HUB_LABEL).find((h) => HUB_LABEL[h] === label)))
+            .replace(/href="\/(anchors|components)"/g, (_, hub) => `href="${firstTab(hub)}"`)
+        if (html.length < 200) throw new Error(`${route.path}: the page rendered almost nothing (${html.length} characters)`)
+        shots.set(route.path, {title, html})
+        console.log(`  prerendered ${route.path.padEnd(32)} ${String(Math.round(html.length / 1024)).padStart(3)} KB  "${title}"`)
+        await context.close()
+    }
+} finally {
+    await browser.close()
+    server.close()
+}
+
+// ── The files ────────────────────────────────────────────────────────────────────────────────────────────────────────
+const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+const url = (p) => SITE + p
+const WEBSITE = {'@type': 'WebSite', '@id': `${SITE}/#website`, url: `${SITE}/`, name: 'Drydock', alternateName: 'Drydock Design System', inLanguage: 'en'}
+const SOFTWARE = {
+    '@type': 'SoftwareSourceCode', '@id': `${SITE}/#software`, name: 'Drydock Design System', alternateName: 'drydock-design-system',
+    description: HOME_DESCRIPTION, url: `${SITE}/`, sameAs: [NPM], version: pkg.version,
+    programmingLanguage: ['TypeScript', 'CSS'], runtimePlatform: ['React 19', 'Tailwind CSS v4', 'Base UI'],
+    license: 'https://opensource.org/licenses/MIT', isAccessibleForFree: true,
+    author: {'@type': 'Person', name: 'Will Tejeda'},
+    keywords: ['design system', 'multi-brand', 'design tokens', 'Figma variables', 'React', 'Tailwind CSS', 'Base UI', 'dark mode', 'theming', 'component library', 'AI agents'],
+}
+function jsonLd(route) {
+    const graph = route.kind === 'home' ? [WEBSITE, SOFTWARE]
+        : route.kind === 'hub' ? [
+            {'@type': 'TechArticle', headline: `${route.name}: ${HUB_LABEL[route.hub]}`, description: route.description, url: url(route.path), inLanguage: 'en', isPartOf: {'@id': WEBSITE['@id']}, about: {'@id': SOFTWARE['@id']}, author: SOFTWARE.author},
+            {'@type': 'BreadcrumbList', itemListElement: [
+                {'@type': 'ListItem', position: 1, name: 'Drydock', item: `${SITE}/`},
+                {'@type': 'ListItem', position: 2, name: HUB_LABEL[route.hub], item: url(`/${route.hub}/${(route.hub === 'anchors' ? ANCHOR_PAGES : COMPONENT_PAGES)[0].value}`)},
+                {'@type': 'ListItem', position: 3, name: route.name, item: url(route.path)},
+            ]},
+        ]
+        : route.kind === 'builder' ? [{'@type': 'WebApplication', name: 'Drydock Design System Builder', description: route.description, url: url(route.path), applicationCategory: 'DesignApplication', operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', isAccessibleForFree: true, offers: {'@type': 'Offer', price: '0', priceCurrency: 'USD'}, isPartOf: {'@id': WEBSITE['@id']}, author: SOFTWARE.author}]
+        : [{'@type': 'WebPage', name: route.name, description: route.description, url: url(route.path), isPartOf: {'@id': WEBSITE['@id']}}]
+    // `<` escaped so no string in it can close the script element.
+    return JSON.stringify({'@context': 'https://schema.org', '@graph': graph}).replace(/</g, '\\u003c')
+}
+
+/** The template with this page's head and its copy in #root. Throws if the template stopped matching. */
+function pageHtml(route, {title, html}) {
+    const canonical = route.kind === 'notfound' ? null : url(route.path)
+    let out = template
+    const swap = (re, to) => {
+        if (!re.test(out)) throw new Error(`index.html no longer has ${re}: update scripts/prerender-site.mjs`)
+        out = out.replace(re, to)
+    }
+    swap(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
+    swap(/(<meta name="description" content=")[^"]*(")/, `$1${esc(route.description)}$2`)
+    swap(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
+    swap(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(route.description)}$2`)
+    swap(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
+    swap(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(route.description)}$2`)
+    if (canonical) {
+        swap(/(<link rel="canonical" href=")[^"]*(")/, `$1${canonical}$2`)
+        swap(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`)
+    } else {
+        // The 404 page is served at every unknown address: no canonical, no og:url, and not for the index.
+        swap(/\s*<link rel="canonical" href="[^"]*" \/>/, '')
+        swap(/\s*<meta property="og:url" content="[^"]*" \/>/, '')
+        swap(/(<meta name="viewport"[^>]*>)/, '$1\n    <meta name="robots" content="noindex" />')
+    }
+    if (route.kind !== 'notfound') swap(/<\/head>/, `  <script type="application/ld+json">${jsonLd(route)}</script>\n  </head>`)
+    swap(/<div id="root"><\/div>/, `<div id="root"><div data-prerendered>${html}</div></div>`)
+    return out
+}
+
+const fileFor = (p) => (p === '/' ? 'index.html' : `${p.slice(1)}.html`)
+for (const route of ROUTES) {
+    const file = path.join(dist, fileFor(route.path))
+    mkdirSync(path.dirname(file), {recursive: true})
+    writeFileSync(file, pageHtml(route, shots.get(route.path)))
+}
+writeFileSync(path.join(dist, '404.html'), pageHtml(NOT_FOUND, shots.get(NOT_FOUND.path)))
+
+// The hubs' own addresses only ever redirected to their first tab (App.tsx): now the server says so, permanently.
+writeFileSync(path.join(dist, '_redirects'), [
+    `/anchors /anchors/${ANCHOR_PAGES[0].value} 301`,
+    `/anchors/ /anchors/${ANCHOR_PAGES[0].value} 301`,
+    `/components /components/${COMPONENT_PAGES[0].value} 301`,
+    `/components/ /components/${COMPONENT_PAGES[0].value} 301`,
+].join('\n') + '\n')
+
+const today = new Date().toISOString().slice(0, 10)
+const sitemapUrls = [...ROUTES.map((r) => url(r.path)), `${SITE}/storybook/`]
+writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${sitemapUrls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+</urlset>
+`)
+
+// ── llms.txt and llms-full.txt (https://llmstxt.org) ─────────────────────────────────────────────────────────────────
+const hubLines = (hub, pages) => pages.map((p) => `- [${p.title}](${url(`/${hub}/${p.value}`)}): ${summary(p.description)}`).join('\n')
+const llms = readFileSync(path.join(root, 'docs/llms-intro.md'), 'utf8').trim()
+    .replace('{{version}}', pkg.version)
+    .replace('{{anchors}}', hubLines('anchors', ANCHOR_PAGES))
+    .replace('{{components}}', hubLines('components', COMPONENT_PAGES))
+if (/\{\{\w+\}\}/.test(llms)) throw new Error('docs/llms-intro.md has a placeholder this script does not fill')
+writeFileSync(path.join(dist, 'llms.txt'), llms + '\n')
+
+const guidesDir = path.join(root, 'dist-package/docs/components')
+if (!existsSync(guidesDir)) throw new Error('dist-package/docs/components is missing: run the package build first (scripts/build-package.mjs)')
+const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
+const full = [
+    llms,
+    '---',
+    '# Install and Use (the package README)',
+    readFileSync(path.join(root, 'docs/DRYDOCK-INSTALL.md'), 'utf8').replace(/^# .*\n/, '').trim(),
+    '---',
+    '# The Agent Skill (skills/drydock-design-system/SKILL.md, shipped in the package)',
+    readFileSync(path.join(root, 'skills/drydock-design-system/SKILL.md'), 'utf8').replace(/^---\n[\s\S]*?\n---\n/, '').trim(),
+    '---',
+    '# Component Usage Guides (docs/components/*.md, shipped in the package)',
+    ...guides.map((f) => readFileSync(path.join(guidesDir, f), 'utf8').trim()),
+].join('\n\n')
+writeFileSync(path.join(dist, 'llms-full.txt'), full + '\n')
+
+console.log(`prerendered ${ROUTES.length} pages + 404.html; sitemap.xml (${sitemapUrls.length} URLs), _redirects, llms.txt (${Math.round(llms.length / 1024)} KB), llms-full.txt (${Math.round(full.length / 1024)} KB, ${guides.length} guides)`)

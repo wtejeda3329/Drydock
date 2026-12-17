@@ -11,7 +11,10 @@
   // The workers.dev address stays on as a fallback and for the analytics history that started there.
   "workers_dev": true,
   // Static site: the Vite build, plus Storybook under /storybook/ and the installable package under /package/
-  // (scripts/build-site.mjs assembles dist/). Any non-asset path falls back to index.html for the SPA router.
+  // (scripts/build-site.mjs assembles dist/). Every route is its own prerendered file (scripts/prerender-site.mjs:
+  // /components/buttons is components/buttons.html), so an address with no file is a real 404: 404.html, status 404
+  // (it was the SPA fallback, index.html with a 200, for any address at all). dist/_redirects sends /anchors and
+  // /components to their first tab with a 301.
   // The Worker script runs first for the three folders that hold files rather than routes: it answers a missing
   // file there with a 404 instead of that index.html (a hashed chunk gone after a deploy must fail as a chunk, not
   // blank the page), and it counts tarball downloads. It also runs the daily cron (npm downloads). Everything else
@@ -19,7 +22,7 @@
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
-    "not_found_handling": "single-page-application",
+    "not_found_handling": "404-page",
     "run_worker_first": ["/assets/*", "/storybook/*", "/package/*"]
   },
   "triggers": {

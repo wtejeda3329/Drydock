@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * Assembles dist/ for deployment (`npm run build:site`; `npm run deploy` then runs `wrangler deploy`):
- *   dist/                the site (tsc -b && vite build)
+ *   dist/                the site (tsc -b && vite build), each route prerendered with sitemap.xml, llms.txt,
+ *                        llms-full.txt, _redirects and 404.html (scripts/prerender-site.mjs)
  *   dist/storybook/      the component reference (storybook build)
  *   dist/package/        the installable package: <name>-<version>.tgz, <name>.tgz (latest) and index.json
  * The site holds only the version being built: dist/ is rebuilt from scratch, so each deploy replaces the tarball and
@@ -28,6 +29,7 @@ if (missingFonts.length) {
 
 run('node scripts/build-package.mjs')
 run('npx tsc -b && npx vite build')
+run('node scripts/prerender-site.mjs') // every route as real HTML, sitemap.xml, llms.txt, _redirects, 404.html
 run('npx storybook build --quiet')
 
 const dist = path.join(root, 'dist')

@@ -4,6 +4,11 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Each page's built HTML holds a plain copy of the page in #root for readers that don't run scripts (crawlers,
+         AI fetchers; scripts/prerender-site.mjs). With scripts on it is hidden from the first paint and the app
+         replaces it, so a visitor sees exactly what they did before. -->
+    <script>document.documentElement.classList.add('js')</script>
+    <style>.js [data-prerendered] { display: none }</style>
     <title>Drydock Design System</title>
     <meta name="description" content="Drydock is a nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components on Base UI and Tailwind v4. Build a brand of your own in the Builder." />
     <meta name="theme-color" content="#081B20" />

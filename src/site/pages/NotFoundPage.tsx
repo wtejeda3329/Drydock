@@ -5,7 +5,8 @@ import {useEffect} from 'react'
 import {track} from '../analytics'
 import {usePageTitle} from '../components/usePageTitle'
 
-/** The catch-all route: the SPA fallback serves index.html for any path, so a wrong address lands here. */
+/** The catch-all route. The server answers a wrong address with 404.html (this page, prerendered) and a 404 status;
+ *  the router shows it for a wrong address reached inside the app. */
 export default function NotFoundPage() {
     usePageTitle('Page Not Found')
     useEffect(() => { track('not_found_viewed', {path: location.pathname, referrer: document.referrer}) }, [])

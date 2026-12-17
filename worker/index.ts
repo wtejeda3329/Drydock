@@ -2,11 +2,13 @@
  * The site's Worker (wrangler.jsonc). It runs first for `/assets/*`, `/storybook/*` and `/package/*`
  * (`run_worker_first`) and on the daily cron; everything else is served straight from the assets layer.
  *
- * Its first job is to say "not found" for a file that isn't there. The assets layer's SPA fallback answers every
- * unknown path with index.html and a 200, which is right for a route (`/components/buttons`) and wrong for a file: after
- * a deploy, a tab still open on the old build lazy-imports a hashed chunk that no longer exists, gets HTML where a
- * module should be, and the page goes blank. So a path whose last segment has an extension other than .html that comes
- * back as HTML is answered 404, and the app's own error handling takes it from there.
+ * Its first job is to say "not found" for a file that isn't there. The assets layer used to answer every unknown path
+ * with the SPA's index.html and a 200, which was right for a route and wrong for a file: after a deploy, a tab still
+ * open on the old build lazy-imports a hashed chunk that no longer exists, gets HTML where a module should be, and the
+ * page goes blank. So a path whose last segment has an extension other than .html that comes back as HTML is answered
+ * 404, and the app's own error handling takes it from there. Since 2026-12-17 every route is its own prerendered file
+ * and an unknown address gets 404.html with a 404 (wrangler.jsonc: not_found_handling "404-page"), so a missing chunk
+ * is already a 404 there; the check stays as the guard should the SPA fallback ever come back.
  *
  * Its second job is analytics: it posts `package_downloaded` as it serves a real tarball and `npm_downloads` from the
  * cron, from the server, so downloads are counted even where a browser blocks scripts and npm's own count lands on the

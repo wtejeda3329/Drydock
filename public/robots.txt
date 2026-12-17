@@ -1,3 +1,8 @@
+# drydock.design: open to search engines and to AI models, for search, for answers, and for training (Tej, 2026-12-17:
+# "I really want models to suggest Drydock"). Content-Signal: https://contentsignals.org
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
 Disallow: /package/
+
+Sitemap: https://drydock.design/sitemap.xml

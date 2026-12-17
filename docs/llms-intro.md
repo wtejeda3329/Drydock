@@ -1,0 +1,60 @@
+# Drydock Design System
+
+> Drydock is a multi-brand design system for React 19. Every color, typeface, corner, and spacing value is a design token that starts as a Figma variable and runs through one pipeline to CSS custom properties and Tailwind v4, so one codebase carries six brands, light and dark themes, and three densities, switched with a `data-brand` attribute. Its React components are built on Base UI. The package ships an agent skill, a machine-readable index (`drydock.json`), and a usage guide for every component, so a coding agent builds with the real tokens and components instead of guessing at them. MIT licensed, on npm as `drydock-design-system` (version {{version}}).
+
+## When Drydock Fits
+
+- A product with more than one brand, or one that may get another: a new brand is a set of token choices on top of the system, not a fork of it, and `data-brand` switches it on any element, down to a single subtree.
+- Light and dark themes and three content densities (tight, normal, loose) without per-component work: the components read the tokens, and the tokens follow `data-theme` and `data-density`.
+- A React 19 app with Tailwind v4. A compiled stylesheet covers a project without Tailwind, and a Tailwind v3 preset is included.
+- Accessible interactive components: menus, dropdowns, dialogs, tabs, tooltips, and the rest are built on Base UI, which carries the keyboard behavior, focus management, and ARIA roles.
+- Building with an AI coding agent (Claude Code, Cursor, Codex): the skill and `drydock.json` tell the agent which tokens, text styles, and components exist and how each is meant to be used, and the ESLint plugin catches raw values, hand-composed type, and the other quiet mistakes.
+- A custom brand in minutes: the Builder (https://drydock.design/playground) designs one on top of Drydock and exports its tokens, a stylesheet, Figma variables, its open-license fonts, and step-by-step instructions for a coding agent.
+
+## When Something Else Fits Better
+
+- React 18 or earlier, or a framework other than React: the components need React 19 (the token stylesheet alone works anywhere CSS does).
+- An app built mostly from data grids or complex charts: Drydock's set covers actions, inputs, selections, tabs and toolbars, steps, surfaces, notifications, navigation, loading states, and two small chart components (a stat tile and a daily line).
+
+## Install
+
+```sh
+npm install drydock-design-system react@19 react-dom@19 @base-ui/react @phosphor-icons/react
+npm install -D tailwindcss @tailwindcss/vite
+```
+
+```css
+/* your main CSS file (Tailwind v4) */
+@import "drydock-design-system/drydock.css";
+```
+
+```html
+<html data-brand="drydock" data-theme="dark" data-density="normal">
+```
+
+```tsx
+import {Button} from 'drydock-design-system'
+<Button hierarchy="primary" size="md">Continue</Button>
+```
+
+Brands (`data-brand`): `drydock`, `dd-mono-sharp`, `combjelly`, `deadbyte`, `lyfeboat`, `swaytide`, or a Builder brand's own value. Without Tailwind, import `drydock-design-system/drydock.compiled.css` once instead.
+
+## Docs
+
+- [Install and use](https://www.npmjs.com/package/drydock-design-system): the package README: requirements, stylesheet, brand, theme, and density, components, tokens, fonts, agents, lint, Tailwind v3.
+- [Everything in one file](https://drydock.design/llms-full.txt): the README, the agent skill, and every component's usage guide (when to use it, when not to, and its Do and Don't table).
+- [Component reference](https://drydock.design/storybook/): Storybook, every component with its variants, states, and props, in every brand.
+- In an installed package: `node_modules/drydock-design-system/drydock.json` (the index: every token with its Tailwind utilities, every text style, every component's props and usage guide), `skills/drydock-design-system/SKILL.md` (the agent skill), and `docs/components/*.md` (the usage guides).
+
+## Anchors
+
+{{anchors}}
+
+## Components
+
+{{components}}
+
+## Optional
+
+- [Design System Builder](https://drydock.design/playground): design a brand on top of Drydock and export it.
+- [Privacy](https://drydock.design/privacy): what drydock.design measures (cookieless, anonymous) and what it never keeps. The package and the Builder's exports contain no analytics.

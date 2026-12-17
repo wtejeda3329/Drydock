@@ -18,6 +18,11 @@ const config: StorybookConfig = {
         },
         "@storybook/addon-onboarding"
     ],
-    "framework": "@storybook/react-vite"
+    "framework": "@storybook/react-vite",
+    // What a search result or a link preview says about drydock.design/storybook/ (the SEO pass, 2026-12-17). DRAFT
+    // description for Tej. Storybook sets each page's own title as you move through it.
+    managerHead: (head) => `${head}
+    <meta name="description" content="Drydock's component reference: every React component with its variants, states, props, and usage guide, in six brands, light and dark." />
+    <link rel="canonical" href="https://drydock.design/storybook/" />`,
 };
 export default config;

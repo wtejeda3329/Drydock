@@ -56,3 +56,6 @@ scripts/verify/out
 dist-package
 src/package/safelist.css
 dist-verify
+
+# wrangler dev's local state (wrangler dev / deploy)
+.wrangler/

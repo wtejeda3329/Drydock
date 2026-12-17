@@ -137,12 +137,13 @@ cpSync(path.join(root, 'LICENSE'), path.join(out, 'LICENSE'))
 const pkg = {
     name: rootPkg.name,
     version: rootPkg.version,
-    description: 'Drydock — a nautical design system: tokens for six brands in light and dark, and React components on Base UI + Tailwind v4.',
+    // DRAFT (2026-12-17, the SEO pass; Tej to confirm): npm's search reads the description and the keywords.
+    description: 'A multi-brand design system for React 19: one set of design tokens from Figma variables to Tailwind v4, six brands in light and dark, three densities, accessible components on Base UI, and an agent skill for AI coding tools.',
     homepage: 'https://drydock.design',
     type: 'module',
     license: 'MIT',
     author: 'Will Tejeda',
-    keywords: ['design-system', 'react', 'tailwind', 'base-ui', 'design-tokens', 'drydock'],
+    keywords: ['design-system', 'design-tokens', 'tokens', 'multi-brand', 'white-label', 'theming', 'themes', 'dark-mode', 'density', 'react', 'react-19', 'components', 'component-library', 'ui-kit', 'base-ui', 'tailwind', 'tailwindcss', 'tailwind-v4', 'figma', 'figma-variables', 'accessible', 'a11y', 'eslint-plugin', 'ai', 'llm', 'agent-skill', 'claude-code', 'cursor', 'drydock'],
     sideEffects: ['**/*.css'],
     main: './dist/index.js',
     module: './dist/index.js',
