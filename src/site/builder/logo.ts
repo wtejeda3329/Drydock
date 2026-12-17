@@ -56,8 +56,14 @@ const MAX_SEGMENTS = 50000
  */
 const MAX_PATH_WORK = 16e6
 const NONZERO_SHARE = 1 / 64
-/** Steps in one filter: Figma's drop shadow uses 8; a chain of 3,000 froze Chromium (round 3). */
+/** Steps in one filter, a merge's inputs counted as steps: Figma's drop shadow uses 8; a chain of 3,000 froze Chromium (round 3). */
 const MAX_PRIMITIVES = 32
+/**
+ * The times an engine runs a filter's steps: once for each later step that reads a step's result, since no engine
+ * shares a result between them. 31 merges of three inputs each, all naming the merge before, were 32 steps, and no
+ * engine drew a frame in 20 s (round 5). Figma's drop shadow runs 9 times, four of them on one shape 30.
+ */
+const MAX_RUNS = 64
 /**
  * A filter's or mask's region, each side, in drawings. The browsers work over the whole region, visible or not, and a
  * region in the default units is a share of the shape's own box, however big the shape: 32 blurs on a shape ten
@@ -83,6 +89,12 @@ const STEP_COST = 1
 const BLUR_COST = 40
 const OUTLINE_COST = 1800
 const MASK_COST = 4
+/**
+ * A clip path WebKit can't use as one path (more than one shape, text, a `<use>`, a clip path of its own) is drawn as a
+ * mask over the clipped element's box: 2,000 shapes clipped by two rects took 1.8 s, 100 ten drawings wide 5.5 s
+ * (round 5), about 1 per drawing area each.
+ */
+const CLIP_COST = 1
 const LAYER_COST = 0.125
 /** The largest file read (Illustrator's older exports carry a private copy of the artwork) and the largest mark kept. */
 export const MAX_FILE = 2 * 1024 * 1024
@@ -92,10 +104,15 @@ const MAX_MARK = 256 * 1024
  * different tree from the one measured (round 4).
  */
 const MAX_DEPTH = 64
-/** A transform list's functions, a stylesheet's size and its rules' matches, an attribute's length (path data aside). */
+/**
+ * A transform list's functions, a stylesheet's size and its rules' matches, an attribute's length (path data aside).
+ * Each rule is a search of the whole file, so a file's elements times its rules is capped too: 16,000 rules over
+ * 475,000 unknown elements held Chromium's main thread 25 s (round 5).
+ */
 const MAX_TRANSFORMS = 16
 const MAX_STYLESHEET = 64 * 1024
 const MAX_RULE_MATCHES = 20000
+const MAX_RULE_WORK = 4e6
 const MAX_VALUE = 512
 const MAX_STYLE = 4096
 /** A logo's words, its fonts' names included: a wordmark fits; a page of text doesn't. */
@@ -120,6 +137,67 @@ const REGION_ATTRIBUTES = new Set(['x', 'y', 'width', 'height'])
 const LONG_VALUES = new Set(['d', 'points'])
 /** Path data: numbers and the path commands. */
 const PATH: Check = (v) => /^[MmLlHhVvCcSsQqTtAaZz\d\s.,eE+-]*$/.test(v)
+/**
+ * A list of numbers as SVG reads one: apart by spaces and at most one comma, or by nothing where the next starts with a
+ * sign or a point (SVGO writes `10-5` and `.5.5`); null if anything else is there.
+ */
+function numberList(v: string): number[] | null {
+    const TOKEN = /\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)\s*(,)?/y
+    const out: number[] = []
+    let p = 0
+    let comma = false
+    for (let m; (TOKEN.lastIndex = p), (m = TOKEN.exec(v)); ) {
+        out.push(Number(m[1]))
+        p = TOKEN.lastIndex
+        comma = !!m[2]
+    }
+    return !comma && /^\s*$/.test(v.slice(p)) && out.every(Number.isFinite) ? out : null
+}
+/** The numbers each transform function takes. */
+const TRANSFORM_ARITY: Record<string, number[]> = {matrix: [6], translate: [1, 2], scale: [1, 2], rotate: [1, 3], skewX: [1], skewY: [1]}
+/**
+ * A transform list read the way the engines read one, or null for a list they ignore whole (they draw as if there were
+ * none). The mark keeps it written out again (`transformText`), so every engine reads the same functions the walk did:
+ * `scale()` read as a scale of 0 to the walk, and every engine drew it at 1 (round 5).
+ */
+function transformList(v: string): [string, number[]][] | null {
+    const FN = /\s*(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^()]*)\)\s*(,)?/y
+    const list: [string, number[]][] = []
+    let p = 0
+    let comma = false
+    for (let m; (FN.lastIndex = p), (m = FN.exec(v)); ) {
+        const args = numberList(m[2])
+        if (!args || !TRANSFORM_ARITY[m[1]].includes(args.length)) return null
+        list.push([m[1], args])
+        p = FN.lastIndex
+        comma = !!m[3]
+    }
+    return !comma && /^\s*$/.test(v.slice(p)) && list.length <= MAX_TRANSFORMS ? list : null
+}
+const transformText = (list: [string, number[]][]) => list.map(([fn, n]) => `${fn}(${n.join(' ')})`).join(' ')
+/** A viewBox an engine uses: four numbers, the last two above 0; null otherwise (the engines ignore it). */
+function viewBoxOf(v: string | null): [number, number, number, number] | null {
+    const n = v == null ? null : numberList(v)
+    return n?.length === 4 && n[2] > 0 && n[3] > 0 ? [n[0], n[1], n[2], n[3]] : null
+}
+const ONE_NUMBER = /^\s*([+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)(px|%)?\s*$/
+/**
+ * A nested `<svg>`'s, `<symbol>`'s or `<use>`'s width or height: one number, px at most, never below 0; null otherwise,
+ * and the attribute is dropped, so every engine takes the default the walk takes (100% of the viewport it sits in).
+ */
+function viewportLength(v: string): string | null {
+    const m = ONE_NUMBER.exec(v)
+    const n = m && m[2] !== '%' ? Number(m[1]) : NaN
+    return Number.isFinite(n) && n >= 0 ? String(n) : null
+}
+/** A filter's or mask's region value: one number, or a percentage; null otherwise (dropped: the engines take the default). */
+function regionValue(v: string): string | null {
+    const m = ONE_NUMBER.exec(v)
+    const n = m ? Number(m[1]) : NaN
+    return Number.isFinite(n) ? `${n}${m![2] === '%' ? '%' : ''}` : null
+}
+/** The elements whose own width and height make a viewport. */
+const VIEWPORTS = new Set(['svg', 'symbol', 'use'])
 /** A transform list. */
 const TRANSFORM: Check = (v) => /^(?:[\d\s.,eE+()-]|matrix|translate|scale|rotate|skewX|skewY)*$/.test(v) && (v.match(/\(/g)?.length ?? 0) <= MAX_TRANSFORMS
 const oneOf = (...words: string[]): Check => {
@@ -200,7 +278,15 @@ const PROPERTY_NAMES = [
     'fill-rule', 'clip-rule', 'opacity', 'fill-opacity', 'stroke-opacity', 'display', 'visibility', 'mask-type', 'mix-blend-mode',
     'paint-order', 'flood-color', 'flood-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'letter-spacing', 'text-anchor',
 ]
-const PROPERTIES = new Map<string, Check>([...PROPERTY_NAMES.map((p): [string, Check] => [p, ATTRIBUTES.get(p)!.ok]), ['isolation', oneOf('auto', 'isolate')]])
+/**
+ * References written as CSS (Illustrator puts a clipping mask in a class: `.st0{clip-path:url(#SVGID_2_)}`): they're
+ * kept as the attribute, which the walk reads, and win over one there, as CSS does.
+ */
+const REFERENCES = ['clip-path', 'mask', 'filter']
+const PROPERTIES = new Map<string, Check>([
+    ...[...PROPERTY_NAMES, ...REFERENCES].map((p): [string, Check] => [p, ATTRIBUTES.get(p)!.ok]),
+    ['isolation', oneOf('auto', 'isolate')],
+])
 
 function declarations(css: string): [string, string][] {
     return css.split(';').flatMap((d) => {
@@ -286,10 +372,9 @@ function measurer(mark: Element) {
 /** The most a transform list stretches any length by (1 for none): a scale's larger factor, a matrix's norm, a skew's slope. */
 function stretch(transform: string | null): number {
     let s = 1
-    for (const [, fn, args] of (transform ?? '').matchAll(/(matrix|translate|scale|rotate|skewX|skewY)\s*\(([^)]*)\)/g)) {
-        const n = args.trim().split(/[\s,]+/).map(Number)
-        if (n.some((v) => !Number.isFinite(v))) return Infinity
-        if (fn === 'scale') s *= Math.max(Math.abs(n[0] ?? 1), Math.abs(n[1] ?? n[0] ?? 1))
+    // A list the engines ignore draws as none. The mark only holds lists written by transformText.
+    for (const [fn, n] of transformList(transform ?? '') ?? []) {
+        if (fn === 'scale') s *= Math.max(Math.abs(n[0]), Math.abs(n[1] ?? n[0]))
         else if (fn === 'matrix') s *= Math.hypot(n[0] ?? 1, n[1] ?? 0, n[2] ?? 0, n[3] ?? 1)
         else if (fn === 'skewX' || fn === 'skewY') s *= 1 + Math.abs(Math.tan(((n[0] ?? 0) * Math.PI) / 180))
     }
@@ -454,6 +539,39 @@ const ownValue = (name: string) => (el: Element) =>
 /** What an element inherits that changes its cost: dashes, a stroke, and the fill and clip rules. */
 type Inherited = {dash: number; stroke: string; fillRule: string; clipRule: string}
 
+/**
+ * How many times an engine runs each step of a filter (see MAX_RUNS): the last once, and every step once more for each
+ * time a later step reads it (a merge's inputs and a composite's or blend's second input count; a drop shadow reads its
+ * input twice). A step with no input named, or a name no earlier step gives, reads the step before it, as SVG says; one
+ * nothing reads still runs once.
+ */
+function filterRuns(steps: Element[]): number[] {
+    const runs = steps.map(() => 0)
+    const source = (i: number, name: string | null): number => {
+        const n = name?.trim()
+        if (n && FILTER_INPUTS.has(n)) return -1
+        if (n) for (let j = i - 1; j >= 0; j--) if (steps[j].getAttribute('result')?.trim() === n) return j
+        return i - 1
+    }
+    for (let i = steps.length - 1; i >= 0; i--) {
+        const step = steps[i]
+        runs[i] = Math.max(runs[i], 1)
+        const inputs =
+            step.localName === 'feMerge' ? Array.from(step.children, (node) => node.getAttribute('in')) :
+            step.localName === 'feFlood' ? [] :
+            step.localName === 'feComposite' || step.localName === 'feBlend' ? [step.getAttribute('in'), step.getAttribute('in2')] :
+            step.localName === 'feDropShadow' ? [step.getAttribute('in'), step.getAttribute('in')] :
+            [step.getAttribute('in')]
+        for (const name of inputs) {
+            const j = source(i, name)
+            if (j >= 0) runs[j] += runs[i]
+        }
+    }
+    return runs
+}
+/** The shapes WebKit can clip with as one path, when a clip path holds just one of them (see CLIP_COST). */
+const PLAIN_CLIP = new Set(['path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon'])
+
 const REFUSED = Symbol('refused')
 /** True when the element is drawn on a layer of its own: translucent, blended or isolated. */
 const layered = (el: Element) => {
@@ -504,7 +622,9 @@ function drawCost(mark: Element, size: number, [rootWidth, rootHeight]: [number,
         fillRule: fillRuleOwn(el) ?? from.fillRule,
         clipRule: clipRuleOwn(el) ?? from.clipRule,
     })
-    const ROOT: Inherited = {dash: 0, stroke: 'none', fillRule: 'nonzero', clipRule: 'nonzero'}
+    // The page can give the mark a stroke (Tailwind's `stroke-current`): a dash pattern counts unless the file says none
+    // (40 circles dashed 0.00013 apart, with no stroke, took WebKit 15 s once the page added one; round 5).
+    const ROOT: Inherited = {dash: 0, stroke: 'currentColor', fillRule: 'nonzero', clipRule: 'nonzero'}
     // A mask's or clip path's content inherits from where it sits, not from what uses it.
     const fromAncestors = once((el): Inherited => {
         const chain: Element[] = []
@@ -513,14 +633,18 @@ function drawCost(mark: Element, size: number, [rootWidth, rootHeight]: [number,
     })
     const effect = Math.max(1, size / 4)
     // A nested <svg>, or a <symbol> drawn by a <use>, scales what it holds from its viewBox to its size: the <use>'s,
-    // else its own, else the logo's box. It is also the viewport a percentage in user units is taken against.
-    const viewport = (el: Element, sizer: Element, scale: number, outer: [number, number]): [number, [number, number]] => {
-        if (el === mark || (el.localName !== 'svg' && el.localName !== 'symbol')) return [1, outer]
-        const dim = (name: string, whole: number) => Math.abs(parseFloat(sizer.getAttribute(name) ?? el.getAttribute(name) ?? '')) || whole
-        const w = dim('width', rootWidth)
-        const h = dim('height', rootHeight)
-        const vb = (el.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
-        return [vb.length === 4 && vb[2] > 0 && vb[3] > 0 ? Math.max(w / vb[2], h / vb[3]) : 1, [w * scale, h * scale]]
+    // else its own, else all of the viewport it sits in, as every engine draws one with no size (the logo's box let a
+    // viewBox 100 times its size through; round 5). It is also the viewport a percentage is taken against: `vp` is that
+    // viewport's size in its own units. Sizes and viewBoxes are as the cleaner wrote them (viewportLength, viewBoxOf).
+    const viewport = (el: Element, sizer: Element, vp: [number, number]): [number, [number, number]] => {
+        if (el === mark || (el.localName !== 'svg' && el.localName !== 'symbol')) return [1, vp]
+        const dim = (name: string, i: 0 | 1) => {
+            const v = sizer.getAttribute(name) ?? el.getAttribute(name)
+            return v == null ? vp[i] : Number(v)
+        }
+        const [w, h] = [dim('width', 0), dim('height', 1)]
+        const vb = viewBoxOf(el.getAttribute('viewBox'))
+        return vb ? [Math.max(w / vb[2], h / vb[3]), [vb[2], vb[3]]] : [1, [w, h]]
     }
     // How big an element is on the logo, in the logo's units: its own box, or, inside a <use>'s copy, the <use>'s
     // (what the copy inherits there is the <use>'s, which the hidden copy of the mark can't show for the original).
@@ -530,14 +654,15 @@ function drawCost(mark: Element, size: number, [rootWidth, rootHeight]: [number,
         return [w * k, h * k]
     }
     // A filter's or mask's region, in drawings: each side within MAX_REGION, and the area returned. Its units: a share
-    // of the shape's box (the default), or the units of what it's on, where a percentage is of the viewport.
+    // of the shape's box (the default), or the units of what it's on, where a percentage is of the viewport, in the
+    // viewport's units, which the transforms between them stretch too (a percentage under a scale(20) counted once).
     const region = (el: Element, unitsName: string, scale: number, vp: [number, number], shape: () => [number, number]): number => {
         const user = el.getAttribute(unitsName) === 'userSpaceOnUse'
         const side = (name: string, i: 0 | 1, whole: number) => {
             const v = el.getAttribute(name)
-            const n = v == null ? 1.2 : Math.abs(parseFloat(v)) / (v.trim().endsWith('%') ? 100 : 1)
-            const share = v == null || v.trim().endsWith('%')
-            return (user ? (share ? n * vp[i] : n * scale) : n * shape()[i]) / whole
+            const share = v == null || v.endsWith('%')
+            const n = v == null ? 1.2 : Math.abs(parseFloat(v)) / (share ? 100 : 1)
+            return (user ? (share ? n * vp[i] * scale : n * scale) : n * shape()[i]) / whole
         }
         const w = side('width', 0, rootWidth)
         const h = side('height', 1, rootHeight)
@@ -549,10 +674,11 @@ function drawCost(mark: Element, size: number, [rootWidth, rootHeight]: [number,
     let pathWork = 0
     let paint = 0
     const open = new Set<Element>()
-    const visit = (el: Element, from: Inherited, inheritedScale: number, vpOuter: [number, number], anchor: Anchor, sizer: Element = el): void => {
+    // `inClip`: inside a clip path's content, where the clip rule decides how a path is filled.
+    const visit = (el: Element, from: Inherited, inheritedScale: number, vpOuter: [number, number], anchor: Anchor, inClip: boolean, sizer: Element = el): void => {
         if (open.has(el)) throw REFUSED
         const moved = stretchOf(el)
-        const [fit, vp] = viewport(el, sizer, inheritedScale * moved, vpOuter)
+        const [fit, vp] = viewport(el, sizer, vpOuter)
         const scale = inheritedScale * moved * fit
         const here = own(el, from)
         const {dash, stroke} = here
@@ -564,54 +690,75 @@ function drawCost(mark: Element, size: number, [rootWidth, rootHeight]: [number,
         spent += 1 + (dashed ? lengthOf(el) / dash : 0)
         const drawn = segmentsOf(el)
         segments += drawn
-        if (!TEXT_ELEMENTS.has(el.localName)) pathWork += drawn * drawn * (here.fillRule === 'evenodd' || here.clipRule === 'evenodd' ? 1 : NONZERO_SHARE)
+        // Affinity writes clip-rule:evenodd on every export's root; it only matters in a clip path.
+        if (!TEXT_ELEMENTS.has(el.localName)) pathWork += drawn * drawn * (here.fillRule === 'evenodd' || (inClip && here.clipRule === 'evenodd') ? 1 : NONZERO_SHARE)
         if (layerOf(el)) paint += LAYER_COST
         if (!(spent <= MAX_DRAWN && segments <= MAX_SEGMENTS && pathWork <= MAX_PATH_WORK && paint <= MAX_PAINT)) throw REFUSED
         open.add(el)
-        for (const child of Array.from(el.children)) if (!DEFINITIONS.has(child.localName)) visit(child, here, scale, vp, anchor)
+        for (const child of Array.from(el.children)) if (!DEFINITIONS.has(child.localName)) visit(child, here, scale, vp, anchor, inClip)
         if (el.localName === 'use') {
             const t = target(el.getAttribute('href') ?? el.getAttributeNS(XLINK_NS, 'href'))
-            if (t) visit(t, here, scale, vp, anchor ?? {el, scale}, el)
+            if (t) visit(t, here, scale, vp, anchor ?? {el, scale}, inClip, el)
         }
         const shape = () => extent(el, scale, anchor)
+        // A viewport's own filter, mask or clip path works in the units around it, not the ones it sets up for what it
+        // holds: no logo needs one there, so it's refused rather than counted twice.
+        if (el !== mark && (el.localName === 'svg' || el.localName === 'symbol') && ['filter', 'mask', 'clip-path'].some((a) => target(el.getAttribute(a)))) throw REFUSED
         const filter = target(el.getAttribute('filter'))
         if (filter?.localName === 'filter') {
-            if (open.has(filter) || filter.children.length > MAX_PRIMITIVES) throw REFUSED
+            const steps = Array.from(filter.children)
+            const inputs = steps.reduce((n, step) => n + (step.localName === 'feMerge' ? step.children.length : 0), 0)
+            if (open.has(filter) || steps.length + inputs > MAX_PRIMITIVES) throw REFUSED
+            const runs = filterRuns(steps)
+            const total = runs.reduce((a, b) => a + b, 0)
+            if (!(total <= MAX_RUNS)) throw REFUSED
             // In the shape's units, a blur's or outline's size is a share of the shape's box.
             const unit = filter.getAttribute('primitiveUnits') === 'objectBoundingBox' ? () => Math.max(...shape()) : () => scale
             let reach = 0
             let work = 0
-            for (const step of Array.from(filter.children)) {
-                work += STEP_COST
+            steps.forEach((step, i) => {
+                // A merge lays down each of its inputs.
+                let cost = STEP_COST * (step.localName === 'feMerge' ? Math.max(1, step.children.length) : 1)
                 for (const name of ['stdDeviation', 'radius']) {
                     const v = step.getAttribute(name)
                     if (!v) continue
                     const r = Math.max(...v.trim().split(/[\s,]+/).map((x) => Math.abs(Number(x)) * unit()))
                     if (!(r <= effect * 1.001)) throw REFUSED
                     reach += r
-                    work += (name === 'radius' ? OUTLINE_COST : BLUR_COST) * (r / size)
+                    cost += (name === 'radius' ? OUTLINE_COST : BLUR_COST) * (r / size)
                 }
-            }
+                work += runs[i] * cost
+            })
             // 32 steps at the cap each, a chain of them, drew 8 drawings' worth of outline: half the drawing in all.
             if (!(reach <= Math.max(2, size / 2) * 1.001)) throw REFUSED
             const area = region(filter, 'filterUnits', scale, vp, shape)
-            if (!(area * filter.children.length <= MAX_FILTER_BUFFERS)) throw REFUSED
+            if (!(area * total <= MAX_FILTER_BUFFERS)) throw REFUSED
             paint += area * work
         }
         for (const [name, units] of [['mask', 'maskContentUnits'], ['clip-path', 'clipPathUnits']] as const) {
             const t = target(el.getAttribute(name))
             if (!t || t.localName !== (name === 'mask' ? 'mask' : 'clipPath')) continue
             if (name === 'mask') paint += MASK_COST * region(t, 'maskUnits', scale, vp, shape)
+            else {
+                const kids = Array.from(t.children)
+                const plain = kids.length === 1 && PLAIN_CLIP.has(kids[0].localName) && !kids[0].hasAttribute('clip-path') && !t.hasAttribute('clip-path')
+                if (!plain) {
+                    // WebKit's mask covers the clipped element's box, whatever the clip path holds.
+                    const [w, h] = shape()
+                    if (!(w / rootWidth <= MAX_REGION && h / rootHeight <= MAX_REGION)) throw REFUSED
+                    paint += CLIP_COST * (w / rootWidth) * (h / rootHeight)
+                }
+            }
             if (!(paint <= MAX_PAINT)) throw REFUSED
             // Its content is drawn in the units of what it's on, or in shares of that one's box.
             const inside = t.getAttribute(units) === 'objectBoundingBox' ? Math.max(...shape()) : scale
-            visit(t, fromAncestors(t), inside, vp, null)
+            visit(t, fromAncestors(t), inside, vp, null, name === 'clip-path')
         }
         if (!(paint <= MAX_PAINT)) throw REFUSED
         open.delete(el)
     }
     try {
-        visit(mark, ROOT, 1, [rootWidth, rootHeight], null)
+        visit(mark, ROOT, 1, [rootWidth, rootHeight], null, false)
     } catch {
         // REFUSED, or the stack running out on a chain of references: either way, too much to draw.
         return Infinity
@@ -621,8 +768,30 @@ function drawCost(mark: Element, size: number, [rootWidth, rootHeight]: [number,
     return spent
 }
 
+/**
+ * The parser expands a DTD's entities before any limit here applies: a 0.38 MB file of one entity used 100,000 times
+ * crashed WebKit's tab (round 5). Old Illustrator files name their namespaces this way, so entities stay when each is
+ * plain text (no markup, no other entity, no outside file), there are few, and all of them expanded come to no more
+ * than a file.
+ */
+function plainEntities(text: string): boolean {
+    const declared = text.match(/<!ENTITY/gi)?.length ?? 0
+    if (declared > 64) return false
+    let read = 0
+    let expanded = 0
+    for (const [, param, name, dq, sq] of text.matchAll(/<!ENTITY\s+(%\s+)?([^\s%&;<>"']+)\s+(?:"([^"]*)"|'([^']*)')\s*>/g)) {
+        const value = dq ?? sq ?? ''
+        if (param || /[&<%]/.test(value)) return false
+        read++
+        expanded += (text.split(`&${name};`).length - 1) * value.length
+        if (expanded > MAX_FILE) return false
+    }
+    return read === declared
+}
+
 export function toBrandMark(svgText: string): string | null {
     if (typeof DOMParser === 'undefined' || typeof document === 'undefined' || svgText.length > MAX_FILE || !/<svg[\s>]/i.test(svgText)) return null
+    if (!plainEntities(svgText)) return null
     const doc = new DOMParser().parseFromString(svgText, 'image/svg+xml')
     const root = doc.documentElement
     if (doc.getElementsByTagName('parsererror').length) return null
@@ -630,12 +799,9 @@ export function toBrandMark(svgText: string): string | null {
     // namespace is dropped even when its name is on the list.
     const known = (el: Element) => (el.namespaceURI === SVG_NS || el.namespaceURI === null) && ELEMENTS.has(el.localName.toLowerCase())
     if (root.localName.toLowerCase() !== 'svg' || !known(root)) return null
-
-    // Blurs and outlines stay within a quarter of the drawing's shorter side (a 3000 radius froze Firefox; the longer
-    // side of a 1e6:1 box let one through).
-    const box = (root.getAttribute('viewBox') ?? '').trim().split(/[\s,]+/).map(Number)
-    const size = box.length === 4 && box.every(Number.isFinite) && box[2] > 0 && box[3] > 0 ? Math.min(box[2], box[3]) : 256
-    const effect = (v: string) => v.trim().split(/[\s,]+/).map((n) => String(Math.min(Math.abs(Number(n)) || 0, Math.max(1, size / 4)))).join(' ')
+    // Every element, kept or not, is searched by each stylesheet rule: a file of more than a mark may draw is refused.
+    const elements = doc.getElementsByTagName('*').length
+    if (elements > MAX_DRAWN) return null
 
     // Ids are renumbered in document order (`dd-mark-1`, …): no name of the file's own survives, and none can meet the
     // page's. A reference to an id the file doesn't keep is dropped.
@@ -650,9 +816,11 @@ export function toBrandMark(svgText: string): string | null {
     number(root, 0)
     if (tooDeep) return null
     const relink = (v: string) => v.replace(/url\(\s*['"]?#([\w-]+)['"]?\s*\)/gi, (_, id: string) => (ids.has(id) ? `url(#${ids.get(id)})` : ''))
-    // Filter steps' result names are renumbered too (r1, …), so they can't carry words either.
+    // Filter steps' result names are renumbered too (r1, …), so they can't carry words either. A step's own result is
+    // renumbered even when it's called SourceGraphic, so that name only ever means the shape (see filterRuns).
     const results = new Map<string, string>()
-    const result = (name: string) => (FILTER_INPUTS.has(name) ? name : results.get(name) ?? results.set(name, `r${results.size + 1}`).get(name)!)
+    const renumber = (name: string) => results.get(name) ?? results.set(name, `r${results.size + 1}`).get(name)!
+    const result = (name: string) => (FILTER_INPUTS.has(name) ? name : renumber(name))
     // Font names count as text: a different sentence in each of 40 font-family values got past the text cap (round 3).
     const families = new Set<string>()
 
@@ -662,12 +830,15 @@ export function toBrandMark(svgText: string): string | null {
     const ruled = new Map<Element, [string, string][]>()
     let sheet = 0
     let matched = 0
+    let searched = 0
     for (const style of Array.from(doc.getElementsByTagNameNS('*', 'style'))) {
         const css = (style.textContent ?? '').replace(/\/\*[\s\S]*?\*\//g, '')
         if ((sheet += css.length) > MAX_STYLESHEET) return null
         for (const rule of css.split('}')) {
             const [selector, body] = rule.split('{')
-            if (!selector || !body || /[@\\<>]/.test(selector)) continue
+            // Classes, ids and element names, as exporters write them: each one search over the file, no more.
+            if (!selector || !body || !/^\s*[\w.#*-]+(?:\s*,\s*[\w.#*-]+)*\s*$/.test(selector)) continue
+            if ((searched += elements) > MAX_RULE_WORK) return null
             let matches: Element[] = []
             try {
                 matches = Array.from(root.querySelectorAll(selector.trim()))
@@ -690,6 +861,7 @@ export function toBrandMark(svgText: string): string | null {
         const name = ELEMENTS.get(src.localName.toLowerCase())!
         const el = out.createElementNS(SVG_NS, name)
         const text = inText || TEXT_ELEMENTS.has(name)
+        const inlineReferences = new Map<string, string>()
         for (const attr of Array.from(src.attributes)) {
             // Whitespace in text keeps its meaning (Inkscape writes xml:space="preserve" on its text).
             if (attr.namespaceURI === XML_NS && attr.localName === 'space') {
@@ -710,15 +882,17 @@ export function toBrandMark(svgText: string): string | null {
             const v = attr.value
             if (rule.kind === 'style') {
                 // One declaration per property, the last, as CSS applies them (20,000 of them slowed the cost walk; round 4).
-                const kept = [...new Map(declarations(v).map(([p, value]): [string, string] => [p, relink(value)]))].filter(([, value]) => value)
+                const kept = [...new Map(declarations(v).map(([p, value]): [string, string] => [p, relink(value)]))]
                 for (const [p, value] of kept) if (p === 'font-family') families.add(value)
-                if (kept.length) el.setAttribute('style', styleText(kept))
+                for (const [p, value] of kept) if (REFERENCES.includes(p)) inlineReferences.set(p, value)
+                const shown = kept.filter(([p, value]) => value && !REFERENCES.includes(p))
+                if (shown.length) el.setAttribute('style', styleText(shown))
             } else if (rule.name === 'font-family') {
                 families.add(v.trim())
                 el.setAttribute(rule.name, v)
-            } else if (rule.name === 'result' || rule.name === 'in' || rule.name === 'in2') el.setAttribute(rule.name, result(v.trim()))
+            } else if (rule.name === 'result') el.setAttribute('result', renumber(v.trim()))
+            else if (rule.name === 'in' || rule.name === 'in2') el.setAttribute(rule.name, result(v.trim()))
             else if (rule.kind === 'paint') el.setAttribute(rule.name, paint(v))
-            else if (rule.kind === 'effect') el.setAttribute(rule.name, effect(v))
             else if (rule.kind === 'id') el.setAttribute('id', ids.get(v)!)
             else if (rule.kind === 'ref') {
                 const linked = v.trim() === 'none' ? 'none' : relink(v.trim())
@@ -727,13 +901,38 @@ export function toBrandMark(svgText: string): string | null {
                 const target = ids.get(v.trim().slice(1))
                 if (target && xlink) el.setAttributeNS(XLINK_NS, 'xlink:href', `#${target}`)
                 else if (target) el.setAttribute('href', `#${target}`)
-            } else el.setAttribute(rule.name, v)
+            }
+            // What the walk reads is written in one spelling, the one it read, or dropped where the engines would
+            // ignore it: no engine can then read a different transform, viewBox or size from the one counted.
+            else if (rule.name === 'transform') {
+                const list = transformList(v)
+                if (list?.length) el.setAttribute('transform', transformText(list))
+            } else if (rule.name === 'viewBox') {
+                const vb = viewBoxOf(v)
+                if (vb) el.setAttribute('viewBox', vb.join(' '))
+            } else if (REGION_OWNERS.has(name) && REGION_ATTRIBUTES.has(rule.name)) {
+                const r = regionValue(v)
+                if (r != null) el.setAttribute(rule.name, r)
+            } else if (src !== root && VIEWPORTS.has(name) && (rule.name === 'width' || rule.name === 'height')) {
+                const n = viewportLength(v)
+                if (n != null) el.setAttribute(rule.name, n)
+            } else el.setAttribute(rule.name, v.trim())
         }
         const fromRules = ruled.get(src)
         for (const [p, value] of fromRules ?? []) if (p === 'font-family') families.add(value)
-        if (fromRules?.length) {
+        const ruledStyle = (fromRules ?? []).filter(([p]) => !REFERENCES.includes(p))
+        if (ruledStyle.length) {
             // An inline style still beats the stylesheet, as in CSS.
-            el.setAttribute('style', styleText([...new Map([...fromRules, ...declarations(el.getAttribute('style') ?? '')])]))
+            el.setAttribute('style', styleText([...new Map([...ruledStyle, ...declarations(el.getAttribute('style') ?? '')])]))
+        }
+        // A clip path, mask or filter from CSS: the inline style's, else the stylesheet's last, over the attribute; one
+        // naming an id the file doesn't keep counts as none, as the engines treat it.
+        const references = new Map<string, string>()
+        for (const [p, value] of fromRules ?? []) if (REFERENCES.includes(p)) references.set(p, value.trim() === 'none' ? 'none' : relink(value.trim()))
+        for (const [p, value] of inlineReferences) references.set(p, value)
+        for (const [p, value] of references) {
+            if (value) el.setAttribute(p, value)
+            else el.removeAttribute(p)
         }
         for (const node of Array.from(src.childNodes)) {
             if (node.nodeType === Node.ELEMENT_NODE && known(node as Element)) el.append(build(node as Element, text))
@@ -745,6 +944,21 @@ export function toBrandMark(svgText: string): string | null {
         return el
     }
     const built = build(root, false)
+
+    // The drawing's size, from the viewBox the mark keeps: read from the file by its exact name, a lowercase `viewbox`
+    // (kept as the viewBox) left a 10-unit drawing costed as 256 (round 5).
+    const viewBox = viewBoxOf(built.getAttribute('viewBox'))
+    const rootBox: [number, number] = viewBox ? [viewBox[2], viewBox[3]] : [256, 256]
+    const size = Math.min(...rootBox)
+    // Blurs and outlines stay within a quarter of the drawing's shorter side (a 3000 radius froze Firefox; the longer
+    // side of a 1e6:1 box let one through).
+    const effect = (v: string) => v.trim().split(/[\s,]+/).map((n) => String(Math.min(Math.abs(Number(n)) || 0, Math.max(1, size / 4)))).join(' ')
+    for (const el of [built, ...Array.from(built.getElementsByTagName('*'))]) {
+        for (const name of ['stdDeviation', 'radius']) {
+            const v = el.getAttribute(name)
+            if (v != null) el.setAttribute(name, effect(v))
+        }
+    }
 
     // The outer <svg> keeps its size and color only; anything else it carried acts on the page's box (a transform or
     // filter there painted over the whole page), so it moves onto a group that holds the drawing, inside the clip.
@@ -762,7 +976,6 @@ export function toBrandMark(svgText: string): string | null {
     holder.append(...Array.from(built.childNodes))
     if (holder === inner) mark.append(inner)
 
-    const rootBox: [number, number] = box.length === 4 && box[2] > 0 && box[3] > 0 ? [box[2], box[3]] : [256, 256]
     if (textLength + [...families].join('').length > MAX_TEXT) return null
     const markup = new XMLSerializer().serializeToString(mark)
     if (markup.length > MAX_MARK) return null

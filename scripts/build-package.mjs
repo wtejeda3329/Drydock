@@ -15,7 +15,8 @@
  * Run: node scripts/build-package.mjs  →  dist-package/drydock-design-system-<version>.tgz
  */
 import {cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from 'node:fs'
-import {execSync} from 'node:child_process'
+import {execFileSync, execSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import ts from 'typescript'
@@ -46,6 +47,15 @@ try { commit = execSync('git rev-parse --short HEAD', {cwd: root, stdio: ['ignor
 
 rmSync(out, {recursive: true, force: true})
 mkdirSync(out, {recursive: true})
+
+// The generated stylesheets, the preset and the text styles ship as committed, so they must be what the tokens build:
+// a hand edit there (a rule after a token, a font inlined through `?inline`, code in the preset, which runs when a
+// project requires it) shipped as is (round 5). node build.mjs writes the same bytes from the same tokens.
+const GENERATED = ['generated/drydock.css', 'generated/tailwind.theme.css', 'generated/tailwind.preset.js', 'src/styles/utilities.css']
+const generatedBefore = GENERATED.map((f) => readFileSync(path.join(root, f), 'utf8'))
+execSync('node build.mjs', {cwd: root, stdio: ['ignore', 'ignore', 'inherit']})
+const handEdited = GENERATED.filter((f, i) => readFileSync(path.join(root, f), 'utf8') !== generatedBefore[i])
+if (handEdited.length) throw new Error(`${handEdited.join(', ')} weren't what node build.mjs makes from tokens/, and they ship as they are. It has rebuilt them: see git diff, and commit what the tokens make`)
 
 /**
  * The package is `"type": "module"`, so a consumer on moduleResolution node16 / nodenext resolves the .d.ts files as
@@ -187,17 +197,20 @@ const fontFiles = [...fontsCss.matchAll(/url\('\.\.\/Assets\/Fonts\/([^']+)'\)/g
 // Only open faces git tracks: a line in fonts.css naming a licensed face on this machine (gitignored, so a pull request
 // adding the line shows no font) would publish it to npm, where nothing can be taken back (round 4). The compiled
 // stylesheet inlines the same files, from the same fonts.css.
-const COMMERCIAL = new Set(commercialFontFiles())
+// Names are compared in any case, and each face is copied from git by its exact path, never from the disk: a Mac's disk
+// ignores case, so `FUTURA.TTC` opened the licensed Futura.ttc beside a tracked file of that name elsewhere (round 5).
+const COMMERCIAL = new Set(commercialFontFiles().map((f) => f.toLowerCase()))
 let trackedFonts = null
 try {
-    trackedFonts = new Set(execSync('git ls-files -z -- src/Assets/Fonts', {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().split('\0').filter(Boolean).map((f) => path.basename(f)))
+    trackedFonts = new Set(execSync('git ls-files -z -- src/Assets/Fonts', {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().split('\0').filter(Boolean))
 } catch { /* not a checkout */ }
-const notOpen = fontFiles.filter((f) => COMMERCIAL.has(path.basename(f)) || (trackedFonts && !trackedFonts.has(path.basename(f))) || f.includes('/') || f.includes('..'))
+const notOpen = fontFiles.filter((f) => COMMERCIAL.has(path.basename(f).toLowerCase()) || (trackedFonts && !trackedFonts.has(`src/Assets/Fonts/${f}`)) || f.includes('/') || f.includes('..'))
 if (notOpen.length) throw new Error(`src/styles/fonts.css names fonts the package can't ship (licensed, untracked or outside src/Assets/Fonts): ${[...new Set(notOpen)].join(', ')}`)
 if (/url\(/.test(fontsCss.replace(/url\('\.\.\/Assets\/Fonts\/[^']+'\)/g, ''))) throw new Error('src/styles/fonts.css loads a file from somewhere other than src/Assets/Fonts')
-for (const f of new Set(fontFiles)) cpSync(path.join(root, 'src/Assets/Fonts', f), path.join(out, 'fonts', f))
+const fromGit = (f) => (trackedFonts ? execFileSync('git', ['cat-file', 'blob', `:src/Assets/Fonts/${f}`], {cwd: root, maxBuffer: 1 << 28}) : readFileSync(path.join(root, 'src/Assets/Fonts', f)))
+for (const f of new Set(fontFiles)) writeFileSync(path.join(out, 'fonts', f), fromGit(f))
 // The OFL travels with the faces (its section 2), and each face's copyright line with it.
-for (const f of ['OFL.txt', 'LICENSES.md']) cpSync(path.join(root, 'src/Assets/Fonts', f), path.join(out, 'fonts', f))
+for (const f of ['OFL.txt', 'LICENSES.md']) writeFileSync(path.join(out, 'fonts', f), fromGit(f))
 writeFileSync(path.join(out, 'styles/fonts.css'), fontsCss.replace(/url\('\.\.\/Assets\/Fonts\//g, "url('../fonts/"))
 writeFileSync(path.join(out, 'drydock.css'), `/* Drydock Design System — the Tailwind v4 stylesheet. Import it once from your main CSS:
      @import "drydock-design-system/drydock.css";
@@ -274,12 +287,13 @@ const pkg = {
 writeFileSync(path.join(out, 'package.json'), JSON.stringify(pkg, null, 2) + '\n')
 
 // Agents read every text file here: none may hold characters that hide or reorder text (bidi controls, zero-width marks,
-// tag characters), which a reviewer reading the source would never see (the security reviews, 2026-12-17).
+// tag characters), which a reviewer reading the source would never see (the security reviews, 2026-12-17), and no
+// Markdown file (the README, the skill, the guides, the migration map) may hold Markdown that renders as nothing (round 5).
 const hiddenIn = walk(out)
-    .filter((f) => /\.(md|json|css|js|cjs|ts|txt)$/.test(f))
-    .map((f) => [f, hiddenCharacters(readFileSync(f, 'utf8'))])
+    .filter((f) => /\.(md|json|css|js|cjs|ts|txt)$/i.test(f))
+    .map((f) => [f, [...hiddenCharacters(readFileSync(f, 'utf8')), ...(/\.md$/i.test(f) ? hiddenMarkdown(readFileSync(f, 'utf8')) : [])]])
     .filter(([, found]) => found.length)
-if (hiddenIn.length) throw new Error(`hidden or reordering characters in: ${hiddenIn.map(([f, found]) => `${path.relative(out, f)} (${found.slice(0, 2).join(', ')})`).join('; ')}`)
+if (hiddenIn.length) throw new Error(`text that doesn't show but reaches agents in: ${hiddenIn.map(([f, found]) => `${path.relative(out, f)} (${found.slice(0, 2).join(', ')})`).join('; ')}`)
 
 // 6. pack
 execSync('npm pack --silent', {cwd: out, stdio: 'inherit'})
@@ -287,10 +301,32 @@ const tgz = readdirSync(out).find((f) => f.endsWith('.tgz'))
 if (!existsSync(path.join(out, tgz))) throw new Error('npm pack produced no tarball')
 // What npm would publish, read back from the tarball: no licensed face under any name or folder.
 const packed = execSync(`tar -tzf ${JSON.stringify(tgz)}`, {cwd: out, encoding: 'utf8'}).split('\n').filter(Boolean)
-const licensed = packed.filter((f) => COMMERCIAL.has(path.basename(f)))
+const licensed = packed.filter((f) => COMMERCIAL.has(path.basename(f).toLowerCase()))
+// And by its bytes: no file in it, and nothing inlined in its CSS or JS (`data:…;base64,`), is a font this checkout
+// keeps out of git, under any name (round 5: `url(…Futura.ttc?inline)` put the licensed face in drydock.compiled.css).
+const sha = (bytes) => createHash('sha256').update(bytes).digest('hex')
+const keptOut = new Map()
+for (const dir of ['src/Assets/Fonts', 'DrydockKit/Sources/DrydockKit/Resources/Fonts']) {
+    let files = []
+    try {
+        files = execSync(`git ls-files -z -o -- ${dir}`, {cwd: root, stdio: ['ignore', 'pipe', 'ignore']}).toString().split('\0').filter(Boolean)
+    } catch { /* not a checkout */ }
+    for (const f of files) if (/\.(?:ttf|otf|ttc|woff2?)$/i.test(f)) keptOut.set(sha(readFileSync(path.join(root, f))), f)
+}
+for (const f of packed) {
+    const file = path.join(out, f.replace(/^package\//, ''))
+    if (!existsSync(file) || !statSync(file).isFile()) continue
+    const bytes = readFileSync(file)
+    if (keptOut.has(sha(bytes))) licensed.push(`${f} (${keptOut.get(sha(bytes))})`)
+    if (!/\.(?:css|js|cjs|mjs|json)$/i.test(f)) continue
+    const text = bytes.toString('utf8')
+    for (const m of text.matchAll(/;base64,([A-Za-z0-9+/=]+)/g)) if (keptOut.has(sha(Buffer.from(m[1], 'base64')))) licensed.push(`${f} (${keptOut.get(sha(Buffer.from(m[1], 'base64')))}, inlined)`)
+    // Shipped CSS loads only the open faces beside it: no data: URL, no other file.
+    if (/\.css$/i.test(f)) for (const m of text.matchAll(/url\(\s*(['"]?)([^'")]*)\1\s*\)/g)) if (!/^\.\.?\/fonts\/[\w.-]+\.(?:ttf|otf|woff2?)$/.test(m[2]) || !packed.includes(`package/fonts/${path.basename(m[2])}`)) licensed.push(`${f} (loads ${m[2].slice(0, 60)})`)
+}
 if (licensed.length) {
     rmSync(path.join(out, tgz))
-    throw new Error(`the tarball held licensed fonts (${licensed.join(', ')}): it was deleted`)
+    throw new Error(`the tarball held licensed fonts, or CSS loading something other than its open fonts (${licensed.join(', ')}): it was deleted`)
 }
 if (!existsSync(path.join(out, 'dist/index.d.ts'))) throw new Error('no dist/index.d.ts — the types did not build')
 console.log(`\npackage → dist-package/${tgz}`)

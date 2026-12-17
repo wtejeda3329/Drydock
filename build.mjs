@@ -261,10 +261,26 @@ function main() {
     process.exit(1);
   }
 
-  // Every custom property is `--dd-<name>: <value>;` with nothing in the value that could close it or reach out of it.
+  // Every custom property is `--dd-<name>: <value>;` with nothing in the value that could close it or reach out of it,
+  // and every other line is one of the few this build writes: a value carrying a line break and a rule of its own after
+  // it (`#f00;\n}\nhtml{background:url(…)}`) passed a check of the declarations alone (round 5).
   const DECLARATION = /^\s*--[a-z0-9*-]+:\s[^;{}@\\<>"]*;\s*$/;
+  const SCOPE = /^\s*(?::root|(?:\[data-(?:brand="[a-z0-9-]+"|theme="(?:light|dark)"|density="(?:tight|normal|loose)")\])+)\s*\{\s*$/;
+  const OTHER = /^\s*(?:\}|@media \(width < 48rem\) \{|@theme inline \{|)\s*$/;
+  const plainLines = (text) => {
+    let comment = false;
+    return text.split("\n").filter((l) => {
+      if (comment) {
+        if (l.includes("*/")) comment = false;
+        return l.includes("*/") && !/\*\/\s*$/.test(l);
+      }
+      if (/^\s*\/\*(?:(?!\*\/).)*\*\/\s*$/.test(l)) return false;
+      if (/^\s*\/\*(?:(?!\*\/).)*$/.test(l)) return !(comment = true);
+      return !(OTHER.test(l) || SCOPE.test(l) || (DECLARATION.test(l) && !/url\(|\/\*|\bimport\b|expression\(/i.test(l)));
+    });
+  };
   for (const [file, text] of [["drydock.css", css], ["tailwind.theme.css", themeCSS]]) {
-    const bad = text.split("\n").filter((l) => /^\s*--/.test(l) && (!DECLARATION.test(l) || /url\(|\/\*|\bimport\b|expression\(/i.test(l)));
+    const bad = plainLines(text);
     if (bad.length) {
       console.error(`\n❌ Build aborted — generated/${file} would hold declarations that aren't plain token values:\n    ${bad.slice(0, 5).join("\n    ")}\n`);
       process.exit(1);

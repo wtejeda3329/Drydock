@@ -3,7 +3,7 @@
 // branch, with any edits, could deploy; a file nobody committed, or a gitignored one in public/, went live with it; and
 // local git settings could hide either). The release calls `deployProblems` before it builds and runs this again before
 // its deploy; `npm run deploy` runs it before and after the build.
-import {existsSync, lstatSync, readFileSync} from 'node:fs'
+import {existsSync, lstatSync, readdirSync, readFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -22,6 +22,16 @@ const INSTALL_SCRIPTS = new Set(['core-js', 'esbuild', 'fsevents', 'workerd'])
 const INSTALL_HOOKS = ['preinstall', 'install', 'postinstall']
 
 /**
+ * Commands a package may not install under its own name. `npm run` puts node_modules/.bin first on the PATH, so a
+ * package's `git` or `npm` would run in place of the real one inside every npm script, the deploy and the release (and
+ * their logins and the 2FA prompt) included, with install scripts off (round 5). macOS's disk ignores case, so `GIT` is
+ * `git` there. Wrangler's own package may install `wrangler`.
+ */
+const COMMANDS = new Set(['git', 'node', 'npm', 'npx', 'corepack', 'sh', 'bash', 'zsh', 'env', 'sudo', 'ssh', 'scp', 'gpg', 'gh', 'curl', 'wget', 'tar', 'security', 'open', 'op', 'wrangler'])
+const OWN_COMMANDS = {wrangler: 'wrangler'}
+const binNames = (bin, name) => (typeof bin === 'string' ? [name.split('/').pop()] : Object.keys(bin ?? {}))
+
+/**
  * What's wrong with package-lock.json: a package from anywhere but npmjs.org, one without an integrity, one whose file
  * is another package's (a lockfile can name any tarball under any folder: round 4 put a package with an install script
  * at node_modules/vite/node_modules/esbuild), or a new install script, as the lockfile says or, once installed, as the
@@ -34,20 +44,33 @@ export function lockfileProblems(lock = JSON.parse(readFileSync(path.join(root, 
     if (installed && existsSync(path.join(installed, 'npm-shrinkwrap.json'))) problems.push('there is an npm-shrinkwrap.json: npm installs from it instead of package-lock.json. Delete it')
     if (!(lock.lockfileVersion >= 3) || !lock.packages) problems.push(`package-lock.json is version ${lock.lockfileVersion ?? 'unknown'}: only version 3 is read here. Regenerate it with this npm`)
     for (const [where, p] of Object.entries(lock.packages ?? {})) {
-        if (!where || p.link) continue
+        if (!where) continue
+        // A link (a `file:` dependency, a workspace) installs a folder of this repository under any name, with none of
+        // the checks below: npm ci took one whose `bin` replaced git (round 5). Drydock has none.
+        if (p.link || !where.startsWith('node_modules/')) {
+            problems.push(`package-lock.json installs ${where}${p.resolved ? ` from ${p.resolved}` : ''} as a link to a folder: Drydock installs packages from npmjs.org only`)
+            continue
+        }
         const name = p.name ?? where.replace(/^.*node_modules\//, '')
         const file = `https://registry.npmjs.org/${name}/-/${name.split('/').pop()}-${p.version}.tgz`
         if (!p.resolved?.startsWith('https://registry.npmjs.org/')) problems.push(`package-lock.json gets ${name} from ${p.resolved ?? 'nowhere'}, not npmjs.org`)
         else if (p.resolved !== file) problems.push(`package-lock.json's ${where} is ${p.resolved}, not ${name} ${p.version}`)
         else if (!p.integrity) problems.push(`package-lock.json has no integrity for ${name}`)
         let hooks = p.hasInstallScript
-        const manifest = path.join(installed, where, 'package.json')
-        if (installed && existsSync(manifest)) {
+        const bins = binNames(p.bin, name)
+        const manifest = installed && path.join(installed, where, 'package.json')
+        if (manifest && existsSync(manifest)) {
             const pkg = JSON.parse(readFileSync(manifest, 'utf8'))
             if (pkg.name !== name) problems.push(`${where} holds ${pkg.name}, not ${name}`)
             hooks ||= INSTALL_HOOKS.some((h) => pkg.scripts?.[h]) || existsSync(path.join(installed, where, 'binding.gyp'))
+            bins.push(...binNames(pkg.bin, name))
+            // `directories.bin` makes a command of every file in that folder.
+            const folder = typeof pkg.directories?.bin === 'string' && path.join(installed, where, pkg.directories.bin)
+            if (folder && existsSync(folder) && lstatSync(folder).isDirectory()) bins.push(...readdirSync(folder).map((f) => f.replace(/\.[^.]*$/, '')))
         }
         if (hooks && !INSTALL_SCRIPTS.has(name)) problems.push(`${name} runs a script when installed: look at it, then add it to INSTALL_SCRIPTS in scripts/deploy-check.mjs`)
+        for (const bin of new Set(bins.map((b) => b.toLowerCase())))
+            if (COMMANDS.has(bin) && OWN_COMMANDS[bin] !== name) problems.push(`${name} installs a command called ${bin}: npm scripts would run it instead of the real ${bin}`)
     }
     return problems
 }
@@ -61,9 +84,13 @@ const LIFECYCLE = new Set(['install', 'uninstall', 'publish', 'pack', 'version',
 export function hookProblems(pkg = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8'))) {
     const scripts = pkg.scripts ?? {}
     return Object.keys(scripts)
-        .filter((n) => ['install', 'preinstall', 'postinstall', 'prepare', 'prepublish', 'prepublishOnly', 'prepack', 'postpack', 'dependencies'].includes(n) || (/^(pre|post)(.+)$/.test(n) && (n.replace(/^(pre|post)/, '') in scripts || LIFECYCLE.has(n.replace(/^(pre|post)/, '')))))
+        // `version` runs on `npm version` (the release's bump) and `publish` on `npm publish` (round 5).
+        .filter((n) => ['install', 'preinstall', 'postinstall', 'prepare', 'prepublish', 'prepublishOnly', 'prepack', 'postpack', 'dependencies', 'version', 'publish'].includes(n) || (/^(pre|post)(.+)$/.test(n) && (n.replace(/^(pre|post)/, '') in scripts || LIFECYCLE.has(n.replace(/^(pre|post)/, '')))))
         .map((n) => `package.json has a "${n}" script, which npm runs by itself: Drydock has none on purpose`)
 }
+
+/** The only files that may hold binary: fonts and pictures. */
+const BINARY = /\.(?:ttf|otf|ttc|woff2?|png|jpe?g|gif|webp|avif|ico)$/i
 
 /** Text that shows nothing to a reviewer but reaches agents, in every tracked text file (scripts/hidden-text.mjs). */
 export function hiddenTextProblems() {
@@ -71,13 +98,20 @@ export function hiddenTextProblems() {
     for (const f of git('ls-files -z').split('\0').filter(Boolean)) {
         const file = path.join(root, f)
         if (!existsSync(file) || !lstatSync(file).isFile()) continue // a submodule is a folder (refused above), a link too
+        if (BINARY.test(f)) continue
         const bytes = readFileSync(file)
-        if (bytes.subarray(0, 8000).includes(0)) continue // a font, an image
+        // git calls a file with a NUL binary and shows no line of it in a diff, so one NUL hid a file's text from the
+        // reviewer and, by the same rule, from this scan (round 5).
+        if (bytes.includes(0)) {
+            problems.push(`${f}: a NUL byte (git shows the file as binary, so a reviewer sees none of its lines)`)
+            continue
+        }
         const text = bytes.toString('utf8')
         const found = hiddenCharacters(text)
         // Markdown that ships or steers an agent (the changelog's draft notes are for the maintainer, and don't ship).
-        if (f.endsWith('.mdx')) found.push(...hiddenMarkdown(guideBody(text), {mdx: true}))
-        else if (f.endsWith('.md') && f !== 'CHANGELOG.md') found.push(...hiddenMarkdown(text))
+        // Any case: on a Mac's disk `NOTES.MD` opens as Markdown too (round 5).
+        if (/\.mdx$/i.test(f)) found.push(...hiddenMarkdown(guideBody(text), {mdx: true}))
+        else if (/\.(md|markdown|mdown|mkdn?)$/i.test(f) && f !== 'CHANGELOG.md') found.push(...hiddenMarkdown(text))
         if (found.length) problems.push(`${f}: ${found.slice(0, 3).join(', ')}${found.length > 3 ? ` and ${found.length - 3} more` : ''}`)
     }
     return problems.length ? [`text that doesn't show but reaches agents: ${problems.join('; ')}`] : []
@@ -100,13 +134,36 @@ export function changedFiles() {
     return git(`${strict} status --porcelain=v1 -z --untracked-files=all --ignore-submodules=none`).split('\0').filter(Boolean)
 }
 
+/** Dot-paths that are Drydock's own. Any other is some tool's config: npm's, git's, GitHub's, an editor's or an agent's. */
+const DOT_PATHS = new Set(['.gitignore', '.storybook'])
+/** What agents and npm read as instructions wherever it sits; CLAUDE.md is the maintainer's at the root only. */
+const AGENT_FILES = /(^|\/)(agents|gemini|claude\.local|claude|copilot-instructions)\.md$|(^|\/)npm-shrinkwrap\.json$/i
+
+/**
+ * Tracked config that runs on, or steers, the machine that checks the repository out: a merged pull request would run
+ * whatever it put there. npm reads .npmrc (its script-shell runs on every npm run), Vite and wrangler load .env files
+ * (a committed .env.local pointed wrangler's API, and so the maintainer's Cloudflare login, at another host, round 4),
+ * agents and editors read their own folders and files, and GitHub runs .github/workflows. A dot-path is allowed by name,
+ * and every name is matched in any case: macOS's disk ignores case, so a tracked `.NPMRC` was npm's `.npmrc` (round 5).
+ * Two files whose names differ only in case are one file there, whichever was written last.
+ */
+export function configProblems(files = git('ls-files -z').split('\0').filter(Boolean)) {
+    const problems = []
+    const config = files.filter((f) => f.split('/').some((s, i) => s.startsWith('.') && !(i === 0 && DOT_PATHS.has(s))) || (AGENT_FILES.test(f) && f !== 'CLAUDE.md'))
+    if (config.length) problems.push(`tool or agent config is tracked: ${config.join(', ')} (read it, then keep it local: git rm --cached. One of Drydock's own goes in DOT_PATHS in scripts/deploy-check.mjs)`)
+    const seen = new Map()
+    for (const f of files) seen.set(f.toLowerCase(), [...(seen.get(f.toLowerCase()) ?? []), f])
+    const twins = [...seen.values()].filter((names) => names.length > 1)
+    if (twins.length) problems.push(`files whose names differ only in case (on a Mac one replaces the other): ${twins.map((n) => n.join(' and ')).join('; ')}`)
+    return problems
+}
+
 /**
  * What to look at before `npm ci` (README): the lockfile, npm's automatic scripts and tracked tool config, the things
  * that run on this machine during an install. Needs nothing installed.
  */
 export function installProblems() {
-    const config = git('ls-files -- .npmrc "*/.npmrc" npm-shrinkwrap.json .yarnrc .yarnrc.yml').split('\n').filter(Boolean)
-    return [...(config.length ? [`npm config is tracked: ${config.join(', ')}`] : []), ...lockfileProblems(), ...hookProblems()]
+    return [...configProblems(), ...lockfileProblems(), ...hookProblems()]
 }
 
 /** What stops a deploy (or a release) from this checkout, in plain words; empty when it may go. */
@@ -125,15 +182,7 @@ export function deployProblems({fetch = true} = {}) {
     if (links.length) problems.push(`symbolic links in the repository: ${links.join(', ')}`)
     const submodules = entries.filter((l) => l.startsWith('160000 ')).map((l) => l.split('\t')[1])
     if (submodules.length) problems.push(`submodules in the repository: ${submodules.join(', ')}`)
-    // Config that runs on the maintainer's machine: a tracked copy would run whatever a merged pull request put in it.
-    // Editors and agents read these from the folder, and npm reads .npmrc (its script-shell runs on every npm run). Vite
-    // and wrangler load .env files: a committed .env.local pointed wrangler's API at another host, and it sent the
-    // maintainer's Cloudflare login there (round 4).
-    const config = git('ls-files -- .mcp.json .claude .cursor .vscode .idea .npmrc .yarnrc .yarnrc.yml AGENTS.md CLAUDE.local.md "*/CLAUDE.md" "*/AGENTS.md" "*/.npmrc" ".env" ".env.*" "*/.env" "*/.env.*" ".dev.vars*" "*/.dev.vars*" npm-shrinkwrap.json .gitmodules')
-        .split('\n')
-        .filter(Boolean)
-    if (config.length) problems.push(`tool config is tracked: ${config.join(', ')} (keep it local: git rm --cached)`)
-    problems.push(...lockfileProblems(), ...hookProblems(), ...hiddenTextProblems())
+    problems.push(...configProblems(), ...lockfileProblems(), ...hookProblems(), ...hiddenTextProblems())
     // Ignored files the build copies or bundles. The commercial fonts are ignored on purpose (they're licensed) and the
     // build writes src/package/safelist.css itself.
     const fonts = new Set(commercialFontFiles().map((f) => `src/Assets/Fonts/${f}`))
@@ -141,16 +190,32 @@ export function deployProblems({fetch = true} = {}) {
         .split('\n')
         .filter((f) => f && f !== 'src/package/safelist.css' && !fonts.has(f))
     if (ignored.length) problems.push(`gitignored files the build would copy: ${ignored.join(', ')}`)
-    for (const name of ['DRYDOCK_OFFLINE_BUILD', 'DRYDOCK_ALLOW_MISSING_FONTS', 'VITE_ANALYTICS_ANY_HOST'])
-        if (process.env[name]) problems.push(`${name} is set: that build is for looking at locally, never for the live site`)
+    const FLAGS = ['DRYDOCK_OFFLINE_BUILD', 'DRYDOCK_ALLOW_MISSING_FONTS', 'VITE_ANALYTICS_ANY_HOST']
+    for (const name of FLAGS) if (process.env[name]) problems.push(`${name} is set: that build is for looking at locally, never for the live site`)
+    // Vite also reads them from the .env files a production build loads: a gitignored .env.production.local turned
+    // analytics on for every host (round 5). Only the names are looked for.
+    for (const file of ['.env', '.env.local', '.env.production', '.env.production.local'].filter((f) => existsSync(path.join(root, f)))) {
+        const text = readFileSync(path.join(root, file), 'utf8')
+        for (const name of FLAGS) if (new RegExp(`^\\s*(?:export\\s+)?${name}\\s*=\\s*['"]?[^'"\\s#]`, 'm').test(text)) problems.push(`${name} is set in ${file}: that build is for looking at locally, never for the live site`)
+    }
     if (fetch) {
         try {
             git('fetch --quiet origin main')
+            let shared = true
             try {
-                git(`merge-base --is-ancestor ${REMOTE_MAIN} HEAD`)
+                git(`merge-base HEAD ${REMOTE_MAIN}`)
             } catch {
-                problems.push("GitHub's main has commits this one doesn't: deploying would take the site back. Pull first (git pull --ff-only)")
+                shared = false
             }
+            // After a history rewrite, a checkout of the old history shares no commit with GitHub's: a pull can't fast-forward,
+            // and git's own hints (pull, rebase, merge, push --force) would each publish the old history again (round 5).
+            if (!shared) problems.push("GitHub's main and this checkout share no history: the repository's history was rewritten. Clone it again and carry any work over as patches. Never rebase onto it, merge unrelated histories or force-push: each publishes the old history")
+            else
+                try {
+                    git(`merge-base --is-ancestor ${REMOTE_MAIN} HEAD`)
+                } catch {
+                    problems.push("GitHub's main has commits this one doesn't: deploying would take the site back. Pull first (git pull --ff-only)")
+                }
         } catch {
             problems.push("couldn't reach GitHub to check main: try again when you're online")
         }

@@ -185,6 +185,66 @@ export const WeighsWhatItDraws: Story = {
     },
 }
 
+/** Round 5: what the engines do that the walk read otherwise, and real exports this round must keep. */
+export const ReadsAsTheEnginesRead: Story = {
+    render: () => <div />,
+    play: async () => {
+        const rep = (n: number, f: (i: number) => string) => Array.from({length: n}, (_, i) => f(i)).join('')
+        const XL = 'xmlns:xlink="http://www.w3.org/1999/xlink"'
+        const morph32 = `<filter id="f" filterUnits="userSpaceOnUse" x="-765" y="-180" width="1700" height="400">${rep(32, () => '<feMorphology operator="dilate" radius="10"/>')}</filter><rect x="40" y="10" width="90" height="20" filter="url(#f)"/>`
+        const refused = [
+            // A filter's steps run once for each step that reads them: 7 merges of 3 inputs is 2,187 runs, and 8 drop
+            // shadows in a chain 255 (31 merges froze every engine).
+            `<svg ${NS} viewBox="0 0 170 40"><filter id="f"><feOffset result="r0"/>${rep(7, (i) => `<feMerge result="r${i + 1}">${rep(3, () => `<feMergeNode in="r${i}"/>`)}</feMerge>`)}</filter><rect x="40" y="10" width="90" height="20" filter="url(#f)"/></svg>`,
+            `<svg ${NS} viewBox="0 0 170 40"><filter id="f">${rep(8, () => '<feDropShadow dx="0.3" dy="0.3" stdDeviation="0.01"/>')}</filter><rect x="40" y="10" width="90" height="20" filter="url(#f)"/></svg>`,
+            // `scale()` is a list every engine ignores, so what it holds is drawn at full size, regions and all.
+            `<svg ${NS} viewBox="0 0 170 40"><g transform="scale()">${morph32}</g></svg>`,
+            // A nested <svg> and a <symbol> with no size fill their viewport, here 100 times what the logo's box says.
+            `<svg ${NS} viewBox="0 0 170 40"><svg width="170" height="40" viewBox="0 0 17000 4000"><svg viewBox="0 0 170 40">${morph32}</svg></svg></svg>`,
+            `<svg ${NS} ${XL} viewBox="0 0 170 40"><symbol id="s" viewBox="0 0 170 40">${morph32}</symbol><svg width="170" height="40" viewBox="0 0 17000 4000"><use href="#s"/></svg></svg>`,
+            // A percentage region is of the viewport, in its units, which a group's scale(20) stretches too.
+            `<svg ${NS} viewBox="0 0 170 40"><g transform="translate(85 20) scale(20) translate(-85 -20)">${rep(14, (i) => `<mask id="m${i}" maskUnits="userSpaceOnUse" x="-50%" y="-50%" width="200%" height="200%"><rect x="-340" y="-80" width="850" height="200" fill="#fff"${i ? ` mask="url(#m${i - 1})"` : ''}/></mask>`)}<rect x="-340" y="-80" width="850" height="200" mask="url(#m13)"/></g></svg>`,
+            // A clip path of two shapes is a mask in WebKit, over each clipped shape's box (500 of them: 0.5 s).
+            `<svg ${NS} viewBox="0 0 170 40"><clipPath id="c"><rect width="80" height="40"/><rect x="90" width="80" height="40"/></clipPath>${rep(500, () => '<rect width="170" height="40" clip-path="url(#c)"/>')}</svg>`,
+            // A dash pattern with no stroke: the page can add one (40 such circles took WebKit 15 s once it did).
+            `<svg ${NS} viewBox="0 0 170 40">${rep(40, (i) => `<circle cx="${20 + i * 3}" cy="20" r="19" fill="none" stroke-dasharray="0.00013"/>`)}</svg>`,
+            // The drawing's size comes from the viewBox kept, in any case: a lowercase one was costed as 256 units.
+            `<svg ${NS} viewbox="0 0 10 10"><filter id="f" filterUnits="userSpaceOnUse" x="-50" y="-50" width="110" height="110"><feGaussianBlur stdDeviation="64"/><feGaussianBlur stdDeviation="64"/></filter>${rep(40, () => '<rect width="10" height="10" filter="url(#f)"/>')}</svg>`,
+            // A viewport's own filter works in the units around it: refused rather than counted twice.
+            `<svg ${NS} viewBox="0 0 40 40"><filter id="f"><feOffset dx="1"/></filter><svg width="40" height="40" filter="url(#f)"><rect width="4" height="4"/></svg></svg>`,
+            // Entities that expand past a file (WebKit's tab crashed), that hold another, or that name an outside file.
+            `<!DOCTYPE svg [<!ENTITY a "${'x'.repeat(1000)}">]><svg ${NS} viewBox="0 0 10 10"><text>${'&a;'.repeat(3000)}</text></svg>`,
+            `<!DOCTYPE svg [<!ENTITY a "x"><!ENTITY b "&a;&a;">]><svg ${NS} viewBox="0 0 10 10"><text>&b;</text></svg>`,
+            `<!DOCTYPE svg [<!ENTITY a SYSTEM "file:///etc/hosts">]><svg ${NS} viewBox="0 0 10 10"><text>&a;</text></svg>`,
+            // Stylesheet rules times elements: each rule searches the whole file (16,000 over 475,000 held a tab 25 s).
+            `<svg ${NS} viewBox="0 0 10 10"><style>${'q{x}'.repeat(201)}</style>${'<b/>'.repeat(19990)}</svg>`,
+        ]
+        for (const svg of refused) await expect(toBrandMark(svg)).toBeNull()
+        // What the walk reads is written in one spelling: a list the engines ignore is dropped, SVGO's is spelled out.
+        await expect(toBrandMark(`<svg ${NS} viewBox="0 0 40 40"><g transform="scale()"><rect width="4" height="4"/></g></svg>`)).not.toContain('transform')
+        await expect(toBrandMark(`<svg ${NS} viewBox="0 0 40 40"><g transform="translate(10-5)scale(.5.5)"><rect width="4" height="4"/></g></svg>`)).toContain('transform="translate(10 -5) scale(0.5 0.5)"')
+        await expect(toBrandMark(`<svg ${NS} viewbox="0,0,40,40"><rect width="4" height="4"/></svg>`)).toContain('viewBox="0 0 40 40"')
+
+        const shadow = (k: number, prev: string) => `<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/><feOffset dy="4"/><feGaussianBlur stdDeviation="2"/><feComposite in2="hardAlpha" operator="out"/><feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0"/><feBlend mode="normal" in2="${prev}" result="effect${k}"/>`
+        const zag = (k: number, a: number, b: number) => 'M0 0' + rep(k, (i) => ` L${(i * a) % 170} ${(i * b) % 40}`) + 'Z'
+        const kept = [
+            // Figma's drop shadow four times on one shape: 30 runs.
+            `<svg ${NS} viewBox="0 0 170 48"><filter id="f" x="0" y="0" width="170" height="48" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feFlood flood-opacity="0" result="BackgroundImageFix"/>${shadow(1, 'BackgroundImageFix')}${shadow(2, 'effect1')}${shadow(3, 'effect2')}${shadow(4, 'effect3')}<feBlend mode="normal" in="SourceGraphic" in2="effect4" result="shape"/></filter><g filter="url(#f)"><rect x="4" y="2" width="160" height="36" rx="8"/></g></svg>`,
+            // Illustrator's clipping mask in a class, kept as the attribute.
+            `<svg ${NS} ${XL} viewBox="0 0 170 40"><style>.st0{clip-path:url(#SVGID_2_);}.st1{fill:#E30613;}</style><defs><rect id="SVGID_1_" width="80" height="40"/></defs><clipPath id="SVGID_2_"><use xlink:href="#SVGID_1_" style="overflow:visible;"/></clipPath><g class="st0"><rect class="st1" width="170" height="40"/></g></svg>`,
+            // Affinity's clip-rule:evenodd on the root, over two nonzero paths of 3,000 segments (only a clip path's
+            // content is clipped by it).
+            `<svg ${NS} viewBox="0 0 170 40" style="fill-rule:evenodd;clip-rule:evenodd"><path d="${zag(3000, 7, 13)}" style="fill-rule:nonzero"/><path d="${zag(3000, 11, 3)}" style="fill-rule:nonzero"/></svg>`,
+            // Old Illustrator's namespaces, named as entities.
+            `<?xml version="1.0"?><!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd" [<!ENTITY ns_svg "http://www.w3.org/2000/svg"><!ENTITY ns_xlink "http://www.w3.org/1999/xlink">]><svg version="1.1" xmlns="&ns_svg;" xmlns:xlink="&ns_xlink;" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>`,
+            // A clip path of one shape is one path everywhere: 500 clipped shapes cost nothing more.
+            `<svg ${NS} viewBox="0 0 170 40"><clipPath id="c"><rect width="80" height="40"/></clipPath>${rep(500, () => '<rect width="170" height="40" clip-path="url(#c)"/>')}</svg>`,
+        ]
+        for (const svg of kept) await expect(toBrandMark(svg)).not.toBeNull()
+        await expect(toBrandMark(kept[1])).toMatch(/<g clip-path="url\(#dd-mark-\d\)"/)
+    },
+}
+
 export const ChecksWhatWasStored: Story = {
     render: () => <div />,
     play: async () => {

@@ -26,7 +26,7 @@ The site also serves the latest build, for an environment without registry acces
 
 ## 2. Load the Stylesheet
 
-**With Tailwind v4** (Vite: the `@tailwindcss/vite` plugin; Next.js: `@tailwindcss/postcss`), import Drydock from your main CSS file:
+**With Tailwind v4** (Vite: the `@tailwindcss/vite` plugin; Next.js: `@tailwindcss/postcss` with `postcss`), import Drydock from your main CSS file:
 
 ```css
 @import "drydock-design-system/drydock.css";

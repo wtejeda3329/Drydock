@@ -136,7 +136,8 @@ function main() {
 
     // 2. bump
     if (!bump) die(usage)
-    sh(`npm version ${bump} --no-git-tag-version`)
+    // --ignore-scripts: npm version runs a `version` script otherwise, with this shell's logins (round 5).
+    sh(`npm version ${bump} --no-git-tag-version --ignore-scripts`)
     const version = JSON.parse(readFileSync(path.join(root, 'package.json'), 'utf8')).version
     const undoBump = () => sh('git checkout -- package.json package-lock.json')
     if (tagAt(version) || tagOnGitHub(version)) {

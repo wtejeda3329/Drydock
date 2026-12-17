@@ -27,14 +27,15 @@ keeps it looking the same on the new scale, so moving an app is a list of edits 
 
 ## How to Convert
 
-Run the scanner on an app's source. It lists every sized component, its size today (or the default it gets with no
-`size` prop) and the size to write:
+Apply the table below to every sized component, by its size today (or the default it gets with no `size` prop). For a
+person with a checkout of the Drydock repository, its scanner lists every edit:
 
 ```sh
 node scripts/size-migration-scan.mjs ../your-app/src
 ```
 
-`--write` applies the edits in place; review the diff after. **Run it once per app, on code still on the old
+The scanner and the row check below are scripts in the Drydock repository, not in the package: an agent applies the
+table by hand, and leaves running them to the user. `--write` applies the edits in place; review the diff after. **Run it once per app, on code still on the old
 sizes**: it cannot tell an old `sm` from a new one, so a second run would map the new sizes again. It is the table
 below, applied. It can't decide a size passed as a variable (`size={x}`), which it lists to check by hand.
 

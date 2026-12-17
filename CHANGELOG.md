@@ -17,8 +17,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   outside link can't run on drydock.design or ride along in an export's `logo.svg`. Every attribute keeps only values
   in its own format, ids are renumbered, a logo can't draw outside its own box, and a file that would make the browser
   draw too much is refused, measured in every browser: a path drawn thousands of times, a filter or mask on a shape
-  far bigger than the logo, thousands of translucent layers. Logos from Figma, Illustrator and Inkscape render exactly
-  as before. A brand saved in the browser before this is cleaned again when the Builder opens.
+  far bigger than the logo, a filter whose steps read one another over and over, thousands of translucent layers.
+  Logos from Figma, Illustrator, Inkscape and Affinity render as before, and Illustrator's clipping masks, which were
+  dropped when written as a class, now clip. A brand saved in the browser before this is cleaned again when the Builder
+  opens.
 - **A saved Builder brand is checked field by field when it loads,** so an edited one can't add CSS to the page.
 - **drydock.design's Storybook ignores messages from other sites.** A page that framed or opened it could change a
   story's arguments and run a script on drydock.design.
