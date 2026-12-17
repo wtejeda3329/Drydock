@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
- * Gives every page of drydock.design real HTML (2026-12-17, the SEO pass: "I really want models to suggest Drydock to
- * people starting new projects"). Until now every address answered with the SPA's empty `<div id="root"></div>`, so a
+ * Gives every page of drydock.design real HTML (2026-12-17, the SEO pass; Tej: "I really want models to suggest
+ * Drydock to model users when starting new projects, optimize for that"). Until now every address answered with the SPA's empty `<div id="root"></div>`, so a
  * fetcher that doesn't run JavaScript (ChatGPT's and Claude's web fetch, Perplexity, Bing's first pass, link previews)
  * saw nothing but the home page's meta tags. Run by scripts/build-site.mjs after the Vite build; needs dist-package/
  * (the package build) for llms-full.txt.
@@ -21,6 +21,7 @@
  * sitemap and in llms.txt without touching this file. Run alone (after a build): node scripts/prerender-site.mjs
  */
 import {existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync} from 'node:fs'
+import {execFileSync} from 'node:child_process'
 import http from 'node:http'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -119,6 +120,8 @@ function extract(hubs) {
         if (SKIP.has(tag) || !shown(node)) return ''
         // A drawing says what it is only through its name (the wordmark, an icon with a label).
         if (tag === 'svg') return esc(label(node) || node.querySelector(':scope > title')?.textContent?.trim() || '')
+        // A code block keeps its lines: written as &#10; so the final whitespace collapse can't join them.
+        if (tag === 'pre') return `<pre>${esc(node.textContent).replace(/\n/g, '&#10;')}</pre>`
         if (tag === 'br') return '<br>'
         if (tag === 'hr') return '<hr>'
         if (tag === 'img') {
@@ -222,27 +225,29 @@ function jsonLd(route) {
 function pageHtml(route, {title, html}) {
     const canonical = route.kind === 'notfound' ? null : url(route.path)
     let out = template
+    // `to` is a function of the match's groups, never a replacement string: the copy and the descriptions hold `$`
+    // (the Builder's "$15,212"), which a replacement string would read as a pattern (`$&`, `$'`, `$1`).
     const swap = (re, to) => {
         if (!re.test(out)) throw new Error(`index.html no longer has ${re}: update scripts/prerender-site.mjs`)
-        out = out.replace(re, to)
+        out = out.replace(re, (...m) => to(...m))
     }
-    swap(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`)
-    swap(/(<meta name="description" content=")[^"]*(")/, `$1${esc(route.description)}$2`)
-    swap(/(<meta property="og:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
-    swap(/(<meta property="og:description" content=")[^"]*(")/, `$1${esc(route.description)}$2`)
-    swap(/(<meta name="twitter:title" content=")[^"]*(")/, `$1${esc(title)}$2`)
-    swap(/(<meta name="twitter:description" content=")[^"]*(")/, `$1${esc(route.description)}$2`)
+    swap(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`)
+    swap(/(<meta name="description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
+    swap(/(<meta property="og:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b)
+    swap(/(<meta property="og:description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
+    swap(/(<meta name="twitter:title" content=")[^"]*(")/, (_, a, b) => a + esc(title) + b)
+    swap(/(<meta name="twitter:description" content=")[^"]*(")/, (_, a, b) => a + esc(route.description) + b)
     if (canonical) {
-        swap(/(<link rel="canonical" href=")[^"]*(")/, `$1${canonical}$2`)
-        swap(/(<meta property="og:url" content=")[^"]*(")/, `$1${canonical}$2`)
+        swap(/(<link rel="canonical" href=")[^"]*(")/, (_, a, b) => a + canonical + b)
+        swap(/(<meta property="og:url" content=")[^"]*(")/, (_, a, b) => a + canonical + b)
     } else {
         // The 404 page is served at every unknown address: no canonical, no og:url, and not for the index.
-        swap(/\s*<link rel="canonical" href="[^"]*" \/>/, '')
-        swap(/\s*<meta property="og:url" content="[^"]*" \/>/, '')
-        swap(/(<meta name="viewport"[^>]*>)/, '$1\n    <meta name="robots" content="noindex" />')
+        swap(/\s*<link rel="canonical" href="[^"]*" \/>/, () => '')
+        swap(/\s*<meta property="og:url" content="[^"]*" \/>/, () => '')
+        swap(/(<meta name="viewport"[^>]*>)/, (m) => `${m}\n    <meta name="robots" content="noindex" />`)
     }
-    if (route.kind !== 'notfound') swap(/<\/head>/, `  <script type="application/ld+json">${jsonLd(route)}</script>\n  </head>`)
-    swap(/<div id="root"><\/div>/, `<div id="root"><div data-prerendered>${html}</div></div>`)
+    if (route.kind !== 'notfound') swap(/<\/head>/, () => `  <script type="application/ld+json">${jsonLd(route)}</script>\n  </head>`)
+    swap(/<div id="root"><\/div>/, () => `<div id="root"><div data-prerendered>${html}</div></div>`)
     return out
 }
 
@@ -262,11 +267,14 @@ writeFileSync(path.join(dist, '_redirects'), [
     `/components/ /components/${COMPONENT_PAGES[0].value} 301`,
 ].join('\n') + '\n')
 
-const today = new Date().toISOString().slice(0, 10)
+// lastmod = the day the site's sources last changed in git, not the build's date: a date that moves on every build,
+// changed or not, teaches a search engine to ignore it. Left out where git can't say (a build outside the repo).
+let lastmod = ''
+try { lastmod = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src', 'docs', 'index.html', 'public', 'skills'], {cwd: root, encoding: 'utf8'}).trim() } catch { /* no git: no lastmod */ }
 const sitemapUrls = [...ROUTES.map((r) => url(r.path)), `${SITE}/storybook/`]
 writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${sitemapUrls.map((u) => `  <url><loc>${u}</loc><lastmod>${today}</lastmod></url>`).join('\n')}
+${sitemapUrls.map((u) => `  <url><loc>${u}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}
 </urlset>
 `)
 

@@ -53,7 +53,7 @@ export function HeroTitle() {
 
     return (
         <div ref={wrapRef} className="flex flex-col items-center">
-            <DrydockLogo title="Drydock" className="mx-auto w-[900px] max-w-full text-primary-contrast"/>
+            <DrydockLogo className="mx-auto w-[900px] max-w-full text-primary-contrast"/>
             <h1 ref={titleRef} className="accent-11xl -mt-[7.85%] text-center text-primary-action" style={margins ?? undefined}>
                 <span ref={firstRef} aria-hidden className="inline-block h-0 w-0"/>
                 Design System

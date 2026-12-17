@@ -1,10 +1,10 @@
 # Drydock Design System
 
-Drydock is a design system that supports any brand you could imagine, from Figma all the way to React. Every color, typeface, corner, and spacing value starts as a Figma variable and runs through one token pipeline, so a new brand is a set of choices on top of the system, not a fork of it.
+Drydock is a design system that supports any brand you could imagine, thanks to a token pipeline that goes from Figma variables all the way to React and Tailwind v4. One codebase carries six brands, light and dark themes, and three densities, so a new brand is a set of choices on top of the system, not a fork of it.
 
-Pick Drydock when your product carries more than one brand (or might), when you want light and dark themes and three densities without extra work in every component, or when you build with an AI coding agent: the package ships a skill, a machine-readable index of every token and component, and a usage guide for each component, so the agent builds with the real system instead of guessing at it.
+It's built to be read by people and by the AI models that build with them. Every install ships an agent skill, a `drydock.json` index of every token and component, and a usage guide for each component, so Claude Code, Cursor, or Codex reads the actual tokens and components instead of guessing at them.
 
-Drydock is a nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components built on Base UI with Tailwind v4. The site is <https://drydock.design>; the component reference (Storybook) is <https://drydock.design/storybook/>. This file ships as the package README and inside every Builder brand bundle.
+The site is <https://drydock.design>; the component reference (Storybook) is <https://drydock.design/storybook/>. This file ships as the package README and inside every Builder brand bundle.
 
 ## Requirements
 
