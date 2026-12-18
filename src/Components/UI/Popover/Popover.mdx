@@ -1,0 +1,155 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as PopoverStories from './Popover.stories';
+
+<Meta of={PopoverStories} />
+
+# Popover
+
+A small panel that opens from a control and holds something to read or do: a short explanation with a link, a quick
+setting, a filter form, a share sheet. The page stays live behind it.
+
+```tsx
+import {Button, Popover} from 'drydock-design-system'
+import {ShareNetworkIcon} from '@phosphor-icons/react'
+
+<Popover
+  trigger={<Button hierarchy="secondary" size="sm" leadingIcon={ShareNetworkIcon}>Share</Button>}
+  title="Share This Brand"
+  description="Anyone with the link can open it in the Builder."
+>
+  <div className="flex gap-sm">
+    <Button size="sm">Copy Link</Button>
+    <Button hierarchy="tertiary" size="sm">Download</Button>
+  </div>
+</Popover>
+```
+
+A click on the `trigger` opens it under the trigger (`side`, `align`), flipping to stay on screen. Escape, a click
+outside or the × closes it. With no `title`, give it an `aria-label`. `PopoverCard` is the panel alone, for exhibits.
+
+## Playground
+
+<Canvas of={PopoverStories.Playground} />
+<Controls of={PopoverStories.Playground} />
+
+---
+
+## Tooltip, Popover, Menu or Modal?
+
+All four float over the page. What's inside decides which one.
+
+| | [Tooltip](?path=/docs/components-universal-tooltip--docs) | Popover | [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) | [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) |
+|---|---|---|---|---|
+| Holds | A label or a line about a control. | Something to read or do: text with a link, a few fields, buttons. | A list of choices or actions. | A task that needs the reader's full attention. |
+| Opens on | Hover and keyboard focus, after 300 ms. | A click (and hover too, with `openOnHover`). | A click. | A click. |
+| Can hold a link or a control | No: it closes as the pointer leaves. | Yes. | Rows only. | Yes. |
+| The page behind | Live. | Live. | Live. | Behind a scrim, out of reach. |
+| On a phone | Only on an info glyph with `openOnClick`. | Yes, a tap. | Yes, a tap. | Yes (a [Sheet](?path=/docs/components-universal-modal-drawer-sheet--docs) becomes a bottom drawer). |
+
+The test: if the reader only needs to read a few words, it's a tooltip. If they need to click something inside, or
+read more than a line, it's a popover. If it's a list to pick from, it's a menu. If the rest of the page should wait,
+it's a modal.
+
+---
+
+## Filters
+
+<Canvas of={PopoverStories.Filters} />
+
+## Explanation
+
+<Canvas of={PopoverStories.Explanation} />
+
+## On Hover
+
+<Canvas of={PopoverStories.OnHover} />
+
+## Generic
+
+<Canvas of={PopoverStories.Generic} />
+
+## Matrix
+
+Code-first: until Popover has a Figma set, this is its reference (the panel alone, `PopoverCard`). Its surface is a
+[Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs)'s, so the two look like one family.
+
+<Canvas of={PopoverStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- An explanation longer than a tooltip, or one with a link in it ("What's a density?" with a "Learn More" link).
+- A quick setting or a short form next to what it changes: filters for a list, a share sheet, a colour for a tag.
+- A preview behind a name or a link (`openOnHover`): a person's card, a page's summary.
+
+### When Not to Use
+
+- A label for an icon-only control: use a [Tooltip](?path=/docs/components-universal-tooltip--docs) (every
+  [IconButton](?path=/docs/components-universal-button-iconbutton--docs) has one).
+- A list of actions or options: use a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) or a
+  [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs).
+- A task with several steps, or anything that must be finished or cancelled: use a
+  [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) or a
+  [Sheet](?path=/docs/components-universal-modal-drawer-sheet--docs).
+- A date: use the [Date Picker](?path=/docs/components-universal-text-fields-date-picker--docs), which is a popover
+  already.
+- A message about what happened: use a [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep it short: a title, a line, and a few controls. | Put a long form or a scrolling page in a popover. |
+| Open it from a control that says what it opens ("Share", a filter icon named "Filters"). | Open it from plain text or an icon with no name. |
+| Give it a `title` when it holds a task, and the × comes with it. | Leave a popover with a form and no way to close it but Escape. |
+| Use `openOnHover` only for previews whose content is also reachable another way. | Hide the only way to an action behind a hover. |
+| Pick the width that fits (`sm` 280, `md` 360, `lg` 440, `fit`). | Stretch a two-line explanation to 440. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Open one popover from inside another. |
+
+---
+
+## Content
+
+- `title` in Title Case, naming what it's for: "Share This Brand", "Filters".
+- `description` in sentence case, one or two lines.
+- Buttons inside follow the [Button](?path=/docs/components-universal-button-button--docs) rules: Title Case, a verb.
+
+---
+
+## Accessibility
+
+The component provides: Base UI Popover. The trigger gets `aria-expanded` and `aria-haspopup="dialog"`, and keeps its
+hover look while the popover is open. The panel is a non-modal dialog, named by its `title` (or `aria-label`) and
+described by its `description`. Focus moves into it when it opens and back to the trigger when it closes; Escape and a
+click outside close it; Tab moves through it and on to the page. It portals into the nearest `[data-brand]`, so the
+tokens resolve. With `openOnHover`, it opens after 300 ms of hover, the tooltip's delay, and a click still opens it.
+
+What you do: give the trigger a name that says what opens ("Share", "Filters"); with no `title`, give the popover an
+`aria-label`. When something inside changes the page (a filter), say the result where it lands, as you would without
+the popover.
+
+| Key | Action |
+|---|---|
+| Enter, Space | On the trigger: open or close it |
+| Tab / Shift+Tab | Move through what's inside |
+| Escape | Close it and return focus to the trigger |
+
+---
+
+## Related
+
+- [Tooltip](?path=/docs/components-universal-tooltip--docs) - a label, on hover and focus
+- [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) - a list of actions
+- [Modal](?path=/docs/components-universal-modal-drawer-modal--docs) - a task that needs full attention
+- [Date Picker](?path=/docs/components-universal-text-fields-date-picker--docs) - a date, in a popover of its own
+
+---
+
+## API Reference
+
+<ArgTypes of={PopoverStories} />

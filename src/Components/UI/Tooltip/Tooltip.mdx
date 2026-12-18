@@ -124,6 +124,8 @@ shows quickly.
   disappears, and assistive tech never hears it.
 - For actions, use a [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs); for a task, a
   [Modal](?path=/docs/components-universal-modal-drawer-modal--docs). A tooltip cannot be focused or clicked into.
+- For more than a line, or anything with a link or a control in it, use a
+  [Popover](?path=/docs/components-universal-popover--docs): it opens on a click and stays until it's closed.
 - For feedback that something happened, use [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
 - On a control whose visible label already says it: pass `tooltip={false}` to an
   [IconButton](?path=/docs/components-universal-button-iconbutton--docs) that sits beside its label; the active
@@ -193,6 +195,7 @@ carries `data-popup-open`. The popup is also tagged `data-slot="tooltip"`.
 - [SideNav](?path=/docs/components-universal-navigation-sidenav--docs) — collapsed items show theirs to the right
 - [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) — the info glyph, and where required copy goes instead
 - [Menu](?path=/docs/components-universal-selections-dropdown-menu-menu--docs) — when the hint should be an action
+- [Popover](?path=/docs/components-universal-popover--docs) — when the hint needs a link, a control or more than a line
 
 ---
 

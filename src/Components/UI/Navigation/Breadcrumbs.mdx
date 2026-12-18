@@ -1,0 +1,118 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as BreadcrumbsStories from './Breadcrumbs.stories';
+
+<Meta of={BreadcrumbsStories} />
+
+# Breadcrumbs
+
+Where this page sits in a hierarchy, from the top level down to here, with each level above a link back up.
+
+```tsx
+import {Breadcrumbs, BreadcrumbItem} from 'drydock-design-system'
+import {HouseIcon} from '@phosphor-icons/react'
+
+<Breadcrumbs>
+  <BreadcrumbItem href="/" icon={<HouseIcon size={16} weight="light" />}>Home</BreadcrumbItem>
+  <BreadcrumbItem href="/fleet">Fleet</BreadcrumbItem>
+  <BreadcrumbItem href="/fleet/routers">Routers</BreadcrumbItem>
+  <BreadcrumbItem>CJ-4F21A0</BreadcrumbItem>
+</Breadcrumbs>
+```
+
+The last item is the current page: it isn't a link. A level without a page of its own (no `href`) shows as text.
+With a router, pass `render={<Link to="/fleet" />}` in place of `href`.
+
+## Playground
+
+<Canvas of={BreadcrumbsStories.Playground} />
+<Controls of={BreadcrumbsStories.Playground} />
+
+---
+
+## With Home
+
+<Canvas of={BreadcrumbsStories.WithHome} />
+
+## Long
+
+<Canvas of={BreadcrumbsStories.Long} />
+
+## A Level Without a Page
+
+<Canvas of={BreadcrumbsStories.LevelWithoutPage} />
+
+## Matrix
+
+Code-first: until Breadcrumbs has a Figma set, this is its reference. Links rest in `text-secondary`; hover steps
+them to `text-primary` with an underline, and holding one thickens the underline.
+
+<Canvas of={BreadcrumbsStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Pages three or more levels deep, where the reader may have arrived from search or a link and needs the way up: a
+  router inside a fleet inside an account, a component inside a category.
+- Above the page title, at the top of the content column.
+
+### When Not to Use
+
+- A flat site, or a page one level down: the [Top Nav](?path=/docs/components-universal-navigation-topnav--docs) or
+  [Side Nav](?path=/docs/components-universal-navigation-sidenav--docs) already says where the reader is.
+- The reader's history ("Back to results"): breadcrumbs show the hierarchy, not the path taken. Use a back link.
+- Steps of a task (cart, shipping, payment): use the [Stepper](?path=/docs/components-universal-stepper-stepper--docs).
+- Navigation within a document: use the [Section Nav](?path=/docs/components-universal-navigation-sectionnav--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Start at the top level and end on the current page, one item per level. | Skip levels, or leave the current page out. |
+| Use each page's own title for its item, so the trail matches what the reader sees. | Shorten "Router Settings" to "Settings" in the trail and not on the page. |
+| Put them above the page title, starting where the content starts. | Put them in the header beside the app's own nav. |
+| Let a long trail wrap; on a phone, consider showing only the level above as a back link. | Truncate the middle levels into "…" with no way to reach them. |
+| Use `sm` above `header-*` titles; `md` when the trail is the page's main way around. | Make the trail louder than the title. |
+
+---
+
+## Content
+
+- Each item is the page's title as the page writes it, Title Case for named pages, the data's own casing for a record
+  ("CJ-4F21A0", "Maya Chen").
+- A leading icon only on the top level (a house for Home), never on every item.
+
+---
+
+## Accessibility
+
+The component provides: the WAI-ARIA APG Breadcrumb pattern. A `nav` landmark named "Breadcrumb" (change it with
+`aria-label`), an ordered list of real links, and the current page as text with `aria-current="page"`. The caret
+separators are hidden from assistive tech. Links are 44 tall under a finger and draw the `primary-ink` focus ring.
+
+What you do: nothing more, unless the page has two trails (give each its own `aria-label`). Don't add the current page
+as a link to itself.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move between the links |
+| Enter | Follow the focused link |
+
+---
+
+## Related
+
+- [Top Nav](?path=/docs/components-universal-navigation-topnav--docs) and [Side Nav](?path=/docs/components-universal-navigation-sidenav--docs) - the app's destinations
+- [Section Nav](?path=/docs/components-universal-navigation-sectionnav--docs) - inside a document
+- [Pagination](?path=/docs/components-universal-navigation-pagination--docs) - pages of one list
+- [Text Link](?path=/docs/components-universal-text-fields-text-link--docs) - a link in running text
+
+---
+
+## API Reference
+
+<ArgTypes of={BreadcrumbsStories} />

@@ -1,0 +1,138 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as ProgressBarStories from './ProgressBar.stories';
+
+<Meta of={ProgressBarStories} />
+
+# Progress Bar
+
+How far along a task is: an upload, an import, a long export. The bar fills from `min` to `max` as the work runs, and
+says its value beside its label.
+
+```tsx
+import {ProgressBar} from 'drydock-design-system'
+
+<ProgressBar label="Uploading photos" value={uploaded} max={total} />
+
+// Counted, not a percentage
+<ProgressBar
+  label="Importing files"
+  value={done}
+  max={12}
+  format={{maximumFractionDigits: 0}}
+  formatValue={(_, value) => `${value} of 12`}
+  getAriaValueText={(_, value) => `${value} of 12 files`}
+/>
+
+// Length not known yet
+<ProgressBar label="Preparing your export" value={null} />
+```
+
+`value={null}` is indeterminate: a short bar sweeps along the track until the task knows how long it is. Switch to a
+number as soon as it does.
+
+## Playground
+
+<Canvas of={ProgressBarStories.Playground} />
+<Controls of={ProgressBarStories.Playground} />
+
+---
+
+## Indeterminate
+
+<Canvas of={ProgressBarStories.Indeterminate} />
+
+## Counting Files
+
+<Canvas of={ProgressBarStories.CountingFiles} />
+
+## Running
+
+<Canvas of={ProgressBarStories.Running} />
+
+## In a Row
+
+<Canvas of={ProgressBarStories.InARow} />
+
+## Generic
+
+<Canvas of={ProgressBarStories.Generic} />
+
+## Matrix
+
+Code-first: until Progress Bar has a Figma set, this is its reference.
+
+<Canvas of={ProgressBarStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A task that takes more than a few seconds and can say how far along it is: uploading, importing, syncing, a long
+  export.
+- A task that will be able to say, but can't yet: start indeterminate, then switch to the value.
+- Several tasks at once, one bar each (a list of uploading files, `size="sm"` in each row).
+
+### When Not to Use
+
+- A short wait with no measurable progress (saving, signing in): use [Button](?path=/docs/components-universal-button-button--docs)
+  `loading` or the [Loader](?path=/docs/components-universal-loading--docs).
+- Content on its way: use [Skeleton](?path=/docs/components-universal-loading-skeleton--docs), which holds the
+  content's shape.
+- Steps the reader moves through (a checkout, an onboarding flow): use the
+  [Stepper](?path=/docs/components-universal-stepper-stepper--docs). A progress bar reports work the app is doing, not
+  where the reader is.
+- A value the reader sets: use the [Slider](?path=/docs/components-universal-slider--docs).
+- A static amount (storage used, a quota): a [Stat Tile](?path=/docs/components-universal-charts-stat-tile--docs) or a
+  bar of your own says it better; a progress bar promises the task will finish.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Name the task in the label: "Uploading photos", "Importing contacts". | Label it "Progress" or "Loading". |
+| Say what it counts when a percentage means little: `formatValue` for what's shown ("3 of 12"), `getAriaValueText` for what's said ("3 of 12 files"). | Show "25%" for three files of twelve. |
+| Start indeterminate, then switch to a value the moment it's known. | Fake a value that creeps forward on a timer. |
+| Let it reach 100, then replace it with the result (the file, a [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs)). | Leave a full bar on screen after the task is done. |
+| Use `sm` in rows and lists, `md` on its own, `lg` when it's the page's main subject. | Use `lg` bars in every row of a list. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic bars on one page. |
+
+---
+
+## Content
+
+- `label` in sentence case, a verb in -ing plus what: "Uploading photos", "Importing contacts". No ellipsis.
+- The value is a percentage by default. Change it with `format`, or `formatValue` when the task counts something else.
+
+---
+
+## Accessibility
+
+The component provides: Base UI Progress, a `role="progressbar"` with `aria-valuemin`, `aria-valuemax`,
+`aria-valuenow` and an `aria-valuetext` from `format` (or `getAriaValueText`), named by its visible `label` through
+`aria-labelledby`. While indeterminate, `aria-valuenow` is left out, which is how assistive tech knows the length
+isn't known. Under `prefers-reduced-motion` the sweep stops: the bar fills the track at half strength and holds still.
+Nothing on it is interactive, so it takes no focus and has no hover.
+
+What you do: give a bar with no visible label an `aria-label` (a row's file name). A screen reader doesn't announce
+each change of value on its own, so say the outcome when the task ends ("Upload complete") with a
+[Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) or a polite live region. Put `aria-busy` on
+the region the task is filling, not on the bar.
+
+---
+
+## Related
+
+- [Loader](?path=/docs/components-universal-loading--docs) - a wait with no measurable progress
+- [Skeleton](?path=/docs/components-universal-loading-skeleton--docs) - content on its way
+- [Stepper](?path=/docs/components-universal-stepper-stepper--docs) - steps the reader moves through
+- [Slider](?path=/docs/components-universal-slider--docs) - a value the reader sets
+
+---
+
+## API Reference
+
+<ArgTypes of={ProgressBarStories} />

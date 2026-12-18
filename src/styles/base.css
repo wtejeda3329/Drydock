@@ -62,6 +62,22 @@
     -webkit-touch-callout: none;
 }
 
+/* An indeterminate ProgressBar's fill: a third of the track sweeping across it, start to end, and again (2026-12-18).
+   `translate` is a share of the bar's own width, so -100% starts it just before the track and 300% ends it just past.
+   Reduced motion turns it off in the component. */
+@keyframes dd-progress-sweep {
+    from {
+        translate: -100% 0;
+    }
+    to {
+        translate: 300% 0;
+    }
+}
+
+@utility progress-sweep {
+    animation: dd-progress-sweep 1.6s ease-in-out infinite;
+}
+
 /* Overlays fade (Tej, 2026-12-11, "Fade Like Fills"). An `overlay-*` (src/styles/utilities.css) was a background
    image, which CSS can't fade, so it snapped on while the fill under it faded: a Toggle clicked on dimmed for ~60 ms on
    its way to the brand colour. Now the overlay's colour is a registered property that transitions like any colour, and

@@ -5,7 +5,7 @@ import {AnimatedEllipsis} from '../components/AnimatedEllipsis'
 import {PageErrorBoundary} from '../components/PageErrorBoundary'
 import {PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
-import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage as HubPageDef} from './hubs'
+import {ANCHOR_PAGES, COMPONENT_PAGES, MOVED_PAGES, type HubPage as HubPageDef} from './hubs'
 import {CONTENT} from '../content'
 import {GRAPHICS} from '../graphics'
 
@@ -24,7 +24,8 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     const {label, pages} = HUBS[hub]
     const page: HubPageDef | undefined = pages.find((p) => p.value === tab)
     usePageTitle(page?.title, page && label)
-    if (page === undefined) return <Navigate to={`/${hub}/${pages[0]!.value}`} replace />
+    const moved = tab ? MOVED_PAGES[hub][tab] : undefined
+    if (page === undefined) return <Navigate to={`/${hub}/${moved ?? pages[0]!.value}`} replace />
     const Content = CONTENT[`${hub}/${page.value}`]
     const Graphic = GRAPHICS[`${hub}/${page.value}`]
     // The hero's boundary is keyed by page, so a hero still loading shows its placeholder instead of holding the whole

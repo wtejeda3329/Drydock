@@ -3,7 +3,7 @@ import {speculate} from '../chunkReload'
 import {ComponentsHero} from './ComponentsHero'
 
 /** Every Components page shares the template base (card + offset drydock + grain); each page's own layer lands on top of it. */
-const COMPONENT_PAGES = ['buttons', 'navigation', 'tabs-toolbars', 'cards', 'text-fields', 'modals', 'accordions', 'menus', 'chips', 'notifications', 'loading', 'tooltips']
+const COMPONENT_PAGES = ['buttons', 'navigation', 'tabs-toolbars', 'cards', 'forms', 'modals', 'accordions', 'menus', 'chips', 'notifications', 'loading', 'tooltips']
 
 type Graphic = ComponentType<{className?: string}>
 
@@ -17,7 +17,7 @@ const LOADERS: Record<string, () => Promise<{default: Graphic}>> = {
     'anchors/typography': () => import('./TypographyHero').then((m) => ({default: m.TypographyHero})),
     'components/buttons': () => import('./ButtonsHero').then((m) => ({default: m.ButtonsHero})),
     'components/tabs-toolbars': () => import('./TabsHero').then((m) => ({default: m.TabsHero})),
-    'components/text-fields': () => import('./TextFieldsHero').then((m) => ({default: m.TextFieldsHero})),
+    'components/forms': () => import('./TextFieldsHero').then((m) => ({default: m.TextFieldsHero})),
     'components/loading': () => import('./LoadingHero').then((m) => ({default: m.LoadingHero})),
     'components/menus': () => import('./MenusHero').then((m) => ({default: m.MenusHero})),
     'components/chips': () => import('./ChipsHero').then((m) => ({default: m.ChipsHero})),

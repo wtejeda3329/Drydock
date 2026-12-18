@@ -1,0 +1,115 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as EmptyStateStories from './EmptyState.stories';
+
+<Meta of={EmptyStateStories} />
+
+# Empty State
+
+What a list, a table or a page shows when there's nothing in it yet: what would be here, why it's empty, and the one
+thing to do about it.
+
+```tsx
+import {Button, EmptyState} from 'drydock-design-system'
+import {FileTextIcon} from '@phosphor-icons/react'
+
+<EmptyState
+  icon={<FileTextIcon size={28} weight="light" />}
+  title="No Invoices Yet"
+  description="Invoices show up here once your first month of service ends."
+  actions={<Button size="md">Add a Payment Method</Button>}
+/>
+```
+
+`md` fills a page or a main column; `sm` sits inside a card or a panel. The title is a heading at `headingLevel`
+(default 2), so it takes its place in the page's outline.
+
+## Playground
+
+<Canvas of={EmptyStateStories.Playground} />
+<Controls of={EmptyStateStories.Playground} />
+
+---
+
+## No Results
+
+<Canvas of={EmptyStateStories.NoResults} />
+
+## In a Card
+
+<Canvas of={EmptyStateStories.InACard} />
+
+## Generic
+
+<Canvas of={EmptyStateStories.Generic} />
+
+## Matrix
+
+Code-first: until Empty State has a Figma set, this is its reference.
+
+<Canvas of={EmptyStateStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A list or a table with nothing in it yet: no invoices, no routers, no saved brands. Say what fills it, and offer
+  the action that does.
+- A search or a filter with no results: say what was searched for and how to widen it.
+- A section the reader can't see yet, with the reason ("Shared with you" before anything has been shared).
+
+### When Not to Use
+
+- While the content loads: use [Skeleton](?path=/docs/components-universal-loading-skeleton--docs). Showing "No
+  invoices yet" for the second before the invoices arrive tells the reader something false.
+- An error (the list failed to load): say what went wrong and offer a retry, with the error's own words and icon. An
+  empty state says there's nothing, not that something broke.
+- A whole page with nothing to do: a page that's always empty shouldn't exist.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Name what would be here in the title ("No Invoices Yet"), and why in the description. | Write "Nothing here" or "No data". |
+| Offer one action, the one that fills it: a primary [Button](?path=/docs/components-universal-button-button--docs), and at most one more, tertiary. | Line up three buttons of equal weight. |
+| Pick an icon that names the subject (a file for invoices, Wi-Fi for routers). | Use a generic box or a sad face for every empty state. |
+| Echo the search in a no-results title ("No Matches for “Lisbon”") and offer to clear the filters. | Leave the reader guessing whether the search ran. |
+| Use `sm` inside cards and panels, `md` for a page or a main column. | Put a `md` empty state in a small card. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic empty states on one page. |
+
+---
+
+## Content
+
+- Title in Title Case, a short statement: "No Invoices Yet", "No Routers". "Yet" when something will fill it.
+- Description in sentence case, one or two lines: why it's empty and what fills it. No blame ("You haven't…").
+- Action labels in Title Case, a verb and its object: "Add a Router", "Clear Filters".
+
+---
+
+## Accessibility
+
+The component provides: the title is a real heading (`headingLevel`, default 2), so it's in the page's outline and
+reachable by heading. The icon is decorative and hidden. The actions are ordinary buttons or links, in the tab order
+after the text.
+
+What you do: pick `headingLevel` to fit the page (3 inside a section titled at 2). An empty state is not a live
+region: when one replaces results after a search or a filter, announce the change where the search is ("No results")
+with a polite live region, so a screen reader hears it without moving.
+
+---
+
+## Related
+
+- [Skeleton](?path=/docs/components-universal-loading-skeleton--docs) - while it loads
+- [Card](?path=/docs/components-universal-card--docs) - a panel holding a `sm` empty state
+- [Button](?path=/docs/components-universal-button-button--docs) - the action that fills it
+
+---
+
+## API Reference
+
+<ArgTypes of={EmptyStateStories} />

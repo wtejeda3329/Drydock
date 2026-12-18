@@ -1,0 +1,141 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as SliderStories from './Slider.stories';
+
+<Meta of={SliderStories} />
+
+# Slider
+
+A value, or a range of values, picked along a track: a volume, a price range, how much of something. Drag the thumb,
+press anywhere on the track, or use the arrow keys.
+
+```tsx
+import {Slider} from 'drydock-design-system'
+
+<Slider label="Volume" defaultValue={40} />
+
+<Slider
+  label="Price"
+  defaultValue={[20, 80]}
+  format={{style: "currency", currency: "USD", maximumFractionDigits: 0}}
+  thumbLabels={["Minimum price", "Maximum price"]}
+  onValueCommitted={(range) => save(range)}
+/>
+```
+
+A number is one thumb; an array of two is a range. `onValueChange` fires on every move, `onValueCommitted` once, when
+the thumb is let go: save there.
+
+## Playground
+
+<Canvas of={SliderStories.Playground} />
+<Controls of={SliderStories.Playground} />
+
+---
+
+## Range
+
+<Canvas of={SliderStories.Range} />
+
+## Steps
+
+<Canvas of={SliderStories.Steps} />
+
+## Controlled
+
+<Canvas of={SliderStories.Controlled} />
+
+## Unlabelled
+
+<Canvas of={SliderStories.Unlabelled} />
+
+## Generic
+
+<Canvas of={SliderStories.Generic} />
+
+## Matrix
+
+Code-first: until Slider has a Figma set, this is its reference. Hover lights a halo around the thumb; holding or
+dragging it deepens the halo one rung, the held look every Drydock control has.
+
+<Canvas of={SliderStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A value where roughly right is right, and seeing it move is the point: volume, brightness, a radius on a map, a
+  budget to filter by.
+- A range between two ends: a price, a date span in days, a distance. Give it two values and `thumbLabels`.
+- A setting with a handful of steps the reader should feel along a line (`step={25}` for 0, 25, 50, 75, 100).
+
+### When Not to Use
+
+- An exact number the reader already knows (a quantity, an age, an amount to pay): use a
+  [Text Field](?path=/docs/components-universal-text-fields-text-field--docs). Hitting 37 exactly with a drag is a chore.
+- On or off: use [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs).
+- A few named choices ("Small", "Medium", "Large"): use a
+  [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs) or a
+  [Dropdown](?path=/docs/components-universal-selections-dropdown-menu-dropdown--docs). A slider's steps are numbers.
+- Showing how far along something is: use the
+  [Progress Bar](?path=/docs/components-universal-loading-progress-bar--docs). A slider is for picking, never for
+  reporting.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Show the value (`label` turns it on), formatted for what it is: `{style: "percent"}`, a currency. | Leave the reader guessing what a thumb halfway along means. |
+| Save on `onValueCommitted`, once the thumb is let go. | Send a request on every `onValueChange`: a drag fires dozens. |
+| Pick a `step` that matches what matters (1 for a volume, 5 for a price, 25 for four settings). | Allow 0.01 steps on a track 300 wide. |
+| Name each thumb of a range with `thumbLabels` ("Minimum price", "Maximum price"). | Leave a range's two thumbs with the same name. |
+| Give it the width of its column, or at least 200. | Squeeze it into a narrow cell where a drag moves 10 a pixel. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic sliders on one page. |
+
+---
+
+## Content
+
+- `label` in sentence case, a noun: "Volume", "Price", "Search radius". It names the value, never the action ("Drag
+  to set volume").
+- The value says its unit through `format`, so the label doesn't repeat it ("Price", not "Price ($)").
+
+---
+
+## Accessibility
+
+The component provides: Base UI Slider, where each thumb is a real `<input type="range">` with the `slider` role,
+`aria-valuenow`, `aria-valuemin`, `aria-valuemax` and an `aria-valuetext` written by `format` ("$40"). The visible
+`label` names it; with no label, give `aria-label` (or `thumbLabels` for a range). `name` adds one hidden input per
+thumb, so a form posts the value. Under a finger the track's hit area is 44 tall. Focus draws the `primary-ink`
+outline around the thumb. `invalid` (or a Base UI `Field`'s own check) turns the label, the chosen part and the
+thumb's ring red and sets `aria-invalid`.
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move focus to and from each thumb |
+| ArrowRight / ArrowUp | Up one `step` |
+| ArrowLeft / ArrowDown | Down one `step` |
+| Shift+Arrow, Page Up / Page Down | Up or down one `largeStep` (default 10) |
+| Home / End | To `min` / `max` |
+
+What you do: write an error message beside it when it's invalid (a red track alone says nothing), and keep the value
+readable: `showValue` stays on unless the value is shown elsewhere.
+
+---
+
+## Related
+
+- [Text Field](?path=/docs/components-universal-text-fields-text-field--docs) - an exact number
+- [Toggle](?path=/docs/components-universal-selections-dropdown-menu-toggle--docs) - on or off
+- [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs) - a few named choices
+- [Progress Bar](?path=/docs/components-universal-loading-progress-bar--docs) - how far along, read only
+
+---
+
+## API Reference
+
+<ArgTypes of={SliderStories} />

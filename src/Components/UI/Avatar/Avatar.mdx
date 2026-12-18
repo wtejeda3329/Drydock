@@ -1,0 +1,125 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as AvatarStories from './Avatar.stories';
+
+<Meta of={AvatarStories} />
+
+# Avatar
+
+A person, a team or an account at a glance: their picture, or their initials until there is one. `AvatarGroup`
+overlaps several and collapses the rest into a "+N".
+
+```tsx
+import {Avatar, AvatarGroup} from 'drydock-design-system'
+
+<Avatar name="Maya Chen" src={user.photoUrl} />
+
+<AvatarGroup label="Editors" max={3} size="xs">
+  {editors.map((person) => <Avatar key={person.id} name={person.name} src={person.photoUrl} />)}
+</AvatarGroup>
+```
+
+The picture shows once it loads. Until then, and if it fails, the initials show: the first letters of the name's
+first and last words ("Maya Chen" → "MC"). With no name to take them from, a person glyph; `icon` swaps in another
+(a team, a bot).
+
+## Playground
+
+<Canvas of={AvatarStories.Playground} />
+<Controls of={AvatarStories.Playground} />
+
+---
+
+## Fallbacks
+
+<Canvas of={AvatarStories.Fallbacks} />
+
+## Sizes
+
+On the control height scale, 24 to 80, so an avatar lines up with the buttons and fields beside it.
+
+<Canvas of={AvatarStories.Sizes} />
+
+## Group
+
+<Canvas of={AvatarStories.Group} />
+
+## With a Name
+
+<Canvas of={AvatarStories.WithName} />
+
+## Generic
+
+<Canvas of={AvatarStories.Generic} />
+
+## Matrix
+
+Code-first: until Avatar has a Figma set, this is its reference.
+
+<Canvas of={AvatarStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- Beside a person's name: a comment, a message, a row in a member list, the account button in a header.
+- Who is on something, in little room: the editors of a document, the people in a thread (`AvatarGroup`).
+- An account or a workspace that has a logo or a name (`icon` for a glyph of its own).
+
+### When Not to Use
+
+- A brand's mark in a header: use the brand's logo.
+- A picture that is content (a product photo, a cover): an `<img>` in a [Card](?path=/docs/components-universal-card--docs).
+- Something the reader presses on its own: wrap the avatar in a control. The account button is an
+  [IconButton](?path=/docs/components-universal-button-iconbutton--docs)-sized button holding a decorative avatar,
+  with its own `aria-label` ("Account"). An avatar alone has no hover and no press.
+- A status ("Online", "3 new"): put a [Badge](?path=/docs/components-universal-badge--docs) beside it.
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Pass `name` every time, even with a picture: it's the fallback and what a screen reader says. | Leave `name` empty because the picture "says it". |
+| Mark it `decorative` when the name is written beside it. | Have a screen reader say "Maya Chen, Maya Chen". |
+| Give rows of a list one size, the size of the row's other controls. | Mix avatar sizes in one list. |
+| Collapse a long group with `max` and give it a `label` ("Editors"). | Show twenty overlapping faces. |
+| Set `initials` when the first and last words' letters are wrong for the name (a company called "The Fleet" wants "F", not "TF"). | Pass a whole word as initials. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic avatars on one page. |
+
+---
+
+## Content
+
+- `name` is the person's or the account's name as the product writes it elsewhere.
+- Initials are one or two capital letters.
+- A group's `label` is a short noun in sentence case: "Editors", "People on this thread".
+
+---
+
+## Accessibility
+
+The component provides: an avatar is one image to a screen reader (`role="img"`), named by `name` (or your own
+`aria-label`), whether the picture or the initials show. `decorative` hides it (`aria-hidden`), for when the name sits
+beside it. `AvatarGroup` is one image too, named by its `label` and every name it holds, the ones behind the "+N" too, so a reader hears "Editors: Maya
+Chen, Ana Souza, Kenji Mori, Leah Brennan" once, not each face. Base UI Avatar shows the picture only once it has
+loaded, so a broken address shows the initials instead of a broken image.
+
+What you do: when an avatar is inside a link or a button, name the control, not the avatar ("Maya Chen's profile"),
+and mark the avatar `decorative`.
+
+---
+
+## Related
+
+- [Badge](?path=/docs/components-universal-badge--docs) - a status or a count beside it
+- [IconButton](?path=/docs/components-universal-button-iconbutton--docs) - an account button the same size
+- [Card](?path=/docs/components-universal-card--docs) - a picture that is content
+
+---
+
+## API Reference
+
+<ArgTypes of={AvatarStories} />

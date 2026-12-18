@@ -39,18 +39,31 @@ export const ANCHOR_PAGES: HubPage[] = [
     {value: "icons", label: "Icons", icon: IslandIcon, title: "Icons", description: "We are currently in the process of building out our own bespoke icon set. In the meantime, we are happily utilizing Phosphor Icons for all brands using Drydock.\n\nPhosphor has a flexible selection of weights and styles for their icons, as well as good documentation on how to create custom icons to match the existing set.", hero: {layout: "single", graphicSide: "right", eyebrow: "Anchors"}},
 ]
 
-/** Figma DD Site → Components tab bar order (Tej 2026-09-08: Figma order, Buttons first; Forms is "Text Fields" and folds in Search). Copy = Figma hero text. */
+/**
+ * Figma DD Site → Components tab bar order (Tej 2026-09-08: Figma order, Buttons first). Copy = Figma hero text. The
+ * Forms tab was "Text Fields" until the small set (Tej's pick "Broaden Two Tabs", 2026-12-18): it took the Slider, and
+ * Tooltips took the Popover (its address stays `tooltips`). No new pages, so no new heroes.
+ */
 export const COMPONENT_PAGES: HubPage[] = [
     {value: "buttons", label: "Buttons", icon: CursorClickIcon, title: "Buttons", description: "The affordance that tells a user an action can be taken.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "navigation", label: "Navigation", icon: CompassRoseIcon, title: "Navigation", description: "The highest level of navigation. This component is used to change entire pages/workflows within an app or site.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "tabs-toolbars", label: "Tabs & Toolbars", icon: TabsIcon, title: "Tabs & Toolbars", description: "Tabs are a sub-level of navigation that allow a user to switch contexts within a group of related content, and toolbars hold the tools that act on it.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "cards", label: "Cards", icon: IdentificationCardIcon, title: "Cards", description: "Cards are containers of information and/or actions that help organize a user interface.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "modals", label: "Modals", icon: AppWindowIcon, title: "Modals", description: "A modal is a dialogue that covers the screen and forces a user to interact with it before continuing.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
-    {value: "text-fields", label: "Text Fields", icon: TextboxIcon, title: "Text Fields", description: "A component that allows users to enter information with their keyboard.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
+    {value: "forms", label: "Forms", icon: TextboxIcon, title: "Forms", description: "The components that let users enter information, whether they type it, pick it from a calendar, or slide to it.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "accordions", label: "Accordions", icon: MusicNoteIcon, title: "Accordions", description: "Accordions are expandable and collapsible components that allow a user to see more information only if they choose to.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "menus", label: "Menus", icon: ListDashesIcon, title: "Menus", description: "Menus allow users to select item(s) from a list of options.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
-    {value: "chips", label: "Chips", icon: PokerChipIcon, title: "Chips", description: "Chips are small UI tags that are used for filtering, info entry, or other actions.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
+    {value: "chips", label: "Chips", icon: PokerChipIcon, title: "Chips", description: "Chips are small UI tags that are used for filtering, info entry, or other actions. Badges look like them, but they only describe what they sit on.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
     {value: "notifications", label: "Notifications", icon: BellIcon, title: "Notifications", description: "Notifications tell a user what just happened without taking over the screen. Snackbars are temporary alerts that appear at the bottom of the screen after a trigger event; alert banners stay with the page until they are read.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
     {value: "loading", label: "Loading", icon: SpinnerGapIcon, title: "Loading", ellipsis: true, description: "Loading animations let a user know that the system is running something in the background, and is unable to get them where they need to go just yet.", hero: {layout: "split", graphicSide: "left", eyebrow: "Components"}},
-    {value: "tooltips", label: "Tooltips", icon: InfoIcon, title: "Tooltips", description: "Tooltips are short, descriptive messages that appear when users hover, focus, or tap on an element (often a “?” or “i” icon).", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
+    {value: "tooltips", label: "Tooltips & Popovers", icon: InfoIcon, title: "Tooltips & Popovers", description: "Tooltips are short, descriptive messages that appear when users hover, focus, or tap on an element (often a “?” or “i” icon). Popovers hold a little more: a link, a quick setting, or a short form.", hero: {layout: "split", graphicSide: "right", eyebrow: "Components"}},
 ]
+
+/**
+ * Tabs that moved: the old address forwards to the new one, as a 301 at the edge (prerender-site.mjs writes them into
+ * `_redirects`) and in the app (HubPage), so a bookmark or a search result never lands on the wrong page.
+ */
+export const MOVED_PAGES: Record<"anchors" | "components", Record<string, string>> = {
+    anchors: {},
+    components: {"text-fields": "forms"},
+}

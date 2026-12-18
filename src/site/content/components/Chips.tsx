@@ -1,5 +1,7 @@
-import {CaretDownIcon, FunnelIcon, TargetIcon} from '@phosphor-icons/react'
+import {BellIcon, CaretDownIcon, ChatCircleIcon, FunnelIcon, TargetIcon} from '@phosphor-icons/react'
+import {Badge} from '../../../Components/UI/Badge/Badge'
 import {Chip} from '../../../Components/UI/Chip/Chip'
+import {IconButton} from '../../../Components/UI/IconButton/IconButton'
 import {FilterRow} from '../../../Components/UI/FilterRow/FilterRow'
 import {Labelled, SectionCard, Well} from '../shared'
 
@@ -14,7 +16,10 @@ const SIZES = [
 ] as const
 const FILTERS = ['Open', 'Assigned to me', 'Urgent', 'Done']
 
-/** Components → Chips. Figma (3341:7214) lists the states; sizes and the Filter Row follow the component sets (Xs added 2026-09-08). */
+/**
+ * Components → Chips. Figma (3341:7214) lists the states; sizes and the Filter Row follow the component sets (Xs added
+ * 2026-09-08). Badges sit here, with how they differ from a chip (Tej, 2026-12-18).
+ */
 export default function ChipsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
@@ -95,6 +100,47 @@ export default function ChipsContent() {
                                 </FilterRow>
                             </Labelled>
                         ))}
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Badges"
+                    elevation={5}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>A badge looks a lot like a chip, but it does the opposite job. A chip is a control: it filters, toggles, and gets picked, so it has hover, held, and focus states. A badge is only ever read. It describes what it sits on, like a status, a count of what's waiting, or a dot that says something is new, so it has no states at all.</p>
+                            <p>The rule of thumb: if clicking it should do something, it's a chip. If it only tells the user something, it's a badge.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="The same word, as a chip and as a badge">
+                            <div className="flex flex-wrap items-center gap-xl">
+                                <Chip size="sm" leadingIcon={FunnelIcon}>Urgent</Chip>
+                                <Badge tone="error">Urgent</Badge>
+                            </div>
+                        </Labelled>
+                        <Labelled label="Statuses, by meaning">
+                            <div className="flex flex-wrap items-center gap-sm">
+                                <Badge tone="success">Live</Badge>
+                                <Badge tone="warning">In Review</Badge>
+                                <Badge tone="error">Failed</Badge>
+                                <Badge tone="neutral">Draft</Badge>
+                                <Badge tone="brand">Beta</Badge>
+                            </div>
+                        </Labelled>
+                        <Labelled label="A count and a dot on a control, said in the control's own name">
+                            <div className="flex flex-wrap items-center gap-xl">
+                                <span className="relative inline-flex">
+                                    <IconButton icon={BellIcon} aria-label="Notifications, 3 unread" hierarchy="tertiary" circle />
+                                    <Badge tone="strong" size="sm" count={3} aria-hidden className="pointer-events-none absolute -end-3xs -top-3xs" />
+                                </span>
+                                <span className="relative inline-flex">
+                                    <IconButton icon={ChatCircleIcon} aria-label="Messages, new" hierarchy="tertiary" circle />
+                                    <Badge tone="strong" size="sm" dot aria-hidden className="pointer-events-none absolute end-xs top-xs" />
+                                </span>
+                            </div>
+                        </Labelled>
                     </Well>
                 </SectionCard>
             </div>

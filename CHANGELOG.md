@@ -4,7 +4,29 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **Eight components that apps reach for early, each on Base UI where it has a primitive, with a usage guide.**
+  - `Slider`: a value or a range along a track, with its value written by `format` (a percentage, a price),
+    `thumbLabels` for a range's two thumbs, and `onValueCommitted` for the moment to save. Sizes `md` and `lg`.
+  - `ProgressBar`: how far along a task is, with `value={null}` for a task whose length isn't known yet (a short bar
+    sweeps the track, and holds still under reduced motion). `formatValue` and `getAriaValueText` say what it counts
+    ("3 of 12 files").
+  - `Popover`: a small panel that opens from a control, for a link, a quick setting or a short form. A non-modal
+    dialog named by its `title`, with a ×; `openOnHover` for previews. `PopoverCard` is the panel alone.
+  - `Avatar` and `AvatarGroup`: a picture, or initials until there is one, on the control height scale; a group
+    overlaps them and collapses the rest into "+N".
+  - `Badge`: a status, a count or a dot. A badge is read, never pressed, so it has no hover; its guide says how it
+    differs from a Chip.
+  - `Breadcrumbs` and `BreadcrumbItem`: the APG breadcrumb, with router links through `render`.
+  - `Pagination`: pages of a long list in seven slots that never change width, links with `getHref`, and a
+    `compact` form ("Page 4 of 20") for a phone.
+  - `EmptyState`: what an empty list or page shows, with its title as a real heading.
+- **drydock.design shows six of them without a new page.** Text Fields is now **Forms** and has the Slider
+  (/components/text-fields forwards to /components/forms), Tooltips is **Tooltips & Popovers**, Navigation has
+  Breadcrumbs and Pagination, Loading has the Progress Bar, and Chips has Badges. Avatar and Empty State are in
+  Storybook only.
+- **llms.txt lists them as in Drydock**, and takes them off the list of what isn't yet.
 
 ## 0.7.8 — 2026-12-18
 

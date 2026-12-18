@@ -13,7 +13,7 @@ const LOADERS: Record<string, () => Promise<{default: ComponentType}>> = {
     'components/navigation': () => import('./components/Navigation'),
     'components/tabs-toolbars': () => import('./components/Tabs'),
     'components/cards': () => import('./components/Cards'),
-    'components/text-fields': () => import('./components/TextFields'),
+    'components/forms': () => import('./components/TextFields'),
     'components/modals': () => import('./components/Modals'),
     'components/accordions': () => import('./components/Accordions'),
     'components/menus': () => import('./components/Menus'),

@@ -4,7 +4,9 @@ import {AnchorIcon, BatteryFullIcon, CellSignalFullIcon, ChartLineUpIcon, Diamon
 import {DrydockLogo} from '../../../Components/Brand/DrydockLogo'
 import {Button} from '../../../Components/UI/Button/Button'
 import {BottomNav, BottomNavItem} from '../../../Components/UI/Navigation/BottomNav'
+import {BreadcrumbItem, Breadcrumbs} from '../../../Components/UI/Navigation/Breadcrumbs'
 import {NavSideDrawer, NavSideDrawerItem} from '../../../Components/UI/Navigation/NavSideDrawer'
+import {Pagination} from '../../../Components/UI/Navigation/Pagination'
 import {SectionNav, SectionNavGroup, SectionNavItem} from '../../../Components/UI/Navigation/SectionNav'
 import {SideNav, SideNavItem} from '../../../Components/UI/Navigation/SideNav'
 import {TopNav, TopNavItem} from '../../../Components/UI/Navigation/TopNav'
@@ -24,6 +26,64 @@ const CHAPTERS = [
 ] as const
 const SECTIONS = ['Overview', 'When to Use', 'Recommendations', 'Accessibility'] as const
 const stop = (e: React.MouseEvent) => e.preventDefault()
+/** The breadcrumbs demo's hierarchy, top level first. */
+const LEVELS = ['Home', 'Fleet', 'Routers', 'CJ-4F21A0'] as const
+/** The pagination demo: 20 pages of invoices, five to a page. */
+const INVOICE_PAGES = 20
+const PER_PAGE = 5
+
+/** A trail the reader can walk: a crumb takes them up to its level, the link under the title takes them a level down. */
+function BreadcrumbsDemo() {
+    const [depth, setDepth] = useState(LEVELS.length - 1)
+    const next = LEVELS[depth + 1]
+    return (
+        <div className="flex w-full flex-col gap-density-xl rounded-md bg-surface-elevation-0 px-xl py-density-5xl md:px-5xl">
+            <Breadcrumbs size="md">
+                {LEVELS.slice(0, depth + 1).map((name, index) => (
+                    <BreadcrumbItem
+                        key={name}
+                        href={index < depth ? '#' : undefined}
+                        icon={index === 0 ? <HouseIcon size={18} weight="light" /> : undefined}
+                        onClick={(e) => { stop(e); setDepth(index) }}
+                    >
+                        {name}
+                    </BreadcrumbItem>
+                ))}
+            </Breadcrumbs>
+            <div className="flex flex-col gap-density-sm">
+                <h4 className="header-3xl-semibold text-text-primary">{LEVELS[depth]}</h4>
+                {next && (
+                    <p className="body-lg text-text-secondary">
+                        <TextLink href="#" onClick={(e) => { stop(e); setDepth(depth + 1) }}>Open {next}</TextLink>
+                    </p>
+                )}
+            </div>
+        </div>
+    )
+}
+
+/** A list in pages: the rows change as the reader pages, the row of pages and the compact form stay in step. */
+function PaginationDemo() {
+    const [page, setPage] = useState(1)
+    const first = (page - 1) * PER_PAGE
+    return (
+        <div className="flex w-full flex-col gap-density-xl rounded-md bg-surface-elevation-0 px-xl py-density-5xl md:px-5xl">
+            <ul aria-label={`Invoices, page ${page}`} className="flex flex-col">
+                {Array.from({length: PER_PAGE}, (_, i) => first + i + 1).map((n) => (
+                    <li key={n} className="flex justify-between gap-md border-b border-stroke-neutral-subtle py-density-sm body-md text-text-primary last:border-b-0">
+                        <span>Invoice #{1000 + n}</span>
+                        <span className="text-text-secondary tabular-nums">${(40 + ((n * 37) % 160)).toFixed(2)}</span>
+                    </li>
+                ))}
+            </ul>
+            <div className="flex flex-col items-center gap-density-md">
+                {/* The full row needs about 400 wide; on a phone the compact form takes over, as the guide says. */}
+                <Pagination count={INVOICE_PAGES} page={page} onPageChange={setPage} aria-label="Invoice pages" className="max-md:hidden" />
+                <Pagination count={INVOICE_PAGES} page={page} onPageChange={setPage} compact aria-label="Invoice pages, compact" />
+            </div>
+        </div>
+    )
+}
 
 /** The page between the two section navs: its sections' headings over placeholder lines, dimmed like the phones' apps. */
 function PageSkeleton({current}: {current: string}) {
@@ -120,6 +180,7 @@ export default function NavigationContent() {
             <div className="mx-auto w-full max-w-[968px] header-2xl text-text-secondary">
                 <p>There are three types of navigation bars in Drydock. Top nav, side nav, and bottom nav. Each of these have specific purposes detailed in their respective sections.</p>
                 <p className="mt-density-md">A fourth, the section nav, lives inside a page instead of around it, guiding readers through the chapters and sections of longer content like a handbook or a set of docs.</p>
+                <p className="mt-density-md">Two smaller pieces round it out: breadcrumbs, which show where a page sits, and pagination, which moves through the pages of a long list.</p>
             </div>
 
             <Tabs defaultValue="top" className="flex w-full flex-col gap-density-10xl">
@@ -128,6 +189,8 @@ export default function NavigationContent() {
                     <ClassicTab value="side" className="flex-1">Side Nav</ClassicTab>
                     <ClassicTab value="bottom" className="flex-1">Bottom Nav</ClassicTab>
                     <ClassicTab value="section" className="flex-1">Section Nav</ClassicTab>
+                    <ClassicTab value="breadcrumbs" className="flex-1">Breadcrumbs</ClassicTab>
+                    <ClassicTab value="pagination" className="flex-1">Pagination</ClassicTab>
                 </ClassicTabBar>
 
                 <TabPanel value="top" className="flex w-full flex-col gap-density-5xl">
@@ -270,6 +333,20 @@ export default function NavigationContent() {
                         <p>The section nav is the navigation inside a body of content, like a handbook, a help center, or a set of docs. It sits under the app’s own navigation, never in place of it: the top or side nav picks where you are in the app, and the section nav picks the chapter and page within it.</p>
                         <p>It comes in two variants built on the same base. <strong className="header-2xl-bold">Contents</strong> groups pages into chapters that open and close, with the chapter you’re reading open from the start. <strong className="header-2xl-bold">On This Page</strong> lists the sections of the current page and marks the one you’re reading as you scroll.</p>
                         <p>It may look like a column of vertical <TextLink render={<Link to="/components/tabs-toolbars" />}>tabs</TextLink>, but it works differently. Every item is a link to a real page or a place on the page, so it can be shared, bookmarked, or opened in a new tab, while tabs swap the content beside them without going anywhere. If the content has its own address, use a section nav. If it swaps in place, use tabs.</p>
+                    </SectionCard>
+                </TabPanel>
+
+                <TabPanel value="breadcrumbs" className="flex w-full flex-col gap-density-5xl">
+                    <SectionCard title="Breadcrumbs" demo={<BreadcrumbsDemo />}>
+                        <p>Breadcrumbs show where a page sits in a hierarchy, from the top level down to the page you're on, with every level above it a link back up. They're for apps and sites that go three or more levels deep, where people often land straight on a page from a search or a shared link and need a way up.</p>
+                        <p>They show the hierarchy, not the path someone took to get there, so a “Back to results” link is a different job. The last crumb is the current page and never a link. Try the trail below: a crumb takes you up to its level, and the link under the title takes you back down.</p>
+                    </SectionCard>
+                </TabPanel>
+
+                <TabPanel value="pagination" className="flex w-full flex-col gap-density-5xl">
+                    <SectionCard title="Pagination" demo={<PaginationDemo />}>
+                        <p>Pagination splits a long list into pages and lets people jump between them, like invoices, search results, or an audit log. It always shows the first and last page and the pages around the current one, in seven slots that never change, so the row doesn't shift under the pointer as you page through.</p>
+                        <p>On a phone, where seven slots don't fit, the compact form says “Page 4 of 20” between the arrows. For a feed people read top to bottom, skip pagination and load more as they scroll.</p>
                     </SectionCard>
                 </TabPanel>
             </Tabs>

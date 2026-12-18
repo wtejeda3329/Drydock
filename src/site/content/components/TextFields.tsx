@@ -3,6 +3,7 @@ import {EnvelopeSimpleIcon, LockIcon, UserIcon} from '@phosphor-icons/react'
 import {DatePicker, toDateKey} from '../../../Components/UI/DatePicker/DatePicker'
 import {Dropdown} from '../../../Components/UI/Selections/Dropdown'
 import {SearchBar} from '../../../Components/UI/SearchBar/SearchBar'
+import {Slider} from '../../../Components/UI/Slider/Slider'
 import {TextField} from '../../../Components/UI/TextField/TextField'
 import {VerificationCode} from '../../../Components/UI/TextField/VerificationCode'
 import {TextLink} from '../../../Components/UI/TextLink/TextLink'
@@ -18,14 +19,17 @@ const SIZE_LABEL = {sm: 'SM · 40', md: 'MD · 48', lg: 'LG · 56', xl: 'XL · 6
 const FILLED_NOTES = "Brand-colored text, icons, and focus rings now use the brand's ink, so they hold their contrast on light surfaces. Fills keep the action color."
 
 /**
- * Components → Text Fields (Figma "Forms", 3341:4914). Our copy on the site's section-card pattern; Search folds in here (Tej 2026-09-08).
- * Text Area (TextField `multiline`) and Text Link joined 2026-12-10; Text Link sits here because Storybook files it under Text Fields.
+ * Components → Forms (Figma "Forms", 3341:4914; the tab was "Text Fields" until 2026-12-18). Our copy on the site's
+ * section-card pattern; Search folds in here (Tej 2026-09-08). Text Area (TextField `multiline`) and Text Link joined
+ * 2026-12-10; Text Link sits here because Storybook files it under Text Fields. The Slider joined with the tab's
+ * new name (Tej's pick "Broaden Two Tabs", 2026-12-18).
  */
 export default function TextFieldsContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
-            <div className="header-2xl text-text-secondary">
-                <p>Text fields are where users type. Drydock has four: the standard text field, the verification code (Figma's “mega input”), the search bar, and the date picker. All four share the same behavior — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
+            <div className="flex flex-col gap-density-md header-2xl text-text-secondary">
+                <p>Forms are where users tell an app what they need. Most of that is typing, so the text fields lead: the standard text field, the text area, the verification code (Figma's “mega input”), the search bar, and the date picker. They all share the same behavior — a clear rest state, a stronger hover, and an unmistakable active state that wins even while the pointer is still over the field.</p>
+                <p>For a value that's easier to feel than to type, like a volume or a price range, there's the slider.</p>
             </div>
 
             <div className="flex w-full flex-col gap-density-5xl">
@@ -123,6 +127,26 @@ export default function TextFieldsContent() {
                                 helper="We deliver within the next six weeks."
                                 fieldClassName="max-w-[320px]"
                             />
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Slider"
+                    elevation={5}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>A slider picks a value, or a range of values, along a track. Drag the thumb, tap anywhere on the track, or use the arrow keys, and the value updates beside the label as it moves, written however it should be read: a percentage, a price, or a plain number.</p>
+                            <p>It's built for values where roughly right is right, like a volume or a budget. When the exact number matters, like a quantity or an amount to pay, a text field is still the better call.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled align="start" label="One value, with its label and value">
+                            <Slider label="Volume" defaultValue={0.4} format={{style: 'percent'}} min={0} max={1} step={0.01} largeStep={0.1} className="max-w-[420px]" />
+                        </Labelled>
+                        <Labelled align="start" label="A range, written as currency, LG">
+                            <Slider size="lg" label="Price" defaultValue={[40, 160]} min={0} max={200} step={5} format={{style: 'currency', currency: 'USD', maximumFractionDigits: 0}} thumbLabels={['Minimum price', 'Maximum price']} className="max-w-[420px]" />
                         </Labelled>
                     </Well>
                 </SectionCard>

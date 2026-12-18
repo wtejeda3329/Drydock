@@ -43,7 +43,7 @@ if (template.includes('<div data-prerendered>')) throw new Error('dist/index.htm
 
 // ── The routes, from the app's own lists ─────────────────────────────────────────────────────────────────────────────
 const vite = await createServer({root, configFile: false, logLevel: 'error', server: {middlewareMode: true}, appType: 'custom', optimizeDeps: {noDiscovery: true, include: []}})
-const {ANCHOR_PAGES, COMPONENT_PAGES} = await vite.ssrLoadModule('/src/site/pages/hubs.ts')
+const {ANCHOR_PAGES, COMPONENT_PAGES, MOVED_PAGES} = await vite.ssrLoadModule('/src/site/pages/hubs.ts')
 await vite.close()
 
 /** The hero copy's first paragraph, kept to whole sentences under `max` characters (a description, not the page). A
@@ -341,6 +341,8 @@ writeFileSync(path.join(dist, '_redirects'), [
     `/anchors/ /anchors/${ANCHOR_PAGES[0].value} 302`,
     `/components /components/${COMPONENT_PAGES[0].value} 302`,
     `/components/ /components/${COMPONENT_PAGES[0].value} 302`,
+    // A tab that moved: a 301, so search engines carry the old page over to the new one.
+    ...Object.entries(MOVED_PAGES).flatMap(([hub, moves]) => Object.entries(moves).map(([from, to]) => `/${hub}/${from} /${hub}/${to} 301`)),
 ].join('\n') + '\n')
 
 // lastmod = the day the site's sources last changed in git, not the build's date: a date that moves on every build,

@@ -1,0 +1,133 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as PaginationStories from './Pagination.stories';
+
+<Meta of={PaginationStories} />
+
+# Pagination
+
+Pages of one long list: the first and last page, the pages around the current one, and arrows either side.
+
+```tsx
+import {Pagination} from 'drydock-design-system'
+
+<Pagination count={20} page={page} onPageChange={setPage} />
+
+// Each page its own address, so a page can be shared and the back button works
+<Pagination count={20} page={page} onPageChange={setPage} getHref={(n) => `/invoices?page=${n}`} />
+
+// A phone: "Page 4 of 20" between the arrows
+<Pagination count={20} page={page} onPageChange={setPage} compact />
+```
+
+With the defaults the row always has seven slots, so it never changes width as the reader pages: the first page, a
+gap or the next page, the current page and one either side, then a gap or the page before the last, and the last.
+`siblings` and `boundaries` widen it.
+
+## Playground
+
+<Canvas of={PaginationStories.Playground} />
+<Controls of={PaginationStories.Playground} />
+
+---
+
+## Few Pages
+
+<Canvas of={PaginationStories.FewPages} />
+
+## As Links
+
+<Canvas of={PaginationStories.AsLinks} />
+
+## Compact
+
+<Canvas of={PaginationStories.Compact} />
+
+## Sizes
+
+On the control height scale: `xs` 32, `sm` 40, `md` 48, one height with the controls beside it.
+
+<Canvas of={PaginationStories.Sizes} />
+
+## Generic
+
+<Canvas of={PaginationStories.Generic} />
+
+## Matrix
+
+Code-first: until Pagination has a Figma set, this is its reference. The current page is a primary
+[Button](?path=/docs/components-universal-button-button--docs), the others tertiary, so their hover and held looks are
+the Button's.
+
+<Canvas of={PaginationStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A long list, table or set of results split into pages, where the reader wants to know how many there are and jump
+  between them: invoices, search results, an audit log.
+- Under the list, centred or at its end, and above it too when the list is long.
+
+### When Not to Use
+
+- A feed read from top to bottom: load more as the reader scrolls, or a "Show More"
+  [Button](?path=/docs/components-universal-button-button--docs) under the list.
+- Two or three pages: show everything, or use a "Show More" button.
+- Steps of a task: use the [Stepper](?path=/docs/components-universal-stepper-stepper--docs).
+- Slides or tabs of different content: use [Classic Tabs](?path=/docs/components-universal-tabs-classictabbar--docs)
+  or a [Segmented Control](?path=/docs/components-universal-tabs-segmentedcontrol--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Use `getHref` when the list is a page of its own, so each page has an address. | Keep the page only in state on a page people bookmark and share. |
+| Use `compact` on a phone, where seven slots don't fit. | Let the row wrap onto two lines. |
+| Keep the row the size of the list's other controls (its filters, its search). | Mix a `md` pagination with `sm` filters on one row. |
+| Bring the top of the list into view after a page change. | Leave the reader at the bottom of the new page. |
+| Say how many there are near the list ("214 invoices"). | Make the reader work out the total from the page count. |
+| Use `generic` on internal tools and text-heavy pages, tinted on consumer pages. | Mix tinted and generic pagination on one page. |
+
+---
+
+## Content
+
+- Numbers only in the full row. `compact` reads "Page 4 of 20".
+- The arrows are named "Previous Page" and "Next Page" (their tooltips too).
+
+---
+
+## Accessibility
+
+The component provides: a `nav` landmark named "Pagination" (change it with `aria-label`) around a list. Each page is
+a button, or a link with `getHref`, named "Page 4", with `aria-current="page"` on the current one. The gaps are hidden
+from assistive tech. At the first and last page the arrows stay focusable with `aria-disabled`, so focus isn't lost
+when the reader reaches an end. In `compact`, "Page 4 of 20" is a polite live region: the new page is said after each
+arrow.
+
+What you do: after a page change, update the list in place and leave focus on the control the reader used, so they
+can keep paging. Give the list a heading or a label the reader can jump back to. With two paginations on one page
+(above and below the list), name them apart ("Invoice pages, top").
+
+| Key | Action |
+|---|---|
+| Tab / Shift+Tab | Move between the arrows and the pages |
+| Enter, Space | Go to the focused page |
+
+---
+
+## Related
+
+- [Breadcrumbs](?path=/docs/components-universal-navigation-breadcrumbs--docs) - where a page sits
+- [Button](?path=/docs/components-universal-button-button--docs) - "Show More" for a short list
+- [Stepper](?path=/docs/components-universal-stepper-stepper--docs) - steps of a task
+
+---
+
+## API Reference
+
+<ArgTypes of={PaginationStories} />

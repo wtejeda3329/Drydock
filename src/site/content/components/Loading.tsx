@@ -10,6 +10,7 @@ import {Button} from '../../../Components/UI/Button/Button'
 import {Card, CardBody, CardCaption, CardTitle} from '../../../Components/UI/Card/Card'
 import {LightLoader, LightLoaderInteractive, LightLoaderStatic, LightLoaderWave} from '../../../Components/UI/Loader/LightLoader'
 import {Loader} from '../../../Components/UI/Loader/Loader'
+import {ProgressBar} from '../../../Components/UI/Progress/ProgressBar'
 import {Skeleton, SkeletonGroup, SkeletonText, useLoadingDelay} from '../../../Components/UI/Skeleton/Skeleton'
 import {Labelled, SectionCard, Well} from '../shared'
 
@@ -92,11 +93,49 @@ function SkeletonDemo() {
 }
 
 /** Components → Loading. Copy from Figma (3341:8342, the two unfinished sentences completed). The Light Loader shows the token strip; the brand rules in drydock.css swap in CombJelly's own spectrum under that brand. */
+/**
+ * The progress bar's demo: an export the reader starts. It doesn't know its length for the first moment (indeterminate),
+ * then counts its files to the end, holds "done" for a beat, and is ready to run again.
+ */
+function ProgressDemo() {
+    const FILES = 12
+    const [done, setDone] = useState<number | null>(null)
+    const [running, setRunning] = useState(false)
+    useEffect(() => {
+        if (!running) return
+        const timers: number[] = [window.setTimeout(() => setDone(0), 900)]
+        for (let n = 1; n <= FILES; n++) timers.push(window.setTimeout(() => setDone(n), 900 + n * 280))
+        timers.push(window.setTimeout(() => setRunning(false), 900 + FILES * 280 + 1200))
+        return () => timers.forEach((t) => window.clearTimeout(t))
+    }, [running])
+    const start = () => {
+        setDone(null)
+        setRunning(true)
+        track('demo_interacted', {page: 'loading', component: 'ProgressBar', action: 'run'})
+    }
+    return (
+        <div className="flex w-full max-w-[520px] flex-col items-start gap-density-xl">
+            <ProgressBar
+                className="w-full"
+                label={!running ? 'Exporting the brand' : done === null ? 'Preparing the export' : done === FILES ? 'Export ready' : 'Exporting the brand'}
+                value={!running ? 0 : done}
+                max={FILES}
+                format={{maximumFractionDigits: 0}}
+                formatValue={(_, value) => `${value} of ${FILES} files`}
+                getAriaValueText={(_, value) => `${value ?? 0} of ${FILES} files`}
+            />
+            <Button hierarchy="secondary" size="sm" leadingIcon={DownloadSimpleIcon} onClick={start} disabled={running}>
+                Run the Export
+            </Button>
+        </div>
+    )
+}
+
 export default function LoadingContent() {
     return (
         <section className="mx-auto flex w-full max-w-[968px] flex-col gap-density-15xl">
             <div className="flex flex-col gap-density-md header-2xl text-text-secondary">
-                <p>Drydock has three loaders: a standard spinning loader, the “Light Loader”, which has several different variations on its own, and the skeleton, which holds the shape of content that's on its way.</p>
+                <p>Drydock has four loaders: a standard spinning loader, the “Light Loader”, which has several different variations on its own, the skeleton, which holds the shape of content that's on its way, and the progress bar, for a task that knows how far along it is.</p>
                 <p>The Light Loader should only be used if it is fitting of the brand, as it is a more expressive and non-typical loading visual, otherwise, the standard loader gets the job done just fine.</p>
             </div>
 
@@ -191,6 +230,30 @@ export default function LoadingContent() {
                     <Well>
                         <Labelled label="Load another report, and the skeleton holds its place until it lands">
                             <SkeletonDemo />
+                        </Labelled>
+                    </Well>
+                </SectionCard>
+
+                <SectionCard
+                    title="Progress Bar"
+                    elevation={5}
+                    intro={
+                        <div className="flex flex-col gap-density-md body-xl">
+                            <p>When a task knows how far along it is, show it. The progress bar fills as an upload, an import, or an export runs, and says its value beside its label, as a percentage or as whatever it's counting, like 4 of 12 files.</p>
+                            <p>Until a task knows how long it'll take, a short bar sweeps along the track instead, then switches to the real value the moment there is one. It's for work the app is doing; the steps a user moves through, like a checkout, belong to the stepper.</p>
+                        </div>
+                    }
+                >
+                    <Well>
+                        <Labelled label="Run an export: it prepares, then counts its files to the end">
+                            <ProgressDemo />
+                        </Labelled>
+                        <Labelled label="SM in a list row, MD on its own, LG as the page's main subject">
+                            <div className="flex w-full max-w-[520px] flex-col gap-density-xl">
+                                <ProgressBar size="sm" label="handbook.pdf" value={0.4} max={1} />
+                                <ProgressBar size="md" label="Importing contacts" value={0.65} max={1} />
+                                <ProgressBar size="lg" label="Syncing your library" value={null} />
+                            </div>
                         </Labelled>
                     </Well>
                 </SectionCard>

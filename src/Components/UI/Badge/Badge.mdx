@@ -1,0 +1,148 @@
+import {Meta, Canvas, Controls, ArgTypes} from '@storybook/addon-docs/blocks';
+import * as BadgeStories from './Badge.stories';
+
+<Meta of={BadgeStories} />
+
+# Badge
+
+A small label that says something about what it sits on: a status ("Live", "Draft"), a count of what's waiting (3
+unread), or a dot that something is new. A badge is read, never pressed.
+
+```tsx
+import {Badge} from 'drydock-design-system'
+
+<Badge tone="success">Live</Badge>
+<Badge tone="strong" count={unread} label={`${unread} unread`} />
+<Badge dot tone="strong" label="New messages" />
+```
+
+A `count` caps at `max` ("99+") and shows nothing at 0, unless `showZero`. A `dot` has no text, so its `label` is
+what a screen reader says.
+
+## Playground
+
+<Canvas of={BadgeStories.Playground} />
+<Controls of={BadgeStories.Playground} />
+
+---
+
+## Chip or Badge?
+
+They look alike, small pills of text, and they do opposite jobs. **A chip is a control; a badge is a label.**
+
+| | Chip | Badge |
+|---|---|---|
+| What it is | A toggle button: the reader turns it on and off. | Text about something: the reader only reads it. |
+| What it says | A choice: a filter, a topic to follow, a tag to include. | A fact: a status, a count, "New". |
+| Hover, held, focus | Yes, all three, like every control. | None: nothing happens on it. |
+| Where it sits | In a row of choices, a [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs), beside buttons of its size. | On or beside what it describes: a title, a list row, a tab, an icon button's corner. |
+| Size | The control scale, 32 to 72, one height with the row. | 20 or 24, smaller than the text beside it. |
+| Its state | Selected or not, said as `aria-pressed`. | Its tone and words; the tone never changes on a click. |
+
+The test: if clicking it should do something, it's a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs)
+(or a [Button](?path=/docs/components-universal-button-button--docs)). If it only tells the reader something, it's a
+badge. A badge on something clickable, a card or a tab, belongs to that control: the click is the control's, never
+the badge's.
+
+---
+
+## Tones
+
+<Canvas of={BadgeStories.Tones} />
+
+## Counts
+
+<Canvas of={BadgeStories.Counts} />
+
+## Dots
+
+<Canvas of={BadgeStories.Dots} />
+
+## On a Control
+
+<Canvas of={BadgeStories.OnAControl} />
+
+## In Context
+
+<Canvas of={BadgeStories.InContext} />
+
+## Generic
+
+<Canvas of={BadgeStories.Generic} />
+
+## Matrix
+
+Code-first: until Badge has a Figma set, this is its reference.
+
+<Canvas of={BadgeStories.Matrix} />
+
+---
+
+## Usage Guidelines
+
+### When to Use
+
+- A status beside a title or in a list row: "Live", "Draft", "Paused", "Failed".
+- A count of what's waiting on a nav item, a tab or an icon button: unread messages, items in a cart.
+- A dot on something that has news, where the number doesn't matter.
+- A short tag that is data, not a choice: "Beta", "Pro", "Admin".
+
+### When Not to Use
+
+- Anything the reader clicks, filters by or dismisses: use a [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs).
+- A message about what just happened or a condition on the page: use a
+  [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs) or an
+  [Alert Banner](?path=/docs/components-universal-notifications-alert-banner--docs).
+- A sentence: a badge holds a word or two. Longer text is a caption.
+- A number that is the content (a total, a score): write it in the page's type, or use a
+  [Stat Tile](?path=/docs/components-universal-charts-stat-tile--docs).
+
+---
+
+## Recommendations
+
+| Do | Don't |
+|---|---|
+| Keep it to a word or two, or a number. | Put a sentence or an instruction in a badge. |
+| Pick the tone by meaning: `success`, `warning` and `error` for status, `brand` or `neutral` for tags, `strong` for a count that must be seen. | Colour every badge `error` to draw the eye. |
+| Hide a count of 0 (the default). | Show "0" on every nav item. |
+| Give a count or a dot a `label` that says what it counts ("3 unread"). | Leave a screen reader with a bare "3". |
+| Say the count in the control's own name too when it sits on one ("Messages, 3 unread"). | Rely on a badge inside a button for the button's name. |
+| Use `sm` beside `body-sm` text and in dense rows, `md` beside larger text. | Make a badge taller than the text it describes. |
+| Use `generic` on internal tools and text-heavy pages: the brand tones turn neutral, status keeps its colour. | Give a badge a hover or wrap it alone in a button. |
+
+---
+
+## Content
+
+- Status words in Title Case, one or two words, as the product names the state: "Live", "In Review".
+- Data keeps its own casing: a plan name, a role.
+- Counts are numbers, no words: "3", not "3 new". The `label` carries the words.
+
+---
+
+## Accessibility
+
+The component provides: a `label` is said in place of the visible text (the text is `aria-hidden`), so "3" can be
+read as "3 unread"; without a `label`, the visible text is what's said. A `dot` with no `label` says nothing. The
+badge is not interactive: no focus, no role, no hover. Status colours are never the only signal: the words say it.
+
+What you do: on a control, put the count in the control's name (`aria-label="Messages, 3 unread"`) and hide the badge
+(`aria-hidden`), because a badge inside a button is read as part of its name in some screen readers and not at all in
+others. A badge doesn't announce its own changes: when a count goes up while the reader is there and it matters, say
+so with a polite live region or a [Snackbar](?path=/docs/components-universal-notifications-snackbar--docs).
+
+---
+
+## Related
+
+- [Chip](?path=/docs/components-universal-chip-filter-row-chip--docs) - the control that looks like it
+- [Filter Row](?path=/docs/components-universal-chip-filter-row-filter-row--docs) - chips that share a selection
+- [IconButton](?path=/docs/components-universal-button-iconbutton--docs) - a badge on its corner
+- [Avatar](?path=/docs/components-universal-avatar--docs) - a person, with a status beside them
+
+---
+
+## API Reference
+
+<ArgTypes of={BadgeStories} />
