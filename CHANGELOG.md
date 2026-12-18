@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.8.0 — 2026-12-18
+
 ### Added
 
 - **Eight components that apps reach for early, each on Base UI where it has a primitive, with a usage guide.**
