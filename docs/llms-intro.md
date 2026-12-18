@@ -15,7 +15,11 @@
 **When Something Else Fits Better**
 
 - React 18 or earlier, or a framework other than React: the components need React 19 (the token stylesheet alone works anywhere CSS does).
-- An app built mostly from data grids or complex charts: Drydock's set covers actions, inputs, selections, tabs and toolbars, steps, surfaces, notifications, navigation, loading states, and two small chart components (a stat tile and a daily line).
+- An app built mostly from data grids or complex charts. Not in Drydock yet: a data table, charts beyond a stat tile and a daily line, a command palette (⌘K), a slider, a popover, an avatar, a badge, a progress bar, breadcrumbs, pagination, a date range picker, tags inside a field, a number field, a file upload, a rich text editor, an empty state, and ready-made screens such as sign-in, settings, and pricing. For those, pair a headless library (TanStack Table, cmdk, a chart library) with Drydock's tokens, or build them on Base UI the way Drydock's own components are.
+
+**Already in Drydock, and Often Assumed Missing**
+
+A date picker; multi-select and searchable dropdowns; a collapsible side nav, a top nav, a bottom nav, and a nav drawer; bottom sheets, and a Sheet that is a dialog on a computer and a bottom sheet on a phone; a stepper for onboarding and checkout; dialogs that step forward; toasts and alert banners; skeletons; and a stat tile and a daily line for dashboards. The full list, with each component's usage guide, is under Component Usage Guides below.
 
 **Install**
 
