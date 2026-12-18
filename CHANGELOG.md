@@ -4,13 +4,7 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-<!-- DRAFT (2026-12-18, the SEO pass): Tej to read and edit before `npm run release -- patch`. -->
-
 ### Security
-
-<!-- DRAFT (2026-12-17, the security pass before the repository went public): Tej to read and edit. -->
-
-<!-- DRAFT (2026-12-17, the five review rounds after it): Tej to read and edit. -->
 
 - **The Builder's logo upload is cleaned by an allowlist.** An SVG is parsed and rebuilt from shapes, groups, text,
   clip paths, masks and filter effects only, so a file with a script, an event handler, a `<style>` block or an
