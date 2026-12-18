@@ -111,9 +111,10 @@ export default function HomePage() {
                         <p>
                             Drydock is now a very robust and expansive token system, allowing brands to customize nearly
                             anything they need to just by adding a new brand to the existing token structure and
-                            selecting the desired tokens to create the desired look and feel. Of course, each brand will
-                            need its own unique components and elements, though Drydock provides a base set of universal
-                            components a brand can start with. Even still, the one thing that ties all Drydock brands
+                            selecting the desired tokens to create the desired look and feel. Every brand gets the same
+                            40+ ready-made components, from buttons and menus to dialogs, navigation, and date pickers,
+                            and each one takes on the brand’s look the moment you switch to it, so a brand only builds
+                            the components that are truly its own. Even still, the one thing that ties all Drydock brands
                             together, is the token system. </p>
                     </Accordion>
                     <Accordion icon={CheckerboardIcon} title="Novelty without Compromising Established Mental Models"
