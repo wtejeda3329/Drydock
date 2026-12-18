@@ -9,6 +9,7 @@ import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {commercialFontFiles} from './commercial-fonts.mjs'
 import {hiddenCharacters, hiddenMarkdown} from './hidden-text.mjs'
+import {LICENSED_PICTURES, missingLicensedPictures} from './licensed-pictures.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const git = (args) => execSync(`git ${args}`, {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})
@@ -183,13 +184,16 @@ export function deployProblems({fetch = true} = {}) {
     const submodules = entries.filter((l) => l.startsWith('160000 ')).map((l) => l.split('\t')[1])
     if (submodules.length) problems.push(`submodules in the repository: ${submodules.join(', ')}`)
     problems.push(...configProblems(), ...lockfileProblems(), ...hookProblems(), ...hiddenTextProblems())
-    // Ignored files the build copies or bundles. The commercial fonts are ignored on purpose (they're licensed) and the
-    // build writes src/package/safelist.css itself.
-    const fonts = new Set(commercialFontFiles().map((f) => `src/Assets/Fonts/${f}`))
+    // Ignored files the build copies or bundles. The commercial fonts and the licensed pictures are ignored on purpose
+    // and the build writes src/package/safelist.css itself.
+    const licensed = new Set([...commercialFontFiles().map((f) => `src/Assets/Fonts/${f}`), ...LICENSED_PICTURES])
     const ignored = git('ls-files -o -i --exclude-standard -- public src tokens skills docs')
         .split('\n')
-        .filter((f) => f && f !== 'src/package/safelist.css' && !fonts.has(f))
+        .filter((f) => f && f !== 'src/package/safelist.css' && !licensed.has(f))
     if (ignored.length) problems.push(`gitignored files the build would copy: ${ignored.join(', ')}`)
+    // A clone builds without the licensed pictures and draws no paper; drydock.design never deploys that way.
+    const pictures = missingLicensedPictures()
+    if (pictures.length) problems.push(`licensed pictures missing (scripts/licensed-pictures.mjs): ${pictures.join(', ')}`)
     const FLAGS = ['DRYDOCK_OFFLINE_BUILD', 'DRYDOCK_ALLOW_MISSING_FONTS', 'VITE_ANALYTICS_ANY_HOST']
     for (const name of FLAGS) if (process.env[name]) problems.push(`${name} is set: that build is for looking at locally, never for the live site`)
     // Vite also reads them from the .env files a production build loads: a gitignored .env.production.local turned

@@ -1,6 +1,9 @@
-import crumpled from '../../../Assets/images/jpegs and pngs/Crumpled.png'
 import {Button} from '../../../Components/UI/Button/Button'
 import {cn} from '../../../lib/cn'
+
+// The crumpled paper is a licensed stock photo, so it isn't in git (scripts/licensed-pictures.mjs): found through a
+// glob, a clone without it builds and draws no paper.
+const crumpled = Object.values(import.meta.glob<string>('../../../Assets/images/jpegs and pngs/Crumpled.png', {eager: true, import: 'default'}))[0]
 
 // Literal class names — Tailwind only emits classes it can see in the source.
 /** The six neutral/primary surfaces, in elevation order (grid rows, and the cards on each row). */
@@ -158,7 +161,7 @@ export default function ElevationContent() {
                     <Group label="Paper Shadow">
                         <div className={GRID}>
                             {/* Figma: the crumpled-paper texture, rotated, multiplied over the whole grid. */}
-                            <div aria-hidden className="pointer-events-none absolute inset-0 z-[7] rotate-180 bg-cover bg-center opacity-75 mix-blend-multiply" style={{backgroundImage: `url(${crumpled})`}} />
+                            {crumpled && <div aria-hidden className="pointer-events-none absolute inset-0 z-[7] rotate-180 bg-cover bg-center opacity-75 mix-blend-multiply" style={{backgroundImage: `url(${crumpled})`}} />}
                             <SizeGrid sizes={PAPER} />
                         </div>
                     </Group>

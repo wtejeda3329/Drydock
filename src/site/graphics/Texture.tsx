@@ -1,8 +1,11 @@
 import type {CSSProperties} from 'react'
 import {cn} from '../../lib/cn'
 import dust from './textures/dust-scratches.jpg'
-import crumpled from './textures/crumpled.jpg'
 import dust2 from './textures/dust-scratches-2.jpg'
+
+// The crumpled paper is a licensed stock photo, so it isn't in git (scripts/licensed-pictures.mjs): found through a
+// glob, a clone without it builds and draws no paper.
+const crumpled = Object.values(import.meta.glob<string>('./textures/crumpled.jpg', {eager: true, import: 'default'}))[0]
 
 /**
  * Figma's grain layers over the hero cards. `dust` is the "D&S 1" dust-and-scratches image (color-dodge); `crumpled`
@@ -38,5 +41,7 @@ export function Texture({
 }) {
     const transform = [turn ? 'rotate(180deg)' : '', flip === 'x' || flip === 'xy' ? 'scaleX(-1)' : '', flip === 'y' || flip === 'xy' ? 'scaleY(-1)' : '', zoom !== 1 ? `scale(${zoom})` : ''].filter(Boolean).join(' ') || undefined
     const style: CSSProperties = {opacity, objectPosition: focus, transform}
-    return <img src={SRC[kind]} alt="" aria-hidden className={cn('pointer-events-none absolute inset-0 size-full object-cover', BLEND[kind], className)} style={style} />
+    const src = SRC[kind]
+    if (!src) return null
+    return <img src={src} alt="" aria-hidden className={cn('pointer-events-none absolute inset-0 size-full object-cover', BLEND[kind], className)} style={style} />
 }

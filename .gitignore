@@ -30,6 +30,10 @@ storybook-static
 .swiftpm/
 *.xcuserstate
 
+# Licensed pictures: stay on disk for builds and out of git (scripts/licensed-pictures.mjs)
+src/site/graphics/textures/crumpled.jpg
+src/Assets/images/jpegs and pngs/Crumpled.png
+
 # Commercial fonts: licensed, so they stay on disk for builds and out of git (scripts/commercial-fonts.mjs)
 src/Assets/Fonts/Refrigerator Deluxe*.otf
 src/Assets/Fonts/ParisScript-Regular.otf
