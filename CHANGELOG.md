@@ -4,6 +4,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
+_Nothing yet._
+
+## 0.7.8 — 2026-12-18
+
 ### Security
 
 - **The Builder's logo upload is cleaned by an allowlist.** An SVG is parsed and rebuilt from shapes, groups, text,
