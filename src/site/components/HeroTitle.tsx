@@ -1,6 +1,11 @@
 import {useLayoutEffect, useRef, useState} from 'react'
 import {DrydockLogo} from '../../Components/Brand/DrydockLogo'
 
+/** What the heading shows. Its full text, for search engines and screen readers, is "Drydock Design System": the
+ *  logo above says Drydock, so the heading carries the name in hidden text and the logo stays silent (Tej, 2026-12-18,
+ *  "Add Drydock for Search Only"). Only the shown words are measured, so the hidden word moves nothing. */
+const VISIBLE_TITLE = 'Design System'
+
 /**
  * The homepage's wordmark with "Design System" in the brand's script over its bottom third (Tej, 2026-11-03).
  *
@@ -28,7 +33,7 @@ export function HeroTitle() {
             const ctx = document.createElement('canvas').getContext('2d')
             if (!ctx) return
             ctx.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-            const ink = ctx.measureText(title.textContent ?? '')
+            const ink = ctx.measureText(VISIBLE_TITLE)
             // The empty markers sit on the first and last lines' baselines (a zero-height inline-block's top is its baseline).
             const box = title.getBoundingClientRect()
             const inkTop = first.getBoundingClientRect().top - ink.actualBoundingBoxAscent
@@ -53,10 +58,11 @@ export function HeroTitle() {
 
     return (
         <div ref={wrapRef} className="flex flex-col items-center">
-            <DrydockLogo className="mx-auto w-[900px] max-w-full text-primary-contrast"/>
+            <DrydockLogo title="" className="mx-auto w-[900px] max-w-full text-primary-contrast"/>
             <h1 ref={titleRef} className="accent-11xl -mt-[7.85%] text-center text-primary-action" style={margins ?? undefined}>
+                <span className="sr-only">Drydock </span>
                 <span ref={firstRef} aria-hidden className="inline-block h-0 w-0"/>
-                Design System
+                {VISIBLE_TITLE}
                 <span ref={lastRef} aria-hidden className="inline-block h-0 w-0"/>
             </h1>
         </div>
