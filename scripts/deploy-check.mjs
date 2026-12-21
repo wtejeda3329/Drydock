@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url'
 import {commercialFontFiles} from './commercial-fonts.mjs'
 import {hiddenCharacters, hiddenMarkdown} from './hidden-text.mjs'
 import {LICENSED_PICTURES, missingLicensedPictures} from './licensed-pictures.mjs'
+import {PLUGIN_DIR, PLUGIN_FOLDER_FILES, pluginCopyProblems} from './plugin-folder.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const git = (args) => execSync(`git ${args}`, {cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']})
@@ -138,14 +139,17 @@ export function changedFiles() {
 /** Dot-paths that are Drydock's own. Any other is some tool's config: npm's, git's, GitHub's, an editor's or an agent's. */
 const DOT_PATHS = new Set(['.gitignore', '.storybook'])
 /**
- * The one agent file Drydock tracks on purpose (the SEO audit, 2026-12-19, Tej's pick "Claude Code Plugin File"): the
- * Claude Code marketplace that installs the skill (`/plugin marketplace add wtejeda3329/Drydock`). Whoever installs it
- * gets whatever the repository's root holds in a plugin's layout, so it may hold the skill and nothing else: one plugin,
- * the root as its source, no component of its own (hooks, servers, commands, agents), and no hooks/, commands/,
- * agents/ or output-styles/ folder at the root (an .mcp.json or .lsp.json there is a dot-path, refused above).
+ * The agent files Drydock tracks on purpose (the SEO audit, 2026-12-19, Tej's pick "Claude Code Plugin File"; the
+ * plugin's own folder since the directory round, 2026-12-21, his pick "Build the Folder"): the Claude Code marketplace
+ * (`/plugin marketplace add wtejeda3329/Drydock`) and the plugin it installs, plugins/drydock-design-system/. Whoever
+ * installs it gets whatever that folder holds, so it may hold the skill and nothing else: one plugin, that folder as its
+ * source, a plugin.json that describes it and adds no component of its own (hooks, servers, commands, agents), and only
+ * the files PLUGIN_FOLDER_FILES names, the skill and the license being copies of the originals (scripts/plugin-folder.mjs).
  */
 const PLUGIN_FILE = '.claude-plugin/marketplace.json'
+const PLUGIN_MANIFEST = `${PLUGIN_DIR}/.claude-plugin/plugin.json`
 const PLUGIN_KEYS = new Set(['name', 'source', 'description', 'homepage', 'repository', 'license', 'keywords', 'category', 'author', 'version', 'tags'])
+const MANIFEST_KEYS = new Set(['name', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'version', '$schema'])
 function pluginProblems(files) {
     let manifest
     try { manifest = JSON.parse(readFileSync(path.join(root, PLUGIN_FILE), 'utf8')) } catch (e) { return [`${PLUGIN_FILE} isn't valid JSON: ${e.message}`] }
@@ -153,14 +157,26 @@ function pluginProblems(files) {
     const plugins = Array.isArray(manifest.plugins) ? manifest.plugins : []
     if (plugins.length !== 1) problems.push(`${PLUGIN_FILE} must list exactly one plugin (the skill)`)
     for (const p of plugins) {
-        if (p.source !== './') problems.push(`${PLUGIN_FILE}: the plugin's source must be the repository's root, "./"`)
+        if (p.source !== `./${PLUGIN_DIR}`) problems.push(`${PLUGIN_FILE}: the plugin's source must be its own folder, "./${PLUGIN_DIR}"`)
         const extra = Object.keys(p).filter((k) => !PLUGIN_KEYS.has(k))
         if (extra.length) problems.push(`${PLUGIN_FILE}: the plugin may describe the skill only, not add ${extra.join(', ')}`)
     }
     const extraKeys = Object.keys(manifest).filter((k) => !['name', 'description', 'owner', 'plugins', '$schema'].includes(k))
     if (extraKeys.length) problems.push(`${PLUGIN_FILE}: unexpected ${extraKeys.join(', ')}`)
-    const layout = files.filter((f) => /^(hooks|commands|agents|output-styles)\//i.test(f))
-    if (layout.length) problems.push(`a plugin installs these from the repository's root as well as the skill: ${layout.join(', ')}`)
+    const inFolder = files.filter((f) => f.toLowerCase().startsWith('plugins/'))
+    const strays = inFolder.filter((f) => !PLUGIN_FOLDER_FILES.has(f))
+    if (strays.length) problems.push(`the plugin installs everything in its folder, and these aren't the skill's: ${strays.join(', ')}`)
+    for (const f of PLUGIN_FOLDER_FILES) if (!files.includes(f)) problems.push(`the plugin's folder is missing ${f}`)
+    if (files.includes(PLUGIN_MANIFEST)) {
+        let own
+        try { own = JSON.parse(readFileSync(path.join(root, PLUGIN_MANIFEST), 'utf8')) } catch (e) { own = null; problems.push(`${PLUGIN_MANIFEST} isn't valid JSON: ${e.message}`) }
+        if (own) {
+            const extra = Object.keys(own).filter((k) => !MANIFEST_KEYS.has(k))
+            if (extra.length) problems.push(`${PLUGIN_MANIFEST} may describe the skill only, not add ${extra.join(', ')}`)
+            if (own.name !== plugins[0]?.name) problems.push(`${PLUGIN_MANIFEST}'s name must be the marketplace's plugin name, ${plugins[0]?.name}`)
+        }
+    }
+    problems.push(...pluginCopyProblems())
     return problems
 }
 /**
@@ -182,7 +198,7 @@ const AGENT_FILES = /(^|\/)(agents|gemini|claude\.local|claude|copilot-instructi
  */
 export function configProblems(files = git('ls-files -z').split('\0').filter(Boolean)) {
     const problems = []
-    const config = files.filter((f) => f !== PLUGIN_FILE && !GITHUB_FILES.test(f) && (f.split('/').some((s, i) => s.startsWith('.') && !(i === 0 && DOT_PATHS.has(s))) || (AGENT_FILES.test(f) && f !== 'CLAUDE.md')))
+    const config = files.filter((f) => f !== PLUGIN_FILE && !PLUGIN_FOLDER_FILES.has(f) && !GITHUB_FILES.test(f) && (f.split('/').some((s, i) => s.startsWith('.') && !(i === 0 && DOT_PATHS.has(s))) || (AGENT_FILES.test(f) && f !== 'CLAUDE.md')))
     if (config.length) problems.push(`tool or agent config is tracked: ${config.join(', ')} (read it, then keep it local: git rm --cached. One of Drydock's own goes in DOT_PATHS in scripts/deploy-check.mjs)`)
     if (files.includes(PLUGIN_FILE)) problems.push(...pluginProblems(files))
     const seen = new Map()

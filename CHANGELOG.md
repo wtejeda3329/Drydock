@@ -11,7 +11,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   Storybook page and the Markdown. Plain pages: no app, no script but the saved brand and theme. Until now a guide was
   only in Storybook, which search engines read poorly, and as Markdown for AI tools, so a search had nothing to land on.
 - **The agent skill installs in Claude Code from the repository:** `/plugin marketplace add wtejeda3329/Drydock`, then
-  `/plugin install drydock-design-system@drydock` (`.claude-plugin/marketplace.json`).
+  `/plugin install drydock-design-system@drydock` (`.claude-plugin/marketplace.json`). The plugin
+  installs from its own folder, `plugins/drydock-design-system/`: the skill and nothing else, ready for Anthropic's
+  plugin directory. In Cursor, Codex, and other agents: `npx skills add wtejeda3329/Drydock`.
 - **`context7.json`** points Context7 at the guides and docs, and gives coding agents Drydock's main rules.
 - An iPhone home-screen icon, and link-preview tags for drydock.design/storybook/.
 

@@ -8,7 +8,7 @@
   "plugins": [
     {
       "name": "drydock-design-system",
-      "source": "./",
+      "source": "./plugins/drydock-design-system",
       "description": "Build UI with the Drydock Design System: its tokens, six brands, React components on Base UI and Tailwind v4, and DrydockKit for SwiftUI. Teaches the agent to read the installed package's drydock.json and usage guides.",
       "homepage": "https://drydock.design",
       "repository": "https://github.com/wtejeda3329/Drydock",

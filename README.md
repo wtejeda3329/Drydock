@@ -11,6 +11,7 @@ It's built to be read by people and by the AI models that build with them. Every
 - Usage guides, one page per component: <https://drydock.design/docs>
 - Package: `npm install drydock-design-system` (see [docs/DRYDOCK-INSTALL.md](docs/DRYDOCK-INSTALL.md), the package README)
 - The agent skill in Claude Code: `/plugin marketplace add wtejeda3329/Drydock`, then `/plugin install drydock-design-system@drydock` (it ships in the package too: `skills/drydock-design-system/SKILL.md`)
+- The agent skill in Cursor, Codex, and other agents: `npx skills add wtejeda3329/Drydock`
 - License: MIT, copyright Will Tejeda. Keep the notice with every copy.
 
 ## Using Drydock in a Project
