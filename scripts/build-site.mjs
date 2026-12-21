@@ -9,7 +9,7 @@
  * the alias, and the previous version's file is gone. A version npm already has is npm's own file, byte for byte. The site's tarball is therefore always the LATEST release, never a
  * pinned one; a project that pins a version installs it from npm (docs/DRYDOCK-INSTALL.md says so).
  */
-import {cpSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
+import {cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs'
 import {execSync} from 'node:child_process'
 import {createHash} from 'node:crypto'
 import os from 'node:os'
@@ -50,6 +50,11 @@ const sbIndex = path.join(dist, 'storybook/index.html')
 const sbHtml = readFileSync(sbIndex, 'utf8')
 if (!/<title>[^<]*<\/title>/.test(sbHtml)) throw new Error('storybook-static/index.html has no <title>: update scripts/build-site.mjs')
 writeFileSync(sbIndex, sbHtml.replace(/<title>[^<]*<\/title>/, () => '<title>Component Reference · Drydock Design System</title>'))
+// Its link-preview picture (.storybook/main.ts names it) is one the prerender made, so it's in dist/ already.
+{
+    const image = sbHtml.match(/<meta property="og:image" content="https:\/\/drydock\.design(\/[^"]+)"/)?.[1]
+    if (!image || !existsSync(path.join(dist, image))) throw new Error(`Storybook's og:image (${image}) is not a picture in dist/: see .storybook/main.ts and scripts/og-images.mjs`)
+}
 // Every usage guide's page (/docs/<component>, scripts/guide-pages.mjs) links its Storybook page, read from the .mdx
 // before Storybook was built: each must be in the built index, or the link opens Storybook's "not found".
 {

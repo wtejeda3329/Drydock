@@ -30,6 +30,8 @@ import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {allowMissingFonts, missingCommercialFonts} from './commercial-fonts.mjs'
 import {GUIDE_HUB, guideSlug, guidePage, guidesIndexPage, storybookDocsIds} from './guide-pages.mjs'
+import {BookOpenTextIcon, BooksIcon, EyeSlashIcon} from '@phosphor-icons/react/ssr'
+import {OG_HEIGHT, OG_WIDTH, heroCard, iconMarkup, ogPath, pngSize, readWordmark, screenCard, titleCard} from './og-images.mjs'
 import {public_} from './public-text.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -111,7 +113,7 @@ const ROUTES = [
     }))),
     // DRAFT (Tej to confirm): put together from the Builder's own welcome dialogue.
     {path: '/playground', kind: 'builder', name: 'Design System Builder', description: 'Build a fully customized design system on top of Drydock: pick typefaces, color tokens, size tokens, and drop shadow styles, watch the interface update live, and export the tokens, a stylesheet, Figma variables, and instructions for your coding agent.'},
-    {path: '/privacy', kind: 'page', name: 'Privacy', description: 'drydock.design measures how it is used so it can get better. It does that without cookies, without a consent banner, and without knowing who you are.'},
+    {path: '/privacy', kind: 'page', name: 'Privacy', icon: EyeSlashIcon, description: 'drydock.design measures how it is used so it can get better. It does that without cookies, without a consent banner, and without knowing who you are.'},
 ]
 const NOT_FOUND = {path: '/this-page-does-not-exist', kind: 'notfound', name: 'Page Not Found', description: 'There is no page at this address.'}
 
@@ -125,6 +127,18 @@ for (const name of Object.keys(GUIDE_HUB)) if (!GUIDE_NAMES.includes(name)) thro
 const GUIDE_PATHS = GUIDE_NAMES.map((n) => `/docs/${guideSlug(n)}`)
 if (new Set(GUIDE_PATHS).size !== GUIDE_PATHS.length) throw new Error('two usage guides have the same page address: see guideSlug in scripts/guide-pages.mjs')
 const guideHeading = (name) => readFileSync(path.join(guidesDir, `${name}.md`), 'utf8').match(/^# (.+)$/m)?.[1]?.trim() ?? name
+// Each guide's text as served (working notes out), and what its page and its picture say about it.
+const guideText = new Map(guides.map((f) => [f, public_(readFileSync(path.join(guidesDir, f), 'utf8')).trim()]))
+/** A guide's first paragraph of prose as plain text (as guideLines reads it), for its description. */
+const ledeOf = (text) => (text.replace(/^# .+\n/, '').split(/\n\s*\n/).find((b) => /^[A-Za-z`*]/.test(b.trim()) && !/^```/.test(b.trim())) ?? '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim()
+const guideRecords = GUIDE_NAMES.map((name) => {
+    const md = guideText.get(`${name}.md`)
+    const heading = md.match(/^# (.+)$/m)?.[1]?.trim() ?? name
+    const lede = ledeOf(md)
+    return {name, slug: guideSlug(name), heading, md, description: metaDescription(lede || `How to use Drydock's ${heading}.`)}
+})
+const GUIDES_DESCRIPTION = 'One page per Drydock component: when to use it, when not to, its Do and Don\'t table, its states, and its accessibility.'
 
 // ── A static server for the built site, with the SPA fallback the snapshots need ────────────────────────────────────
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.mp4': 'video/mp4'}
@@ -215,6 +229,21 @@ const firstTab = (hub) => `/${hub}/${HUB_PAGES[hub][0].value}`
 /** A hub's tab bar as the links it stands for. */
 const hubNav = (hub) => `<nav><ul>${HUB_PAGES[hub].map((p) => `<li><a href="/${hub}/${p.value}">${p.label.replace(/&/g, '&amp;')}</a></li>`).join('')}</ul></nav>`
 
+// ── The link-preview pictures (scripts/og-images.mjs) ────────────────────────────────────────────────────────────────
+const ogFile = (p) => path.join(dist, ogPath(p).slice(1))
+/** A page's first sentence: what its picture says under its name. */
+const firstSentence = (text) => text.split(/\n\s*\n/)[0].trim().split(/(?<=[.!?])\s+/)[0]
+let wordmark = null
+let ogMs = 0
+/** A page's picture, from the page as it stands (after its copy is taken): a hub page's hero, the Builder's first
+    screen, and the card for the rest (Privacy). */
+async function ogImage(page, route) {
+    const file = ogFile(route.path)
+    if (route.kind === 'hub') return heroCard(page, file, {brand: wordmark})
+    if (route.kind === 'builder') return screenCard(page, file)
+    return titleCard(page, file, {brand: wordmark, title: route.name, lede: firstSentence(route.description), icon: iconMarkup(route.icon)})
+}
+
 const browser = await chromium.launch()
 const shots = new Map()
 try {
@@ -257,8 +286,34 @@ try {
         if (route.kind === 'hub' && h1 !== route.name) throw new Error(`${route.path}: expected <h1>${route.name}</h1>, found <h1>${h1 ?? '(none)'}</h1>`)
         shots.set(route.path, {title, html})
         console.log(`  prerendered ${route.path.padEnd(32)} ${String(Math.round(html.length / 1024)).padStart(3)} KB  "${title}"`)
+        // The home page keeps og.png and lends the others its wordmark; the 404 keeps og.png.
+        const started = Date.now()
+        if (route.kind === 'home') wordmark = await readWordmark(page)
+        else if (route.kind !== 'notfound') await ogImage(page, route)
+        ogMs += Date.now() - started
         await context.close()
     }
+
+    // The usage guides' pictures, the list's and Storybook's: the card, on one of the site's own pages (its stylesheet
+    // and faces). A guide shows the icon of the site page that shows its component.
+    const started = Date.now()
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'})
+    await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()))
+    const page = await context.newPage()
+    await page.goto(origin + '/privacy', {waitUntil: 'networkidle'})
+    await page.waitForFunction(() => document.querySelector('#root')?.childElementCount > 0)
+    // One line for every guide: a guide's own first sentence is written for developers ("built with cva and cn").
+    const GUIDE_CARD_LEDE = "When to use it, when not to, its Do and Don't table, its states, and its accessibility."
+    const guideIcon = (name) => COMPONENT_PAGES.find((p) => p.value === GUIDE_HUB[name])?.icon ?? BookOpenTextIcon
+    for (const g of guideRecords) {
+        await titleCard(page, ogFile(`/docs/${g.slug}`), {brand: wordmark, eyebrow: 'Usage Guide', title: g.heading, lede: GUIDE_CARD_LEDE, icon: iconMarkup(guideIcon(g.name))})
+    }
+    await titleCard(page, ogFile('/docs'), {brand: wordmark, title: 'Component Usage Guides', lede: 'One page per Drydock component.', icon: iconMarkup(BookOpenTextIcon)})
+    // Storybook's own page names this picture (.storybook/main.ts); build-site checks it's here.
+    await titleCard(page, ogFile('/storybook'), {brand: wordmark, eyebrow: 'Storybook', title: 'Component Reference', lede: 'Every React component with its variants, states, props, and usage guide, in six brands, light and dark.', icon: iconMarkup(BooksIcon)})
+    await context.close()
+    ogMs += Date.now() - started
+    console.log(`  link previews: ${ROUTES.length - 1 + guideRecords.length + 2} pictures in ${(ogMs / 1000).toFixed(1)} s`)
 } finally {
     await browser.close()
     server.close()
@@ -353,6 +408,12 @@ function pageHtml(route, {title, html}) {
         swap(/\s*<meta property="og:url" content="[^"]*" \/>/, () => '')
         swap(/(<meta name="viewport"[^>]*>)/, (m) => `${m}\n    <meta name="robots" content="noindex" />`)
     }
+    // Its own link-preview picture (scripts/og-images.mjs); the home page and the 404 keep og.png.
+    if (route.kind !== 'home' && route.kind !== 'notfound') {
+        const image = SITE + ogPath(route.path)
+        swap(/(<meta property="og:image" content=")[^"]*(")/, (_, a, b) => a + image + b)
+        swap(/(<meta name="twitter:image" content=")[^"]*(")/, (_, a, b) => a + image + b)
+    }
     if (route.kind !== 'notfound') swap(/<\/head>/, () => `  <script type="application/ld+json">${jsonLd(route)}</script>\n  </head>`)
     swap(/<div id="root"><\/div>/, () => `<div id="root"><div data-prerendered>${html}</div></div>`)
     return out
@@ -396,7 +457,6 @@ ${sitemapUrls.map((u) => `  <url><loc>${u}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(las
 
 // The guides on drydock.design itself, one file each, so llms.txt and the index can link each one.
 mkdirSync(path.join(dist, 'docs/components'), {recursive: true})
-const guideText = new Map(guides.map((f) => [f, public_(readFileSync(path.join(guidesDir, f), 'utf8')).trim()]))
 for (const [f, text] of guideText) writeFileSync(path.join(dist, 'docs/components', f), text + '\n')
 const guideLines = guides.map((f) => {
     const text = guideText.get(f)
@@ -417,28 +477,32 @@ const stylesheet = template.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/)?.
 if (!stylesheet) throw new Error('dist/index.html links no stylesheet: update scripts/prerender-site.mjs (the guide pages use it)')
 const DOCS_IDS = storybookDocsIds(root)
 const slugByDocsId = new Map(GUIDE_NAMES.filter((n) => DOCS_IDS[n]).map((n) => [DOCS_IDS[n], guideSlug(n)]))
-/** A guide's first paragraph of prose as plain text (as guideLines reads it), for its description. */
-const ledeOf = (text) => (text.replace(/^# .+\n/, '').split(/\n\s*\n/).find((b) => /^[A-Za-z`*]/.test(b.trim()) && !/^```/.test(b.trim())) ?? '')
-    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim()
-const guideRecords = GUIDE_NAMES.map((name) => {
-    const md = guideText.get(`${name}.md`)
-    const heading = md.match(/^# (.+)$/m)?.[1]?.trim() ?? name
-    const lede = ledeOf(md)
-    return {name, slug: guideSlug(name), heading, md, description: metaDescription(lede || `How to use Drydock's ${heading}.`)}
-})
 for (const guide of guideRecords) {
     const value = GUIDE_HUB[guide.name]
     const hub = value && {path: `/components/${value}`, label: COMPONENT_PAGES.find((p) => p.value === value).label}
-    writeFileSync(path.join(dist, 'docs', `${guide.slug}.html`), guidePage({guide, hub, docsId: DOCS_IDS[guide.name], stylesheet, slugByDocsId}))
+    writeFileSync(path.join(dist, 'docs', `${guide.slug}.html`), guidePage({guide, hub, docsId: DOCS_IDS[guide.name], stylesheet, slugByDocsId, image: SITE + ogPath(`/docs/${guide.slug}`)}))
 }
 const guideGroups = [
     ...COMPONENT_PAGES.map((p) => ({label: p.label, path: `/components/${p.value}`, guides: guideRecords.filter((g) => GUIDE_HUB[g.name] === p.value)})),
     {label: 'More Components', path: null, guides: guideRecords.filter((g) => !GUIDE_HUB[g.name])},
 ].filter((g) => g.guides.length)
-writeFileSync(path.join(dist, 'docs.html'), guidesIndexPage({groups: guideGroups, stylesheet,
-    description: 'One page per Drydock component: when to use it, when not to, its Do and Don\'t table, its states, and its accessibility.'}))
+writeFileSync(path.join(dist, 'docs.html'), guidesIndexPage({groups: guideGroups, stylesheet, description: GUIDES_DESCRIPTION, image: SITE + ogPath('/docs')}))
 for (const file of [...guideRecords.map((g) => `docs/${g.slug}.html`), 'docs.html']) {
     if (/\bTej\b/.test(readFileSync(path.join(dist, file), 'utf8'))) throw new Error(`${file} still names Tej in a working note: widen public_() in scripts/prerender-site.mjs`)
+}
+
+// Every page names one picture for og:image and twitter:image, at an absolute address, and it's in dist/ at 1200 × 630.
+for (const file of [...ROUTES.map((r) => fileFor(r.path)), '404.html', 'docs.html', ...guideRecords.map((g) => `docs/${g.slug}.html`)]) {
+    const html = readFileSync(path.join(dist, file), 'utf8')
+    const meta = (attr, name) => html.match(new RegExp(`<meta ${attr}="${name}" content="([^"]*)"`))?.[1]
+    const image = meta('property', 'og:image')
+    if (!image || image !== meta('name', 'twitter:image') || !image.startsWith(`${SITE}/`)) throw new Error(`${file}: og:image (${image}) and twitter:image (${meta('name', 'twitter:image')}) must be one ${SITE}/ address`)
+    const at = image.slice(SITE.length)
+    if (!isFileExact(at)) throw new Error(`${file}: its link-preview picture ${at} is not in dist/`)
+    const {width, height} = pngSize(path.join(dist, at))
+    if (width !== OG_WIDTH || height !== OG_HEIGHT || meta('property', 'og:image:width') !== String(width) || meta('property', 'og:image:height') !== String(height)) {
+        throw new Error(`${file}: ${at} is ${width} × ${height}; og:image:width / height say ${meta('property', 'og:image:width')} × ${meta('property', 'og:image:height')}; both must be ${OG_WIDTH} × ${OG_HEIGHT}`)
+    }
 }
 
 const hubLines = (hub, pages) => pages.map((p) => `- [${p.title}](${url(`/${hub}/${p.value}`)}): ${summary(p.description)}`).join('\n')

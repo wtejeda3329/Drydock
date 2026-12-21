@@ -16,6 +16,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   plugin directory. In Cursor, Codex, and other agents: `npx skills add wtejeda3329/Drydock`.
 - **`context7.json`** points Context7 at the guides and docs, and gives coding agents Drydock's main rules.
 - An iPhone home-screen icon, and link-preview tags for drydock.design/storybook/.
+- **Every page shares its own link-preview picture, made by the site's build:** a component or foundations page shows
+  its own hero, the Builder its first screen, and Privacy, the usage guides and Storybook a card with the page's name.
+  Until now every link showed the home page's picture, which the home page keeps.
 
 ### Changed
 

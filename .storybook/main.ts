@@ -37,11 +37,11 @@ const config: StorybookConfig = {
     <meta property="og:title" content="Component Reference · Drydock Design System" />
     <meta property="og:description" content="Drydock's component reference: every React component with its variants, states, props, and usage guide, in six brands, light and dark." />
     <meta property="og:url" content="https://drydock.design/storybook/" />
-    <meta property="og:image" content="https://drydock.design/og.png" />
+    <meta property="og:image" content="https://drydock.design/og/storybook.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Component Reference · Drydock Design System" />
-    <meta name="twitter:image" content="https://drydock.design/og.png" />`,
+    <meta name="twitter:image" content="https://drydock.design/og/storybook.png" />`,
 };
 export default config;

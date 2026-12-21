@@ -129,8 +129,10 @@ export function markdownToHtml(md, {link = (h) => h} = {}) {
     return node(tree)
 }
 
-/** Everything a guide page and the list page share: the head, the bar, the foot. `body` is the page's own HTML. */
-function shell({title, description, canonical, jsonLd, stylesheet, body}) {
+/** Everything a guide page and the list page share: the head, the bar, the foot. `body` is the page's own HTML; `image`
+    its link-preview picture's absolute address (scripts/og-images.mjs). */
+function shell({title, description, canonical, jsonLd, stylesheet, body, image}) {
+    if (!image?.startsWith(`${SITE}/`)) throw new Error(`a guide page's picture must be a ${SITE}/ address, not ${image}`)
     // The visitor's saved brand and theme (the site's own setting, src/site/components/SiteControls.tsx), before the first
     // paint; Drydock in dark when there is none, as on the site.
     const prefs = `(function(){try{var p=JSON.parse(localStorage.getItem('drydock-site-prefs')||'{}'),h=document.documentElement;if(/^[a-z-]+$/.test(p.brand||''))h.dataset.brand=p.brand;if(p.theme==='light'||p.theme==='dark')h.dataset.theme=p.theme;if(/^(tight|normal|loose)$/.test(p.density||''))h.dataset.density=p.density}catch(e){}})()`
@@ -151,13 +153,13 @@ function shell({title, description, canonical, jsonLd, stylesheet, body}) {
     <meta property="og:title" content="${esc(title)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${canonical}" />
-    <meta property="og:image" content="${SITE}/og.png" />
+    <meta property="og:image" content="${image}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${esc(title)}" />
     <meta name="twitter:description" content="${esc(description)}" />
-    <meta name="twitter:image" content="${SITE}/og.png" />
+    <meta name="twitter:image" content="${image}" />
     <link rel="stylesheet" href="${stylesheet}" />
     <style>${CSS}</style>
     <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
@@ -247,7 +249,7 @@ export const guideTitle = (heading) => `${heading}: React Component Usage Guide 
  * it, if any; `docsId` = its Storybook page; `others` = every guide's {name, slug}, to point a link to another
  * component's Storybook guide at that component's page here.
  */
-export function guidePage({guide, hub, docsId, stylesheet, slugByDocsId}) {
+export function guidePage({guide, hub, docsId, stylesheet, slugByDocsId, image}) {
     const canonical = `${SITE}/docs/${guide.slug}`
     const link = (href) => {
         // A link to another component's guide in Storybook goes to its page here (a link to one story stays Storybook's).
@@ -273,11 +275,11 @@ ${markdownToHtml(guide.md, {link}).replace(/<\/h1>\n/, () => `</h1>\n<p class="g
             {'@type': 'ListItem', position: 3, name: guide.heading, item: canonical},
         ]},
     ]}
-    return shell({title: guideTitle(guide.heading), description: guide.description, canonical, jsonLd, stylesheet, body})
+    return shell({title: guideTitle(guide.heading), description: guide.description, canonical, jsonLd, stylesheet, body, image})
 }
 
 /** /docs: every guide, grouped by the site page that shows it. `groups` = [{label, path, guides: [{slug, heading, lede}]}]. */
-export function guidesIndexPage({groups, stylesheet, description}) {
+export function guidesIndexPage({groups, stylesheet, description, image}) {
     const canonical = `${SITE}/docs`
     const body = `      <p class="g-crumbs"><a href="/">Drydock</a> › Usage Guides</p>
       <h1>Component Usage Guides</h1>
@@ -287,5 +289,5 @@ ${groups.map((g) => `      <h2>${g.path ? `<a href="${g.path}">${esc(g.label)}</
     const jsonLd = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', name: 'Drydock Component Usage Guides', description, url: canonical, isPartOf: {'@id': `${SITE}/#website`}, about: {'@id': `${SITE}/#software`}},
     ]}
-    return shell({title: 'Component Usage Guides · Drydock Design System', description, canonical, jsonLd, stylesheet, body})
+    return shell({title: 'Component Usage Guides · Drydock Design System', description, canonical, jsonLd, stylesheet, body, image})
 }
