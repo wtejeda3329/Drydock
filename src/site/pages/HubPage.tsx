@@ -9,9 +9,10 @@ import {ANCHOR_PAGES, COMPONENT_PAGES, MOVED_PAGES, type HubPage as HubPageDef} 
 import {CONTENT} from '../content'
 import {GRAPHICS} from '../graphics'
 
+/** `kind` says what a hub page is in a search result's words (its title): Anchors is Drydock's own name for foundations. */
 const HUBS = {
-    anchors: {label: "Anchors", pages: ANCHOR_PAGES},
-    components: {label: "Components", pages: COMPONENT_PAGES},
+    anchors: {label: "Anchors", kind: "Design System Foundations", pages: ANCHOR_PAGES},
+    components: {label: "Components", kind: "React Components", pages: COMPONENT_PAGES},
 } as const
 
 /**
@@ -21,9 +22,9 @@ const HUBS = {
  */
 export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
     const {tab} = useParams()
-    const {label, pages} = HUBS[hub]
+    const {label, kind, pages} = HUBS[hub]
     const page: HubPageDef | undefined = pages.find((p) => p.value === tab)
-    usePageTitle(page?.title, page && label)
+    usePageTitle(page?.title, page && kind)
     const moved = tab ? MOVED_PAGES[hub][tab] : undefined
     if (page === undefined) return <Navigate to={`/${hub}/${moved ?? pages[0]!.value}`} replace />
     const Content = CONTENT[`${hub}/${page.value}`]

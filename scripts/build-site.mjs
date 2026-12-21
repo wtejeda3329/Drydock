@@ -16,6 +16,7 @@ import os from 'node:os'
 import path from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {allowMissingFonts, explainMissingFonts, missingCommercialFonts} from './commercial-fonts.mjs'
+import {storybookDocsIds} from './guide-pages.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const run = (cmd) => execSync(cmd, {cwd: root, stdio: 'inherit'})
@@ -48,7 +49,14 @@ for (const file of ['_headers', '_redirects', 'robots.txt', 'project.json']) rmS
 const sbIndex = path.join(dist, 'storybook/index.html')
 const sbHtml = readFileSync(sbIndex, 'utf8')
 if (!/<title>[^<]*<\/title>/.test(sbHtml)) throw new Error('storybook-static/index.html has no <title>: update scripts/build-site.mjs')
-writeFileSync(sbIndex, sbHtml.replace(/<title>[^<]*<\/title>/, () => '<title>Component Reference · Drydock</title>'))
+writeFileSync(sbIndex, sbHtml.replace(/<title>[^<]*<\/title>/, () => '<title>Component Reference · Drydock Design System</title>'))
+// Every usage guide's page (/docs/<component>, scripts/guide-pages.mjs) links its Storybook page, read from the .mdx
+// before Storybook was built: each must be in the built index, or the link opens Storybook's "not found".
+{
+    const entries = JSON.parse(readFileSync(path.join(dist, 'storybook/index.json'), 'utf8')).entries
+    const missing = Object.entries(storybookDocsIds(root)).filter(([, id]) => !entries[id])
+    if (missing.length) throw new Error(`a usage guide's page links a Storybook page that doesn't exist: ${missing.map(([n, id]) => `${n} → ${id}`).join(', ')} (scripts/guide-pages.mjs, storybookDocsIds)`)
+}
 
 const tgz = readdirSync(path.join(root, 'dist-package')).find((f) => f.endsWith('.tgz'))
 if (!tgz) throw new Error('no package tarball in dist-package/')

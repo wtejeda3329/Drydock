@@ -1,4 +1,4 @@
-import posthog from 'posthog-js'
+import type {PostHog} from 'posthog-js'
 
 /**
  * Site analytics — the one place drydock.design talks to PostHog (docs: the analytics plan, 2026-09-09).
@@ -58,6 +58,11 @@ const HOST = (import.meta.env.VITE_POSTHOG_HOST as string | undefined) || 'https
 const INTERNAL_KEY = 'dd-internal'
 
 let ready = false
+/** PostHog itself, once its code has arrived: it loads after the page has (initAnalytics), not with the site's first
+ *  script, which it made 95 KB (compressed) heavier for every visitor, those who never send anything included (the audit, 2026-12-19). */
+let posthog: PostHog
+/** initAnalytics has run (PostHog may still be on its way). */
+let started = false
 /** Events sent before PostHog started (a page's mount effect runs before Layout's, which starts it), sent once it has. */
 let queue: (() => void)[] = []
 
@@ -102,11 +107,23 @@ function readInternalFlag(): boolean {
 
 /** Starts PostHog, once. `pageviews: 'manual'` (the site's router sends them) or `'history_change'` (Storybook). */
 export function initAnalytics(opts: {pageviews: 'manual' | 'history_change'; app: 'site' | 'storybook'} = {pageviews: 'manual', app: 'site'}) {
-    if (ready) return
+    if (started) return
+    started = true
     if (!enabled) {
         queue = []
         return
     }
+    // Errors from the start: they wait in the queue with everything else until PostHog is up.
+    window.addEventListener('error', (e) => track('client_error', {message: String(e.message).slice(0, 200), page: location.pathname, stack_head: String(e.error?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
+    window.addEventListener('unhandledrejection', (e) => track('client_error', {message: String((e.reason && e.reason.message) || e.reason).slice(0, 200), page: location.pathname, stack_head: String(e.reason?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
+    // PostHog's code once the page has loaded, so it never competes with the page's own; a failed fetch sends nothing.
+    const start = () => { import('posthog-js').then(({default: ph}) => begin(ph, opts)).catch(() => { queue = [] }) }
+    if (document.readyState === 'complete') start()
+    else window.addEventListener('load', start, {once: true})
+}
+
+function begin(ph: PostHog, opts: {pageviews: 'manual' | 'history_change'; app: 'site' | 'storybook'}) {
+    posthog = ph
     posthog.init(KEY!, {
         api_host: HOST,
         persistence: 'memory',
@@ -132,11 +149,9 @@ export function initAnalytics(opts: {pageviews: 'manual' | 'history_change'; app
     window.addEventListener('resize', () => posthog.register({viewport: viewportClass()}))
     // On an internal device the instance is reachable from the console (window.__ddPosthog) for debugging.
     if (readInternalFlag()) (window as unknown as {__ddPosthog?: typeof posthog}).__ddPosthog = posthog
-    window.addEventListener('error', (e) => track('client_error', {message: String(e.message).slice(0, 200), page: location.pathname, stack_head: String(e.error?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
-    window.addEventListener('unhandledrejection', (e) => track('client_error', {message: String((e.reason && e.reason.message) || e.reason).slice(0, 200), page: location.pathname, stack_head: String(e.reason?.stack ?? '').split('\n').slice(0, 2).join(' ').slice(0, 300)}))
     ready = true
-    // What came before the start goes out now, in order — after the effects that run with this one (Layout's own
-    // setCommon), so those events carry the brand, theme and density too.
+    // What came before the start goes out now, in order (the effects that ran with initAnalytics, Layout's own
+    // setCommon among them, came first, so the events carry the brand, theme and density too).
     const early = queue
     queue = []
     queueMicrotask(() => early.forEach((fn) => fn()))

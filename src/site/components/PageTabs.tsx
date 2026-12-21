@@ -2,8 +2,8 @@ import type {Icon} from '@phosphor-icons/react/dist/lib/types'
 import {startTransition, useEffect, useOptimistic} from 'react'
 import {useNavigate} from 'react-router-dom'
 import {track} from '../analytics'
-import {preloadContent} from '../content'
-import {preloadGraphic} from '../graphics'
+import {loadContent, preloadContent} from '../content'
+import {loadGraphic, preloadGraphic} from '../graphics'
 import {PillTab} from '../../Components/UI/Tabs/PillTab'
 import {PillTabBar} from '../../Components/UI/Tabs/PillTabBar'
 
@@ -30,9 +30,21 @@ export type PageTabDef = {
  * arrived and rendered: 230–780 ms on a first visit over a slow connection. The pressed tab is now shown at once
  * (`useOptimistic`) while the route catches up, and every page's code is fetched ahead: this hub's sections once
  * the browser is idle, a page's hero when its tab is hovered or focused.
+ *
+ * The new page waits for its sections and its hero, up to `HERO_WAIT_MS`, before it shows (the audit, 2026-12-19): the
+ * sections are fetched ahead and render at once, so a hero still arriving showed its grey placeholder for React's
+ * minimum of 300 ms on most changes of tab. Past the wait the page shows with the placeholder, as before.
  */
 /** Header height the sticky row sits under (the TopNav is 96 on the site's own pages). */
 const HEADER_HEIGHT = 96
+/** The longest a change of tab waits for the new page's code before showing it anyway. */
+const HERO_WAIT_MS = 300
+
+/** The page's sections and hero, or the wait running out (or either failing: the page's error boundary handles that). */
+function pageReady(key: string) {
+    const code = Promise.all([loadContent(key), loadGraphic(key)]).catch(() => undefined)
+    return Promise.race([code, new Promise((done) => setTimeout(done, HERO_WAIT_MS))])
+}
 
 export function PageTabs({base, tabs, current, label}: {base: string; tabs: PageTabDef[]; current: string; label: string}) {
     const navigate = useNavigate()
@@ -68,9 +80,11 @@ export function PageTabs({base, tabs, current, label}: {base: string; tabs: Page
                 onValueChange={(value) => {
                     const to = String(value)
                     if (to !== current) track('hub_tab_switched', {hub: base, from: current, to, via: 'tab_bar'})
-                    startTransition(() => {
+                    // One async transition: the tab shows pressed at once and stays so until the new page is in.
+                    startTransition(async () => {
                         show(to)
-                        navigate(`/${base}/${to}`)
+                        await pageReady(`${base}/${to}`)
+                        startTransition(() => navigate(`/${base}/${to}`))
                     })
                 }}
             >

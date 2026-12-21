@@ -29,6 +29,8 @@ import {fileURLToPath} from 'node:url'
 import {chromium} from 'playwright'
 import {createServer} from 'vite'
 import {allowMissingFonts, missingCommercialFonts} from './commercial-fonts.mjs'
+import {GUIDE_HUB, guideSlug, guidePage, guidesIndexPage, storybookDocsIds} from './guide-pages.mjs'
+import {public_} from './public-text.mjs'
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const dist = path.join(root, 'dist')
@@ -73,10 +75,19 @@ function summary(text, max = 260) {
 // A search result shows about 155 characters of a description: a hub page's is its hero copy, cut to whole sentences,
 // with the line that says what the page belongs to when both fit (the title already names the hub and Drydock).
 const DESCRIPTION_MAX = 160
+/** Whole sentences under the limit; a first sentence longer than that whole (to 240 characters), never cut with "…"
+    (Typography's and Spacing's were, 2026-12-19): a search engine trims a long description itself, and a model reading
+    it gets the whole sentence. */
+function metaDescription(text, max = DESCRIPTION_MAX) {
+    const cut = summary(text, max)
+    if (!cut.endsWith('…')) return cut
+    const first = text.split(/\n\s*\n/)[0].trim().split(/(?<=[.!?])\s+/)[0]
+    return first.length <= 240 ? first : cut
+}
 function hubDescription(text, context) {
-    // Whole sentences and the context line if they fit together; otherwise the hero copy alone, cut to fit.
+    // Whole sentences and the context line if they fit together; otherwise the hero copy alone.
     const lede = summary(text, DESCRIPTION_MAX - context.length - 1)
-    return lede.endsWith('…') ? summary(text, DESCRIPTION_MAX) : `${lede} ${context}`
+    return lede.endsWith('…') ? metaDescription(text) : `${lede} ${context}`
 }
 
 // DRAFT (Tej to confirm): the line added after a hub page's own hero copy, so a search result or a model quoting the
@@ -103,6 +114,17 @@ const ROUTES = [
     {path: '/privacy', kind: 'page', name: 'Privacy', description: 'drydock.design measures how it is used so it can get better. It does that without cookies, without a consent banner, and without knowing who you are.'},
 ]
 const NOT_FOUND = {path: '/this-page-does-not-exist', kind: 'notfound', name: 'Page Not Found', description: 'There is no page at this address.'}
+
+// The usage guides' own pages, /docs and /docs/<component> (scripts/guide-pages.mjs; written further down, with the
+// Markdown). From the package build's copies, as llms-full.txt is.
+const guidesDir = path.join(root, 'dist-package/docs/components')
+if (!existsSync(guidesDir)) throw new Error('dist-package/docs/components is missing: run the package build first (scripts/build-package.mjs)')
+const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
+const GUIDE_NAMES = guides.map((f) => f.replace(/\.md$/, ''))
+for (const name of Object.keys(GUIDE_HUB)) if (!GUIDE_NAMES.includes(name)) throw new Error(`GUIDE_HUB in scripts/guide-pages.mjs names ${name}, which has no usage guide`)
+const GUIDE_PATHS = GUIDE_NAMES.map((n) => `/docs/${guideSlug(n)}`)
+if (new Set(GUIDE_PATHS).size !== GUIDE_PATHS.length) throw new Error('two usage guides have the same page address: see guideSlug in scripts/guide-pages.mjs')
+const guideHeading = (name) => readFileSync(path.join(guidesDir, `${name}.md`), 'utf8').match(/^# (.+)$/m)?.[1]?.trim() ?? name
 
 // ── A static server for the built site, with the SPA fallback the snapshots need ────────────────────────────────────
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.woff2': 'font/woff2', '.woff': 'font/woff', '.ttf': 'font/ttf', '.otf': 'font/otf', '.txt': 'text/plain; charset=utf-8', '.ico': 'image/x-icon', '.mp4': 'video/mp4'}
@@ -242,9 +264,19 @@ try {
     server.close()
 }
 
+// A component page's copy ends with the usage guides of what it shows, so a crawler finds each guide's page from it.
+for (const route of ROUTES.filter((r) => r.kind === 'hub' && r.hub === 'components')) {
+    const value = route.path.split('/').pop()
+    const names = GUIDE_NAMES.filter((n) => GUIDE_HUB[n] === value)
+    if (!names.length) continue
+    const list = `<section><h2>Usage Guides</h2><ul>${names.map((n) => `<li><a href="/docs/${guideSlug(n)}">${guideHeading(n).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a></li>`).join('')}</ul></section>`
+    const shot = shots.get(route.path)
+    shot.html = shot.html.includes('</main>') ? shot.html.replace('</main>', () => `${list}</main>`) : shot.html + list
+}
+
 // Every link on the site to an address of its own leads to a page, a file, Storybook or the package: a new top-level route
 // the app draws but ROUTES doesn't list would otherwise answer 404 (and noindex) to everyone without scripts.
-const ROUTE_PATHS = new Set(ROUTES.map((r) => r.path))
+const ROUTE_PATHS = new Set([...ROUTES.map((r) => r.path), '/docs', ...GUIDE_PATHS])
 // Written further down, after the pages: a page may link them.
 const GENERATED = new Set(['/sitemap.xml', '/llms.txt', '/llms-full.txt', '/install.md', '/drydock.json'])
 const GUIDE_FILES = new Set(existsSync(path.join(root, 'dist-package/docs/components')) ? readdirSync(path.join(root, 'dist-package/docs/components')) : [])
@@ -343,13 +375,17 @@ writeFileSync(path.join(dist, '_redirects'), [
     `/components/ /components/${COMPONENT_PAGES[0].value} 302`,
     // A tab that moved: a 301, so search engines carry the old page over to the new one.
     ...Object.entries(MOVED_PAGES).flatMap(([hub, moves]) => Object.entries(moves).map(([from, to]) => `/${hub}/${from} /${hub}/${to} 301`)),
+    // A page's address with a slash at the end, and /index.html, are the same page: a 301 says so for good. Cloudflare's
+    // own answer for them was a 307 (temporary), which a search engine can keep as a second address (2026-12-19).
+    ...[...ROUTES.filter((r) => r.path !== '/').map((r) => r.path), '/docs', ...GUIDE_PATHS].map((p) => `${p}/ ${p} 301`),
+    '/index.html / 301',
 ].join('\n') + '\n')
 
 // lastmod = the day the site's sources last changed in git, not the build's date: a date that moves on every build,
 // changed or not, teaches a search engine to ignore it. Left out where git can't say (a build outside the repo).
 let lastmod = ''
 try { lastmod = execFileSync('git', ['log', '-1', '--format=%cs', '--', 'src', 'docs', 'index.html', 'public', 'skills'], {cwd: root, encoding: 'utf8'}).trim() } catch { /* no git: no lastmod */ }
-const sitemapUrls = [...ROUTES.map((r) => url(r.path)), `${SITE}/storybook/`]
+const sitemapUrls = [...ROUTES.map((r) => url(r.path)), url('/docs'), ...GUIDE_PATHS.map(url), `${SITE}/storybook/`]
 writeFileSync(path.join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${sitemapUrls.map((u) => `  <url><loc>${u}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(lastmod) ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`).join('\n')}
@@ -357,21 +393,6 @@ ${sitemapUrls.map((u) => `  <url><loc>${u}</loc>${/^\d{4}-\d{2}-\d{2}$/.test(las
 `)
 
 // ── llms.txt and llms-full.txt (https://llmstxt.org), the README, the usage guides and the index ──────────────────────
-const guidesDir = path.join(root, 'dist-package/docs/components')
-if (!existsSync(guidesDir)) throw new Error('dist-package/docs/components is missing: run the package build first (scripts/build-package.mjs)')
-const guides = readdirSync(guidesDir).filter((f) => f.endsWith('.md')).sort()
-
-// The working notes in the sources (who ruled and when: "(Tej, 2026-11-03)", "Tej picked …") are for the repo, not for a
-// model reading the docs: a note that only names and dates goes, one that says more keeps what it says, and the name
-// left in a sentence becomes "the maintainer".
-const DATES = String.raw`\d{4}-\d{2}-\d{2}(?:\s+and\s+\d{4}-\d{2}-\d{2})?`
-const public_ = (md) => md
-    .replace(new RegExp(String.raw` ?\(Tej,?\s+${DATES}(?:,\s+"[^"]*")?\)`, 'g'), '')
-    .replace(new RegExp(String.raw`\(Tej,?\s+${DATES}(?:[;,:]|\s—)\s+`, 'g'), '(')
-    .replace(new RegExp(String.raw`;\s+Tej,?\s+${DATES}\)`, 'g'), ')')
-    .replace(new RegExp(String.raw` ?Flagged to Tej\s+${DATES}\.`, 'g'), '')
-    .replace(/(^|[.!?:]\s+|\n\s*(?:[-*]\s+)?|\*\*)Tej('s)?\b/g, (_, before, s) => `${before}The maintainer${s ?? ''}`)
-    .replace(/\bTej('s)?\b/g, (_, s) => `the maintainer${s ?? ''}`)
 
 // The guides on drydock.design itself, one file each, so llms.txt and the index can link each one.
 mkdirSync(path.join(dist, 'docs/components'), {recursive: true})
@@ -389,6 +410,36 @@ const guideLines = guides.map((f) => {
 
 // The folder's own address lists them, so the index's link to it leads somewhere.
 writeFileSync(path.join(dist, 'docs/components/index.md'), `# Drydock Component Usage Guides\n\nOne Markdown file per component: when to use it, when not to, its Do and Don't table, its states, and its accessibility. Everything in one file: ${url('/llms-full.txt')}\n\n${guideLines}\n`)
+
+// The same guides as pages (scripts/guide-pages.mjs): /docs/<component> each, and /docs listing them by the site page
+// that shows them. They link the site's own stylesheet, for its faces and tokens.
+const stylesheet = template.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/)?.[1]
+if (!stylesheet) throw new Error('dist/index.html links no stylesheet: update scripts/prerender-site.mjs (the guide pages use it)')
+const DOCS_IDS = storybookDocsIds(root)
+const slugByDocsId = new Map(GUIDE_NAMES.filter((n) => DOCS_IDS[n]).map((n) => [DOCS_IDS[n], guideSlug(n)]))
+/** A guide's first paragraph of prose as plain text (as guideLines reads it), for its description. */
+const ledeOf = (text) => (text.replace(/^# .+\n/, '').split(/\n\s*\n/).find((b) => /^[A-Za-z`*]/.test(b.trim()) && !/^```/.test(b.trim())) ?? '')
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|`/g, '').replace(/\s+/g, ' ').trim()
+const guideRecords = GUIDE_NAMES.map((name) => {
+    const md = guideText.get(`${name}.md`)
+    const heading = md.match(/^# (.+)$/m)?.[1]?.trim() ?? name
+    const lede = ledeOf(md)
+    return {name, slug: guideSlug(name), heading, md, description: metaDescription(lede || `How to use Drydock's ${heading}.`)}
+})
+for (const guide of guideRecords) {
+    const value = GUIDE_HUB[guide.name]
+    const hub = value && {path: `/components/${value}`, label: COMPONENT_PAGES.find((p) => p.value === value).label}
+    writeFileSync(path.join(dist, 'docs', `${guide.slug}.html`), guidePage({guide, hub, docsId: DOCS_IDS[guide.name], stylesheet, slugByDocsId}))
+}
+const guideGroups = [
+    ...COMPONENT_PAGES.map((p) => ({label: p.label, path: `/components/${p.value}`, guides: guideRecords.filter((g) => GUIDE_HUB[g.name] === p.value)})),
+    {label: 'More Components', path: null, guides: guideRecords.filter((g) => !GUIDE_HUB[g.name])},
+].filter((g) => g.guides.length)
+writeFileSync(path.join(dist, 'docs.html'), guidesIndexPage({groups: guideGroups, stylesheet,
+    description: 'One page per Drydock component: when to use it, when not to, its Do and Don\'t table, its states, and its accessibility.'}))
+for (const file of [...guideRecords.map((g) => `docs/${g.slug}.html`), 'docs.html']) {
+    if (/\bTej\b/.test(readFileSync(path.join(dist, file), 'utf8'))) throw new Error(`${file} still names Tej in a working note: widen public_() in scripts/prerender-site.mjs`)
+}
 
 const hubLines = (hub, pages) => pages.map((p) => `- [${p.title}](${url(`/${hub}/${p.value}`)}): ${summary(p.description)}`).join('\n')
 const llms = readFileSync(path.join(root, 'docs/llms-intro.md'), 'utf8').trim()
@@ -437,4 +488,4 @@ for (const [name, text] of [['llms-full.txt', full], ['drydock.json', JSON.strin
 }
 writeFileSync(path.join(dist, 'llms-full.txt'), full + '\n')
 
-console.log(`prerendered ${ROUTES.length} pages + 404.html; sitemap.xml (${sitemapUrls.length} URLs), _redirects, llms.txt (${Math.round(llms.length / 1024)} KB), llms-full.txt (${Math.round(full.length / 1024)} KB), ${guides.length} guides in /docs/components/, install.md, drydock.json`)
+console.log(`prerendered ${ROUTES.length} pages + 404.html; sitemap.xml (${sitemapUrls.length} URLs), _redirects, llms.txt (${Math.round(llms.length / 1024)} KB), llms-full.txt (${Math.round(full.length / 1024)} KB), ${guides.length} guides in /docs/components/ and as pages in /docs/, install.md, drydock.json`)

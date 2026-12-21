@@ -4,7 +4,34 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ## Unreleased
 
-_Nothing yet._
+### Added
+
+- **Every usage guide is a page of drydock.design.** `/docs` lists them by the site page that shows each component,
+  and `/docs/<component>` (`/docs/button`, `/docs/date-picker`) is the guide, with links to the component's page, its
+  Storybook page and the Markdown. Plain pages: no app, no script but the saved brand and theme. Until now a guide was
+  only in Storybook, which search engines read poorly, and as Markdown for AI tools, so a search had nothing to land on.
+- **The agent skill installs in Claude Code from the repository:** `/plugin marketplace add wtejeda3329/Drydock`, then
+  `/plugin install drydock-design-system@drydock` (`.claude-plugin/marketplace.json`).
+- **`context7.json`** points Context7 at the guides and docs, and gives coding agents Drydock's main rules.
+- An iPhone home-screen icon, and link-preview tags for drydock.design/storybook/.
+
+### Changed
+
+- **Page titles say what a page is in a search's words:** "Buttons: React Components · Drydock Design System" (it was
+  "Buttons · Components · Drydock") and "Colors: Design System Foundations · Drydock Design System".
+- A description whose first sentence is long keeps the whole sentence instead of cutting it with "…" (Typography's
+  and Spacing's were cut).
+- A page's address with a slash at the end, and `/index.html`, redirect for good (301) where they redirected for now
+  (307), so a search engine keeps one address.
+- The GitHub README opens with the package README's introduction and the link preview's picture.
+- **drydock.design shows its first screen about twice as fast on a phone** (about 2.1 s where it was about 4.5 s, on
+  a slow 4G connection with a slower phone's processor; the Builder 2.8 s where it was 5.1 s). The site's main script
+  is 225 KB compressed where it was 715 KB: each page, the Builder, the header's switchers and PostHog now load on
+  their own, a page's HTML starts fetching its own parts while the main script downloads, and drawings that only show
+  on a wide screen never load on a phone. Every page looks as it did.
+- **The Builder no longer jumps as it opens:** its title's typeface arrived late, and in the wider stand-in the buttons
+  wrapped under the title, then sprang up beside it and moved the page 64 px. The page now waits for that typeface, up
+  to 0.6 s.
 
 ## 0.8.0 — 2026-12-18
 

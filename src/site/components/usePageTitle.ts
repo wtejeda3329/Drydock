@@ -7,10 +7,15 @@ const SITE = 'Drydock Design System'
 let shown: {path: string; title: string} | null = null
 const listeners = new Set<() => void>()
 
-/** Sets the document title for a page: "Buttons · Components · Drydock"; no argument restores the site title. */
-export function usePageTitle(...parts: (string | undefined)[]) {
+/**
+ * Sets the document title for a page, which is also what a search result and a link preview show (the prerender reads
+ * it): "Buttons: React Components · Drydock Design System" with a kind, "Privacy · Drydock Design System" without; no
+ * argument restores the site title. Until the SEO audit (2026-12-19, Tej's pick "Change Them") it was "Buttons ·
+ * Components · Drydock", which matched nothing anyone searches for.
+ */
+export function usePageTitle(name?: string, kind?: string) {
     const {pathname} = useLocation()
-    const title = parts.filter(Boolean).length ? `${parts.filter(Boolean).join(' · ')} · Drydock` : SITE
+    const title = name ? `${name}${kind ? `: ${kind}` : ''} · ${SITE}` : SITE
     useEffect(() => {
         document.title = title
         shown = {path: pathname, title}

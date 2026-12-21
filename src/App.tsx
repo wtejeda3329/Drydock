@@ -1,16 +1,14 @@
 import "./drydock.css"
-import {lazy, Suspense} from 'react'
+import {Suspense} from 'react'
 import {BrowserRouter, Navigate, Route, Routes} from 'react-router-dom'
 import Layout from './site/Layout'
-import HomePage from './site/pages/HomePage'
-import HubPage from './site/pages/HubPage'
 import NotFoundPage from './site/pages/NotFoundPage'
 import PrivacyPage from './site/pages/PrivacyPage'
 import {ANCHOR_PAGES, COMPONENT_PAGES} from './site/pages/hubs'
+import {BuilderPage, HomePage, HubPage} from './site/pages/lazyPages'
 
-/** The Builder is the heaviest page (the font library, the export pipeline); it loads when first visited. */
-const BuilderPage = lazy(() => import('./site/builder/BuilderPage'))
-
+// The home page, the hubs and the Builder (the heaviest, with its font library and export pipeline) each load when
+// first visited: site/pages/lazyPages.ts.
 export default function App() {
     return (
         <BrowserRouter>

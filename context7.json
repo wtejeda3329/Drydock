@@ -1,0 +1,16 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Drydock Design System",
+  "description": "A multi-brand design system for React 19: one set of design tokens from Figma variables to Tailwind v4, six brands in light and dark, three densities, accessible components on Base UI, and an agent skill for AI coding tools.",
+  "folders": ["docs", "skills", "src/Components", "src/FoundationStories", "DrydockKit"],
+  "excludeFolders": ["src/site", "DrydockKit/.build", "DrydockKit/Sources/DrydockKit/Generated", "node_modules", "dist", "dist-package", "storybook-static"],
+  "rules": [
+    "Install with: npm install drydock-design-system react@19 react-dom@19 @base-ui/react @phosphor-icons/react, and Tailwind v4 (npm install -D tailwindcss @tailwindcss/vite), then @import \"drydock-design-system/drydock.css\" in the main CSS.",
+    "Set data-brand, data-theme (light or dark) and data-density (tight, normal or loose) on <html> or a subtree; every token and component follows them.",
+    "Read node_modules/drydock-design-system/drydock.json and the component's usage guide (docs/components/<Name>.md) before using a component.",
+    "Use tokens only: no raw colors, pixel sizes or Tailwind's default palette. Text gets one composite class (body-md, header-2xl-semibold), never family, size and weight by hand.",
+    "Vertical padding and gaps use density tokens (py-density-*, gap-density-*); horizontal padding uses spacing tokens (px-*).",
+    "Controls in one row take the same size name (2xs 24 to 3xl 80); never nudge heights with padding or classes.",
+    "Interactive components are built on Base UI (@base-ui/react), never Radix. Icons come from @phosphor-icons/react, Light weight by default."
+  ]
+}

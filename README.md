@@ -1,10 +1,16 @@
 # Drydock Design System
 
-A nautical design system: one token pipeline, six brands, light and dark themes, three densities, and React components built on Base UI with Tailwind v4. The same tokens ship to SwiftUI through DrydockKit.
+![Drydock: one app in five brands](public/og.png)
+
+Drydock is a design system that supports any brand you could imagine, thanks to a token pipeline that goes from Figma variables all the way to React and Tailwind v4. One codebase carries six brands, light and dark themes, and three densities, so a new brand is a set of choices on top of the system, not a fork of it.
+
+It's built to be read by people and by the AI models that build with them. Every install ships an agent skill, a `drydock.json` index of every token and component, and a usage guide for each component, so Claude Code, Cursor, or Codex reads the actual tokens and components instead of guessing at them.
 
 - Site: <https://drydock.design>
 - Component reference (Storybook): <https://drydock.design/storybook/>
+- Usage guides, one page per component: <https://drydock.design/docs>
 - Package: `npm install drydock-design-system` (see [docs/DRYDOCK-INSTALL.md](docs/DRYDOCK-INSTALL.md), the package README)
+- The agent skill in Claude Code: `/plugin marketplace add wtejeda3329/Drydock`, then `/plugin install drydock-design-system@drydock` (it ships in the package too: `skills/drydock-design-system/SKILL.md`)
 - License: MIT, copyright Will Tejeda. Keep the notice with every copy.
 
 ## Using Drydock in a Project

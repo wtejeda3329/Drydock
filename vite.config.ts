@@ -50,9 +50,94 @@ const cloudflareBeacon = () => {
     }
 }
 
+/**
+ * Each page's own code, asked for while the site's first script downloads (the audit, 2026-12-19). The home page, the
+ * hubs, each hub page's sections and hero, the Builder and the Iso Nav are chunks of their own (src/site/pages/
+ * lazyPages.ts), which the app would only ask for once that script had run: one round trip after another on a phone.
+ * A small inline script in index.html (and so in every prerendered page) reads the address and adds a
+ * `<link rel="modulepreload">` for that page's chunks, and for the Iso Nav's on a screen wide enough to show it. The
+ * routes come from the app's own loaders (src/site/content/index.ts, src/site/graphics/index.tsx), and the build
+ * stops if one of them no longer names a chunk.
+ */
+const routePreload = () => ({
+    name: 'drydock-route-preload',
+    apply: 'build' as const,
+    transformIndexHtml: {
+        order: 'post' as const,
+        handler(html: string, ctx: {filename: string; bundle?: Record<string, {type: string; fileName: string; isEntry?: boolean; facadeModuleId?: string | null; imports?: string[]; moduleIds?: string[]}>}) {
+            const bundle = ctx.bundle
+            if (!bundle || path.resolve(ctx.filename) !== path.join(dirname, 'index.html')) return html
+            const chunks = Object.values(bundle).filter((c) => c.type === 'chunk')
+            const entry = chunks.find((c) => c.isEntry)
+            if (!entry) throw new Error('routePreload: no entry chunk')
+            // A lazy module is its chunk's facade, or (when Rollup merges it with code other chunks share, as HubPage's)
+            // one module of a shared chunk.
+            const byModule = new Map(chunks.flatMap((c) => (c.moduleIds ?? []).map((m) => [m, c] as const)))
+            for (const c of chunks) if (c.facadeModuleId) byModule.set(c.facadeModuleId, c)
+            const chunkOf = (file: string) => {
+                for (const ext of ['', '.tsx', '.ts']) { const c = byModule.get(file + ext); if (c) return c }
+                throw new Error(`routePreload: no chunk for ${path.relative(dirname, file)}; update vite.config.ts. `)
+            }
+            // What the entry already brings (its own static imports have Vite's modulepreload links).
+            const loaded = new Set<string>()
+            const walk = (file: string, into: Set<string>) => {
+                if (into.has(file) || loaded.has(file)) return
+                into.add(file)
+                for (const dep of bundle[file]?.imports ?? []) walk(dep, into)
+            }
+            walk(entry.fileName, loaded)
+            const needs = (modules: string[], after: string[] = []) => {
+                const files = new Set<string>()
+                for (const m of modules) walk(chunkOf(m).fileName, files)
+                return [...files].filter((f) => !after.includes(f))
+            }
+            const site = path.join(dirname, 'src/site')
+            const loaders = (file: string) => Object.fromEntries([...readFileSync(path.join(site, file), 'utf8').matchAll(/'([a-z]+\/[a-z-]+)':\s*\(\)\s*=>\s*import\('([^']+)'\)/g)]
+                .map(([, key, spec]) => [key!, path.resolve(path.dirname(path.join(site, file)), spec!)]))
+            const content = loaders('content/index.ts')
+            const graphics = loaders('graphics/index.tsx')
+            if (Object.keys(content).length < 10) throw new Error('routePreload: found too few page loaders in src/site/content/index.ts; update vite.config.ts')
+            // What a page's text needs: its chunk and its sections. Its hero is preloaded too on a screen from `lg` up;
+            // on a phone it comes once the page is up, so the words aren't kept waiting for a drawing on a slow
+            // connection (a low fetch priority made no difference in Chrome).
+            const routes: Record<string, string[]> = {
+                '/': needs([path.join(site, 'pages/HomePage')]),
+                '/playground': needs([path.join(site, 'builder/BuilderPage')]),
+            }
+            const heroes: Record<string, string[]> = {}
+            for (const key of Object.keys(content)) {
+                routes[`/${key}`] = needs([path.join(site, 'pages/HubPage'), content[key]!])
+                if (graphics[key]) heroes[`/${key}`] = needs([graphics[key]!], routes[`/${key}`])
+            }
+            // The home page's layered D shows from `lg` up only (src/site/pages/lazyPages.ts), like the heroes.
+            heroes['/'] = needs([path.join(dirname, 'src/Components/DDWebsiteComponents/DrydockLayeredD')], routes['/'])
+            const wide = needs([path.join(dirname, 'src/Components/DDWebsiteComponents/IsoNavItems')])
+            // The header's brand, theme and density switchers, shown from `md` up (a phone has them in its nav drawer).
+            const controls = needs([path.join(site, 'components/SiteControls')])
+            // The Builder's default display face in bold (its title's), for /playground from `md` up, where the face's
+            // arrival moved the page (src/site/pages/lazyPages.ts: displayFace).
+            const display = readFileSync(path.join(site, 'builder/store.ts'), 'utf8').match(/DEFAULT_STATE[\s\S]*?display: '([^']+)'/)?.[1]
+            const css = Object.values(bundle).find((a) => a.type === 'asset' && a.fileName.startsWith('assets/index-') && a.fileName.endsWith('.css')) as {source?: string | Uint8Array} | undefined
+            const faceCss = typeof css?.source === 'string' ? css.source : css?.source ? new TextDecoder().decode(css.source) : ''
+            const faces = display ? ['700'].map((weight) => [...faceCss.matchAll(/@font-face\{([^}]*)\}/g)].map((m) => m[1]!).find((f) => f.includes(`font-family:${display};`) || f.includes(`font-family:"${display}";`) ? f.includes(`font-weight:${weight};`) || f.includes(`font-weight:${weight}}`) : false)?.match(/url\(\/?([^)"]+)\)/)?.[1]) : []
+            if (faces.length !== 1 || faces.some((f) => !f)) throw new Error(`routePreload: couldn't find the Builder's default display face (${display}) in the built CSS; update vite.config.ts`)
+            const files = [...new Set([...Object.values(routes).flat(), ...Object.values(heroes).flat(), ...wide, ...controls])]
+            const ix = (list: string[]) => list.map((f) => files.indexOf(f))
+            const table = (t: Record<string, string[]>) => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, ix(v)]))
+            const data = JSON.stringify({f: files, r: table(routes), h: table(heroes), w: ix(wide), c: ix(controls), b: faces})
+            const code = `(function(){var d=${data},p=location.pathname.replace(/\\/+$/,'')||'/',m=function(q){return window.matchMedia&&matchMedia(q).matches},w=m('(min-width: 64rem)');function a(l){for(var i=0;l&&i<l.length;i++){var e=document.createElement('link');e.rel='modulepreload';e.crossOrigin='';e.href='/'+d.f[l[i]];document.head.appendChild(e)}}a(d.r[p]);if(m('(min-width: 48rem)')){a(d.c);if(p==='/playground')for(var j=0;j<d.b.length;j++){var o=document.createElement('link');o.rel='preload';o.as='font';o.crossOrigin='';o.href='/'+d.b[j];document.head.appendChild(o)}}if(w){a(d.h[p]);if(p!=='/playground')a(d.w)}})()`
+            // Right after the viewport tag: before it a phone still measures 980 px wide (and took the header's
+            // switchers for a desktop's), and a script after the stylesheet would wait for it to arrive.
+            const viewport = html.match(/<meta name="viewport"[^>]*>/)
+            if (!viewport) throw new Error('routePreload: index.html has no viewport <meta>; update vite.config.ts')
+            return html.replace(viewport[0], () => `${viewport[0]}\n    <script>${code}</script>`)
+        },
+    },
+})
+
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-    plugins: [react(), tailwindcss(), cloudflareBeacon()],
+    plugins: [react(), tailwindcss(), cloudflareBeacon(), routePreload()],
     define: {__DRYDOCK_COMMIT__: JSON.stringify(drydockCommit), __DRYDOCK_VERSION__: JSON.stringify(drydockVersion)},
     test: {
         projects: [{

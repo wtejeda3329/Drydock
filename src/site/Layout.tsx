@@ -3,19 +3,21 @@ import {AnchorIcon, ArrowSquareOutIcon, DiamondsFourIcon, HouseIcon, SlidersHori
 import {Button} from '../Components/UI/Button/Button'
 import {DrydockLogo} from '../Components/Brand/DrydockLogo'
 import {IsoColumnSvg} from '../Components/Brand/IsoColumnSvg'
-import {IsoNavItems} from '../Components/DDWebsiteComponents/IsoNavItems.tsx'
 import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavSideDrawer'
 import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
-import {SiteControls, useSitePrefs} from './components/SiteControls'
+import {useSitePrefs} from './components/sitePrefs'
 import {whenPageTitled} from './components/usePageTitle'
 import {SiteBannerDock, SiteBannerProvider, useSiteBannerDock} from './components/SiteBanner'
 import {PageErrorBoundary} from './components/PageErrorBoundary'
 import {CustomBrandStyle} from './builder/CustomBrandStyle'
 import {useBuilder} from './builder/store'
 import {isSavedBrand, useSavedBrands, useSiteBrands} from './builder/siteBrands'
-import {useEffect} from 'react'
+import {Component, lazy, Suspense, useEffect, type ReactNode} from 'react'
+import {isChunkError, reloadOnce} from './chunkReload'
 import {initAnalytics, pageview, setCommon, track} from './analytics'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage} from './pages/hubs'
+import {HEADER_CONTROLS, preloadControls, preloadPages, SiteControls, WIDE} from './pages/lazyPages'
+import {useMatches} from './useMatches'
 import './builder/fonts.css'
 import './graphics/graphics.css'
 
@@ -30,6 +32,20 @@ const NAV_ITEMS = [
 
 /** The component reference, built into the site under /storybook/ (scripts/build-site.mjs). */
 const STORYBOOK_URL = '/storybook/'
+
+/**
+ * The Iso Nav's labels are drawn paths, 600 KB of them, and the column only shows from `lg` up: they load as their own
+ * chunk, and only on a screen that wide, so a phone never downloads them (the audit, 2026-12-19).
+ */
+const IsoNavItems = lazy(() => import('../Components/DDWebsiteComponents/IsoNavItems.tsx').then((m) => ({default: m.IsoNavItems})))
+/** If the Iso Nav's code doesn't arrive, the column stays empty (the header's drawer still navigates) and a missing
+ *  chunk reloads the page once, as a page's does; it sits outside the page's boundary, whose banner needs <main>. */
+class IsoNavBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
+    state = {failed: false}
+    static getDerivedStateFromError() { return {failed: true} }
+    componentDidCatch(error: unknown) { if (isChunkError(error)) reloadOnce() }
+    render() { return this.state.failed ? null : this.props.children }
+}
 
 /** Header height = the TopNav component (96). */
 const HEADER_HEIGHT = 96
@@ -46,6 +62,16 @@ export default function Layout() {
     const {pathname} = useLocation()
     // Analytics: start once; a page view per route (with the hub and tab); the common properties follow the switchers.
     useEffect(() => { initAnalytics({pageviews: 'manual', app: 'site'}) }, [])
+    // The drawer's switchers now; the other pages' code once this one has settled, so the first click waits for nothing.
+    useEffect(preloadControls, [])
+    useEffect(() => {
+        if ('requestIdleCallback' in window) {
+            const id = window.requestIdleCallback(preloadPages, {timeout: 4000})
+            return () => window.cancelIdleCallback(id)
+        }
+        const id = setTimeout(preloadPages, 2000)
+        return () => clearTimeout(id)
+    }, [])
     // A new page starts at its top: switching tabs from halfway down a long page otherwise drops the reader into the
     // middle of the next one (Tej 2026-09-14). Instant, not smooth — a tab switch should feel like a swap, not a ride.
     useEffect(() => { window.scrollTo({top: 0, left: 0, behavior: 'instant' as ScrollBehavior}) }, [pathname])
@@ -75,6 +101,10 @@ export default function Layout() {
     }, [prefs.brand, siteBrands, savedBrands, draft.addedToSite, update])
     // A page's AlertBanner docks under the header (components/SiteBanner.tsx); <main> moves down by its height.
     const banner = useSiteBannerDock()
+    const wide = useMatches(WIDE)
+    // The header's switchers only show from `md` up (the drawer has them below that): a phone doesn't render them, so
+    // it doesn't load their code until it's idle (pages/lazyPages.ts).
+    const headerControls = useMatches(HEADER_CONTROLS)
     const headerHeight = builder ? 76 : HEADER_HEIGHT
 
     return (
@@ -100,7 +130,7 @@ export default function Layout() {
                     <div className="lg:hidden">
                         <NavSideDrawer
                             brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}
-                            footer={<SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" />}
+                            footer={<Suspense fallback={null}><SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" /></Suspense>}
                         >
                             {NAV_ITEMS.map(({to, match, label}) => (
                                 <NavSideDrawerItem key={to} active={isActive(match)} render={<Link to={to} />}>
@@ -118,7 +148,7 @@ export default function Layout() {
                         <Button hierarchy="tertiary" size="md" pill trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'header'})} />}>
                             Storybook
                         </Button>
-                        <SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} />
+                        {headerControls && <Suspense fallback={null}><SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} /></Suspense>}
                     </div>
                 }
             >
@@ -148,7 +178,7 @@ export default function Layout() {
                     </svg>
                     <IsoColumnSvg className="absolute left-[24px] w-[268px]" style={{top: 24}} bottomOffsetVh={5} topBarHeight={24} />
                     <div className="pointer-events-auto absolute" style={{left: 24 + 44, width: 213, top: 234}}>
-                        <IsoNavItems />
+                        {wide && !builder && <IsoNavBoundary><Suspense fallback={null}><IsoNavItems /></Suspense></IsoNavBoundary>}
                     </div>
                 </div>
             </aside>
@@ -158,7 +188,12 @@ export default function Layout() {
                 <main className={builder ? "min-h-screen overflow-x-clip" : "min-h-screen overflow-x-clip lg:pl-[312px]"} style={{paddingTop: headerHeight + banner.height, ['--site-banner-height' as string]: `${banner.height}px`}}>
                     {/* A page that fails to load (its code didn't arrive) leaves the shell up and shows the error banner. */}
                     <PageErrorBoundary resetKey={pathname}>
-                        <Outlet context={prefs} />
+                        {/* The home page and the hubs are lazy (pages/lazyPages.ts). A click is a transition (React
+                            Router's), so this boundary keeps the current page up until the next one's code is here;
+                            and main.tsx waits for the opening page's code, so the empty fallback is all but never seen. */}
+                        <Suspense fallback={null}>
+                            <Outlet context={prefs} />
+                        </Suspense>
                     </PageErrorBoundary>
                 </main>
             </SiteBannerProvider>

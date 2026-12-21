@@ -10,6 +10,7 @@
  *   6. npm publish (public)
  *   7. deploy the site built in step 3
  *   8. push main and the tag
+ *   9. the GitHub Release, from the changelog's notes (scripts/github-release.mjs; if it can't, it says how to make it)
  * If a step fails after the commit, the message says how to resume by hand (only the steps still to do), and running
  * it again finishes that release rather than cutting a new one: from the publish if it never reached npm, or from the
  * deploy if it did.
@@ -77,6 +78,8 @@ export function finish(version, steps, {run = sh, fail = die, log = console.log,
         try { run(step === 'deploy' && built ? DEPLOY_BUILT : COMMAND[step](version)) } catch { return fail(stopped[step] + resumeText(version, steps.slice(i))) }
     }
     log(`\n✓ v${version} released: npm, site and Storybook updated, main and tag pushed`)
+    // 9. The GitHub Release: the version is out by now, so a failure here (no GitHub CLI, another account) only says how.
+    try { run(`node scripts/github-release.mjs ${version}`) } catch { log(`\n▸ no GitHub Release for v${version} yet: node scripts/github-release.mjs ${version}`) }
 }
 
 function main() {

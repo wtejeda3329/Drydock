@@ -1,0 +1,28 @@
+{
+  "name": "drydock",
+  "description": "Drydock Design System's agent skill for Claude Code: build UI with Drydock's real tokens and React components instead of guessing at them.",
+  "owner": {
+    "name": "Will Tejeda",
+    "url": "https://drydock.design"
+  },
+  "plugins": [
+    {
+      "name": "drydock-design-system",
+      "source": "./",
+      "description": "Build UI with the Drydock Design System: its tokens, six brands, React components on Base UI and Tailwind v4, and DrydockKit for SwiftUI. Teaches the agent to read the installed package's drydock.json and usage guides.",
+      "homepage": "https://drydock.design",
+      "repository": "https://github.com/wtejeda3329/Drydock",
+      "license": "MIT",
+      "keywords": [
+        "design-system",
+        "design-tokens",
+        "react",
+        "tailwindcss",
+        "base-ui",
+        "multi-brand",
+        "ui"
+      ],
+      "category": "design"
+    }
+  ]
+}

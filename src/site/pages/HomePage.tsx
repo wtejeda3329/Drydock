@@ -1,6 +1,8 @@
 import {usePageTitle} from '../components/usePageTitle'
-import {useState} from 'react'
+import {Suspense, useState} from 'react'
 import {NavLink} from 'react-router-dom'
+import {useMatches} from '../useMatches'
+import {DrydockLayeredD, WIDE} from './lazyPages'
 import {
     AnchorIcon,
     BoatIcon,
@@ -17,7 +19,6 @@ import {Button} from '../../Components/UI/Button/Button'
 import {HeroTitle} from '../components/HeroTitle'
 import {DockStack} from '../../Components/DDWebsiteComponents/DockStack.tsx'
 import {Wavider} from '../../Components/DDWebsiteComponents/Wavider.tsx'
-import DrydockLayeredD from "../../Components/DDWebsiteComponents/DrydockLayeredD.tsx"
 import {LayeredDGrid} from '../../Assets/images/LayeredD/LayeredDGrid.tsx'
 import sailBlur from '../../Assets/images/jpegs and pngs/SailBlur.webp' // the 2917px PNG beside it is the source (16 MB); this is its 1600px WebP (385 KB)
 
@@ -25,6 +26,8 @@ export default function HomePage() {
     usePageTitle()
     const [layeredDExpanded, setLayeredDExpanded] = useState(false)
     const [openAccordion, setOpenAccordion] = useState<number | null>(null)
+    // The layered D's section only shows from `lg` up: below that it isn't rendered, so a phone never loads its code.
+    const wide = useMatches(WIDE)
 
     return (
         <div className="pt-density-md pbe-density-23xl px-md md:pr-4xl md:pl-md flex flex-col gap-density-22xl">
@@ -68,8 +71,8 @@ export default function HomePage() {
 
                     {/* Content layer */}
                     <div className="relative flex items-center justify-center py-density-7xl px-xl">
-                        <DrydockLayeredD expanded={layeredDExpanded}
-                                         onToggle={() => setLayeredDExpanded(!layeredDExpanded)}/>
+                        {wide && <Suspense fallback={null}><DrydockLayeredD expanded={layeredDExpanded}
+                                         onToggle={() => setLayeredDExpanded(!layeredDExpanded)}/></Suspense>}
                     </div>
                 </div>
             </section>
