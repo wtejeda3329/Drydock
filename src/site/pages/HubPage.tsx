@@ -5,6 +5,7 @@ import {AnimatedEllipsis} from '../components/AnimatedEllipsis'
 import {PageErrorBoundary} from '../components/PageErrorBoundary'
 import {PageSection} from '../components/PageSection'
 import {SitePage} from '../components/SitePage'
+import {GuideSection} from '../components/UsageGuideLinks'
 import {ANCHOR_PAGES, COMPONENT_PAGES, MOVED_PAGES, type HubPage as HubPageDef} from './hubs'
 import {CONTENT} from '../content'
 import {GRAPHICS} from '../graphics'
@@ -58,6 +59,8 @@ export default function HubPage({hub}: {hub: keyof typeof HUBS}) {
             </PageSection>
             </>
             )}
+            {/* Each component page ends with its components' usage guides (the Anchors pages have none). */}
+            {hub === 'components' && <GuideSection page={page.value} />}
         </SitePage>
     )
 }

@@ -126,7 +126,6 @@ const GUIDE_NAMES = guides.map((f) => f.replace(/\.md$/, ''))
 for (const name of Object.keys(GUIDE_HUB)) if (!GUIDE_NAMES.includes(name)) throw new Error(`GUIDE_HUB in scripts/guide-pages.mjs names ${name}, which has no usage guide`)
 const GUIDE_PATHS = GUIDE_NAMES.map((n) => `/docs/${guideSlug(n)}`)
 if (new Set(GUIDE_PATHS).size !== GUIDE_PATHS.length) throw new Error('two usage guides have the same page address: see guideSlug in scripts/guide-pages.mjs')
-const guideHeading = (name) => readFileSync(path.join(guidesDir, `${name}.md`), 'utf8').match(/^# (.+)$/m)?.[1]?.trim() ?? name
 // Each guide's text as served (working notes out), and what its page and its picture say about it.
 const guideText = new Map(guides.map((f) => [f, public_(readFileSync(path.join(guidesDir, f), 'utf8')).trim()]))
 /** A guide's first paragraph of prose as plain text (as guideLines reads it), for its description. */
@@ -319,14 +318,13 @@ try {
     server.close()
 }
 
-// A component page's copy ends with the usage guides of what it shows, so a crawler finds each guide's page from it.
+// A component page ends with its Usage Guides section (src/site/components/UsageGuideLinks.tsx), so a crawler finds each
+// guide's page from it: the build stops if a page's copy is missing a link to one of its guides.
 for (const route of ROUTES.filter((r) => r.kind === 'hub' && r.hub === 'components')) {
     const value = route.path.split('/').pop()
-    const names = GUIDE_NAMES.filter((n) => GUIDE_HUB[n] === value)
-    if (!names.length) continue
-    const list = `<section><h2>Usage Guides</h2><ul>${names.map((n) => `<li><a href="/docs/${guideSlug(n)}">${guideHeading(n).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</a></li>`).join('')}</ul></section>`
-    const shot = shots.get(route.path)
-    shot.html = shot.html.includes('</main>') ? shot.html.replace('</main>', () => `${list}</main>`) : shot.html + list
+    const html = shots.get(route.path).html
+    const missing = GUIDE_NAMES.filter((n) => GUIDE_HUB[n] === value && !html.includes(`href="/docs/${guideSlug(n)}"`))
+    if (missing.length) throw new Error(`${route.path} doesn't link the usage guide of ${missing.join(', ')}: see its Usage Guides section (src/site/components/UsageGuideLinks.tsx)`)
 }
 
 // Every link on the site to an address of its own leads to a page, a file, Storybook or the package: a new top-level route

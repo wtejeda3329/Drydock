@@ -6,8 +6,8 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 import path from 'node:path';
 import {execSync} from 'node:child_process';
-import {fileURLToPath} from 'node:url';
-import {readFileSync} from 'node:fs';
+import {fileURLToPath, pathToFileURL} from 'node:url';
+import {readFileSync, readdirSync} from 'node:fs';
 import {storybookTest} from '@storybook/addon-vitest/vitest-plugin';
 import {playwright} from '@vitest/browser-playwright';
 
@@ -46,6 +46,34 @@ const cloudflareBeacon = () => {
                 `s.setAttribute('data-cf-beacon',${JSON.stringify(JSON.stringify({token}))});document.head.appendChild(s)}`,
             ].join('')
             return html.replace('</head>', `    <script>(function(){${add}})()</script>\n  </head>`)
+        },
+    }
+}
+
+/**
+ * `virtual:usage-guides`: each component page's usage guides, for its links to them (src/site/components/
+ * UsageGuideLinks.tsx). Which page shows which component is GUIDE_HUB's (scripts/guide-pages.mjs), in its order; a
+ * guide's title is its heading, as /docs and the guide's own page show it.
+ */
+const usageGuides = () => {
+    const id = 'virtual:usage-guides'
+    return {
+        name: 'drydock-usage-guides',
+        resolveId: (source: string) => (source === id ? `\0${id}` : undefined),
+        async load(resolved: string) {
+            if (resolved !== `\0${id}`) return undefined
+            const script = pathToFileURL(path.join(dirname, 'scripts/guide-pages.mjs')).href
+            const {GUIDE_HUB, guideSlug} = (await import(script)) as {GUIDE_HUB: Record<string, string>; guideSlug: (name: string) => string}
+            const components = path.join(dirname, 'src/Components')
+            const mdx = new Map(readdirSync(components, {recursive: true, encoding: 'utf8'}).filter((f) => f.endsWith('.mdx')).map((f) => [path.basename(f, '.mdx'), path.join(components, f)]))
+            const pages: Record<string, {slug: string; title: string}[]> = {}
+            for (const [name, page] of Object.entries(GUIDE_HUB)) {
+                const file = mdx.get(name)
+                if (!file) throw new Error(`virtual:usage-guides: GUIDE_HUB names ${name}, which has no usage guide`)
+                const title = readFileSync(file, 'utf8').match(/^# (.+)$/m)?.[1]?.trim() ?? name
+                ;(pages[page] ??= []).push({slug: guideSlug(name), title})
+            }
+            return `export default ${JSON.stringify(pages)}`
         },
     }
 }
@@ -137,7 +165,7 @@ const routePreload = () => ({
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-    plugins: [react(), tailwindcss(), cloudflareBeacon(), routePreload()],
+    plugins: [react(), tailwindcss(), cloudflareBeacon(), routePreload(), usageGuides()],
     define: {__DRYDOCK_COMMIT__: JSON.stringify(drydockCommit), __DRYDOCK_VERSION__: JSON.stringify(drydockVersion)},
     test: {
         projects: [{

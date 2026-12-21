@@ -14,6 +14,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   `/plugin install drydock-design-system@drydock` (`.claude-plugin/marketplace.json`). The plugin
   installs from its own folder, `plugins/drydock-design-system/`: the skill and nothing else, ready for Anthropic's
   plugin directory. In Cursor, Codex, and other agents: `npx skills add wtejeda3329/Drydock`.
+- **Each component page ends with a Usage Guides section** on drydock.design: a card for every component the page
+  shows, linking its guide on `/docs`.
 - **`context7.json`** points Context7 at the guides and docs, and gives coding agents Drydock's main rules.
 - An iPhone home-screen icon, and link-preview tags for drydock.design/storybook/.
 - **Every page shares its own link-preview picture, made by the site's build:** a component or foundations page shows
