@@ -194,7 +194,7 @@ ContentView()
     .drydockTheme(.deadbyte, .dark)   // == data-brand / data-theme
     .drydockDensity(.normal)          // == data-density
 
-@Environment(\.drydockTheme) private var theme
+@Environment(\EnvironmentValues.drydockTheme) private var theme
 
 Text("Hi")
     .drydockText(.headerLg)                      // compound text style
