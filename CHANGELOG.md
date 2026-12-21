@@ -26,6 +26,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 - A page's address with a slash at the end, and `/index.html`, redirect for good (301) where they redirected for now
   (307), so a search engine keeps one address.
 - The GitHub README opens with the package README's introduction and the link preview's picture.
+- The Icons page says how Drydock uses Phosphor: the Light weight by default, sized to the control and coloured like the
+  text beside it, from Figma to React and SwiftUI. Its button reads "Check Out Phosphor Icons".
 - **drydock.design shows its first screen about twice as fast on a phone** (about 2.1 s where it was about 4.5 s, on
   a slow 4G connection with a slower phone's processor; the Builder 2.8 s where it was 5.1 s). The site's main script
   is 225 KB compressed where it was 715 KB: each page, the Builder, the header's switchers and PostHog now load on
