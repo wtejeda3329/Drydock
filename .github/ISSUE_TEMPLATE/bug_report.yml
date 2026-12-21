@@ -1,0 +1,51 @@
+name: Bug Report
+description: Something in a component, the tokens, the site, or the Builder doesn't work or look right.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for reporting it. For a security issue, please use the Security tab's "Report a vulnerability" instead.
+  - type: input
+    id: where
+    attributes:
+      label: Where
+      description: The component, token, or page.
+      placeholder: Dropdown, text-secondary, drydock.design/playground…
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What Happened
+      description: What you saw, and what you expected instead. Screenshots help.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to Reproduce
+      description: A Storybook link, a small code sample, or the steps on the site.
+    validations:
+      required: true
+  - type: dropdown
+    id: brand
+    attributes:
+      label: Brand
+      multiple: true
+      options: [Drydock, DD Mono Sharp, CombJelly, DeadByte, Lyfeboat, Swaytide, A Builder brand, Any brand]
+  - type: dropdown
+    id: theme
+    attributes:
+      label: Theme
+      options: [Light, Dark, Both]
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: The drydock-design-system version from your package.json.
+      placeholder: 0.8.0
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and Device
+      placeholder: Safari 26 on iPhone, Chrome on macOS…

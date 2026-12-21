@@ -163,6 +163,12 @@ function pluginProblems(files) {
     if (layout.length) problems.push(`a plugin installs these from the repository's root as well as the skill: ${layout.join(', ')}`)
     return problems
 }
+/**
+ * GitHub's community files, which it reads only from .github/: the issue forms (and their config.yml) and the pull
+ * request template. They are forms and text, nothing GitHub runs. Only these names: anything else under .github/
+ * (workflows above all, which GitHub would run) is still refused, as is any other spelling of these.
+ */
+const GITHUB_FILES = /^\.github\/(ISSUE_TEMPLATE\/[a-z0-9_-]+\.(yml|md)|pull_request_template\.md)$/
 /** What agents and npm read as instructions wherever it sits; CLAUDE.md is the maintainer's at the root only. */
 const AGENT_FILES = /(^|\/)(agents|gemini|claude\.local|claude|copilot-instructions)\.md$|(^|\/)npm-shrinkwrap\.json$/i
 
@@ -176,7 +182,7 @@ const AGENT_FILES = /(^|\/)(agents|gemini|claude\.local|claude|copilot-instructi
  */
 export function configProblems(files = git('ls-files -z').split('\0').filter(Boolean)) {
     const problems = []
-    const config = files.filter((f) => f !== PLUGIN_FILE && (f.split('/').some((s, i) => s.startsWith('.') && !(i === 0 && DOT_PATHS.has(s))) || (AGENT_FILES.test(f) && f !== 'CLAUDE.md')))
+    const config = files.filter((f) => f !== PLUGIN_FILE && !GITHUB_FILES.test(f) && (f.split('/').some((s, i) => s.startsWith('.') && !(i === 0 && DOT_PATHS.has(s))) || (AGENT_FILES.test(f) && f !== 'CLAUDE.md')))
     if (config.length) problems.push(`tool or agent config is tracked: ${config.join(', ')} (read it, then keep it local: git rm --cached. One of Drydock's own goes in DOT_PATHS in scripts/deploy-check.mjs)`)
     if (files.includes(PLUGIN_FILE)) problems.push(...pluginProblems(files))
     const seen = new Map()

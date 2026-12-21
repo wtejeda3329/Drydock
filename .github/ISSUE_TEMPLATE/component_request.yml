@@ -1,0 +1,33 @@
+name: Component Request
+description: Ask for a new component, or a change to an existing one or to the tokens.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: Every Drydock component starts in Figma, so a request is the start of a design, not a promise of a build. Check the [components](https://drydock.design/components) and [Storybook](https://drydock.design/storybook/) first.
+  - type: input
+    id: what
+    attributes:
+      label: Component or Token
+      placeholder: Data Table, a new Button size, a softer shadow…
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What You Need It For
+      description: The screen or the problem, in a sentence or two. What are you using in its place today?
+    validations:
+      required: true
+  - type: textarea
+    id: examples
+    attributes:
+      label: Examples
+      description: Links or screenshots of how other design systems or apps handle it.
+  - type: dropdown
+    id: build
+    attributes:
+      label: Would You Like to Build It?
+      options:
+        - "No, just asking"
+        - "Yes, once the design is agreed"

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Usage Guides
+    url: https://drydock.design/docs
+    about: How and when to use each component.
+  - name: Report a Security Issue
+    url: https://github.com/wtejeda3329/Drydock/security/advisories/new
+    about: Please report security issues privately, not in a public issue.

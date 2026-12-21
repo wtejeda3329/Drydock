@@ -1,5 +1,7 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
+  "url": "https://context7.com/wtejeda3329/drydock",
+  "public_key": "pk_A1RbswN9ly5qMXeiEfUYY",
   "projectTitle": "Drydock Design System",
   "description": "A multi-brand design system for React 19: one set of design tokens from Figma variables to Tailwind v4, six brands in light and dark, three densities, accessible components on Base UI, and an agent skill for AI coding tools.",
   "folders": ["docs", "skills", "src/Components", "src/FoundationStories", "DrydockKit"],
