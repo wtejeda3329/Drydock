@@ -1,8 +1,6 @@
 import {usePageTitle} from '../components/usePageTitle'
-import {Suspense, useState} from 'react'
+import {useState} from 'react'
 import {NavLink} from 'react-router-dom'
-import {useMatches} from '../useMatches'
-import {DrydockLayeredD, WIDE} from './lazyPages'
 import {
     AnchorIcon,
     BoatIcon,
@@ -12,11 +10,9 @@ import {
     FadersIcon,
     HandHeartIcon,
     PersonSimpleSkiIcon,
-    WrenchIcon,
 } from '@phosphor-icons/react'
 import {Accordion} from '../../Components/UI/Accordion/Accordion'
-import {Button} from '../../Components/UI/Button/Button'
-import {HeroTitle} from '../components/HeroTitle'
+import {HomeHero} from '../components/hero/HomeHero'
 import {DockStack} from '../../Components/DDWebsiteComponents/DockStack.tsx'
 import {Wavider} from '../../Components/DDWebsiteComponents/Wavider.tsx'
 import {LayeredDGrid} from '../../Assets/images/LayeredD/LayeredDGrid.tsx'
@@ -24,58 +20,14 @@ import sailBlur from '../../Assets/images/jpegs and pngs/SailBlur.webp' // the 2
 
 export default function HomePage() {
     usePageTitle()
-    const [layeredDExpanded, setLayeredDExpanded] = useState(false)
     const [openAccordion, setOpenAccordion] = useState<number | null>(null)
-    // The layered D's section only shows from `lg` up: below that it isn't rendered, so a phone never loads its code.
-    const wide = useMatches(WIDE)
 
     return (
         <div className="pt-density-md pbe-density-23xl px-md md:pr-4xl md:pl-md flex flex-col gap-density-22xl">
 
-            {/*Hero*/}
-            <header
-                className="flex items-center justify-center bg-surface-primary-elevation-2 px-3xl py-density-21xl rounded-xl max-h-[80vh]">
-                <div className="flex flex-col justify-center items-center gap-density-12xl">
-                    <HeroTitle/>
-                    <div className="flex flex-col items-center gap-density-3xl">
-                        <h2 className="header-5xl flex flex-col md:flex-row justify-center items-center text-text-secondary gap-3xs md:gap-md">Build
-                            Apps that
-                            <span className="text-primary-contrast accent-5xl">Stand Out</span>
-                        </h2>
-                        <p className="body-2xl flex flex-col text-center text-text-secondary max-w-[600px] items-baseline gap-md">
-                            A design system optimized to manage completely different brands from one set of design
-                            tokens.
-                        </p>
-                        <Button size="md" pill leadingIcon={WrenchIcon} render={<NavLink to="/playground" />}>
-                            Build Your Own Brand
-                        </Button>
-                    </div>
-                </div>
-            </header>
-
-            {/*Brand Architecture / Layered D*/}
-            <section
-                className="hidden lg:flex flex-auto flex-col gap-density-7xl py-density-7xl px-md lg:px-13xl items-start">
-                <h2 className="display-7xl-bold flex flex-col text-left text-text-secondary items-baseline gap-md">
-                    Multi-Brand Design System Architecture
-                </h2>
-                <div
-                    className="relative z-0 w-full flex flex-col min-h-[50vh] justify-center items-center rounded-2xl bg-surface-primary-elevation-2 overflow-hidden">
-                    {/* Grid background */}
-                    <div
-                        className="flex flex-col absolute inset-0 w-full max-w-full max-h-full items-center justify-center opacity-20">
-                        <LayeredDGrid
-                            className="h-[90%]"/>
-                    </div>
-
-
-                    {/* Content layer */}
-                    <div className="relative flex items-center justify-center py-density-7xl px-xl">
-                        {wide && <Suspense fallback={null}><DrydockLayeredD expanded={layeredDExpanded}
-                                         onToggle={() => setLayeredDExpanded(!layeredDExpanded)}/></Suspense>}
-                    </div>
-                </div>
-            </section>
+            {/*Hero: Tej's pick "Into the Dry Dock" (2026-12-21). Its drawing of the layers took the place of the layered D's
+               section ("Multi-Brand Design System Architecture"), which stays at the bottom of Anchors → Tokens.*/}
+            <HomeHero/>
 
             {/*Accordions*/}
             <section className="flex flex-auto flex-col gap-density-7xl px-md lg:px-13xl items-start">

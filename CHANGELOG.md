@@ -25,6 +25,15 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **drydock.design has a new home hero:** a technical drawing of Drydock's four layers (colours, type, components
+  and an app), each a flat pane of real components named by a numbered callout, beside the words. The panes land one
+  by one, each callout arriving with its pane, and every callout stays pinned to its pane's corner as the pointer tilts
+  the stack and opens it. A brand picked in the header climbs the layers one at a time: each pane lifts as a light
+  passes over it, its callout pulses in the new ink, and "Stand Out" takes the brand last. The Drydock mark and
+  "Drydock Design System" sit above the headline, so "Stand Out" is the hero's only script, and the "Now in" line,
+  the pause button and the tour of brands are gone: the hero always wears the header's brand, theme and density, a
+  Builder brand included. The home page's "Multi-Brand Design System Architecture" section (the layered D) is gone
+  with it; the layered D stays at the bottom of the Tokens page.
 - **The usage guide pages wear the site's own header**, the Builder's, with Usage Guides and GitHub among its links,
   where they had a plain bar of text links.
 - **Every page of drydock.design has the same header links:** Home, Anchors, Components, Usage Guides, Playground,

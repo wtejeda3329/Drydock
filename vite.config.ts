@@ -171,8 +171,8 @@ const routePreload = () => ({
                 routes[`/${key}`] = needs([path.join(site, 'pages/HubPage'), content[key]!])
                 if (graphics[key]) heroes[`/${key}`] = needs([graphics[key]!], routes[`/${key}`])
             }
-            // The home page's layered D shows from `lg` up only (src/site/pages/lazyPages.ts), like the heroes.
-            heroes['/'] = needs([path.join(dirname, 'src/Components/DDWebsiteComponents/DrydockLayeredD')], routes['/'])
+            // The home page's hero has nothing to preload: its drawing is fetched once its words have painted
+            // (src/site/components/hero/HomeHero.tsx).
             const wide = needs([path.join(dirname, 'src/Components/DDWebsiteComponents/IsoNavItems')])
             // The header's brand, theme and density switchers, shown from `md` up (a phone has them in its nav drawer).
             const controls = needs([path.join(site, 'components/SiteControls')])

@@ -18,17 +18,13 @@ const builder = eagerLazy(() => import('../builder/BuilderPage'))
 /** The brand, theme and density switchers (menus, a searchable dropdown, a toolbar): on a phone they live in the nav
  *  drawer, so their code waits until the page has settled; from `md` up they're in the header and load with the page. */
 const controls = eagerLazy(() => import('../components/SiteControls').then((m) => ({default: m.SiteControls})))
-/** The home page's layered D (its D4 alone is 365 KB of paths): its section only shows from `lg` up, so a phone never
- *  loads it; a wider screen loads it with the page. */
-const layeredD = eagerLazy(() => import('../../Components/DDWebsiteComponents/DrydockLayeredD'))
 
 export const HomePage = home.Component
 export const HubPage = hub.Component
 export const BuilderPage = builder.Component
 export const SiteControls = controls.Component
-export const DrydockLayeredD = layeredD.Component
 
-/** Tailwind's `lg` (64rem): the Iso Nav column, the heroes' preloads and the home page's layered D start here. */
+/** Tailwind's `lg` (64rem): the Iso Nav column and the heroes' preloads start here. */
 export const WIDE = '(min-width: 64rem)'
 
 /** Where the switchers move from the nav drawer into the header (components/SiteHeader.tsx). */
@@ -59,7 +55,7 @@ export function loadRoute(pathname: string): Promise<unknown> {
 
 function loadPage(path: string, top: string | undefined, tab: string | undefined, quiet: (p: Promise<unknown> | undefined) => Promise<unknown>): Promise<unknown> {
     const wide = Boolean(window.matchMedia?.(WIDE).matches)
-    if (path === '/') return Promise.all([quiet(home.load()), wide ? quiet(layeredD.load()) : undefined])
+    if (path === '/') return quiet(home.load())
     if (path === '/playground') return Promise.all([quiet(builder.load()), window.matchMedia?.(HEADER_CONTROLS).matches ? displayFace() : undefined])
     if ((top === 'anchors' || top === 'components') && tab) {
         const key = `${top}/${tab}`

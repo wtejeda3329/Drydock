@@ -17,6 +17,9 @@ import {preloadControls, preloadPages, SiteControls, WIDE} from './pages/lazyPag
 import {useMatches} from './useMatches'
 import './builder/fonts.css'
 import './graphics/graphics.css'
+// The home hero's motion, in the page's own stylesheet: as the home page's, it was a second file fetched after the
+// page's code and held the first paint back (160 ms on a slow phone).
+import './components/hero/hero.css'
 
 /**
  * The Iso Nav's labels are drawn paths, 600 KB of them, and the column only shows from `lg` up: they load as their own

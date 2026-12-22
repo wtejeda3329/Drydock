@@ -1,0 +1,27 @@
+/* The home hero (2026-12-21), imported by Layout.tsx so it is in the page's first stylesheet. Transform, opacity and a
+   blur only, so the compositor runs them; under reduced motion everything shows its resting frame. Nothing loops: the
+   drawing moves when it lands, when the pointer tilts it and when a brand climbs it (DryDockScene.tsx). */
+
+/* The words rise into place with the page, one after another (`--rise` is each one's place in the line), in step
+   with the layers landing beside them. They are on screen and readable from the first paint (never from nothing:
+   a word at opacity 0 isn't painted yet, which held the phone's largest paint back by 150 ms), so they only rise
+   and firm up. */
+@keyframes dd-hero-rise {
+    from { opacity: 0.55; translate: 0 16px; }
+}
+.dd-hero-rise { animation: dd-hero-rise 760ms cubic-bezier(0.2, 0.75, 0.25, 1) calc(var(--rise, 0) * 70ms) backwards; }
+
+/* "Stand Out" takes a new brand: the old face rises out as the new one rises in, both in the same cell. */
+@keyframes dd-hero-word-in {
+    from { opacity: 0; translate: 0 0.35em; filter: blur(4px); }
+}
+@keyframes dd-hero-word-out {
+    to { opacity: 0; translate: 0 -0.35em; filter: blur(4px); }
+}
+.dd-hero-word-in { animation: dd-hero-word-in 560ms cubic-bezier(0.2, 0.75, 0.25, 1) both; }
+.dd-hero-word-out { animation: dd-hero-word-out 420ms cubic-bezier(0.5, 0, 0.75, 0) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    .dd-hero-rise, .dd-hero-word-in { animation: none; }
+    .dd-hero-word-out { display: none; }
+}

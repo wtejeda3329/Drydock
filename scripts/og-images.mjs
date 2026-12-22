@@ -71,11 +71,13 @@ async function shoot(page, file, html) {
     await page.evaluate(() => document.getElementById('og-stage')?.remove())
 }
 
-/** The wordmark (the home page's DrydockLogo), read once from the home page: `{logo}` is its markup. */
-export async function readWordmark(page) {
-    const logo = await page.evaluate(() => document.querySelector('h1')?.parentElement?.querySelector('svg')?.outerHTML ?? '')
-    if (!logo) throw new Error('the home page has no wordmark next to its <h1>: update readWordmark in scripts/og-images.mjs')
-    return {logo}
+/** The wordmark: `{logo}` is DrydockLogo's lettering as markup, read from its source. It was read off the home page's
+    hero until the hero stopped showing it beside its `<h1>` (the "Into the Dry Dock" hero, 2026-12-21). */
+export async function readWordmark() {
+    const source = readFileSync(new URL('../src/Components/Brand/DrydockLogo.tsx', import.meta.url), 'utf8')
+    const d = source.match(/viewBox="0 0 900 212"[^>]*>\s*<path d="([^"]+)" fill="currentColor"\s*\/>/)?.[1]
+    if (!d) throw new Error('no wordmark found in src/Components/Brand/DrydockLogo.tsx: update readWordmark in scripts/og-images.mjs')
+    return {logo: `<svg viewBox="0 0 900 212" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="${d}" fill="currentColor"/></svg>`}
 }
 
 const wordmark = (brand, width) => `<div style="width:${width}px;color:var(--dd-primary-contrast);line-height:0">${brand.logo.replace(/<svg\b/, '<svg style="width:100%;height:auto;display:block"')}</div>`

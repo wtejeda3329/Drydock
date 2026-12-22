@@ -344,9 +344,9 @@ try {
         if (route.kind === 'hub' && h1 !== route.name) throw new Error(`${route.path}: expected <h1>${route.name}</h1>, found <h1>${h1 ?? '(none)'}</h1>`)
         shots.set(route.path, {title, html})
         console.log(`  prerendered ${route.path.padEnd(32)} ${String(Math.round(html.length / 1024)).padStart(3)} KB  "${title}"`)
-        // The home page keeps og.png and lends the others its wordmark; the 404 keeps og.png.
+        // The home page and the 404 keep og.png; the others take the wordmark from DrydockLogo's source.
         const started = Date.now()
-        if (route.kind === 'home') wordmark = await readWordmark(page)
+        if (route.kind === 'home') wordmark = await readWordmark()
         else if (route.kind !== 'notfound') await ogImage(page, route)
         ogMs += Date.now() - started
         await context.close()
