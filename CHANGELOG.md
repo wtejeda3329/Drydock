@@ -34,6 +34,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   the pause button and the tour of brands are gone: the hero always wears the header's brand, theme and density, a
   Builder brand included. The home page's "Multi-Brand Design System Architecture" section (the layered D) is gone
   with it; the layered D stays at the bottom of the Tokens page.
+- **drydock.design's link preview shows the new hero:** the words beside the four layers and their callouts, where it
+  showed the old wordmark beside five phones. The repository's social preview on GitHub is the same picture.
 - **The usage guide pages wear the site's own header**, the Builder's, with Usage Guides and GitHub among its links,
   where they had a plain bar of text links.
 - **Every page of drydock.design has the same header links:** Home, Anchors, Components, Usage Guides, Playground,

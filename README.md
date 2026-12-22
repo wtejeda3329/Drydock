@@ -1,6 +1,6 @@
 # Drydock Design System
 
-![Drydock: one app in five brands](public/og.png)
+![Drydock: Build Apps that Stand Out](public/og.png)
 
 Drydock is a design system that supports any brand you could imagine, thanks to a token pipeline that goes from Figma variables all the way to React and Tailwind v4. One codebase carries six brands, light and dark themes, and three densities, so a new brand is a set of choices on top of the system, not a fork of it.
 

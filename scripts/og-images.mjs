@@ -5,8 +5,8 @@
  *
  * Made by scripts/prerender-site.mjs, in the Chromium it already has open on each page, so a picture can't fall out of
  * step with its page: the site's own stylesheet, faces and tokens (Drydock brand, dark, the site's default), nothing
- * drawn by hand. 1200 × 630, the size every link preview takes. The home page keeps og.png (public/og.png, the
- * five-brand picture made for the launch).
+ * drawn by hand. 1200 × 630, the size every link preview takes. The home page keeps og.png (public/og.png, a shot
+ * of its own hero, the words beside the exploded view of the four layers).
  *
  * A hub page shows its own hero (its title card and graphic, as the page shows them) under the Drydock wordmark, and
  * the Builder its own first screen (the maintainer's pick "Page Hero", 2026-12-21, over a title card on every page). A
