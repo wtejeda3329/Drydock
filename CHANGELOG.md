@@ -8,8 +8,9 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 - **Every usage guide is a page of drydock.design.** `/docs` lists them by the site page that shows each component,
   and `/docs/<component>` (`/docs/button`, `/docs/date-picker`) is the guide, with links to the component's page, its
-  Storybook page and the Markdown. Plain pages: no app, no script but the saved brand and theme. Until now a guide was
-  only in Storybook, which search engines read poorly, and as Markdown for AI tools, so a search had nothing to land on.
+  Storybook page and the Markdown. Plain pages: no app, only the site's header and the saved brand and theme. Until now
+  a guide was only in Storybook, which search engines read poorly, and as Markdown for AI tools, so a search had
+  nothing to land on.
 - **The agent skill installs in Claude Code from the repository:** `/plugin marketplace add wtejeda3329/Drydock`, then
   `/plugin install drydock-design-system@drydock` (`.claude-plugin/marketplace.json`). The plugin
   installs from its own folder, `plugins/drydock-design-system/`: the skill and nothing else, ready for Anthropic's
@@ -24,6 +25,8 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 ### Changed
 
+- **The usage guide pages wear the site's own header**, the Builder's, with Usage Guides and GitHub among its links,
+  where they had a plain bar of text links.
 - **Page titles say what a page is in a search's words:** "Buttons: React Components · Drydock Design System" (it was
   "Buttons · Components · Drydock") and "Colors: Design System Foundations · Drydock Design System".
 - A description whose first sentence is long keeps the whole sentence instead of cutting it with "…" (Typography's

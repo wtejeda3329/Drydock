@@ -243,8 +243,67 @@ async function ogImage(page, route) {
     return titleCard(page, file, {brand: wordmark, title: route.name, lede: firstSentence(route.description), icon: iconMarkup(route.icon)})
 }
 
+// ── The usage guide pages' header (src/site/guides/header.tsx) ───────────────────────────────────────────────────────
+// The guide pages link the site's own stylesheet, for its faces, tokens and the header's classes.
+const stylesheet = template.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/)?.[1]
+if (!stylesheet) throw new Error('dist/index.html links no stylesheet: update scripts/prerender-site.mjs (the guide pages use it)')
+/** The header's script (vite.config.ts builds it as a second entry), and the chunks it imports, which the page asks for
+    at once rather than one after another. Built chunks import each other as `from"./x.js"` or `import"./x.js"`. */
+function guideHeaderFiles() {
+    const entries = readdirSync(path.join(dist, 'assets')).filter((f) => /^guide-header-[\w-]+\.js$/.test(f))
+    if (entries.length !== 1) throw new Error(`expected one dist/assets/guide-header-*.js (the guide pages' header), found ${entries.length}: see vite.config.ts`)
+    const seen = new Set()
+    const walk = (file) => {
+        if (seen.has(file)) return
+        seen.add(file)
+        for (const [, dep] of readFileSync(path.join(dist, 'assets', file), 'utf8').matchAll(/(?:\bfrom|\bimport)\s*"\.\/([\w.-]+\.js)"/g)) walk(dep)
+    }
+    walk(entries[0])
+    return {script: `/assets/${entries[0]}`, preloads: [...seen].slice(1).map((f) => `/assets/${f}`)}
+}
+const headerFiles = guideHeaderFiles()
+
+/**
+ * The header's markup, for the first paint and for readers without scripts: the header itself, rendered on a guide page
+ * with nothing in its slot. Taken in each theme, and it may differ only in the theme button, which the page then
+ * carries once per theme (shown by the theme the page's first script sets, `data-static-theme` in guide-pages.mjs), so
+ * a visitor in the light theme doesn't see the dark theme's button until the script takes over.
+ */
+async function guideHeaderMarkup() {
+    const context = await browser.newContext({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'})
+    await context.route('**/*', (r) => (new URL(r.request().url()).origin === origin ? r.continue() : r.abort()))
+    const probe = `${origin}/docs/header-markup`
+    const html = guidesIndexPage({groups: [], stylesheet, header: {...headerFiles, markup: ''}, description: GUIDES_DESCRIPTION, image: SITE + ogPath('/docs')})
+    await context.route(probe, (r) => r.fulfill({status: 200, contentType: TYPES['.html'], body: html}))
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', (e) => errors.push(e.message))
+    page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::ERR_FAILED/.test(m.text())) errors.push(m.text().slice(0, 300)) })
+    page.on('response', (r) => { const u = new URL(r.url()); if (u.origin === origin && r.status() >= 400 && !missingFonts.has(decodeURIComponent(path.basename(u.pathname)))) errors.push(`${r.status()} for ${u.pathname}`) })
+    const take = async () => {
+        await page.goto(probe, {waitUntil: 'networkidle'})
+        await page.waitForSelector('#site-header > header')
+        return page.evaluate(() => {
+            const slot = document.getElementById('site-header')
+            return {markup: slot.innerHTML, button: slot.querySelector('button[aria-label="Switch to light mode"], button[aria-label="Switch to dark mode"]')?.outerHTML}
+        })
+    }
+    const dark = await take()
+    await page.evaluate(() => localStorage.setItem('drydock-site-prefs', JSON.stringify({theme: 'light'})))
+    const light = await take()
+    await context.close()
+    if (errors.length) throw new Error(`the guide pages' header: ${errors.join(' | ')}`)
+    if (!dark.button?.includes('Switch to light mode') || !light.button?.includes('Switch to dark mode')) throw new Error("the guide pages' header has no theme button in one of the themes: see src/site/guides/header.tsx")
+    if (dark.markup.replace(dark.button, () => light.button) !== light.markup) throw new Error("the guide pages' header differs between the themes beyond its theme button: scripts/prerender-site.mjs only writes the button twice")
+    const tag = (button, theme) => button.replace(/^<button\b/, () => `<button data-static-theme="${theme}"`)
+    // The second copy without the first's id (Base UI's, for its tooltip): an id is the page's only one.
+    const second = tag(light.button, 'light').replace(/ id="[^"]*"/, '')
+    return {...headerFiles, markup: dark.markup.replace(dark.button, () => tag(dark.button, 'dark') + second)}
+}
+
 const browser = await chromium.launch()
 const shots = new Map()
+let guideHeader = null
 try {
     for (const route of [...ROUTES, NOT_FOUND]) {
         const context = await browser.newContext({viewport: {width: 1440, height: 900}, reducedMotion: 'reduce'})
@@ -313,6 +372,8 @@ try {
     await context.close()
     ogMs += Date.now() - started
     console.log(`  link previews: ${ROUTES.length - 1 + guideRecords.length + 2} pictures in ${(ogMs / 1000).toFixed(1)} s`)
+    guideHeader = await guideHeaderMarkup()
+    console.log(`  guide pages' header: ${Math.round(guideHeader.markup.length / 1024)} KB of markup, ${guideHeader.script} and ${guideHeader.preloads.length} chunks`)
 } finally {
     await browser.close()
     server.close()
@@ -470,21 +531,19 @@ const guideLines = guides.map((f) => {
 writeFileSync(path.join(dist, 'docs/components/index.md'), `# Drydock Component Usage Guides\n\nOne Markdown file per component: when to use it, when not to, its Do and Don't table, its states, and its accessibility. Everything in one file: ${url('/llms-full.txt')}\n\n${guideLines}\n`)
 
 // The same guides as pages (scripts/guide-pages.mjs): /docs/<component> each, and /docs listing them by the site page
-// that shows them. They link the site's own stylesheet, for its faces and tokens.
-const stylesheet = template.match(/<link rel="stylesheet"[^>]*href="([^"]+)"/)?.[1]
-if (!stylesheet) throw new Error('dist/index.html links no stylesheet: update scripts/prerender-site.mjs (the guide pages use it)')
+// that shows them, under the site's header (guideHeader, above).
 const DOCS_IDS = storybookDocsIds(root)
 const slugByDocsId = new Map(GUIDE_NAMES.filter((n) => DOCS_IDS[n]).map((n) => [DOCS_IDS[n], guideSlug(n)]))
 for (const guide of guideRecords) {
     const value = GUIDE_HUB[guide.name]
     const hub = value && {path: `/components/${value}`, label: COMPONENT_PAGES.find((p) => p.value === value).label}
-    writeFileSync(path.join(dist, 'docs', `${guide.slug}.html`), guidePage({guide, hub, docsId: DOCS_IDS[guide.name], stylesheet, slugByDocsId, image: SITE + ogPath(`/docs/${guide.slug}`)}))
+    writeFileSync(path.join(dist, 'docs', `${guide.slug}.html`), guidePage({guide, hub, docsId: DOCS_IDS[guide.name], stylesheet, header: guideHeader, slugByDocsId, image: SITE + ogPath(`/docs/${guide.slug}`)}))
 }
 const guideGroups = [
     ...COMPONENT_PAGES.map((p) => ({label: p.label, path: `/components/${p.value}`, guides: guideRecords.filter((g) => GUIDE_HUB[g.name] === p.value)})),
     {label: 'More Components', path: null, guides: guideRecords.filter((g) => !GUIDE_HUB[g.name])},
 ].filter((g) => g.guides.length)
-writeFileSync(path.join(dist, 'docs.html'), guidesIndexPage({groups: guideGroups, stylesheet, description: GUIDES_DESCRIPTION, image: SITE + ogPath('/docs')}))
+writeFileSync(path.join(dist, 'docs.html'), guidesIndexPage({groups: guideGroups, stylesheet, header: guideHeader, description: GUIDES_DESCRIPTION, image: SITE + ogPath('/docs')}))
 for (const file of [...guideRecords.map((g) => `docs/${g.slug}.html`), 'docs.html']) {
     if (/\bTej\b/.test(readFileSync(path.join(dist, file), 'utf8'))) throw new Error(`${file} still names Tej in a working note: widen public_() in scripts/prerender-site.mjs`)
 }

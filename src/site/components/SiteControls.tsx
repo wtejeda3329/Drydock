@@ -1,6 +1,5 @@
 import {track} from '../analytics'
-import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, CircleIcon, MoonIcon, RowsIcon, SunIcon} from '@phosphor-icons/react'
-import {IconButton} from '../../Components/UI/IconButton/IconButton'
+import {ArrowsInLineVerticalIcon, ArrowsOutLineVerticalIcon, CircleIcon, RowsIcon} from '@phosphor-icons/react'
 import {Dropdown} from '../../Components/UI/Selections/Dropdown'
 import {Toolbar, ToolbarToggle, ToolbarToggleGroup} from '../../Components/UI/Toolbar/Toolbar'
 import {cn} from '../../lib/cn'
@@ -10,6 +9,7 @@ import {useBuilder} from '../builder/store'
 import {isSavedBrand, useSavedBrands, useSiteBrands} from '../builder/siteBrands'
 import {BRAND_NAMES} from '../brands'
 import {type Brand, type Density, type SitePrefs} from './sitePrefs'
+import {ControlLabel, switcherGroupClass, switchersClass, ThemeSwitch} from './ThemeSwitch'
 export {BRANDS, DENSITIES, requestSitePrefs, useSitePrefs, type Brand, type Density, type SitePrefs, type Theme} from './sitePrefs'
 
 /** Hue (0–360, red → violet) and whether the colour is a neutral (too little saturation to sit in a rainbow). */
@@ -31,10 +31,6 @@ function hue(hex: string): {h: number; neutral: boolean} {
     return {h, neutral: s < 0.15}
 }
 
-
-function ControlLabel({show, children}: {show: boolean; children: string}) {
-    return show ? <span className="body-sm-medium text-text-tertiary">{children}</span> : null
-}
 
 /**
  * The site's brand / theme / density switchers — Drydock components doing
@@ -82,7 +78,7 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
     const labelOf = (brand: Brand) => (brand === 'custom' ? builder.name.trim() || 'Your brand' : isSavedBrand(brand) ? saved.find((b) => b.id === brand)?.name ?? brand : BRAND_NAMES[brand])
     const stack = layout === 'stack'
     return (
-        <div className={cn(stack ? 'flex w-full flex-col gap-density-lg' : 'flex items-center gap-md', className)}>
+        <div className={switchersClass(stack, className)}>
             {showBrand && (
             <div className={cn('flex min-w-0', stack ? 'w-full flex-col gap-density-xs' : 'items-center')}>
                 <ControlLabel show={stack}>Brand</ControlLabel>
@@ -117,7 +113,7 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                 />
             </div>
             )}
-            <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center gap-md')}>
+            <div className={switcherGroupClass(stack)}>
                 {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
@@ -142,21 +138,7 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                     </Toolbar>
                 </div>
                 )}
-                {/* items-start, or the circle stretches to the stacked column's width and keeps its aspect ratio —
-                    a 48px button became a full-width disc in the mobile drawer (Tej 2026-09-14). */}
-                <div className={cn('flex', stack ? 'flex-col items-start gap-density-xs' : 'items-center')}>
-                    <ControlLabel show={stack}>Theme</ControlLabel>
-                    <IconButton
-                        hierarchy="tertiary"
-                        size="md"
-                        circle
-                        icon={value.theme === 'dark' ? SunIcon : MoonIcon}
-                        aria-label={value.theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-                        aria-pressed={value.theme === 'light'}
-                        onClick={() => { const to = value.theme === 'dark' ? 'light' : 'dark'; track('theme_switched', {from: value.theme, to, source}); onChange({theme: to}) }}
-                        className={cn('transition-transform duration-500 ease-out', value.theme === 'light' ? 'rotate-180' : 'rotate-0')}
-                    />
-                </div>
+                <ThemeSwitch theme={value.theme} stack={stack} onChange={(theme) => onChange({theme})} onSwitched={(from, to) => track('theme_switched', {from, to, source})} />
             </div>
         </div>
     )

@@ -2,6 +2,7 @@ import {useCallback, useEffect, useState} from 'react'
 import {getBuilderState} from '../builder/store'
 import {getSavedBrands, getSiteBrands, isSavedBrand, type SavedBrand} from '../builder/siteBrands'
 import {BRANDS} from '../brands'
+import {repaintBehindBlur, SITE_PREFS_KEY} from './storedTheme'
 export {BRANDS}
 export const DENSITIES = ['tight', 'normal', 'loose'] as const
 /** `custom` is the Builder's live draft, offered while it is added to the site; `saved-…` ids are brands saved from it. */
@@ -12,11 +13,10 @@ export type SitePrefs = {brand: Brand; theme: Theme; density: Density}
 
 
 const DEFAULTS: SitePrefs = {brand: 'drydock', theme: 'dark', density: 'normal'}
-const STORAGE_KEY = 'drydock-site-prefs'
 
 function readPrefs(): SitePrefs {
     try {
-        const raw = localStorage.getItem(STORAGE_KEY)
+        const raw = localStorage.getItem(SITE_PREFS_KEY)
         if (!raw) return DEFAULTS
         const p = JSON.parse(raw) as Partial<SitePrefs>
         return {
@@ -46,7 +46,7 @@ export function useSitePrefs() {
         document.documentElement.setAttribute('data-theme', prefs.theme)
         document.documentElement.setAttribute('data-density', prefs.density)
         try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs))
+            localStorage.setItem(SITE_PREFS_KEY, JSON.stringify(prefs))
         } catch {
             /* private mode — the choice just doesn't persist */
         }
@@ -61,11 +61,7 @@ export function useSitePrefs() {
         }
         // Safari does not repaint what sits behind a backdrop filter when only custom properties change, so the header
         // could stay in the old theme until the next unrelated paint (`data-repaint` in base.css, Tej 2026-09-14).
-        if (patch.theme !== undefined) {
-            const root = document.documentElement
-            root.setAttribute('data-repaint', '')
-            requestAnimationFrame(() => requestAnimationFrame(() => root.removeAttribute('data-repaint')))
-        }
+        if (patch.theme !== undefined) repaintBehindBlur()
         setPrefs((p) => ({...p, ...patch}))
     }, [])
     useEffect(() => {

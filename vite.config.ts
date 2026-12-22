@@ -13,6 +13,13 @@ import {playwright} from '@vitest/browser-playwright';
 
 const dirname = typeof __dirname !== 'undefined' ? __dirname : path.dirname(fileURLToPath(import.meta.url));
 
+/**
+ * The usage guide pages' header (src/site/guides/header.tsx): the site's header on pages that have no app, built with the
+ * site as a second entry, so it shares the app's chunks (React, the components) and their cache. prerender-site.mjs puts
+ * it, and the chunks it imports, on each guide page.
+ */
+const GUIDE_HEADER = path.join(dirname, 'src/site/guides/header.tsx')
+
 // The Drydock commit a Builder export was generated from (stamped into the bundle's manifest.json).
 let drydockCommit = 'unknown'
 try {
@@ -79,6 +86,31 @@ const usageGuides = () => {
 }
 
 /**
+ * `virtual:hub-tabs`: each hub's first tab, where the header's Anchors and Components link (src/site/siteNav.ts), read
+ * from the lists in src/site/pages/hubs.ts without their code: the usage guide pages' header would otherwise load every
+ * tab's icon and copy, 18 KB of its 160. The build stops if a list no longer starts the way this reads it.
+ */
+const hubTabs = () => {
+    const id = 'virtual:hub-tabs'
+    const file = path.join(dirname, 'src/site/pages/hubs.ts')
+    return {
+        name: 'drydock-hub-tabs',
+        resolveId: (source: string) => (source === id ? `\0${id}` : undefined),
+        load(resolved: string) {
+            if (resolved !== `\0${id}`) return undefined
+            const source = readFileSync(file, 'utf8')
+            const first = (list: string) => {
+                const value = source.match(new RegExp(`export const ${list}\\b[^=]*=\\s*\\[\\s*\\{\\s*value:\\s*["']([a-z0-9-]+)["']`))?.[1]
+                if (!value) throw new Error(`virtual:hub-tabs: couldn't read ${list}'s first tab in src/site/pages/hubs.ts; update vite.config.ts`)
+                return value
+            }
+            ;(this as unknown as {addWatchFile?: (f: string) => void}).addWatchFile?.(file)
+            return `export const FIRST_ANCHOR = ${JSON.stringify(first('ANCHOR_PAGES'))}\nexport const FIRST_COMPONENT = ${JSON.stringify(first('COMPONENT_PAGES'))}\n`
+        },
+    }
+}
+
+/**
  * Each page's own code, asked for while the site's first script downloads (the audit, 2026-12-19). The home page, the
  * hubs, each hub page's sections and hero, the Builder and the Iso Nav are chunks of their own (src/site/pages/
  * lazyPages.ts), which the app would only ask for once that script had run: one round trip after another on a phone.
@@ -96,8 +128,10 @@ const routePreload = () => ({
             const bundle = ctx.bundle
             if (!bundle || path.resolve(ctx.filename) !== path.join(dirname, 'index.html')) return html
             const chunks = Object.values(bundle).filter((c) => c.type === 'chunk')
-            const entry = chunks.find((c) => c.isEntry)
-            if (!entry) throw new Error('routePreload: no entry chunk')
+            // The app's entry: the build's other one is the usage guide pages' header (GUIDE_HEADER).
+            const entries = chunks.filter((c) => c.isEntry && c.facadeModuleId !== GUIDE_HEADER)
+            const entry = entries[0]
+            if (!entry || entries.length > 1) throw new Error(`routePreload: expected the app's one entry chunk, found ${entries.length}; update vite.config.ts`)
             // A lazy module is its chunk's facade, or (when Rollup merges it with code other chunks share, as HubPage's)
             // one module of a shared chunk.
             const byModule = new Map(chunks.flatMap((c) => (c.moduleIds ?? []).map((m) => [m, c] as const)))
@@ -165,7 +199,8 @@ const routePreload = () => ({
 
 // More info at: https://storybook.js.org/docs/next/writing-tests/integrations/vitest-addon
 export default defineConfig({
-    plugins: [react(), tailwindcss(), cloudflareBeacon(), routePreload(), usageGuides()],
+    plugins: [react(), tailwindcss(), cloudflareBeacon(), routePreload(), usageGuides(), hubTabs()],
+    build: {rollupOptions: {input: {index: path.join(dirname, 'index.html'), 'guide-header': GUIDE_HEADER}}},
     define: {__DRYDOCK_COMMIT__: JSON.stringify(drydockCommit), __DRYDOCK_VERSION__: JSON.stringify(drydockVersion)},
     test: {
         projects: [{

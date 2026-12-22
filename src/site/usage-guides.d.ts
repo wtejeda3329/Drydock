@@ -4,3 +4,9 @@ declare module 'virtual:usage-guides' {
     const guides: Record<string, UsageGuide[]>
     export default guides
 }
+
+/** Each hub's first tab, read from src/site/pages/hubs.ts by vite.config.ts (hubTabs). */
+declare module 'virtual:hub-tabs' {
+    export const FIRST_ANCHOR: string
+    export const FIRST_COMPONENT: string
+}

@@ -1,11 +1,7 @@
-import {Link, NavLink, Outlet, useLocation} from 'react-router-dom'
-import {AnchorIcon, ArrowSquareOutIcon, DiamondsFourIcon, HouseIcon, SlidersHorizontalIcon} from '@phosphor-icons/react'
-import {Button} from '../Components/UI/Button/Button'
-import {DrydockLogo} from '../Components/Brand/DrydockLogo'
+import {Link, Outlet, useLocation} from 'react-router-dom'
 import {IsoColumnSvg} from '../Components/Brand/IsoColumnSvg'
-import {NavSideDrawer, NavSideDrawerItem} from '../Components/UI/Navigation/NavSideDrawer'
-import {TopNav, TopNavItem} from '../Components/UI/Navigation/TopNav'
 import {useSitePrefs} from './components/sitePrefs'
+import {SITE_HEADER_HEIGHT, SiteHeader} from './components/SiteHeader'
 import {whenPageTitled} from './components/usePageTitle'
 import {SiteBannerDock, SiteBannerProvider, useSiteBannerDock} from './components/SiteBanner'
 import {PageErrorBoundary} from './components/PageErrorBoundary'
@@ -16,22 +12,11 @@ import {Component, lazy, Suspense, useEffect, type ReactNode} from 'react'
 import {isChunkError, reloadOnce} from './chunkReload'
 import {initAnalytics, pageview, setCommon, track} from './analytics'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage} from './pages/hubs'
-import {HEADER_CONTROLS, preloadControls, preloadPages, SiteControls, WIDE} from './pages/lazyPages'
+import {isPageActive, SITE_PAGES, STORYBOOK_URL} from './siteNav'
+import {preloadControls, preloadPages, SiteControls, WIDE} from './pages/lazyPages'
 import {useMatches} from './useMatches'
 import './builder/fonts.css'
 import './graphics/graphics.css'
-
-// Hubs link straight to their first tab: `/anchors` and `/components` only redirect there. `match` is what lights the link
-// (a plain Link, not a NavLink: a NavLink drops the item's aria-current="page" wherever its own `to` doesn't match).
-const NAV_ITEMS = [
-    {to: '/', match: '/', label: 'Home', icon: HouseIcon},
-    {to: `/anchors/${ANCHOR_PAGES[0]!.value}`, match: '/anchors', label: 'Anchors', icon: AnchorIcon},
-    {to: `/components/${COMPONENT_PAGES[0]!.value}`, match: '/components', label: 'Components', icon: DiamondsFourIcon},
-    {to: '/playground', match: '/playground', label: 'Playground', icon: SlidersHorizontalIcon},
-]
-
-/** The component reference, built into the site under /storybook/ (scripts/build-site.mjs). */
-const STORYBOOK_URL = '/storybook/'
 
 /**
  * The Iso Nav's labels are drawn paths, 600 KB of them, and the column only shows from `lg` up: they load as their own
@@ -46,9 +31,6 @@ class IsoNavBoundary extends Component<{children: ReactNode}, {failed: boolean}>
     componentDidCatch(error: unknown) { if (isChunkError(error)) reloadOnce() }
     render() { return this.state.failed ? null : this.props.children }
 }
-
-/** Header height = the TopNav component (96). */
-const HEADER_HEIGHT = 96
 
 /**
  * The site shell: the Drydock `TopNav` as the header (no wordmark, no links
@@ -87,7 +69,6 @@ export default function Layout() {
         return () => { cancelAnimationFrame(id); off() }
     }, [pathname])
     useEffect(() => { setCommon({brand: prefs.brand, theme: prefs.theme, density: prefs.density}) }, [prefs.brand, prefs.theme, prefs.density])
-    const isActive = (match: string) => (match === '/' ? pathname === '/' : pathname.startsWith(match))
     // The Builder takes the whole width under the header (Figma: no iso column on those screens).
     const builder = pathname.startsWith('/playground')
     // On the Playground the user's own default density drives the page (no density switcher there).
@@ -102,10 +83,7 @@ export default function Layout() {
     // A page's AlertBanner docks under the header (components/SiteBanner.tsx); <main> moves down by its height.
     const banner = useSiteBannerDock()
     const wide = useMatches(WIDE)
-    // The header's switchers only show from `md` up (the drawer has them below that): a phone doesn't render them, so
-    // it doesn't load their code until it's idle (pages/lazyPages.ts).
-    const headerControls = useMatches(HEADER_CONTROLS)
-    const headerHeight = builder ? 76 : HEADER_HEIGHT
+    const headerHeight = SITE_HEADER_HEIGHT[builder ? 'builder' : 'hub']
 
     return (
         <div
@@ -115,50 +93,17 @@ export default function Layout() {
             className="min-h-screen bg-surface-primary-elevation-1 text-text-primary transition-colors duration-300"
         >
             <CustomBrandStyle />
-            {/* 328 and 312 are the side nav's own width (290) plus the gutter on each side; they follow the aside, not
-                the spacing scale, so they stay put when the brand changes. */}
-            <TopNav
-                rule="neutral-subtle"
-                className={builder ? "fixed inset-x-0 top-0 z-40 h-[76px] px-lg py-density-xs md:px-10xl" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}
-                brand={
-                    <>
-                        {builder && (
-                            <NavLink to="/" aria-label="Drydock home" className="hidden shrink-0 lg:flex">
-                                <DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action transition-colors hover:text-primary-action-hover" />
-                            </NavLink>
-                        )}
-                    <div className="lg:hidden">
-                        <NavSideDrawer
-                            brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />}
-                            footer={<Suspense fallback={null}><SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" /></Suspense>}
-                        >
-                            {NAV_ITEMS.map(({to, match, label}) => (
-                                <NavSideDrawerItem key={to} active={isActive(match)} render={<Link to={to} />}>
-                                    {label}
-                                </NavSideDrawerItem>
-                            ))}
-                            <NavSideDrawerItem render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'drawer'})} />}>Storybook</NavSideDrawerItem>
-                        </NavSideDrawer>
-                    </div>
-                    </>
-                }
-                actions={
-                    <div className="hidden items-center gap-md md:flex">
-                        {/* `md`, as every control in this row (SiteControls): one row, one height (Tej, 2026-11-01). */}
-                        <Button hierarchy="tertiary" size="md" pill trailingIcon={ArrowSquareOutIcon} render={<a href={STORYBOOK_URL} target="_blank" rel="noreferrer" onClick={() => track('storybook_opened', {from: 'header'})} />}>
-                            Storybook
-                        </Button>
-                        {headerControls && <Suspense fallback={null}><SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} /></Suspense>}
-                    </div>
-                }
-            >
-                {builder &&
-                    NAV_ITEMS.map(({to, match, label}) => (
-                        <TopNavItem key={to} active={isActive(match)} render={<Link to={to} />} className="hidden md:inline-flex">
-                            {label}
-                        </TopNavItem>
-                    ))}
-            </TopNav>
+            {/* The header (components/SiteHeader.tsx), the usage guide pages' too. 328 and 312 are the side nav's own
+                width (290) plus the gutter on each side; they follow the aside, not the spacing scale, so they stay put
+                when the brand changes. */}
+            <SiteHeader
+                layout={builder ? 'builder' : 'hub'}
+                link={Link}
+                pages={SITE_PAGES.map(({to, match, label}) => ({to, label, active: isPageActive(match, pathname)}))}
+                external={[{href: STORYBOOK_URL, label: 'Storybook', onOpen: (from) => track('storybook_opened', {from})}]}
+                controls={<Suspense fallback={null}><SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} /></Suspense>}
+                drawerControls={<Suspense fallback={null}><SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" /></Suspense>}
+            />
             {/* The banner slot: directly under the header, edge to edge, in the header's own gutter (the TopNav's
                 px-lg / lg:pl-[328px], or the Builder's), so the banner's text lines up with the page under it. */}
             <SiteBannerDock dock={banner} top={headerHeight} className={builder ? "px-lg md:px-10xl" : "px-lg lg:pl-[328px]"} />

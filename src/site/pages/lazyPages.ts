@@ -1,4 +1,5 @@
 import {getBuilderState} from '../builder/store'
+import {HEADER_CONTROLS} from '../components/SiteHeader'
 import {speculate} from '../chunkReload'
 import {loadContent} from '../content'
 import {eagerLazy} from '../eagerLazy'
@@ -30,8 +31,8 @@ export const DrydockLayeredD = layeredD.Component
 /** Tailwind's `lg` (64rem): the Iso Nav column, the heroes' preloads and the home page's layered D start here. */
 export const WIDE = '(min-width: 64rem)'
 
-/** Tailwind's `md` (48rem), where the switchers move from the nav drawer into the header. */
-export const HEADER_CONTROLS = '(min-width: 48rem)'
+/** Where the switchers move from the nav drawer into the header (components/SiteHeader.tsx). */
+export {HEADER_CONTROLS}
 
 /** Fetch the hubs and the home page once the page has settled, so the first click to another page waits for nothing. */
 export function preloadPages() {

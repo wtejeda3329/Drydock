@@ -2,10 +2,12 @@
  * The component usage guides as pages of drydock.design: /docs (the list) and /docs/<component> (one guide each), from
  * the same Markdown the package ships in docs/components/ (2026-12-19, the SEO audit; Tej's pick "Plain Pages"). Until
  * then a guide was readable only inside Storybook, which search engines read poorly, and as .md files for AI tools; a
- * search for "react slider component" had nothing to land on. Plain pages: no app, no script, no hero graphic, outside
- * the component selector, in Drydock's own type and colors (the site's stylesheet), the visitor's saved brand and theme
- * if they have one. scripts/prerender-site.mjs writes them; scripts/build-site.mjs checks their Storybook links once
- * Storybook is built.
+ * search for "react slider component" had nothing to land on. Plain pages: no app, no hero graphic, outside the
+ * component selector, in Drydock's own type and colors (the site's stylesheet), the visitor's saved brand and theme if
+ * they have one. Their one script is the site's own header (src/site/guides/header.tsx, 2026-12-21), the Builder's, with
+ * the guides and GitHub among its links: its markup is in the page for the first paint and for readers without scripts,
+ * and the script takes it over. scripts/prerender-site.mjs writes them; scripts/build-site.mjs checks their Storybook
+ * links once Storybook is built.
  */
 import {readFileSync, readdirSync} from 'node:fs'
 import path from 'node:path'
@@ -131,8 +133,11 @@ export function markdownToHtml(md, {link = (h) => h} = {}) {
 
 /** Everything a guide page and the list page share: the head, the bar, the foot. `body` is the page's own HTML; `image`
     its link-preview picture's absolute address (scripts/og-images.mjs). */
-function shell({title, description, canonical, jsonLd, stylesheet, body, image}) {
+function shell({title, description, canonical, jsonLd, stylesheet, header, body, image}) {
     if (!image?.startsWith(`${SITE}/`)) throw new Error(`a guide page's picture must be a ${SITE}/ address, not ${image}`)
+    if (!header?.script?.startsWith('/assets/')) throw new Error(`a guide page needs the header's script (/assets/…), not ${header?.script}`)
+    // The header's script and the chunks it imports, asked for at once rather than one after another.
+    const headerScripts = [...header.preloads.map((f) => `<link rel="modulepreload" crossorigin href="${esc(f)}" />`), `<script type="module" crossorigin src="${esc(header.script)}"></script>`].join('\n    ')
     // The visitor's saved brand and theme (the site's own setting, src/site/components/SiteControls.tsx), before the first
     // paint; Drydock in dark when there is none, as on the site.
     const prefs = `(function(){try{var p=JSON.parse(localStorage.getItem('drydock-site-prefs')||'{}'),h=document.documentElement;if(/^[a-z-]+$/.test(p.brand||''))h.dataset.brand=p.brand;if(p.theme==='light'||p.theme==='dark')h.dataset.theme=p.theme;if(/^(tight|normal|loose)$/.test(p.density||''))h.dataset.density=p.density}catch(e){}})()`
@@ -163,19 +168,11 @@ function shell({title, description, canonical, jsonLd, stylesheet, body, image})
     <link rel="stylesheet" href="${stylesheet}" />
     <style>${CSS}</style>
     <script type="application/ld+json">${JSON.stringify(jsonLd).replace(/</g, '\\u003c')}</script>
+    ${headerScripts}
   </head>
   <body>
     <a class="g-skip" href="#guide">Skip to the Guide</a>
-    <header class="g-bar">
-      <a class="g-home" href="/">Drydock</a>
-      <nav aria-label="Drydock">
-        <a href="/docs">Usage Guides</a>
-        <a href="/components/buttons">Components</a>
-        <a href="/storybook/">Storybook</a>
-        <a href="/playground">Builder</a>
-        <a href="${GITHUB}">GitHub</a>
-      </nav>
-    </header>
+    <div id="site-header">${header.markup}</div>
     <main id="guide" class="g-main">
 ${body}
     </main>
@@ -191,21 +188,23 @@ ${body}
  * The pages' look: a reading column in the site's type and colors, from the tokens the site's stylesheet defines for the
  * brand and theme on <html>. Generic, as Drydock's own rule has it for a text-heavy page: no decorative shadows, colour
  * left to the content. Every link has a hover and a focus ring.
+ *
+ * Each rule stays inside the page's own parts (.g-*): this sheet isn't in a cascade layer, so it beats every utility of
+ * the site's stylesheet, and a rule for every `a` restyled the header's links. The header (#site-header) is fixed and 76
+ * tall, as on the Builder (SITE_HEADER_HEIGHT in src/site/components/SiteHeader.tsx): the page starts under it. Its
+ * markup is the dark theme's with the theme button written twice, one per theme (data-static-theme, prerender-site.mjs),
+ * so the first paint shows the saved theme's before the script replaces it.
  */
 const CSS = `
-html { background: var(--dd-surface-primary-elevation-1); color: var(--dd-text-primary); }
-body { margin: 0; font-family: var(--dd-font-body); font-size: 16px; line-height: 1.6; -webkit-text-size-adjust: 100%; }
-a { color: var(--dd-primary-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color 150ms, text-decoration-color 150ms; }
-a:hover { color: var(--dd-primary-ink-hover, var(--dd-text-primary)); text-decoration-thickness: 2px; }
-a:focus-visible { outline: 2px solid var(--dd-primary-ink); outline-offset: 2px; border-radius: 2px; }
+html { background: var(--dd-surface-primary-elevation-1); color: var(--dd-text-primary); scroll-padding-top: 92px; }
+body { margin: 0; padding-top: 76px; -webkit-text-size-adjust: 100%; }
+html[data-theme="light"] [data-static-theme="dark"], html:not([data-theme="light"]) [data-static-theme="light"] { display: none !important; }
+.g-skip, .g-main, .g-foot { font-family: var(--dd-font-body); font-size: 16px; line-height: 1.6; }
+.g-skip, .g-main a, .g-foot a { color: var(--dd-primary-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color 150ms, text-decoration-color 150ms; }
+.g-skip:hover, .g-main a:hover, .g-foot a:hover { color: var(--dd-primary-ink-hover, var(--dd-text-primary)); text-decoration-thickness: 2px; }
+.g-skip:focus-visible, .g-main a:focus-visible, .g-foot a:focus-visible { outline: 2px solid var(--dd-primary-ink); outline-offset: 2px; border-radius: 2px; }
 .g-skip { position: absolute; left: -9999px; }
-.g-skip:focus { left: 16px; top: 12px; z-index: 1; padding: 8px 12px; background: var(--dd-surface-primary-elevation-2); }
-.g-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 24px; padding: 16px clamp(16px, 4vw, 40px); border-bottom: 1px solid var(--dd-surface-transparent-primary-action-25, var(--dd-stroke-subtle)); }
-.g-home { font-family: var(--dd-font-header); font-weight: 700; font-size: 20px; color: var(--dd-text-primary); text-decoration: none; letter-spacing: 0.02em; }
-.g-home:hover { color: var(--dd-primary-ink); }
-.g-bar nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
-.g-bar nav a { font-family: var(--dd-font-header); font-size: 14px; color: var(--dd-text-secondary); text-decoration: none; padding: 6px 0; }
-.g-bar nav a:hover { color: var(--dd-text-primary); text-decoration: underline; }
+.g-skip:focus { left: 16px; top: 12px; z-index: 50; padding: 8px 12px; background: var(--dd-surface-primary-elevation-2); }
 .g-main { max-width: 820px; margin: 0 auto; padding: 32px clamp(16px, 4vw, 40px) 64px; }
 .g-crumbs { font-size: 14px; color: var(--dd-text-secondary); margin: 0 0 8px; }
 .g-crumbs a { color: var(--dd-text-secondary); }
@@ -238,7 +237,7 @@ a:focus-visible { outline: 2px solid var(--dd-primary-ink); outline-offset: 2px;
 .g-foot { max-width: 820px; margin: 0 auto; padding: 24px clamp(16px, 4vw, 40px) 48px; font-size: 14px; color: var(--dd-text-secondary); border-top: 1px solid var(--dd-stroke-subtle); }
 .g-foot a { color: var(--dd-text-secondary); }
 .g-foot a:hover { color: var(--dd-text-primary); }
-@media (prefers-reduced-motion: reduce) { a { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .g-skip, .g-main a, .g-foot a { transition: none; } }
 `
 
 /** The title a search result shows: "Button: React Component Usage Guide · Drydock Design System". */
@@ -249,7 +248,7 @@ export const guideTitle = (heading) => `${heading}: React Component Usage Guide 
  * it, if any; `docsId` = its Storybook page; `others` = every guide's {name, slug}, to point a link to another
  * component's Storybook guide at that component's page here.
  */
-export function guidePage({guide, hub, docsId, stylesheet, slugByDocsId, image}) {
+export function guidePage({guide, hub, docsId, stylesheet, header, slugByDocsId, image}) {
     const canonical = `${SITE}/docs/${guide.slug}`
     const link = (href) => {
         // A link to another component's guide in Storybook goes to its page here (a link to one story stays Storybook's).
@@ -275,11 +274,11 @@ ${markdownToHtml(guide.md, {link}).replace(/<\/h1>\n/, () => `</h1>\n<p class="g
             {'@type': 'ListItem', position: 3, name: guide.heading, item: canonical},
         ]},
     ]}
-    return shell({title: guideTitle(guide.heading), description: guide.description, canonical, jsonLd, stylesheet, body, image})
+    return shell({title: guideTitle(guide.heading), description: guide.description, canonical, jsonLd, stylesheet, header, body, image})
 }
 
 /** /docs: every guide, grouped by the site page that shows it. `groups` = [{label, path, guides: [{slug, heading, lede}]}]. */
-export function guidesIndexPage({groups, stylesheet, description, image}) {
+export function guidesIndexPage({groups, stylesheet, header, description, image}) {
     const canonical = `${SITE}/docs`
     const body = `      <p class="g-crumbs"><a href="/">Drydock</a> › Usage Guides</p>
       <h1>Component Usage Guides</h1>
@@ -289,5 +288,5 @@ ${groups.map((g) => `      <h2>${g.path ? `<a href="${g.path}">${esc(g.label)}</
     const jsonLd = {'@context': 'https://schema.org', '@graph': [
         {'@type': 'CollectionPage', name: 'Drydock Component Usage Guides', description, url: canonical, isPartOf: {'@id': `${SITE}/#website`}, about: {'@id': `${SITE}/#software`}},
     ]}
-    return shell({title: 'Component Usage Guides · Drydock Design System', description, canonical, jsonLd, stylesheet, body, image})
+    return shell({title: 'Component Usage Guides · Drydock Design System', description, canonical, jsonLd, stylesheet, header, body, image})
 }
