@@ -89,14 +89,15 @@ export function SiteHeader({layout, link: Link, pages, external, controls, drawe
             }
             actions={
                 <div className="hidden items-center gap-md md:flex">
-                    {/* `md`, as every control in this row (SiteControls): one row, one height (Tej, 2026-11-01). */}
+                    {/* `sm`, as every control in this row (SiteControls): one row, one height (Tej, 2026-11-01), a step down
+                        so the header doesn't compete with the page (Tej, 2026-12-21). */}
                     {/* A hub page's pages that the Iso Nav column doesn't draw (Usage Guides) are pills here, like their
-                        neighbours, without the arrow: they open on this site (Tej's pick "Pill Like Its Neighbors"). */}
+                        neighbours, arrow included, though they open on this site (Tej's picks, 2026-12-21). */}
                     {!builder &&
                         pages
                             .filter((page) => !page.iso)
                             .map((page) => (
-                                <Button key={page.to} hierarchy="tertiary" size="md" pill className="hidden min-[1424px]:inline-flex" render={pageLink(page)}>
+                                <Button key={page.to} hierarchy="tertiary" size="sm" pill trailingIcon={ArrowSquareOutIcon} className="hidden min-[1424px]:inline-flex" render={pageLink(page)}>
                                     {page.label}
                                 </Button>
                             ))}
@@ -104,7 +105,7 @@ export function SiteHeader({layout, link: Link, pages, external, controls, drawe
                         <Button
                             key={href}
                             hierarchy="tertiary"
-                            size="md"
+                            size="sm"
                             pill
                             trailingIcon={ArrowSquareOutIcon}
                             className={cn(!builder && (narrow ? "max-[800px]:hidden lg:max-[1272px]:hidden" : "hidden min-[1272px]:inline-flex"))}

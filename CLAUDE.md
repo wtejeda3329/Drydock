@@ -312,9 +312,12 @@ through `MOVED_PAGES` in hubs.ts) share one template; Playground (the Builder) c
 - The header is `components/SiteHeader.tsx`, one component in three layouts (2026-12-21): `hub` and `builder` in
   `Layout.tsx`, and `guides` on the usage guide pages, which mount it on their own (below). `hub` = `TopNav` (no
   wordmark / links — the Iso Nav has them; `rule="neutral-subtle"`, 96 tall) holding `SiteControls`: brand = single-select `FilterRow` of Chips, each chip rendered inside its own `data-brand` scope so it
-  previews that brand's typeface + primary colour; density = a `ToolbarToggleGroup` of three `md` ToolbarToggles (the
+  previews that brand's typeface + primary colour; density = a `ToolbarToggleGroup` of three ToolbarToggles (the
   same tertiary circle IconButton as the theme button; Tej 2026-12-10: "make sure they use the same REAL drydock
-  button"); theme = a tertiary circle IconButton that flips 180°. The Storybook link is a tertiary `pill` Button. Prefs persist in localStorage (`drydock-site-prefs`) and mirror onto
+  button"); theme = a tertiary circle IconButton that flips 180°. The Storybook link is a tertiary `pill` Button. ★ The
+  header's row is all `sm` (40), buttons, brand dropdown, density and theme alike (Tej, 2026-12-21: the `md` buttons'
+  20 px labels threw off the page's hierarchy; Drydock has no 48-tall button with smaller text, so the whole row went a
+  size down, real components only); the drawer's stacked controls stay `md`. Prefs persist in localStorage (`drydock-site-prefs`) and mirror onto
   `<html>`. ★ **Every header has the same links** (Tej's picks "Every Page" and "Fix It", 2026-12-21): the pages in
   `siteNav.ts` (Home, Anchors, Components, Usage Guides, Playground; Usage Guides is `document`, a plain link to the
   static `/docs`, never the router's) and Storybook and GitHub (tertiary pills, new tab; `storybook_opened` /
@@ -323,7 +326,7 @@ through `MOVED_PAGES` in hubs.ts) share one template; Playground (the Builder) c
   at any width** (proved by a sweep of every width from 320 to 1920 in 8 px steps, in every brand, the day it landed;
   sweep again after changing the header's contents). On a hub page the Iso Nav column draws Home, Anchors, Components
   and Playground (`iso` in siteNav.ts) from `lg`, so the bar adds Usage Guides from 1424, a tertiary pill before Storybook and GitHub
-  without their arrow (it opens on this site; Tej's pick "Pill Like Its Neighbors"); Storybook and GitHub from
+  with the same arrow, though it opens on this site (Tej's picks "Pill Like Its Neighbors", then the arrow, 2026-12-21); Storybook and GitHub from
   1272 (between `lg` and 1272 they're in the drawer: the column leaves room for the drawer and the switchers only), and
   Storybook from 800 below `lg`. `builder` (the Playground) = 76 tall: the cube mark home and the five pages from `xl`,
   the drawer below it; Storybook, GitHub and the theme alone from `md` (the page wears the visitor's own brand).

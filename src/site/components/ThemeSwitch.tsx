@@ -26,12 +26,13 @@ export function ThemeSwitch({theme, onChange, stack = false, onSwitched}: {
 }) {
     return (
         // items-start, or the circle stretches to the stacked column's width and keeps its aspect ratio — a 48px button
-        // became a full-width disc in the mobile drawer (Tej 2026-09-14).
+        // became a full-width disc in the mobile drawer (Tej 2026-09-14). `sm` in the header's row, `md` in the drawer, as
+        // the other switchers (SiteControls).
         <div className={cn('flex', stack ? 'flex-col items-start gap-density-xs' : 'items-center')}>
             <ControlLabel show={stack}>Theme</ControlLabel>
             <IconButton
                 hierarchy="tertiary"
-                size="md"
+                size={stack ? 'md' : 'sm'}
                 circle
                 icon={theme === 'dark' ? SunIcon : MoonIcon}
                 aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}

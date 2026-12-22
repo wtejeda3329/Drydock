@@ -77,15 +77,16 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
     }, [enabled, saved, builder.addedToSite])
     const labelOf = (brand: Brand) => (brand === 'custom' ? builder.name.trim() || 'Your brand' : isSavedBrand(brand) ? saved.find((b) => b.id === brand)?.name ?? brand : BRAND_NAMES[brand])
     const stack = layout === 'stack'
+    // `sm` (40) in the header's row, beside its `sm` Storybook and GitHub buttons: one row, one height (Tej, 2026-11-01),
+    // and a step down so the header stops competing with the page (Tej, 2026-12-21). The drawer keeps `md`.
+    const size = stack ? 'md' : 'sm'
     return (
         <div className={switchersClass(stack, className)}>
             {showBrand && (
             <div className={cn('flex min-w-0', stack ? 'w-full flex-col gap-density-xs' : 'items-center')}>
                 <ControlLabel show={stack}>Brand</ControlLabel>
-                {/* Brand, density and theme are all `md` (48), and so is the header's Storybook link beside them:
-                    one row, one height (Tej, 2026-11-01). */}
                 <Dropdown
-                    size="md"
+                    size={size}
                     options={brands.map((brand) => ({
                         value: brand,
                         label: labelOf(brand),
@@ -117,10 +118,10 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                 {showDensity && (
                 <div className={cn('flex', stack ? 'flex-col gap-density-xs' : 'items-center')}>
                     <ControlLabel show={stack}>Density</ControlLabel>
-                    {/* `md` toggles in a `md` toolbar, so each is 48 like the brand dropdown and theme button beside them; no
+                    {/* Toggles the toolbar's size, so each is as tall as the brand dropdown and theme button beside them; no
                         tray colour or inset (Tej, 2026-11-03: the header's own colour is the track, so only the "on" circle
                         shows). One is always on: pressing the one that is on leaves it on. */}
-                    <Toolbar aria-label="Density" size="md" elevated={false} className="bg-transparent px-0">
+                    <Toolbar aria-label="Density" size={size} elevated={false} className="bg-transparent px-0">
                         <ToolbarToggleGroup
                             selection="single"
                             value={[value.density]}
@@ -131,9 +132,9 @@ export function SiteControls({value, onChange, layout = 'row', source = 'header'
                                 onChange({density: d})
                             }}
                         >
-                            <ToolbarToggle value="tight" size="md" icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
-                            <ToolbarToggle value="normal" size="md" icon={RowsIcon} aria-label="Normal" />
-                            <ToolbarToggle value="loose" size="md" icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
+                            <ToolbarToggle value="tight" size={size} icon={ArrowsInLineVerticalIcon} aria-label="Tight" />
+                            <ToolbarToggle value="normal" size={size} icon={RowsIcon} aria-label="Normal" />
+                            <ToolbarToggle value="loose" size={size} icon={ArrowsOutLineVerticalIcon} aria-label="Loose" />
                         </ToolbarToggleGroup>
                     </Toolbar>
                 </div>
