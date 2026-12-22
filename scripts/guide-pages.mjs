@@ -15,6 +15,15 @@ import {fromMarkdown} from 'mdast-util-from-markdown'
 import {gfmFromMarkdown} from 'mdast-util-gfm'
 import {gfm} from 'micromark-extension-gfm'
 
+/** The brands the site's stylesheet carries (src/site/brands.ts), read from that file so the two can't drift. */
+const SHIPPED_BRANDS = (() => {
+    const source = readFileSync(new URL('../src/site/brands.ts', import.meta.url), 'utf8')
+    const list = source.match(/export const BRANDS = \[([^\]]+)\] as const/)?.[1]
+    const brands = list ? [...list.matchAll(/'([a-z-]+)'/g)].map((m) => m[1]) : []
+    if (!brands.includes('drydock')) throw new Error('guide-pages: could not read the brand list from src/site/brands.ts')
+    return brands
+})()
+
 export const SITE = 'https://drydock.design'
 const GITHUB = 'https://github.com/wtejeda3329/Drydock'
 const NPM = 'https://www.npmjs.com/package/drydock-design-system'
@@ -139,8 +148,10 @@ function shell({title, description, canonical, jsonLd, stylesheet, header, body,
     // The header's script and the chunks it imports, asked for at once rather than one after another.
     const headerScripts = [...header.preloads.map((f) => `<link rel="modulepreload" crossorigin href="${esc(f)}" />`), `<script type="module" crossorigin src="${esc(header.script)}"></script>`].join('\n    ')
     // The visitor's saved brand and theme (the site's own setting, src/site/components/SiteControls.tsx), before the first
-    // paint; Drydock in dark when there is none, as on the site.
-    const prefs = `(function(){try{var p=JSON.parse(localStorage.getItem('drydock-site-prefs')||'{}'),h=document.documentElement;if(/^[a-z-]+$/.test(p.brand||''))h.dataset.brand=p.brand;if(p.theme==='light'||p.theme==='dark')h.dataset.theme=p.theme;if(/^(tight|normal|loose)$/.test(p.density||''))h.dataset.density=p.density}catch(e){}})()`
+    // paint; Drydock in dark when there is none, as on the site. Only a brand the site's stylesheet carries: a Builder
+    // brand added to the site (`custom`, `saved-…`) has its colours made by the app, which these pages don't load, so
+    // here it would have no colours at all (Tej, 2026-12-21: black on black). Those pages show Drydock instead.
+    const prefs = `(function(){try{var p=JSON.parse(localStorage.getItem('drydock-site-prefs')||'{}'),h=document.documentElement;if(${JSON.stringify(SHIPPED_BRANDS)}.indexOf(p.brand)>-1)h.dataset.brand=p.brand;if(p.theme==='light'||p.theme==='dark')h.dataset.theme=p.theme;if(/^(tight|normal|loose)$/.test(p.density||''))h.dataset.density=p.density}catch(e){}})()`
     return `<!doctype html>
 <html lang="en" data-brand="drydock" data-theme="dark" data-density="normal">
   <head>

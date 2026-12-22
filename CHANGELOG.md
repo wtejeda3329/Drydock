@@ -49,6 +49,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
   wrapped under the title, then sprang up beside it and moved the page 64 px. The page now waits for that typeface, up
   to 0.6 s.
 
+### Fixed
+
+- **Site:** a usage guide page opened while a Builder brand was the site's brand showed no colours at all (black text on black in dark). Those brands get their colours from the app, which the guide pages don't load, so the guide pages now show Drydock for them, and every shipped brand as before.
+
 ## 0.8.0 — 2026-12-18
 
 ### Added
