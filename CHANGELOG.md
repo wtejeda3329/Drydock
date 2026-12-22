@@ -27,6 +27,10 @@ Drydock follows semantic versioning. While the version is 0.x, a minor bump (0.2
 
 - **The usage guide pages wear the site's own header**, the Builder's, with Usage Guides and GitHub among its links,
   where they had a plain bar of text links.
+- **Every page of drydock.design has the same header links:** Home, Anchors, Components, Usage Guides, Playground,
+  Storybook and GitHub, in the bar where they fit and always in the menu. Where they don't fit, they go in the menu
+  instead of running into each other: the Builder's Playground ran under Storybook from 768 to 816, and the other
+  pages' theme button ran into the header's right margin at 768 and from 1024 to 1040.
 - **Page titles say what a page is in a search's words:** "Buttons: React Components · Drydock Design System" (it was
   "Buttons · Components · Drydock") and "Colors: Design System Foundations · Drydock Design System".
 - A description whose first sentence is long keeps the whole sentence instead of cutting it with "…" (Typography's

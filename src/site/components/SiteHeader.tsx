@@ -4,6 +4,7 @@ import {DrydockLogo} from '../../Components/Brand/DrydockLogo'
 import {Button} from '../../Components/UI/Button/Button'
 import {NavSideDrawer, NavSideDrawerItem} from '../../Components/UI/Navigation/NavSideDrawer'
 import {TopNav, TopNavItem} from '../../Components/UI/Navigation/TopNav'
+import {cn} from '../../lib/cn'
 import {useMatches} from '../useMatches'
 
 /**
@@ -12,11 +13,17 @@ import {useMatches} from '../useMatches'
  */
 export type SiteLink = ComponentType<{to: string; ref?: Ref<HTMLAnchorElement>} & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'>>
 
-/** A page of the site: a link in the header (the Builder's layout) and in the drawer. */
-export type SiteHeaderPage = {to: string; label: string; active: boolean}
+/**
+ * A page of the site: a link in the header and in the drawer (siteNav.ts). `iso`: the Iso Nav column draws it, so a hub
+ * page's bar leaves it out. `document`: a page the app doesn't have (the usage guides), so a plain link that loads it.
+ */
+export type SiteHeaderPage = {to: string; label: string; active: boolean; iso?: boolean; document?: boolean}
 
-/** A page outside the app (Storybook, GitHub): a tertiary pill Button in the header, a drawer link, a new tab. */
-export type SiteHeaderExternal = {href: string; label: string; onOpen?: (from: 'header' | 'drawer') => void}
+/**
+ * A page outside the app (Storybook, GitHub): a tertiary pill Button in the header, a drawer link, a new tab.
+ * `narrow`: it stays in a hub page's bar from 800 to `lg`, where only one fits beside the switchers (Storybook).
+ */
+export type SiteHeaderExternal = {href: string; label: string; narrow?: boolean; onOpen?: (from: 'header' | 'drawer') => void}
 
 /** Tailwind's `md` (48rem), where the switchers move from the nav drawer into the header. */
 export const HEADER_CONTROLS = '(min-width: 48rem)'
@@ -25,20 +32,20 @@ export const HEADER_CONTROLS = '(min-width: 48rem)'
 export const SITE_HEADER_HEIGHT = {hub: 96, builder: 76, guides: 76} as const
 
 /**
- * The site's header: the Drydock `TopNav`, with a `NavSideDrawer` (hamburger) in its leading slot under `lg`.
+ * Where each bar's links fit (Tej's picks "Every Page" and "Fix It", 2026-12-21: every header has the same links, and
+ * no header's controls ever run into each other). Below its width a bar's links give way to the drawer, which always
+ * has them all. Measured in every brand's faces at every width from 320 to 1920 (the header sweep of that round);
+ * Tailwind needs each width as a literal class, so they are written out where they're used:
  *
- * - `hub` (the home page and the hubs): no mark and no links in the bar, which the Iso Nav column carries; the
- *   switchers and Storybook at the end. 96 tall, its start past the column from `lg`.
- * - `builder` (the Playground): 76 tall, the cube mark home from `lg`, the pages as `TopNavItem`s from `md`, and the
- *   outside links and switchers at the end.
- * - `guides` (the usage guide pages): the Builder's, with a page and an outside link more. Its bar needs 1136 px, so
- *   below `xl` (1280) the drawer holds the pages and stands in for the mark, as the Builder's does below `lg`.
- *
- * The app renders it in `Layout`; the usage guide pages, which have no app, mount it on its own
- * (src/site/guides/header.tsx), so the two are the same header. `link` is how a page link is rendered, and the
- * switchers come in as `controls` (the bar) and `drawerControls` (the drawer's footer). The bar's only show from `md`
- * up, where the drawer has them below that: a phone doesn't render them, so the app doesn't load their code until it's
- * idle (pages/lazyPages.ts).
+ * - Builder and usage guides: the cube and the five pages from `xl` (1280; they need 1160, and the Builder's bar wears
+ *   the visitor's own typefaces). Below it the drawer holds them and stands in for the cube; Storybook, GitHub and the
+ *   theme stay from `md`. The pages used to show from `md`, and at 768 Playground ran under Storybook.
+ * - Hub pages (home, Anchors, Components, privacy, 404): the Iso Nav column carries Home, Anchors, Components and
+ *   Playground from `lg`, so the bar adds only Usage Guides, a pill before Storybook, from 1424 (it needs 1403).
+ *   Between 1272 and 1424 the drawer comes back for it, and Storybook and GitHub stay (they need 1248); between `lg`
+ *   and 1272 the column leaves room for the drawer and the switchers only, so Storybook and GitHub go in the drawer
+ *   too (the theme button ran 19 px into the bar's right margin at 1024). Under `lg`: the drawer, and Storybook
+ *   beside the switchers from 800 (it needs 778; at 768 the theme button ran 7 px into the margin).
  */
 export function SiteHeader({layout, link: Link, pages, external, controls, drawerControls}: {
     layout: 'hub' | 'builder' | 'guides'
@@ -49,26 +56,28 @@ export function SiteHeader({layout, link: Link, pages, external, controls, drawe
     drawerControls?: ReactNode
 }) {
     const builder = layout !== 'hub'
-    const guides = layout === 'guides'
     const showControls = useMatches(HEADER_CONTROLS)
+    // A page of the app goes through the router; a page outside it (`document`) is loaded.
+    const pageLink = ({to, document}: SiteHeaderPage) => (document ? <a href={to} /> : <Link to={to} />)
     return (
         // 328 is the side nav's own width (290) plus the gutter on each side; it follows the aside, not the spacing
-        // scale, so it stays put when the brand changes.
+        // scale, so it stays put when the brand changes. Below `xl` the Builder's page links' <nav> goes, not only the
+        // links: an empty <nav> still took the TopNav's gap, 48 px the bar didn't have. A hub page's bar has no <nav>.
         <TopNav
             rule="neutral-subtle"
-            className={builder ? "fixed inset-x-0 top-0 z-40 h-[76px] px-lg py-density-xs md:px-10xl" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}
+            className={builder ? "fixed inset-x-0 top-0 z-40 h-[76px] px-lg py-density-xs max-xl:[&>nav]:hidden md:px-10xl" : "fixed inset-x-0 top-0 z-40 px-lg lg:pl-[328px]"}
             brand={
                 <>
                     {builder && (
-                        <Link to="/" aria-label="Drydock home" className={guides ? "hidden shrink-0 xl:flex" : "hidden shrink-0 lg:flex"}>
+                        <Link to="/" aria-label="Drydock home" className="hidden shrink-0 xl:flex">
                             <DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action transition-colors hover:text-primary-action-hover" />
                         </Link>
                     )}
-                <div className={guides ? "xl:hidden" : "lg:hidden"}>
+                <div className={builder ? "xl:hidden" : "min-[1424px]:hidden"}>
                     <NavSideDrawer brand={<DrydockLogo variant="mark" className="h-[35px] w-auto text-primary-action" />} footer={drawerControls}>
-                        {pages.map(({to, label, active}) => (
-                            <NavSideDrawerItem key={to} active={active} render={<Link to={to} />}>
-                                {label}
+                        {pages.map((page) => (
+                            <NavSideDrawerItem key={page.to} active={page.active} render={pageLink(page)}>
+                                {page.label}
                             </NavSideDrawerItem>
                         ))}
                         {external.map(({href, label, onOpen}) => (
@@ -81,8 +90,26 @@ export function SiteHeader({layout, link: Link, pages, external, controls, drawe
             actions={
                 <div className="hidden items-center gap-md md:flex">
                     {/* `md`, as every control in this row (SiteControls): one row, one height (Tej, 2026-11-01). */}
-                    {external.map(({href, label, onOpen}) => (
-                        <Button key={href} hierarchy="tertiary" size="md" pill trailingIcon={ArrowSquareOutIcon} render={<a href={href} target="_blank" rel="noreferrer" onClick={onOpen && (() => onOpen('header'))} />}>
+                    {/* A hub page's pages that the Iso Nav column doesn't draw (Usage Guides) are pills here, like their
+                        neighbours, without the arrow: they open on this site (Tej's pick "Pill Like Its Neighbors"). */}
+                    {!builder &&
+                        pages
+                            .filter((page) => !page.iso)
+                            .map((page) => (
+                                <Button key={page.to} hierarchy="tertiary" size="md" pill className="hidden min-[1424px]:inline-flex" render={pageLink(page)}>
+                                    {page.label}
+                                </Button>
+                            ))}
+                    {external.map(({href, label, narrow, onOpen}) => (
+                        <Button
+                            key={href}
+                            hierarchy="tertiary"
+                            size="md"
+                            pill
+                            trailingIcon={ArrowSquareOutIcon}
+                            className={cn(!builder && (narrow ? "max-[800px]:hidden lg:max-[1272px]:hidden" : "hidden min-[1272px]:inline-flex"))}
+                            render={<a href={href} target="_blank" rel="noreferrer" onClick={onOpen && (() => onOpen('header'))} />}
+                        >
                             {label}
                         </Button>
                     ))}
@@ -91,9 +118,9 @@ export function SiteHeader({layout, link: Link, pages, external, controls, drawe
             }
         >
             {builder &&
-                pages.map(({to, label, active}) => (
-                    <TopNavItem key={to} active={active} render={<Link to={to} />} className={guides ? "hidden xl:inline-flex" : "hidden md:inline-flex"}>
-                        {label}
+                pages.map((page) => (
+                    <TopNavItem key={page.to} active={page.active} render={pageLink(page)}>
+                        {page.label}
                     </TopNavItem>
                 ))}
         </TopNav>

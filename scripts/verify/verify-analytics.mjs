@@ -77,6 +77,10 @@ try {
     list = await events(); expect(list, 'demo_interacted', (p) => p.component === 'Snackbar' && p.action === 'show')
     await page.locator('a[href="/storybook/"]').first().click({modifiers: ['Meta']}).catch(() => {}); await page.waitForTimeout(300)
     list = await events(); expect(list, 'storybook_opened', (p) => p.from === 'header')
+    // GitHub, the header's other outside link (nothing reaches github.com: the tab it opens gets an empty page)
+    await ctx.route('https://github.com/**', (route) => route.fulfill({status: 200, contentType: 'text/html', body: ''}))
+    await page.locator('header a[href="https://github.com/wtejeda3329/Drydock"]').first().click({modifiers: ['Meta']}).catch(() => {}); await page.waitForTimeout(300)
+    list = await events(); expect(list, 'github_opened', (p) => p.from === 'header')
     // privacy page and the internal flag
     await page.goto(`${B}/privacy?internal=1`, {waitUntil: 'networkidle'})
     const internal = await page.evaluate(() => localStorage.getItem('dd-internal'))
@@ -87,4 +91,4 @@ try {
 }
 for (const e of new Set(seenErrors)) failures.push(`client_error on ${e}`)
 if (failures.length) { console.error('\n✗ analytics verification failed:\n  - ' + failures.join('\n  - ')); process.exit(1) }
-console.log('\n✓ analytics verified: page views, common properties, switchers, tabs, sections, 404, game, Builder funnel, demos, Storybook link, internal flag')
+console.log('\n✓ analytics verified: page views, common properties, switchers, tabs, sections, 404, game, Builder funnel, demos, Storybook and GitHub links, internal flag')

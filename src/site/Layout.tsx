@@ -12,7 +12,7 @@ import {Component, lazy, Suspense, useEffect, type ReactNode} from 'react'
 import {isChunkError, reloadOnce} from './chunkReload'
 import {initAnalytics, pageview, setCommon, track} from './analytics'
 import {ANCHOR_PAGES, COMPONENT_PAGES, type HubPage} from './pages/hubs'
-import {isPageActive, SITE_PAGES, STORYBOOK_URL} from './siteNav'
+import {GITHUB_URL, isPageActive, SITE_PAGES, STORYBOOK_URL} from './siteNav'
 import {preloadControls, preloadPages, SiteControls, WIDE} from './pages/lazyPages'
 import {useMatches} from './useMatches'
 import './builder/fonts.css'
@@ -33,11 +33,10 @@ class IsoNavBoundary extends Component<{children: ReactNode}, {failed: boolean}>
 }
 
 /**
- * The site shell: the Drydock `TopNav` as the header (no wordmark, no links
- * — the Iso Nav column carries both) holding the brand / theme / density
- * switchers; the isometric column with the Iso Nav on desktop; a
- * `NavSideDrawer` (hamburger in the header's leading slot) on smaller
- * screens, with the same switchers stacked in its footer.
+ * The site shell: the header (components/SiteHeader.tsx: the Drydock `TopNav`, with the site's pages, Storybook and
+ * GitHub, and the brand / theme / density switchers; on a hub page the Iso Nav column carries the wordmark and the
+ * pages it draws); the isometric column with the Iso Nav on desktop; a `NavSideDrawer` (hamburger in the header's
+ * leading slot) wherever the bar has no room for every link, with the same switchers stacked in its footer.
  */
 export default function Layout() {
     const [prefs, update] = useSitePrefs()
@@ -99,8 +98,11 @@ export default function Layout() {
             <SiteHeader
                 layout={builder ? 'builder' : 'hub'}
                 link={Link}
-                pages={SITE_PAGES.map(({to, match, label}) => ({to, label, active: isPageActive(match, pathname)}))}
-                external={[{href: STORYBOOK_URL, label: 'Storybook', onOpen: (from) => track('storybook_opened', {from})}]}
+                pages={SITE_PAGES.map(({match, ...page}) => ({...page, active: isPageActive(match, pathname)}))}
+                external={[
+                    {href: STORYBOOK_URL, label: 'Storybook', narrow: true, onOpen: (from) => track('storybook_opened', {from})},
+                    {href: GITHUB_URL, label: 'GitHub', onOpen: (from) => track('github_opened', {from})},
+                ]}
                 controls={<Suspense fallback={null}><SiteControls value={prefs} onChange={update} showBrand={!builder} showDensity={!builder} /></Suspense>}
                 drawerControls={<Suspense fallback={null}><SiteControls layout="stack" source="drawer" value={prefs} onChange={update} className="mt-density-xl" /></Suspense>}
             />

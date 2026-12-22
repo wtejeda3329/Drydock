@@ -25,6 +25,7 @@ export type AnalyticsEvents = {
     density_switched: {from: string; to: string; source: 'header' | 'drawer'}
     demo_interacted: {page: string; component: string; action: string}
     storybook_opened: {from: 'header' | 'drawer' | 'docs_link'}
+    github_opened: {from: 'header' | 'drawer'}
     not_found_viewed: {path: string; referrer: string}
     client_error: {message: string; page: string; stack_head: string}
     // builder
